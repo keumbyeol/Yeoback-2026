@@ -1,0 +1,13 @@
+# --- Frontend (Vite) ---
+YeoBack-FE/node_modules/
+YeoBack-FE/dist/
+YeoBack-FE/.env
+
+# --- Backend (Spring) ---
+YeoBack-BE/.idea/
+YeoBack-BE/build/
+YeoBack-BE/out/
+YeoBack-BE/target/
+
+# --- Common ---
+.DS_Store
