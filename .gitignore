@@ -8,6 +8,9 @@ YeoBack-BE/.idea/
 YeoBack-BE/build/
 YeoBack-BE/out/
 YeoBack-BE/target/
+YeoBack-BE/.gradle/      
+YeoBack-BE/bin/         
+YeoBack-BE/*.iml
 
 # --- Common ---
 .DS_Store
