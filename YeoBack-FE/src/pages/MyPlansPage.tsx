@@ -33,9 +33,7 @@ const MyPlansPage = () => {
         </div>
       </main>
 
-      <footer className="mt-auto py-8">
-        <span className="font-gaegu text-gray-400 tracking-[0.5em]">white space</span>
-      </footer>
+
     </div>
   );
 };

@@ -1,8 +1,23 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import Header from '../components/layout/Header';
+import { useAuth } from '../context/AuthContext';
 
 const LoginPage = () => {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+
+  const handleLogin = async () => {
+    try {
+      await login({ username, password });
+      navigate('/');
+    } catch {
+      alert('아이디 또는 비밀번호가 올바르지 않습니다.');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-sky-100 flex flex-col items-center">
       <Header />
@@ -16,16 +31,23 @@ const LoginPage = () => {
             <input
               type="text"
               placeholder="아이디"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
               className="w-full h-12 px-6 rounded-full border border-gray-300 bg-white/70 focus:outline-none focus:ring-2 focus:ring-sky-200 font-gaegu text-lg placeholder:text-gray-400"
             />
             <input
               type="password"
               placeholder="비밀번호"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className="w-full h-12 px-6 rounded-full border border-gray-300 bg-white/70 focus:outline-none focus:ring-2 focus:ring-sky-200 font-gaegu text-lg placeholder:text-gray-400"
             />
           </div>
 
-          <button className="w-full h-12 rounded-full bg-gray-800 text-white font-gaegu text-xl tracking-widest hover:bg-black transition-colors">
+          <button
+            onClick={handleLogin}
+            className="w-full h-12 rounded-full bg-gray-800 text-white font-gaegu text-xl tracking-widest hover:bg-black transition-colors"
+          >
             로그인
           </button>
 
@@ -39,9 +61,7 @@ const LoginPage = () => {
         </div>
       </main>
 
-      <footer className="mt-auto py-8">
-        <span className="font-gaegu text-gray-400 tracking-[0.5em]">white space</span>
-      </footer>
+
     </div>
   );
 };
