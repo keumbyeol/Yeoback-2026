@@ -24,7 +24,7 @@ const MainPage = () => {
 
           {/* 2. 메인 네비게이션 버튼 (to props 추가) */}
           <div className="flex justify-center gap-24 mb-16">
-            <NavButton Icon={Plane} label="여행 시작하기" variant="main" to="/strt-trip" />
+            <NavButton Icon={Plane} label="여행 시작하기" variant="main" to="/start-trip" />
             <NavButton Icon={BookOpen} label="나의 여행 계획" variant="main" to="/my-plans" />
             <NavButton Icon={User} label="마이 페이지" variant="main" to="/mypage" />
           </div>
