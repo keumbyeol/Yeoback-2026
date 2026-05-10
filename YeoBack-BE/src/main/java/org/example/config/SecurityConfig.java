@@ -22,6 +22,16 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
+                // Swagger 허용
+                .requestMatchers(
+                    "/apis",
+                    "/apis/**",
+                    "/v3/api-docs",
+                    "/v3/api-docs/**",
+                    "/swagger-ui/**",
+                    "/swagger-ui.html"
+                ).permitAll()
+                // 회원가입/로그인 허용
                 .requestMatchers("/api/auth/**").permitAll()
                 .anyRequest().authenticated()
             );
