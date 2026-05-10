@@ -32,6 +32,7 @@ const MyPlansPage = () => {
 
         </div>
       </main>
+
     </div>
   );
 };

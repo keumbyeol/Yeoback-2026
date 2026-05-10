@@ -30,7 +30,6 @@ const MyPage = () => {
         </div>
       </main>
 
-      
     </div>
   );
 };

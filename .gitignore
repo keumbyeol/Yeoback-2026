@@ -14,3 +14,21 @@ YeoBack-BE/*.iml
 
 # --- Common ---
 .DS_Store
+
+
+# --- AI (Python) ---
+YeoBack-AI/.env
+YeoBack-AI/.venv/
+YeoBack-AI/__pycache__/
+YeoBack-AI/*.pyc
+YeoBack-AI/.pytest_cache/
+
+# --- Backend (Spring 추가) ---
+YeoBack-BE/src/main/resources/application-local.properties  # 로컬 설정 파일
+YeoBack-BE/HELP.md
+YeoBack-BE/.vscode/                                         # VS Code 설정
+
+# --- IDE & OS ---
+.vscode/
+.idea/
+*.swp

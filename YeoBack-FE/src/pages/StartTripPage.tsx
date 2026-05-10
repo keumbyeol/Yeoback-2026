@@ -246,8 +246,6 @@ const StartTripPage = () => {
 
         </div>
       </main>
-
-      
     </div>
   );
 };
