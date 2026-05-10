@@ -13,9 +13,21 @@ public class AuthController {
 
     private final AuthService authService;
 
+    // 회원가입
     @PostMapping("/signup")
-    public ResponseEntity<String> signup(@RequestBody AuthDto.SignupRequest request) {
-        authService.signup(request);
-        return ResponseEntity.ok("회원가입 성공");
+    public ResponseEntity<AuthDto.SignupResponse> signup(@RequestBody AuthDto.SignupRequest request) {
+        return ResponseEntity.ok(authService.signup(request));
+    }
+
+    // 로그인
+    @PostMapping("/login")
+    public ResponseEntity<AuthDto.LoginResponse> login(@RequestBody AuthDto.LoginRequest request) {
+        return ResponseEntity.ok(authService.login(request));
+    }
+
+    // 로그아웃 (클라이언트에서 토큰 삭제)
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout() {
+        return ResponseEntity.ok("로그아웃 성공");
     }
 }

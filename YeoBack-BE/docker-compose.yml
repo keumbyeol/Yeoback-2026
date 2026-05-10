@@ -1,0 +1,17 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: yeoback-mysql
+    restart: always
+    environment:
+      MYSQL_DATABASE: yeoback_db
+      MYSQL_ROOT_PASSWORD: yeoback1234
+      MYSQL_USER: yeoback
+      MYSQL_PASSWORD: yeoback1234
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:
