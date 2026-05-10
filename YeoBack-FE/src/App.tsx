@@ -1,16 +1,33 @@
 import './App.css'
-import { BrowserRouter as Router, Routes, Route, BrowserRouter } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
 import MainPage from './pages/MainPage';
+import StartTripPage from './pages/StartTripPage';
+import MyPlansPage from './pages/MyPlansPage';
+import MyPage from './pages/MyPage';
+import AIGeneratePage from './pages/AIGeneratePage';
+import LoginPage from './pages/LoginPage';
+import SignupPage from './pages/SignupPage';
 
-function App() {
-  
+const App = () => {
   return (
-      <BrowserRouter>
+    <BrowserRouter>
+      <AuthProvider>
         <Routes>
-         <Route path="/" element={<MainPage />} />
+          <Route path="/" element={<MainPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/start-trip" element={<StartTripPage />} />
+            <Route path="/my-plans" element={<MyPlansPage />} />
+            <Route path="/mypage" element={<MyPage />} />
+            <Route path="/ai-generate" element={<AIGeneratePage />} />
+          </Route>
         </Routes>
-      </BrowserRouter>
-  )
-}
+      </AuthProvider>
+    </BrowserRouter>
+  );
+};
 
 export default App

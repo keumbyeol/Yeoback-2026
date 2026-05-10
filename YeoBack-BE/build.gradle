@@ -8,7 +8,7 @@ group = 'org.example'
 version = '1.0-SNAPSHOT'
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = '21'
 }
 
 repositories {
@@ -16,16 +16,33 @@ repositories {
 }
 
 dependencies {
+    // Spring Boot Starter Web (API 개발 핵심)
     implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // JPA (DB 연동)
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+    // MySQL 드라이버
     runtimeOnly 'com.mysql:mysql-connector-j'
+
+    // Lombok
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
+
+    // Security (로그인/JWT용)
     implementation 'org.springframework.boot:spring-boot-starter-security'
+
+    // JWT
     implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
     runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
+
+    // Swagger (SpringDoc OpenAPI)
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.5.0'
+
+    // 테스트
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 test {
