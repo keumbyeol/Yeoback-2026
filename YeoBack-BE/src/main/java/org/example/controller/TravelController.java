@@ -10,14 +10,13 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/v1/travels")
+@RequestMapping("/api/travels")
 @RequiredArgsConstructor
 public class TravelController {
 
     private final TravelService travelService;
     private final JwtUtil jwtUtil;
 
-    // 로그인한 사용자 loginId 추출
     private String getLoginId(String authHeader) {
         String token = authHeader.substring(7);
         return jwtUtil.extractLoginId(token);
