@@ -18,7 +18,10 @@ public class JwtUtil {
     private final Key key;
 
     //토큰 유효 시간
-    private final long EXPIRATION_TIME = 1000*60*60*24;
+    //Access Token :30분
+    private final long ACCESS_EXPIRATION_TIME = 1000*60*30;
+    //Refresh Token : 14일
+    private final long REFRESH_EXPIRATION_TIME = 1000L * 60 * 60 * 24 * 14;
 
     //스프링 생성자 주입 및 고정 키 초기화
     public JwtUtil(@Value("${jwt.secret}") String secretKey)
@@ -27,12 +30,22 @@ public class JwtUtil {
         this.key = Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
     }
 
-    //토큰 생성
-    public String generateToken(String loginId){
+    //Access 토큰 생성
+    public String generateAccessToken(String loginId){
         return Jwts.builder()
                 .setSubject(loginId)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis()+EXPIRATION_TIME))
+                .setExpiration(new Date(System.currentTimeMillis()+ACCESS_EXPIRATION_TIME))
+                .signWith(key)
+                .compact();
+    }
+
+    //Refresh 토큰 생성
+    public String generateRefreshToken(String loginId){
+        return Jwts.builder()
+                .setSubject(loginId)
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + REFRESH_EXPIRATION_TIME))
                 .signWith(key)
                 .compact();
     }

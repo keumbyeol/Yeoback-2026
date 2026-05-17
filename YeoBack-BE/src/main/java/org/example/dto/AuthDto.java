@@ -28,7 +28,8 @@ public class AuthDto {
     @Getter
     @AllArgsConstructor
     public static class LoginResponse {
-        private String token;
+        private String accessToken;
+        private String refreshToken;
         private String nickname;
         private String email;
     }
@@ -39,5 +40,11 @@ public class AuthDto {
     public static class SignupResponse {
         private String message;
         private String loginId;
+    }
+
+    @Getter
+    @AllArgsConstructor
+    public static class ReissueResponse {
+        private String accessToken;
     }
 }
