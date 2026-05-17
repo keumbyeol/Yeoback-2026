@@ -55,6 +55,11 @@ public class SecurityConfig {
                                 "/api/auth/login",
                                 "/api/auth/reissue"
                         ).permitAll()
+                        // 여행지 조회는 로그인 없이 허용
+                        .requestMatchers(
+                                "/api/destinations",
+                                "/api/destinations/**"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
