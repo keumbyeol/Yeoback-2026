@@ -1,13 +1,13 @@
-import { createContext, useState, useContext, ReactNode } from 'react';
-import { postSignin, postSignup, postLogout } from '../apis/auth';
-import type { SigninRequest, SignupRequest } from '../apis/auth';
+import { createContext, useState, useContext, type ReactNode } from 'react';
+import { postLogin, postSignup, postLogout } from '../apis/auth';
+import type { LoginRequest, SignupRequest } from '../apis/auth';
 import { LOCAL_STORAGE_KEY } from '../constants/key';
 
 interface AuthContextType {
   accessToken: string | null;
   refreshToken: string | null;
   signup: (data: SignupRequest) => Promise<void>;
-  login: (data: SigninRequest) => Promise<void>;
+  login: (data: LoginRequest) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -25,8 +25,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await postSignup(data);
   };
 
-  const login = async (data: SigninRequest) => {
-    const res = await postSignin(data);
+  const login = async (data: LoginRequest) => {
+    const res = await postLogin(data);
     const { accessToken: at, refreshToken: rt } = res.data;
     localStorage.setItem(LOCAL_STORAGE_KEY.accessToken, at);
     localStorage.setItem(LOCAL_STORAGE_KEY.refreshToken, rt);

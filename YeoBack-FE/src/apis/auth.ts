@@ -1,14 +1,14 @@
 import axiosInstance from './axiosInstance';
 
 export interface SignupRequest {
-  username: string;
-  nickname: string;
+  loginId: string;   
+  password: string;  
+  nickname: string;  
   email: string;
-  password: string;
 }
 
-export interface SigninRequest {
-  username: string;
+export interface LoginRequest {
+  loginId: string;
   password: string;
 }
 
@@ -18,20 +18,20 @@ export interface AuthTokenResponse {
 }
 
 export interface MyInfoResponse {
-  id: number;
+  loginId: number;
   username: string;
   nickname: string;
   email: string;
 }
 
 export const postSignup = (data: SignupRequest) =>
-  axiosInstance.post('/v1/auth/signup', data);
+  axiosInstance.post('/api/auth/signup', data);
 
-export const postSignin = (data: SigninRequest) =>
-  axiosInstance.post<AuthTokenResponse>('/v1/auth/signin', data);
+export const postLogin = (data: LoginRequest) =>
+  axiosInstance.post<AuthTokenResponse>('/api/auth/login', data);
 
 export const getMyInfo = () =>
   axiosInstance.get<MyInfoResponse>('/v1/users/me');
 
 export const postLogout = () =>
-  axiosInstance.post('/v1/auth/signout');
+  axiosInstance.post('/api/auth/logout');
