@@ -6,25 +6,25 @@ import lombok.NoArgsConstructor;
 
 public class AuthDto {
 
-    // 회원가입 요청 (프론트에서 username으로 보냄)
+    // 회원가입 요청
     @Getter
     @NoArgsConstructor
     public static class SignupRequest {
-        private String username;  // 프론트 필드명
+        private String loginId;
         private String password;
         private String nickname;
         private String email;
     }
 
-    // 로그인 요청 (프론트에서 username으로 보냄)
+    // 로그인 요청
     @Getter
     @NoArgsConstructor
     public static class LoginRequest {
-        private String username;  // 프론트 필드명
+        private String loginId;
         private String password;
     }
 
-    // 로그인 응답
+    // 로그인 응답 (JWT 토큰 반환)
     @Getter
     @AllArgsConstructor
     public static class LoginResponse {
@@ -39,7 +39,7 @@ public class AuthDto {
     @AllArgsConstructor
     public static class SignupResponse {
         private String message;
-        private String username;
+        private String loginId;
     }
 
     @Getter
