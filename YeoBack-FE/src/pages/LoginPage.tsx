@@ -11,6 +11,7 @@ const LoginPage = () => {
 
   const handleLogin = async () => {
     try {
+     
       await login({ loginId, password });
       navigate('/');
     } catch {

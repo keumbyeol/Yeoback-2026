@@ -7,7 +7,7 @@ interface AuthContextType {
   accessToken: string | null;
   refreshToken: string | null;
   signup: (data: SignupRequest) => Promise<void>;
-  login: (data: LoginRequest) => Promise<void>;
+  login: (data: LoginRequest) => Promise<void>; 
   logout: () => Promise<void>;
 }
 
@@ -27,9 +27,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const login = async (data: LoginRequest) => {
     const res = await postLogin(data);
-    const { accessToken: at, refreshToken: rt } = res.data;
+    const { accessToken: at, refreshToken: rt } = res.data; 
+    
+
     localStorage.setItem(LOCAL_STORAGE_KEY.accessToken, at);
     localStorage.setItem(LOCAL_STORAGE_KEY.refreshToken, rt);
+    
     setAccessToken(at);
     setRefreshToken(rt);
   };

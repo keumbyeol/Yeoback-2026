@@ -156,7 +156,6 @@ const SignupPage = () => {
                 </h2>
                 <p className="font-gaegu text-lg text-gray-500 mb-6">
                   {nickname}님, 가입을 진심으로 축하합니다.<br />
-                  이제 로그인을 통해 서비스를 이용해 보세요!
                 </p>
                 <button
                   onClick={() => navigate('/login')}
