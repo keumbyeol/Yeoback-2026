@@ -25,7 +25,6 @@ YeoBack-AI/.pytest_cache/
 
 # --- Backend (Spring 추가) ---
 YeoBack-BE/src/main/resources/application-local.properties  # 로컬 설정 파일
-YeoBack-BE/src/main/resources/application.yml
 YeoBack-BE/HELP.md
 YeoBack-BE/.vscode/                                         # VS Code 설정
 
