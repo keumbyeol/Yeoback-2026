@@ -6,6 +6,7 @@ import { LOCAL_STORAGE_KEY } from '../constants/key';
 interface AuthContextType {
   accessToken: string | null;
   refreshToken: string | null;
+  setAccessToken: React.Dispatch<React.SetStateAction<string | null>>;
   signup: (data: SignupRequest) => Promise<void>;
   login: (data: LoginRequest) => Promise<void>; 
   logout: () => Promise<void>;
@@ -48,7 +49,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ accessToken, refreshToken, signup, login, logout }}>
+    <AuthContext.Provider value={{ accessToken, refreshToken, setAccessToken, signup, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

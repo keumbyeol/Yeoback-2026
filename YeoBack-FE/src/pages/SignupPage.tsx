@@ -16,6 +16,19 @@ const SignupPage = () => {
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
 
+  // 👇 소셜 로그인 주소 이동 핸들러 (.env의 VITE_API_URL만 명확히 사용)
+  const handleSocialLogin = (provider: 'google' | 'kakao' | 'naver') => {
+    const baseUrl = import.meta.env.VITE_API_URL;
+
+    if (!baseUrl) {
+      console.error("환경 변수 VITE_API_URL이 설정되지 않았습니다.");
+      return;
+    }
+    
+    const cleanBaseUrl = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
+    window.location.href = `${cleanBaseUrl}/oauth2/authorization/${provider}`;
+  };
+
   // 각 단계별 유효성 검사 및 다음 단계 이동
   const nextStep = () => {
     if (currentStep === 1) {
@@ -73,7 +86,7 @@ const SignupPage = () => {
 
           <h1 className="font-gaegu text-4xl tracking-widest mb-2">회원가입</h1>
 
-          {/* 상단 프로그레스 바 (가입 완료 화면일 때는 숨김 처리) */}
+      
           {currentStep <= 4 && (
             <div className="w-full bg-gray-200 h-1.5 rounded-full overflow-hidden">
               <div 
@@ -84,21 +97,58 @@ const SignupPage = () => {
           )}
 
           <div className="w-full flex flex-col gap-4 mt-2">
-            {/* Step 1: 아이디 */}
+     
             {currentStep === 1 && (
-              <div className="flex flex-col gap-2">
-                <label className="font-gaegu text-gray-600 text-lg ml-2">사용할 아이디를 입력해주세요</label>
-                <input
-                  type="text"
-                  placeholder="아이디 (4자 이상)"
-                  value={loginId}
-                  onChange={(e) => setLoginId(e.target.value)}
-                  className="w-full h-12 px-6 rounded-full border border-gray-300 bg-white/70 focus:outline-none focus:ring-2 focus:ring-sky-200 font-gaegu text-lg"
-                />
+              <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-2">
+                  <label className="font-gaegu text-gray-600 text-lg ml-2">사용할 아이디를 입력해주세요</label>
+                  <input
+                    type="text"
+                    placeholder="아이디 (4자 이상)"
+                    value={loginId}
+                    onChange={(e) => setLoginId(e.target.value)}
+                    className="w-full h-12 px-6 rounded-full border border-gray-300 bg-white/70 focus:outline-none focus:ring-2 focus:ring-sky-200 font-gaegu text-lg"
+                  />
+                </div>
+
+             
+                <div className="w-full flex flex-col items-center gap-3 border-t border-gray-200/50 pt-4">
+                  <span className="font-gaegu text-gray-400 text-sm">소셜 계정으로 간편 가입</span>
+                  
+                  <div className="flex items-center justify-center gap-6">
+                    {/* 구글 버튼 */}
+                    <button
+                      onClick={() => handleSocialLogin('google')}
+                      className="w-12 h-12 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center hover:scale-105 transition-transform"
+                      title="구글 가입"
+                    >
+                      <span className="font-sans font-bold text-lg text-gray-600">G</span>
+                    </button>
+
+                    {/* 카카오 버튼 */}
+                    <button
+                      onClick={() => handleSocialLogin('kakao')}
+                      className="w-12 h-12 rounded-full bg-[#FEE500] flex items-center justify-center hover:scale-105 transition-transform"
+                      title="카카오 가입"
+                    >
+                      <span className="font-sans font-bold text-lg text-[#191919]">K</span>
+                    </button>
+
+                    {/* 네이버 버튼 */}
+                    <button
+                      onClick={() => handleSocialLogin('naver')}
+                      className="w-12 h-12 rounded-full bg-[#03C75A] flex items-center justify-center hover:scale-105 transition-transform"
+                      title="네이버 가입"
+                    >
+                      <span className="font-sans font-bold text-lg text-white">N</span>
+                    </button>
+                  </div>
+                </div>
+               
               </div>
             )}
 
-            {/* Step 2: 닉네임 */}
+          
             {currentStep === 2 && (
               <div className="flex flex-col gap-2">
                 <label className="font-gaegu text-gray-600 text-lg ml-2">멋진 닉네임을 정해주세요</label>
@@ -112,12 +162,12 @@ const SignupPage = () => {
               </div>
             )}
 
-            {/* Step 3: 이메일 */}
+           
             {currentStep === 3 && (
               <div className="flex flex-col gap-2">
                 <label className="font-gaegu text-gray-600 text-lg ml-2">이메일 주소를 입력해주세요</label>
                 <input
-                  type="email"
+                  type="type"
                   placeholder="example@email.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -126,7 +176,6 @@ const SignupPage = () => {
               </div>
             )}
 
-            {/* Step 4: 비밀번호 및 확인 */}
             {currentStep === 4 && (
               <div className="flex flex-col gap-2">
                 <label className="font-gaegu text-gray-600 text-lg ml-2">안전한 비밀번호를 설정해주세요</label>
@@ -147,7 +196,6 @@ const SignupPage = () => {
               </div>
             )}
 
-            {/* Step 5: 회원가입 성공 완료 화면 */}
             {currentStep === 5 && (
               <div className="flex flex-col items-center justify-center py-6 text-center animate-fade-in">
                 <div className="text-6xl mb-4">🎉</div>
@@ -167,7 +215,6 @@ const SignupPage = () => {
             )}
           </div>
 
-          {/* 하단 네비게이션 버튼 영역 (Step 5 완료 화면일 때는 버튼들을 숨김) */}
           {currentStep <= 4 && (
             <div className="w-full flex gap-3 mt-4">
               {currentStep > 1 && (

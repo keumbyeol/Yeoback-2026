@@ -29,12 +29,16 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         String registrationId = userRequest.getClientRegistration().getRegistrationId();
 
         OAuth2UserInfo oAuth2UserInfo = null;
-        if (registrationId.equals("google")) {
-            oAuth2UserInfo = new GoogleUserInfo(oAuth2User.getAttributes());
-        } else if (registrationId.equals("kakao")) {
-            oAuth2UserInfo = new KakaoUserInfo(oAuth2User.getAttributes());
-        } else if (registrationId.equals("naver")) {
-            oAuth2UserInfo = new NaverUserInfo(oAuth2User.getAttributes());
+        try {
+            if (registrationId.equals("google")) {
+                oAuth2UserInfo = new GoogleUserInfo(oAuth2User.getAttributes());
+            } else if (registrationId.equals("kakao")) {
+                oAuth2UserInfo = new KakaoUserInfo(oAuth2User.getAttributes());
+            } else if (registrationId.equals("naver")) {
+                oAuth2UserInfo = new NaverUserInfo(oAuth2User.getAttributes());
+            }
+        } catch (Exception e) {
+            throw new OAuth2AuthenticationException("소셜 로그인 데이터 파싱 실패");
         }
 
         if (oAuth2UserInfo == null) {
@@ -42,17 +46,25 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         }
 
         String loginId = oAuth2UserInfo.getProvider() + "_" + oAuth2UserInfo.getProviderId();
-        String email = oAuth2UserInfo.getEmail();
-        String nickname = oAuth2UserInfo.getNickname();
 
-        // 자동 회원가입 처리 로직 (기존 회원이 없으면 save)
+        String email = null;
+        String nickname = null;
+        try {
+            email = oAuth2UserInfo.getEmail();
+            nickname = oAuth2UserInfo.getNickname();
+        } catch (Exception e) {
+        }
+
+        final String finalEmail = email;
+        final String finalNickname = nickname;
+
         User user = userRepository.findByLoginId(loginId)
                 .orElseGet(() -> {
                     User newUser = User.builder()
                             .loginId(loginId)
-                            .password(passwordEncoder.encode(UUID.randomUUID().toString())) // 암호화된 더미 비번
-                            .nickname(nickname != null ? nickname : "소셜유저")
-                            .email(email != null ? email : loginId + "@yeoback.com")
+                            .password(passwordEncoder.encode(UUID.randomUUID().toString()))
+                            .nickname(finalNickname != null && !finalNickname.isBlank() ? finalNickname : "소셜유저")
+                            .email(finalEmail != null && !finalEmail.isBlank() ? finalEmail : loginId + "@yeoback.com")
                             .build();
                     return userRepository.save(newUser);
                 });

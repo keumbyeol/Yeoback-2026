@@ -9,6 +9,7 @@ import MyPage from './pages/MyPage';
 import AIGeneratePage from './pages/AIGeneratePage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
+import OAuthCallbackPage from './pages/OAuthCallbackPage';
 
 const App = () => {
   return (
@@ -18,6 +19,8 @@ const App = () => {
           <Route path="/" element={<MainPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
+
+          <Route path="/oauth/callback" element={<OAuthCallbackPage />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/start-trip" element={<StartTripPage />} />
             <Route path="/my-plans" element={<MyPlansPage />} />
