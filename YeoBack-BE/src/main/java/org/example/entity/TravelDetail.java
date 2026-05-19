@@ -31,4 +31,10 @@ public class TravelDetail {
 
     @Column(columnDefinition = "TEXT")
     private String memo;
+
+    public void update(Integer dayNumber, Integer travelOrder, String memo) {
+        this.dayNumber = dayNumber;
+        this.travelOrder = travelOrder;
+        this.memo = memo;
+    }
 }
