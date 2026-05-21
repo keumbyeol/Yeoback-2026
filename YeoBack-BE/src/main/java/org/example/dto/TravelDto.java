@@ -46,6 +46,16 @@ public class TravelDto {
         private String inviteCode;
     }
 
+    // 일행 정보 응답
+    @Getter
+    @AllArgsConstructor
+    public static class MemberResponse {
+        private Long groupId;
+        private String loginId;
+        private String nickname;
+        private boolean isOwner;
+    }
+
     // 일정 상세 추가 요청
     @Getter
     @NoArgsConstructor
@@ -80,7 +90,7 @@ public class TravelDto {
         private String memo;
     }
 
-    // 여행 전체 조회 응답 (일정 포함)
+    // 여행 전체 조회 응답 (일정 + 일행 포함)
     @Getter
     @AllArgsConstructor
     public static class TravelDetailResponse {
@@ -91,5 +101,6 @@ public class TravelDto {
         private String inviteCode;
         private String ownerNickname;
         private List<DetailResponse> details;
+        private List<MemberResponse> members;
     }
 }

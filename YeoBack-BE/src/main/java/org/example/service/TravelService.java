@@ -36,7 +36,6 @@ public class TravelService {
 
         travelRepository.save(travel);
 
-        // 생성자를 일행으로 자동 추가
         TravelGroup group = TravelGroup.builder()
                 .travel(travel)
                 .user(user)
@@ -46,7 +45,7 @@ public class TravelService {
         return toTravelResponse(travel);
     }
 
-    // 내 여행 목록 조회
+    // 내 여행 목록 조회 (내가 만든 여행)
     @Transactional(readOnly = true)
     public List<TravelDto.TravelResponse> getMyTravels(String loginId) {
         return travelRepository.findByOwner_LoginId(loginId).stream()
@@ -54,7 +53,15 @@ public class TravelService {
                 .collect(Collectors.toList());
     }
 
-    // 여행 상세 조회 (일정 포함)
+    // 내가 참여한 여행 목록 (일행으로 참여한 여행 포함)
+    @Transactional(readOnly = true)
+    public List<TravelDto.TravelResponse> getJoinedTravels(String loginId) {
+        return travelGroupRepository.findByUser_LoginId(loginId).stream()
+                .map(group -> toTravelResponse(group.getTravel()))
+                .collect(Collectors.toList());
+    }
+
+    // 여행 상세 조회 (일정 + 일행 포함)
     @Transactional(readOnly = true)
     public TravelDto.TravelDetailResponse getTravel(Long travelId) {
         Travel travel = travelRepository.findById(travelId)
@@ -66,6 +73,16 @@ public class TravelService {
                 .map(this::toDetailResponse)
                 .collect(Collectors.toList());
 
+        List<TravelDto.MemberResponse> members = travelGroupRepository
+                .findByTravel_TravelId(travelId).stream()
+                .map(group -> new TravelDto.MemberResponse(
+                        group.getGroupId(),
+                        group.getUser().getLoginId(),
+                        group.getUser().getNickname(),
+                        group.getUser().getLoginId().equals(travel.getOwner().getLoginId())
+                ))
+                .collect(Collectors.toList());
+
         return new TravelDto.TravelDetailResponse(
                 travel.getTravelId(),
                 travel.getTitle(),
@@ -73,7 +90,8 @@ public class TravelService {
                 travel.getEndDate(),
                 travel.getInviteCode(),
                 travel.getOwner().getNickname(),
-                details
+                details,
+                members
         );
     }
 
@@ -106,7 +124,7 @@ public class TravelService {
 
     // 초대 코드로 일행 참여
     @Transactional
-    public void joinTravel(String loginId, TravelDto.JoinRequest request) {
+    public TravelDto.TravelResponse joinTravel(String loginId, TravelDto.JoinRequest request) {
         User user = userRepository.findByLoginId(loginId)
                 .orElseThrow(() -> new RuntimeException("사용자를 찾을 수 없습니다."));
 
@@ -122,6 +140,46 @@ public class TravelService {
                 .user(user)
                 .build();
         travelGroupRepository.save(group);
+
+        return toTravelResponse(travel);
+    }
+
+    // 일행 추방 (방장만 가능)
+    @Transactional
+    public void removeMember(Long travelId, String ownerLoginId, String targetLoginId) {
+        Travel travel = travelRepository.findById(travelId)
+                .orElseThrow(() -> new RuntimeException("여행을 찾을 수 없습니다."));
+
+        if (!travel.getOwner().getLoginId().equals(ownerLoginId)) {
+            throw new RuntimeException("추방 권한이 없습니다.");
+        }
+
+        if (ownerLoginId.equals(targetLoginId)) {
+            throw new RuntimeException("방장은 추방할 수 없습니다.");
+        }
+
+        if (!travelGroupRepository.existsByTravel_TravelIdAndUser_LoginId(travelId, targetLoginId)) {
+            throw new RuntimeException("해당 일행을 찾을 수 없습니다.");
+        }
+
+        travelGroupRepository.deleteByTravel_TravelIdAndUser_LoginId(travelId, targetLoginId);
+    }
+
+    // 여행 나가기
+    @Transactional
+    public void leaveTravel(Long travelId, String loginId) {
+        Travel travel = travelRepository.findById(travelId)
+                .orElseThrow(() -> new RuntimeException("여행을 찾을 수 없습니다."));
+
+        if (travel.getOwner().getLoginId().equals(loginId)) {
+            throw new RuntimeException("방장은 여행을 나갈 수 없습니다. 여행을 삭제해주세요.");
+        }
+
+        if (!travelGroupRepository.existsByTravel_TravelIdAndUser_LoginId(travelId, loginId)) {
+            throw new RuntimeException("참여 중인 여행이 아닙니다.");
+        }
+
+        travelGroupRepository.deleteByTravel_TravelIdAndUser_LoginId(travelId, loginId);
     }
 
     // 일정 상세 추가
