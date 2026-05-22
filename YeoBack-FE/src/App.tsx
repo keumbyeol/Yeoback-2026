@@ -7,9 +7,12 @@ import StartTripPage from './pages/StartTripPage';
 import MyPlansPage from './pages/MyPlansPage';
 import MyPage from './pages/MyPage';
 import AIGeneratePage from './pages/AIGeneratePage';
+import AIStylePage from './pages/AIStylePage';
+import AIDurationPage from './pages/AIDurationPage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import OAuthCallbackPage from './pages/OAuthCallbackPage';
+import TravelPlanPage from './pages/TravelPlanPage';
 
 const App = () => {
   return (
@@ -26,6 +29,9 @@ const App = () => {
             <Route path="/my-plans" element={<MyPlansPage />} />
             <Route path="/mypage" element={<MyPage />} />
             <Route path="/ai-generate" element={<AIGeneratePage />} />
+            <Route path="/ai-generate/style" element={<AIStylePage />} />
+            <Route path="/ai-generate/duration" element={<AIDurationPage />} />
+            <Route path="/travel-plan" element={<TravelPlanPage />} />
           </Route>
         </Routes>
       </AuthProvider>

@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const japanCities = ['도쿄', '후쿠오카', '오사카', '시즈오카', '나고야', '삿포로'];
 const chinaCities = ['가오슝', '칭다오', '홍콩', '타이베이', '상하이', '베이징'];
 
 const AIGeneratePage = () => {
+  const navigate = useNavigate();
   const [selected, setSelected] = useState<string[]>([]);
 
   const toggle = (city: string) => {
@@ -16,9 +18,17 @@ const AIGeneratePage = () => {
     );
   };
 
+  const handleNext = () => {
+    if (selected.length === 0) return;
+    navigate(`/ai-generate/style?cities=${selected.join(',')}`);
+  };
+
   return (
     <div className="min-h-screen bg-white flex flex-col">
-      <main className="flex-1 max-w-5xl mx-auto w-full px-12 py-16">
+      <header className="w-full px-12 py-4">
+        <button onClick={() => navigate('/')} className="text-xl font-bold text-gray-800 opacity-30 font-gaegu hover:opacity-60 transition-opacity">여백</button>
+      </header>
+      <main className="flex-1 max-w-5xl mx-auto w-full px-12 py-8">
 
         <h1 className="font-gaegu font-bold text-8xl mb-3">떠나고 싶은 도시는?</h1>
         <p className="font-gaegu text-gray-400 text-xl mb-14">
@@ -68,7 +78,11 @@ const AIGeneratePage = () => {
       </main>
 
       {/* 다음 버튼 */}
-      <button className="w-full py-6 bg-sky-300 font-gaegu font-bold text-2xl text-white tracking-widest hover:bg-sky-400 transition-colors">
+      <button
+        onClick={handleNext}
+        disabled={selected.length === 0}
+        className="w-full py-6 bg-sky-300 font-gaegu font-bold text-2xl text-white tracking-widest hover:bg-sky-400 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+      >
         다음
       </button>
     </div>
