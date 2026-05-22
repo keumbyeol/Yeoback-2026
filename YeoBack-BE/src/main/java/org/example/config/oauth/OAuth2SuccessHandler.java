@@ -28,17 +28,24 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
         Map<String, Object> attributes = oAuth2User.getAttributes();
 
-
-        String provider = attributes.containsKey("sub") ? "google" :
-                attributes.containsKey("id") ? "kakao" : "naver";
-
+        String provider = "";
         String providerId = "";
-        if (provider.equals("google")) providerId = (String) attributes.get("sub");
-        else if (provider.equals("kakao")) providerId = String.valueOf(attributes.get("id"));
-        else if (provider.equals("naver")) providerId = (String) ((Map<String, Object>) attributes.get("response")).get("id");
+
+        if (attributes.containsKey("sub")) {
+            provider = "google";
+            providerId = (String) attributes.get("sub");
+        } else if (attributes.containsKey("response")) {
+            provider = "naver";
+            Map<String, Object> responseMap = (Map<String, Object>) attributes.get("response");
+            providerId = (String) responseMap.get("id");
+        } else if (attributes.containsKey("id")) {
+            provider = "kakao";
+            providerId = String.valueOf(attributes.get("id"));
+        } else {
+            provider = "unknown";
+        }
 
         String loginId = provider + "_" + providerId;
-
 
         String accessToken = jwtUtil.generateAccessToken(loginId);
         String refreshToken = jwtUtil.generateRefreshToken(loginId);
@@ -49,7 +56,6 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         refreshTokenCookie.setPath("/");
         refreshTokenCookie.setMaxAge(60 * 60 * 24 * 14);
         response.addCookie(refreshTokenCookie);
-
 
         String targetUrl = UriComponentsBuilder.fromUriString("http://localhost:5173/oauth/callback")
                 .queryParam("token", accessToken)
