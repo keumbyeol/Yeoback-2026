@@ -50,6 +50,10 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger-ui.html"
                         ).permitAll()
+                        //파이썬 연동 테스트 임시 허가
+                        .requestMatchers(
+                                "/api/ai/generate-plan"
+                        ).permitAll()
                         //일반 로그인
                         .requestMatchers(
                                 "/api/auth/signup",

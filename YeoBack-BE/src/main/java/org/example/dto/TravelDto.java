@@ -103,4 +103,37 @@ public class TravelDto {
         private List<DetailResponse> details;
         private List<MemberResponse> members;
     }
+
+    @Getter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class AiPlanRequest{
+        private String region;
+        private Integer totalDays;
+        private List<String> styles;
+    }
+
+    @Getter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class AiPlaceDetail{
+        private Integer dayNumber;
+        private Integer travelOrder;
+        private String placeName;
+        private String location;
+        private String admissionFee;
+        private String seasonTip;
+        private String recommendFood;
+        private String clothingGuide;
+    }
+
+    @Getter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class AiPlanResponse {
+        private String status;
+        private String region;
+        private Integer totalDays;
+        private List<AiPlaceDetail>recommendedDetails;
+    }
 }
