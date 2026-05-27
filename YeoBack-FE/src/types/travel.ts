@@ -2,6 +2,8 @@ export type TravelStyle = '맛집 체험' | 'SNS 핫플레이스' | '자연과 �
 
 export type TripDuration = '당일치기' | '1박 2일' | '2박 3일' | '3박 4일' | '4박 5일' | '5박 6일';
 
+export type TravelBudget = '50만원 이하' | '50~100만원' | '100~200만원' | '200만원 이상';
+
 export type PlaceCategory = '관광지' | '식당' | '숙소' | '체험';
 
 export interface Place {
@@ -13,6 +15,9 @@ export interface Place {
   rating?: number;
   lat: number;
   lng: number;
+  seasonTip?: string;
+  recommendFood?: string;
+  clothingGuide?: string;
 }
 
 export interface DayPlan {

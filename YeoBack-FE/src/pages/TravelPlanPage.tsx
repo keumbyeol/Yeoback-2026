@@ -4,6 +4,7 @@ import { Plane, BookOpen, User, Plus, X, MapPin, ShoppingCart, Heart, Search, Gr
 import type { Place, DayPlan, ViewMode, TemplateMode, SidebarPanel, PlaceCategory, TravelStyle, TripDuration } from '../types/travel';
 import { savePlan, searchPlaces, getMyPlans, getPlanById } from '../apis/travel';
 import type { TravelPlan } from '../types/travel';
+import AIGenerateModal from '../components/AIGenerateModal';
 
 const TravelMap = lazy(() => import('../components/TravelMap'));
 
@@ -73,8 +74,10 @@ const TravelPlanPage = () => {
   const [guidebookQuery, setGuidebookQuery] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const [showAIModal, setShowAIModal] = useState(false);
   const dragIdx = useRef<number | null>(null);
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
+  const [editingCell, setEditingCell] = useState<{ placeId: string; field: string } | null>(null);
 
   useEffect(() => {
     if (!planId) return;
@@ -149,6 +152,59 @@ const TravelPlanPage = () => {
   const handleDragEnd = () => {
     dragIdx.current = null;
     setDragOverIdx(null);
+  };
+
+  const updatePlace = (placeId: string, field: string, value: string | number) => {
+    setDays((prev) =>
+      prev.map((d) => ({
+        ...d,
+        places: d.places.map((p) =>
+          p.id === placeId ? { ...p, [field]: value } : p
+        ),
+      }))
+    );
+  };
+
+  const movePlaceToDay = (placeId: string, toDayIdx: number) => {
+    setDays((prev) => {
+      let place: Place | undefined;
+      const next = prev.map((d) => {
+        const found = d.places.find((p) => p.id === placeId);
+        if (found) {
+          place = found;
+          return { ...d, places: d.places.filter((p) => p.id !== placeId) };
+        }
+        return d;
+      });
+      if (!place) return prev;
+      const moved = place;
+      return next.map((d, i) =>
+        i === toDayIdx ? { ...d, places: [...d.places, moved] } : d
+      );
+    });
+  };
+
+  const addNewPlaceToTable = () => {
+    const newPlace: Place = {
+      id: `new_${Date.now()}`,
+      name: '새 장소',
+      category: '관광지',
+      address: '',
+      lat: 0,
+      lng: 0,
+    };
+    setDays((prev) =>
+      prev.map((d, i) =>
+        i === activeDay ? { ...d, places: [...d.places, newPlace] } : d
+      )
+    );
+    setTimeout(() => setEditingCell({ placeId: newPlace.id, field: 'name' }), 30);
+  };
+
+  const removePlaceAnyDay = (placeId: string) => {
+    setDays((prev) =>
+      prev.map((d) => ({ ...d, places: d.places.filter((p) => p.id !== placeId) }))
+    );
   };
 
   const removePlace = (placeId: string) => {
@@ -238,6 +294,17 @@ const TravelPlanPage = () => {
 
   return (
     <div className="min-h-screen bg-sky-100 flex flex-col">
+      {showAIModal && (
+        <AIGenerateModal
+          onClose={() => setShowAIModal(false)}
+          onGenerated={(generatedDays) => {
+            setDays(generatedDays);
+            setActiveDay(0);
+            setViewMode('타임라인');
+            setTemplateMode('리스트');
+          }}
+        />
+      )}
       {/* 헤더 */}
       <header className="w-full px-8 py-4">
         <div className="max-w-full flex items-center justify-between">
@@ -268,7 +335,7 @@ const TravelPlanPage = () => {
                 className={`w-full text-left px-4 py-2 rounded-lg font-gaegu font-bold text-lg transition-all ${
                   viewMode === mode
                     ? 'bg-[#0023EC]/20 text-[#0023EC] shadow-sm'
-                    : 'text-gray-600 hover:bg-white/60 opacity-60'
+                    : 'text-gray-400 hover:bg-white/70 hover:text-gray-700'
                 }`}
               >
                 {mode}
@@ -292,7 +359,7 @@ const TravelPlanPage = () => {
 
           {/* 액션 메뉴 */}
           {[
-            { label: 'AI 추천 일정 생성하기', action: () => navigate('/ai-generate') },
+            { label: 'AI 추천 일정 생성하기', action: () => setShowAIModal(true) },
             { label: '장소 검색', action: () => toggleSidebar('장소 검색') },
             { label: '여행 불러오기', action: handleLoadMyPlans },
             { label: '가이드북', action: () => toggleSidebar('가이드북') },
@@ -641,6 +708,19 @@ const TravelPlanPage = () => {
                                 입장료: {place.entranceFee === 0 ? '무료' : `${place.entranceFee.toLocaleString()}원`}
                               </p>
                             )}
+                            {(place.seasonTip || place.recommendFood || place.clothingGuide) && (
+                              <div className="mt-2 flex flex-col gap-0.5 border-t border-gray-100 pt-2">
+                                {place.seasonTip && (
+                                  <p className="font-gaegu text-xs text-sky-500">시즌 팁: {place.seasonTip}</p>
+                                )}
+                                {place.recommendFood && (
+                                  <p className="font-gaegu text-xs text-orange-400">추천 음식: {place.recommendFood}</p>
+                                )}
+                                {place.clothingGuide && (
+                                  <p className="font-gaegu text-xs text-purple-400">복장 가이드: {place.clothingGuide}</p>
+                                )}
+                              </div>
+                            )}
                           </div>
                           <button
                             onClick={() => removePlace(place.id)}
@@ -728,7 +808,7 @@ const TravelPlanPage = () => {
                 </button>
               </div>
               {/* 우측: 지도 */}
-              <div className="flex-1 rounded-2xl overflow-hidden shadow-sm" style={{ minHeight: '500px' }}>
+              <div className="flex-1 rounded-2xl overflow-hidden shadow-sm" style={{ minHeight: '500px', isolation: 'isolate' }}>
                 <Suspense fallback={<div className="w-full h-full bg-gray-100 rounded-2xl flex items-center justify-center font-gaegu text-gray-400">지도 로딩 중...</div>}>
                   <TravelMap places={currentDayPlaces} />
                 </Suspense>
@@ -752,7 +832,15 @@ const TravelPlanPage = () => {
           {/* 데이터 뷰 */}
           {!isPlanLoading && !planLoadError && viewMode === '데이터' && (
             <div className="flex-1 bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-sm overflow-x-auto">
-              <p className="font-gaegu font-bold text-xl text-gray-700 mb-4">여행 데이터</p>
+              <div className="flex items-center justify-between mb-4">
+                <p className="font-gaegu font-bold text-xl text-gray-700">여행 데이터</p>
+                <button
+                  onClick={addNewPlaceToTable}
+                  className="flex items-center gap-1 px-4 py-2 bg-[#759AD2] text-white rounded-full font-gaegu text-sm hover:bg-[#5a80c0] transition-colors"
+                >
+                  <Plus size={14} /> 행 추가
+                </button>
+              </div>
               <table className="w-full border-collapse">
                 <thead>
                   <tr>
@@ -762,38 +850,162 @@ const TravelPlanPage = () => {
                     <th className="border border-[#759AD2]/40 px-4 py-2 font-gaegu text-sm text-gray-600 bg-[#EAF5FE]">주소</th>
                     <th className="border border-[#759AD2]/40 px-4 py-2 font-gaegu text-sm text-gray-600 bg-[#EAF5FE]">입장료</th>
                     <th className="border border-[#759AD2]/40 px-4 py-2 font-gaegu text-sm text-gray-600 bg-[#EAF5FE]">평점</th>
-                    <th className="border border-[#759AD2]/40 px-4 py-2 font-gaegu text-sm text-gray-600 bg-[#EAF5FE]">일차</th>
+                    <th className="border border-[#759AD2]/40 px-4 py-2 font-gaegu text-sm text-gray-600 bg-[#EAF5FE]">일차 이동</th>
+                    <th className="border border-[#759AD2]/40 px-4 py-2 font-gaegu text-sm text-gray-600 bg-[#EAF5FE]">삭제</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {days.flatMap((d) =>
-                    d.places.map((p, idx) => (
-                      <tr key={p.id} className="hover:bg-[#EAF5FE]/50 transition-colors">
-                        <td className="border border-[#759AD2]/30 px-4 py-2 font-gaegu text-sm text-center">{idx + 1}</td>
-                        <td className="border border-[#759AD2]/30 px-4 py-2 font-gaegu text-sm font-bold">{p.name}</td>
-                        <td className="border border-[#759AD2]/30 px-4 py-2 font-gaegu text-sm text-center">
-                          <span className={`px-2 py-0.5 rounded-full text-xs ${CATEGORY_COLORS[p.category]}`}>{p.category}</span>
-                        </td>
-                        <td className="border border-[#759AD2]/30 px-4 py-2 font-gaegu text-sm text-gray-500">{p.address}</td>
-                        <td className="border border-[#759AD2]/30 px-4 py-2 font-gaegu text-sm text-center">
-                          {p.entranceFee === undefined ? '-' : p.entranceFee === 0 ? '무료' : `${p.entranceFee.toLocaleString()}원`}
-                        </td>
-                        <td className="border border-[#759AD2]/30 px-4 py-2 font-gaegu text-sm text-center">
-                          {p.rating ? `★ ${p.rating}` : '-'}
-                        </td>
-                        <td className="border border-[#759AD2]/30 px-4 py-2 font-gaegu text-sm text-center">{d.day}일차</td>
-                      </tr>
-                    ))
-                  )}
-                  {allPlaces.length === 0 && (
+                  {currentDayPlaces.map((p, orderIdx) => (
+                    <tr key={p.id} className="hover:bg-[#EAF5FE]/40 transition-colors">
+                      {/* 순서 */}
+                      <td className="border border-[#759AD2]/30 px-4 py-2 font-gaegu text-sm text-center text-gray-400">
+                        {orderIdx + 1}
+                      </td>
+                      {/* 장소명 */}
+                      <td
+                        className="border border-[#759AD2]/30 px-4 py-2 font-gaegu text-sm font-bold cursor-pointer hover:bg-blue-50/50 min-w-[120px]"
+                        onClick={() => setEditingCell({ placeId: p.id, field: 'name' })}
+                      >
+                        {editingCell?.placeId === p.id && editingCell?.field === 'name' ? (
+                          <input
+                            autoFocus
+                            value={p.name}
+                            onChange={(e) => updatePlace(p.id, 'name', e.target.value)}
+                            onBlur={() => setEditingCell(null)}
+                            onKeyDown={(e) => e.key === 'Enter' && setEditingCell(null)}
+                            onClick={(e) => e.stopPropagation()}
+                            className="w-full outline-none font-gaegu text-sm font-bold bg-transparent border-b border-[#759AD2]"
+                          />
+                        ) : (
+                          p.name
+                        )}
+                      </td>
+                      {/* 카테고리 */}
+                      <td className="border border-[#759AD2]/30 px-4 py-2 font-gaegu text-sm text-center">
+                        {editingCell?.placeId === p.id && editingCell?.field === 'category' ? (
+                          <select
+                            autoFocus
+                            value={p.category}
+                            onChange={(e) => { updatePlace(p.id, 'category', e.target.value); setEditingCell(null); }}
+                            onBlur={() => setEditingCell(null)}
+                            className="font-gaegu text-xs outline-none bg-white border border-[#759AD2]/40 rounded px-1"
+                          >
+                            {(['관광지', '식당', '숙소', '체험'] as PlaceCategory[]).map((cat) => (
+                              <option key={cat} value={cat}>{cat}</option>
+                            ))}
+                          </select>
+                        ) : (
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-xs cursor-pointer hover:opacity-80 ${CATEGORY_COLORS[p.category]}`}
+                            onClick={() => setEditingCell({ placeId: p.id, field: 'category' })}
+                          >
+                            {p.category}
+                          </span>
+                        )}
+                      </td>
+                      {/* 주소 */}
+                      <td
+                        className="border border-[#759AD2]/30 px-4 py-2 font-gaegu text-sm text-gray-500 cursor-pointer hover:bg-blue-50/50 min-w-[160px]"
+                        onClick={() => setEditingCell({ placeId: p.id, field: 'address' })}
+                      >
+                        {editingCell?.placeId === p.id && editingCell?.field === 'address' ? (
+                          <input
+                            autoFocus
+                            value={p.address}
+                            onChange={(e) => updatePlace(p.id, 'address', e.target.value)}
+                            onBlur={() => setEditingCell(null)}
+                            onKeyDown={(e) => e.key === 'Enter' && setEditingCell(null)}
+                            onClick={(e) => e.stopPropagation()}
+                            className="w-full outline-none font-gaegu text-sm bg-transparent border-b border-[#759AD2]"
+                          />
+                        ) : (
+                          p.address || <span className="text-gray-300 text-xs">주소 입력</span>
+                        )}
+                      </td>
+                      {/* 입장료 */}
+                      <td
+                        className="border border-[#759AD2]/30 px-4 py-2 font-gaegu text-sm text-center cursor-pointer hover:bg-blue-50/50"
+                        onClick={() => setEditingCell({ placeId: p.id, field: 'entranceFee' })}
+                      >
+                        {editingCell?.placeId === p.id && editingCell?.field === 'entranceFee' ? (
+                          <input
+                            autoFocus
+                            type="number"
+                            min="0"
+                            value={p.entranceFee ?? ''}
+                            onChange={(e) => updatePlace(p.id, 'entranceFee', Number(e.target.value))}
+                            onBlur={() => setEditingCell(null)}
+                            onKeyDown={(e) => e.key === 'Enter' && setEditingCell(null)}
+                            onClick={(e) => e.stopPropagation()}
+                            className="w-24 outline-none font-gaegu text-sm text-center bg-transparent border-b border-[#759AD2]"
+                          />
+                        ) : (
+                          p.entranceFee === undefined ? (
+                            <span className="text-gray-300 text-xs">-</span>
+                          ) : p.entranceFee === 0 ? '무료' : `${p.entranceFee.toLocaleString()}원`
+                        )}
+                      </td>
+                      {/* 평점 */}
+                      <td
+                        className="border border-[#759AD2]/30 px-4 py-2 font-gaegu text-sm text-center cursor-pointer hover:bg-blue-50/50"
+                        onClick={() => setEditingCell({ placeId: p.id, field: 'rating' })}
+                      >
+                        {editingCell?.placeId === p.id && editingCell?.field === 'rating' ? (
+                          <input
+                            autoFocus
+                            type="number"
+                            step="0.1"
+                            min="0"
+                            max="5"
+                            value={p.rating ?? ''}
+                            onChange={(e) => updatePlace(p.id, 'rating', Number(e.target.value))}
+                            onBlur={() => setEditingCell(null)}
+                            onKeyDown={(e) => e.key === 'Enter' && setEditingCell(null)}
+                            onClick={(e) => e.stopPropagation()}
+                            className="w-16 outline-none font-gaegu text-sm text-center bg-transparent border-b border-[#759AD2]"
+                          />
+                        ) : (
+                          p.rating ? `★ ${p.rating}` : <span className="text-gray-300 text-xs">-</span>
+                        )}
+                      </td>
+                      {/* 일차 이동 */}
+                      <td className="border border-[#759AD2]/30 px-4 py-2 font-gaegu text-sm text-center">
+                        <select
+                          value={activeDay}
+                          onChange={(e) => movePlaceToDay(p.id, Number(e.target.value))}
+                          className="font-gaegu text-sm outline-none bg-transparent cursor-pointer hover:text-[#759AD2] text-center"
+                        >
+                          {days.map((day, di) => (
+                            <option key={di} value={di}>{day.day}일차</option>
+                          ))}
+                        </select>
+                      </td>
+                      {/* 삭제 */}
+                      <td className="border border-[#759AD2]/30 px-4 py-2 text-center">
+                        <button
+                          onClick={() => removePlace(p.id)}
+                          className="p-1.5 rounded-full hover:bg-red-50 transition-colors"
+                        >
+                          <X size={14} className="text-red-400" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {currentDayPlaces.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="border border-[#759AD2]/30 px-4 py-8 font-gaegu text-sm text-gray-400 text-center">
-                        등록된 장소가 없어요
+                      <td colSpan={8} className="border border-[#759AD2]/30 px-4 py-8 font-gaegu text-sm text-gray-400 text-center">
+                        {activeDay + 1}일차에 등록된 장소가 없어요
                       </td>
                     </tr>
                   )}
                 </tbody>
               </table>
+              <button
+                onClick={addNewPlaceToTable}
+                className="mt-3 flex items-center gap-2 px-4 py-2 border-2 border-dashed border-[#759AD2]/50 rounded-xl text-[#759AD2] font-gaegu text-sm hover:border-[#759AD2] hover:bg-blue-50/30 transition-colors w-full justify-center"
+              >
+                <Plus size={14} /> 행 추가하기
+              </button>
             </div>
           )}
         </div>

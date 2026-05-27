@@ -21,7 +21,7 @@ axiosInstance.interceptors.response.use(
   async (error) =>{
     const originalRequest = error.config;
 
-    if(error.response?.status ===401 && !originalRequest._retry){
+    if((error.response?.status === 401 || error.response?.status === 403) && !originalRequest._retry){
       originalRequest._retry = true;//무한 루프 방지
 
       const refreshToken = localStorage.getItem(LOCAL_STORAGE_KEY.refreshToken);

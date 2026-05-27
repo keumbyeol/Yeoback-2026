@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 const japanCities = ['도쿄', '후쿠오카', '오사카', '시즈오카', '나고야', '삿포로'];
-const chinaCities = ['가오슝', '칭다오', '홍콩', '타이베이', '상하이', '베이징'];
 
 const AIGeneratePage = () => {
   const navigate = useNavigate();
@@ -55,25 +54,6 @@ const AIGeneratePage = () => {
           </div>
         </section>
 
-        {/* 중국 */}
-        <section className="mb-12">
-          <h2 className="font-gaegu font-bold text-3xl mb-5">중국</h2>
-          <div className="grid grid-cols-3 gap-4">
-            {chinaCities.map((city) => (
-              <button
-                key={city}
-                onClick={() => toggle(city)}
-                className={`h-24 rounded-[40px] flex items-center justify-center transition-all ${
-                  selected.includes(city)
-                    ? 'bg-gray-300/60 ring-2 ring-gray-500'
-                    : 'bg-gray-200/25 hover:bg-gray-200/50'
-                }`}
-              >
-                <span className="font-gaegu font-bold text-4xl text-gray-500">{city}</span>
-              </button>
-            ))}
-          </div>
-        </section>
 
       </main>
 

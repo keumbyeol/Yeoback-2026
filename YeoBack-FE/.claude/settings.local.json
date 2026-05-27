@@ -5,7 +5,21 @@
       "Bash(python *)",
       "Bash(npx tsc *)",
       "Bash(npm install *)",
-      "Bash(node -e \"console.log\\(require\\('./node_modules/react-day-picker/package.json'\\).version\\)\")"
+      "Bash(node -e \"console.log\\(require\\('./node_modules/react-day-picker/package.json'\\).version\\)\")",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\cathy\\\\Yeoback-2026\\\\YeoBack-FE\\\\src\" -Recurse -Directory)",
+      "Bash(Select-Object -First 20)",
+      "Bash(npm run *)",
+      "Bash(npx playwright *)",
+      "Bash(node *)",
+      "Bash(chromium-cli *)",
+      "Bash(cd /tmp)",
+      "Bash(npm root *)",
+      "Bash(npx --prefix C:/Users/cathy/Yeoback-2026/YeoBack-FE playwright --version)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8080)",
+      "Bash(curl *)",
+      "Bash(xargs grep -l \"ai-generate\\\\|generate-plan\\\\|python\\\\|8000\")",
+      "Bash(xargs grep -l \"plans\\\\|ai-generate\")",
+      "Bash(xargs grep -l \"RequestMapping\\\\|PostMapping\\\\|GetMapping\")"
     ]
   }
 }
