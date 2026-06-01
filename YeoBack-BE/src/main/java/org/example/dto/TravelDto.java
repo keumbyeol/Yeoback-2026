@@ -59,6 +59,7 @@ public class TravelDto {
     // 일정 상세 추가 요청
     @Getter
     @NoArgsConstructor
+    @AllArgsConstructor
     public static class AddDetailRequest {
         private Long destId;
         private Integer dayNumber;
@@ -69,6 +70,7 @@ public class TravelDto {
     // 일정 상세 수정 요청
     @Getter
     @NoArgsConstructor
+    @AllArgsConstructor
     public static class UpdateDetailRequest {
         private Integer dayNumber;
         private Integer travelOrder;
@@ -107,7 +109,7 @@ public class TravelDto {
     @Getter
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class AiPlanRequest{
+    public static class AiPlanRequest {
         private String region;
         private Integer totalDays;
         private List<String> styles;
@@ -116,7 +118,7 @@ public class TravelDto {
     @Getter
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class AiPlaceDetail{
+    public static class AiPlaceDetail {
         private Integer dayNumber;
         private Integer travelOrder;
         private String placeName;
@@ -134,6 +136,21 @@ public class TravelDto {
         private String status;
         private String region;
         private Integer totalDays;
-        private List<AiPlaceDetail>recommendedDetails;
+        private List<AiPlaceDetail> recommendedDetails;
+    }
+
+    // AI 일정 상세 응답
+    @Getter
+    @AllArgsConstructor
+    public static class AiDetailResponse {
+        private Long detailId;
+        private Integer dayNumber;
+        private Integer travelOrder;
+        private String placeName;
+        private String location;
+        private String admissionFee;
+        private String seasonTip;
+        private String recommendFood;
+        private String clothingGuide;
     }
 }
