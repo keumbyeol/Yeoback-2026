@@ -31,7 +31,7 @@ const STEP_LABELS = ['도시 선택', '여행 스타일', '예산', '여행 기�
 
 interface Props {
   onClose: () => void;
-  onGenerated: (days: DayPlan[]) => void;
+  onGenerated: (days: DayPlan[], meta?: { cities: string[] }) => void;
 }
 
 const AIGenerateModal = ({ onClose, onGenerated }: Props) => {
@@ -76,7 +76,7 @@ const AIGenerateModal = ({ onClose, onGenerated }: Props) => {
       const res = await generateAIPlan({ cities: selectedCities, styles: selectedStyles, duration: selectedDuration });
       console.log('[AI 응답 원본]', res.data);
       const days = convertAIResponseToDays(res.data);
-      onGenerated(days);
+      onGenerated(days, { cities: selectedCities });
       onClose();
     } catch (err: unknown) {
       console.error('[AI 일정 생성 실패]', err);
@@ -171,6 +171,9 @@ const AIGenerateModal = ({ onClose, onGenerated }: Props) => {
                 {selectedCities.map((c) => (
                   <span key={c} className="px-4 py-1.5 bg-[#759AD2]/20 text-[#3561FF] rounded-full font-gaegu text-sm font-bold">{c}</span>
                 ))}
+                {selectedBudget && (
+                  <span className="px-4 py-1.5 bg-emerald-50 text-emerald-500 rounded-full font-gaegu text-sm">{selectedBudget}</span>
+                )}
                 {selectedDuration && (
                   <span className="px-4 py-1.5 bg-gray-100 text-gray-500 rounded-full font-gaegu text-sm">{selectedDuration}</span>
                 )}

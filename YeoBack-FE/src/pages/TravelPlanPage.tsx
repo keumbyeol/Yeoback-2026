@@ -1,5 +1,5 @@
 import { useState, lazy, Suspense, useEffect, useRef } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { Plane, BookOpen, User, Plus, X, MapPin, ShoppingCart, Heart, Search, GripVertical } from 'lucide-react';
 import type { Place, DayPlan, ViewMode, TemplateMode, SidebarPanel, PlaceCategory, TravelStyle, TripDuration } from '../types/travel';
 import { savePlan, searchPlaces, getMyPlans, getPlanById } from '../apis/travel';
@@ -38,6 +38,8 @@ const CATEGORY_COLORS: Record<PlaceCategory, string> = {
 const TravelPlanPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const locationState = location.state as { generatedDays?: DayPlan[] } | null;
 
   const citiesParam = searchParams.get('cities') ?? '도쿄';
   const planId = searchParams.get('planId');
@@ -52,7 +54,9 @@ const TravelPlanPage = () => {
   const [isPlanLoading, setIsPlanLoading] = useState(!!planId);
   const [planLoadError, setPlanLoadError] = useState<string | null>(null);
   const [days, setDays] = useState<DayPlan[]>(
-    planId
+    locationState?.generatedDays
+      ? locationState.generatedDays
+      : planId
       ? []
       : [
           { day: 1, places: [SAMPLE_PLACES[0], SAMPLE_PLACES[1]] },
@@ -645,7 +649,8 @@ const TravelPlanPage = () => {
 
           {/* 뷰 콘텐츠 */}
           {!isPlanLoading && !planLoadError && viewMode === '타임라인' && templateMode === '리스트' && (
-            <div className="flex-1 bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-sm overflow-y-auto">
+            <div className="flex-1 flex gap-4">
+            <div className="flex-1 bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-sm overflow-y-auto" style={{ minHeight: '500px' }}>
               {currentDayPlaces.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-48 text-gray-400">
                   <p className="font-gaegu text-lg mb-3">아직 장소가 없어요</p>
@@ -756,6 +761,13 @@ const TravelPlanPage = () => {
                 </div>
               )}
             </div>
+              {/* 타임라인 지도 패널 */}
+              <div className="w-80 shrink-0 rounded-2xl overflow-hidden shadow-sm" style={{ isolation: 'isolate' }}>
+                <Suspense fallback={<div className="w-full bg-gray-100 rounded-2xl flex items-center justify-center font-gaegu text-gray-400" style={{ height: '500px' }}>지도 로딩 중...</div>}>
+                  <TravelMap places={currentDayPlaces} />
+                </Suspense>
+              </div>
+            </div>
           )}
 
           {/* 지도 뷰 */}
@@ -818,19 +830,27 @@ const TravelPlanPage = () => {
 
           {/* 노트 뷰 */}
           {!isPlanLoading && !planLoadError && viewMode === '노트' && (
-            <div className="flex-1 bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-sm">
-              <p className="font-gaegu font-bold text-xl text-gray-700 mb-4">여행 노트</p>
-              <textarea
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="여행 메모를 자유롭게 작성해 보세요..."
-                className="w-full h-[calc(100%-3rem)] min-h-64 font-gaegu text-lg text-gray-700 bg-transparent resize-none outline-none placeholder-gray-300 leading-relaxed"
-              />
+            <div className="flex-1 flex gap-4" style={{ minHeight: '500px' }}>
+              <div className="flex-1 bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-sm flex flex-col">
+                <p className="font-gaegu font-bold text-xl text-gray-700 mb-4">여행 노트</p>
+                <textarea
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="여행 메모를 자유롭게 작성해 보세요..."
+                  className="flex-1 min-h-64 font-gaegu text-lg text-gray-700 bg-transparent resize-none outline-none placeholder-gray-300 leading-relaxed"
+                />
+              </div>
+              <div className="w-80 shrink-0 rounded-2xl overflow-hidden shadow-sm" style={{ minHeight: '500px', isolation: 'isolate' }}>
+                <Suspense fallback={<div className="w-full h-full bg-gray-100 flex items-center justify-center font-gaegu text-gray-400">지도 로딩 중...</div>}>
+                  <TravelMap places={currentDayPlaces} />
+                </Suspense>
+              </div>
             </div>
           )}
 
           {/* 데이터 뷰 */}
           {!isPlanLoading && !planLoadError && viewMode === '데이터' && (
+            <div className="flex-1 flex gap-4" style={{ minHeight: '500px' }}>
             <div className="flex-1 bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-sm overflow-x-auto">
               <div className="flex items-center justify-between mb-4">
                 <p className="font-gaegu font-bold text-xl text-gray-700">여행 데이터</p>
@@ -1006,6 +1026,12 @@ const TravelPlanPage = () => {
               >
                 <Plus size={14} /> 행 추가하기
               </button>
+            </div>
+              <div className="w-80 shrink-0 rounded-2xl overflow-hidden shadow-sm" style={{ minHeight: '500px', isolation: 'isolate' }}>
+                <Suspense fallback={<div className="w-full h-full bg-gray-100 flex items-center justify-center font-gaegu text-gray-400">지도 로딩 중...</div>}>
+                  <TravelMap places={currentDayPlaces} />
+                </Suspense>
+              </div>
             </div>
           )}
         </div>

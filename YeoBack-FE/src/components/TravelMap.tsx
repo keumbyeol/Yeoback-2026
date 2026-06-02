@@ -53,6 +53,7 @@ const TravelMap = ({ places }: TravelMapProps) => {
       : [37.5665, 126.9780];
 
   const useVWorld = places.length === 0 || places.every((p) => isInKorea(p.lat, p.lng));
+  const jawgToken = import.meta.env.VITE_JAWG_ACCESS_TOKEN as string | undefined;
 
   const polylinePositions: [number, number][] = places.map((p) => [p.lat, p.lng]);
 
@@ -60,7 +61,7 @@ const TravelMap = ({ places }: TravelMapProps) => {
     <MapContainer
       center={center}
       zoom={13}
-      style={{ width: '100%', height: '100%' }}
+      style={{ width: '100%', height: '500px' }}
       className="rounded-2xl"
       zoomControl={true}
     >
@@ -70,6 +71,12 @@ const TravelMap = ({ places }: TravelMapProps) => {
           url={`https://api.vworld.kr/req/wmts/1.0.0/${import.meta.env.VITE_VWORLD_API_KEY}/Base/{z}/{y}/{x}.png`}
           maxZoom={18}
           minZoom={7}
+        />
+      ) : jawgToken ? (
+        <TileLayer
+          attribution='&copy; <a href="https://jawg.io" target="_blank">Jawg Maps</a> &copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors'
+          url={`https://tile.jawg.io/jawg-streets/{z}/{x}/{y}{r}.png?access-token=${jawgToken}&lang=ko`}
+          maxZoom={22}
         />
       ) : (
         <TileLayer
