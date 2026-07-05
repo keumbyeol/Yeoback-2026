@@ -1,0 +1,119 @@
+import { Pressable, Text, View, type ViewStyle } from 'react-native';
+
+import { Colors, FontFamily } from '@/constants/theme';
+
+import { HeartIcon, PinIcon } from '@/components/common/SharedIcons';
+
+import { PlusIcon, StarIcon } from './icons';
+
+type Props = {
+  width: number;
+  height: number;
+  imageHeight: number;
+  title: string;
+  location: string;
+  rating?: number;
+  rank?: number;
+  /** Stand-in fill color for the (unavailable) place photo. */
+  placeholderColor?: string;
+  addLabel?: string;
+  style?: ViewStyle;
+};
+
+/** Reusable result card used by attractions / restaurant search screens:
+ * photo + favorite heart + optional rank badge + title (+ optional rating)
+ * + location + "add to planner" link. */
+export function PlaceCard({
+  width,
+  height,
+  imageHeight,
+  title,
+  location,
+  rating,
+  rank,
+  placeholderColor = '#9FB2CC',
+  addLabel = '플래너에 추가',
+  style,
+}: Props) {
+  return (
+    <View
+      style={[
+        {
+          width,
+          height,
+          borderRadius: 12,
+          backgroundColor: Colors.white,
+          overflow: 'hidden',
+          boxShadow: '0px 4px 14px rgba(0, 31, 97, 0.1)',
+        },
+        style,
+      ]}
+    >
+      <View style={{ width: '100%', height: imageHeight, backgroundColor: placeholderColor }} />
+
+      {rank !== undefined && (
+        <View
+          style={{
+            position: 'absolute',
+            left: 10,
+            top: 10,
+            minWidth: 22,
+            height: 22,
+            borderRadius: 11,
+            paddingHorizontal: 6,
+            backgroundColor: 'rgba(0, 0, 0, 0.45)',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Text style={{ color: Colors.white, fontSize: 13, fontFamily: FontFamily.semiBold }}>{rank}</Text>
+        </View>
+      )}
+
+      <View
+        style={{
+          position: 'absolute',
+          right: 10,
+          top: 10,
+          width: 28,
+          height: 28,
+          borderRadius: 14,
+          backgroundColor: 'rgba(255, 255, 255, 0.9)',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <HeartIcon size={15} color={Colors.primary} />
+      </View>
+
+      <View style={{ paddingHorizontal: 12, paddingTop: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text
+            numberOfLines={1}
+            style={{ fontFamily: FontFamily.semiBold, fontSize: 16, color: Colors.primary, flexShrink: 1 }}
+          >
+            {title}
+          </Text>
+          {rating !== undefined && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginLeft: 6 }}>
+              <StarIcon size={13} />
+              <Text style={{ fontFamily: FontFamily.medium, fontSize: 13, color: Colors.primary }}>
+                {rating.toFixed(1)}
+              </Text>
+            </View>
+          )}
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
+          <PinIcon size={11} color="#8A8A8A" />
+          <Text numberOfLines={1} style={{ fontFamily: FontFamily.regular, fontSize: 12, color: '#8A8A8A' }}>
+            {location}
+          </Text>
+        </View>
+        <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 6 }}>
+          <PlusIcon size={10} color={Colors.primary} />
+          <Text style={{ fontFamily: FontFamily.medium, fontSize: 12, color: Colors.primary }}>{addLabel}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
