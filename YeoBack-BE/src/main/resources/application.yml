@@ -73,3 +73,7 @@ jwt:
 
 cors:
   allowed-origin: ${CORS_ALLOWED_ORIGIN:reactport}
+
+external-api:
+  rakuten:
+    application-id: ${RAKUTEN_APPLICATION_ID:rakutenAppId}
