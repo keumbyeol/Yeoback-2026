@@ -1,0 +1,126 @@
+import { useRouter } from 'expo-router';
+import { Pressable, Text, View } from 'react-native';
+
+import { Header } from '@/components/common/Header';
+import { ScreenCanvas } from '@/components/common/ScreenCanvas';
+import { Sidebar } from '@/components/common/Sidebar';
+import { TemplateCard } from '@/components/trip/TemplateCard';
+import { Colors, FontFamily } from '@/constants/theme';
+
+const abs = (left: number, top: number, width?: number, height?: number) => ({
+  position: 'absolute' as const,
+  left,
+  top,
+  ...(width !== undefined ? { width } : {}),
+  ...(height !== undefined ? { height } : {}),
+});
+
+const CARD_LEFTS = [163, 375, 588, 800, 1013];
+const ROW_TOPS = [352, 580];
+
+const templates = [
+  { title: '친구랑 여행', location: '도쿄', duration: '4박 5일' },
+  { title: '나 홀로', location: '도쿄', duration: '당일치기' },
+  { title: '겨울 여행', location: '삿포로', duration: '2박 3일' },
+  { title: '기요미즈데라', location: '교토', duration: '1박 2일' },
+  { title: '소도시 탐방', location: '구라시키', duration: '2박 3일' },
+  { title: '도쿄 정복', location: '도쿄', duration: '7박 8일' },
+  { title: '오타쿠 투어', location: '도쿄', duration: '3박 4일' },
+  { title: '오사카 맛집 탐방', location: '오사카', duration: '2박 3일' },
+  { title: '쇼핑~', location: '후쿠오카', duration: '1박 2일' },
+  { title: '후지산!', location: '가와구치코', duration: '2박 3일' },
+];
+
+export default function TripTemplateScreen() {
+  const router = useRouter();
+
+  return (
+    <ScreenCanvas width={1655} height={1050}>
+      <Header frameWidth={1655} />
+      <Sidebar activeRoute="/trip-template" />
+
+      <View style={[abs(313, 96, 1343, 954), { pointerEvents: 'box-none' } as const]}>
+        <Text style={[abs(168, 96), styles.pageTitle]}>여행 도안</Text>
+        <Text style={[abs(168, 146, 400, 24), styles.pageSubtitle]}>다른 사람들의 여행 기록을 참고해보세요</Text>
+
+        <View style={[abs(800, 237, 328, 34), styles.searchBox]}>
+          <Text style={styles.searchPlaceholder}>제목으로 여행을 검색해 보세요</Text>
+          <Pressable
+            onPress={() => router.push('/trip-template/filter')}
+            style={styles.filterButton}
+            hitSlop={8}
+          >
+            <View style={[styles.filterLine, { width: 18 }]} />
+            <View style={[styles.filterLine, { width: 12 }]} />
+            <View style={[styles.filterLine, { width: 18 }]} />
+          </Pressable>
+        </View>
+        <Pressable style={[abs(1163, 237, 65, 34), styles.searchButton]}>
+          <Text style={styles.searchButtonLabel}>검색</Text>
+        </Pressable>
+
+        {templates.map((tpl, index) => (
+          <TemplateCard
+            key={tpl.title}
+            left={CARD_LEFTS[index % 5]}
+            top={ROW_TOPS[Math.floor(index / 5)]}
+            title={tpl.title}
+            location={tpl.location}
+            duration={tpl.duration}
+            onEditPress={() => router.push('/trip-template/edit')}
+          />
+        ))}
+      </View>
+    </ScreenCanvas>
+  );
+}
+
+const styles = {
+  pageTitle: {
+    fontFamily: FontFamily.logo,
+    fontSize: 34,
+    color: Colors.primary,
+  },
+  pageSubtitle: {
+    fontFamily: FontFamily.regular,
+    fontSize: 17,
+    color: Colors.textBody,
+  },
+  searchBox: {
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+    borderRadius: 8,
+    justifyContent: 'center' as const,
+    paddingHorizontal: 18,
+  },
+  searchPlaceholder: {
+    fontFamily: FontFamily.regular,
+    fontSize: 15,
+    color: Colors.primaryMuted,
+  },
+  filterButton: {
+    position: 'absolute' as const,
+    right: 16,
+    top: 8,
+    height: 18,
+    width: 20,
+    justifyContent: 'space-between' as const,
+    alignItems: 'flex-end' as const,
+  },
+  filterLine: {
+    height: 2,
+    borderRadius: 1,
+    backgroundColor: Colors.primary,
+  },
+  searchButton: {
+    backgroundColor: Colors.primary,
+    borderRadius: 8,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  searchButtonLabel: {
+    fontFamily: FontFamily.medium,
+    fontSize: 16,
+    color: Colors.white,
+  },
+};

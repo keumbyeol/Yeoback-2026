@@ -1,0 +1,87 @@
+import { useRouter } from 'expo-router';
+import { Pressable, Text, View } from 'react-native';
+
+import { ModalCard } from '@/components/common/ModalCard';
+import { HeartIcon } from '@/components/common/SharedIcons';
+import { LikeListRow } from '@/components/planner/LikeListRow';
+import { Colors, FontFamily } from '@/constants/theme';
+
+const abs = (left: number, top: number, width?: number, height?: number) => ({
+  position: 'absolute' as const,
+  left,
+  top,
+  ...(width !== undefined ? { width } : {}),
+  ...(height !== undefined ? { height } : {}),
+});
+
+const places = [
+  { title: '센소지 사원', location: '도쿄도 다이토구', color: '#8C2A25' },
+  { title: '도쿄 스카이트리', location: '도쿄도 스미다구', color: '#1C2B49' },
+  { title: '신주쿠 공원', location: '도쿄도 신주쿠구', color: '#5B7A5B' },
+  { title: '시부야 스카이', location: '도쿄도 시부야구', color: '#161616' },
+  { title: '하라주쿠', location: '도쿄도 시부야구', color: '#3A6FA8' },
+];
+
+/**
+ * Like List modal used from within the planner flow — picking from liked
+ * places to drag onto the itinerary. Modal, 503x646 (re:Like List, node
+ * 217:513). Shares the same card chrome (size + header/search bar pattern)
+ * as the Add Friends modal, distinct from the main /like page.
+ */
+export default function PlannerLikeListScreen() {
+  const router = useRouter();
+
+  return (
+    <ModalCard width={503} height={646} onRequestClose={() => router.back()}>
+      <View style={abs(32, 30, 26, 26)}>
+        <HeartIcon size={24} color={Colors.primary} />
+      </View>
+      <Text style={[abs(66, 28, 200, 32), styles.title]}>찜 목록</Text>
+
+      <View style={[abs(32, 76, 340, 46), styles.inputBox]}>
+        <Text style={styles.inputPlaceholder}>찜한 장소를 검색해 보세요</Text>
+      </View>
+      <Pressable style={[abs(384, 76, 87, 46), styles.searchButton]}>
+        <Text style={styles.searchButtonLabel}>검색</Text>
+      </Pressable>
+
+      <Text style={[abs(32, 134, 400, 20), styles.hint]}>드래그 &amp; 드롭으로 일정에 추가해 보세요.</Text>
+
+      {places.map((place, i) => (
+        <View key={place.title}>
+          <LikeListRow
+            title={place.title}
+            location={place.location}
+            placeholderColor={place.color}
+            width={439}
+            height={90}
+            style={abs(32, 166 + i * 90)}
+          />
+          {i < places.length - 1 && <View style={[abs(32, 166 + (i + 1) * 90 - 1, 439, 1), styles.rowDivider]} />}
+        </View>
+      ))}
+    </ModalCard>
+  );
+}
+
+const styles = {
+  title: { fontFamily: FontFamily.bold, fontSize: 24, color: Colors.primary },
+  inputBox: {
+    justifyContent: 'center' as const,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#BBD1F5',
+    backgroundColor: Colors.white,
+  },
+  inputPlaceholder: { fontFamily: FontFamily.regular, fontSize: 14, color: Colors.primaryMuted },
+  searchButton: {
+    borderRadius: 10,
+    backgroundColor: Colors.primary,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  searchButtonLabel: { fontFamily: FontFamily.medium, fontSize: 15, color: Colors.white },
+  hint: { fontFamily: FontFamily.regular, fontSize: 13, color: Colors.primaryMuted },
+  rowDivider: { backgroundColor: '#E5E9EF' },
+};
