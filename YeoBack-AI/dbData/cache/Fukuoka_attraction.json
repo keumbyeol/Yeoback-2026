@@ -1,0 +1,1224 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-07-18T12:33:21Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 4292822790,
+  "lat": 33.5865548,
+  "lon": 130.4132676,
+  "tags": {
+    "name": "樂水園",
+    "name:en": "Rakusuien park",
+    "name:zh": "庭園茶屋 樂水園",
+    "tourism": "attraction",
+    "wikidata": "Q11117155"
+  }
+},
+{
+  "type": "node",
+  "id": 4293189689,
+  "lat": 33.5827522,
+  "lon": 130.4080371,
+  "tags": {
+    "name": "柳橋連合市場",
+    "name:ko": "야나기바시 연합시장",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4806893180,
+  "lat": 33.5721580,
+  "lon": 130.3892113,
+  "tags": {
+    "attraction": "animal",
+    "name": "マレー熊",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4841216682,
+  "lat": 33.5897832,
+  "lon": 130.4109313,
+  "tags": {
+    "amenity": "fountain",
+    "drinking_water": "no",
+    "fountain": "jet_water",
+    "luminous": "yes",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4867482558,
+  "lat": 33.5723280,
+  "lon": 130.3901908,
+  "tags": {
+    "attraction": "animal",
+    "name": "アジアゾウ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4867506371,
+  "lat": 33.5721500,
+  "lon": 130.3894153,
+  "tags": {
+    "attraction": "animal",
+    "name": "ヒョウ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4867509141,
+  "lat": 33.5722196,
+  "lon": 130.3893409,
+  "tags": {
+    "attraction": "animal",
+    "name": "カササギサイチョウ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4867521757,
+  "lat": 33.5739490,
+  "lon": 130.3896244,
+  "tags": {
+    "attraction": "animal",
+    "name": "アミメキリン",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4867526562,
+  "lat": 33.5738414,
+  "lon": 130.3892984,
+  "tags": {
+    "attraction": "animal",
+    "name": "アミメキリン",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4869543901,
+  "lat": 33.5721328,
+  "lon": 130.3889598,
+  "tags": {
+    "attraction": "animal",
+    "name": "シワコブサイチョウ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873101039,
+  "lat": 33.5722331,
+  "lon": 130.3893999,
+  "tags": {
+    "attraction": "animal",
+    "name": "シワコブサイチョウ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873101040,
+  "lat": 33.5722622,
+  "lon": 130.3894777,
+  "tags": {
+    "attraction": "animal",
+    "name": "シシオザル",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873101041,
+  "lat": 33.5722845,
+  "lon": 130.3895206,
+  "tags": {
+    "attraction": "animal",
+    "name": "ビントロング",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873101042,
+  "lat": 33.5721482,
+  "lon": 130.3895944,
+  "tags": {
+    "attraction": "animal",
+    "name": "ビルマニシキヘビ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873101043,
+  "lat": 33.5723058,
+  "lon": 130.3896252,
+  "tags": {
+    "attraction": "animal",
+    "name": "ベンガルヤマネコ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873101045,
+  "lat": 33.5722856,
+  "lon": 130.3896628,
+  "tags": {
+    "attraction": "animal",
+    "name": "カワウソ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873101046,
+  "lat": 33.5723203,
+  "lon": 130.3897124,
+  "tags": {
+    "attraction": "animal",
+    "name": "シロテテナガザル",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873101047,
+  "lat": 33.5723359,
+  "lon": 130.3897888,
+  "tags": {
+    "attraction": "animal",
+    "name": "オランウータン",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873101049,
+  "lat": 33.5729218,
+  "lon": 130.3902801,
+  "tags": {
+    "attraction": "animal",
+    "name": "ペンギン",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873101057,
+  "lat": 33.5732894,
+  "lon": 130.3891691,
+  "tags": {
+    "attraction": "animal",
+    "name": "ニホンツキノワグマ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873101058,
+  "lat": 33.5738306,
+  "lon": 130.3899403,
+  "tags": {
+    "attraction": "animal",
+    "name": "チンパンジー",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873101060,
+  "lat": 33.5739206,
+  "lon": 130.3901084,
+  "tags": {
+    "attraction": "animal",
+    "name": "マレーバク",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873104607,
+  "lat": 33.5740855,
+  "lon": 130.3903368,
+  "tags": {
+    "name": "休憩所",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873104608,
+  "lat": 33.5742152,
+  "lon": 130.3900741,
+  "tags": {
+    "attraction": "animal",
+    "name": "タテガミヤマアラシ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873104609,
+  "lat": 33.5742581,
+  "lon": 130.3902154,
+  "tags": {
+    "attraction": "animal",
+    "name": "バーバリーシープ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873104610,
+  "lat": 33.5745064,
+  "lon": 130.3903174,
+  "tags": {
+    "name": "休憩所",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873104611,
+  "lat": 33.5744290,
+  "lon": 130.3905424,
+  "tags": {
+    "attraction": "animal",
+    "name": "ツシマヤマネコ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873104612,
+  "lat": 33.5742613,
+  "lon": 130.3908655,
+  "tags": {
+    "attraction": "animal",
+    "name": "ホンドタヌキ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873104613,
+  "lat": 33.5740771,
+  "lon": 130.3911120,
+  "tags": {
+    "attraction": "animal",
+    "name": "シロサイ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873104614,
+  "lat": 33.5740013,
+  "lon": 130.3905260,
+  "tags": {
+    "attraction": "animal",
+    "name": "インコ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873104615,
+  "lat": 33.5738631,
+  "lon": 130.3908319,
+  "tags": {
+    "attraction": "animal",
+    "name": "ダチョウ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873104616,
+  "lat": 33.5737595,
+  "lon": 130.3908925,
+  "tags": {
+    "attraction": "animal",
+    "name": "シマウマ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873104617,
+  "lat": 33.5736874,
+  "lon": 130.3903237,
+  "tags": {
+    "attraction": "animal",
+    "name": "旧ゴリラ舎",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4873104618,
+  "lat": 33.5736303,
+  "lon": 130.3905655,
+  "tags": {
+    "attraction": "animal",
+    "name": "フラミンゴ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875561162,
+  "lat": 33.5741723,
+  "lon": 130.3903963,
+  "tags": {
+    "attraction": "animal",
+    "name": "キョン",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875649897,
+  "lat": 33.5746554,
+  "lon": 130.3895876,
+  "tags": {
+    "attraction": "animal",
+    "name": "ニホンザル",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875649898,
+  "lat": 33.5732642,
+  "lon": 130.3894631,
+  "tags": {
+    "attraction": "animal",
+    "name": "旧マレーグマ舎",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875649900,
+  "lat": 33.5743581,
+  "lon": 130.3900117,
+  "tags": {
+    "attraction": "animal",
+    "name": "ダイアナモンキーブラックグエノン",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875649901,
+  "lat": 33.5744161,
+  "lon": 130.3906415,
+  "tags": {
+    "attraction": "animal",
+    "name": "ツシマテン",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875649906,
+  "lat": 33.5721005,
+  "lon": 130.3872578,
+  "tags": {
+    "attraction": "animal",
+    "name": "コウノトリ",
+    "source": "survey",
+    "tourism": "attraction",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4875649907,
+  "lat": 33.5719760,
+  "lon": 130.3874376,
+  "tags": {
+    "attraction": "animal",
+    "name": "ツシマジカ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875649908,
+  "lat": 33.5721025,
+  "lon": 130.3875987,
+  "tags": {
+    "attraction": "animal",
+    "name": "ハヤブサ・フクロウ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875649909,
+  "lat": 33.5720889,
+  "lon": 130.3878719,
+  "tags": {
+    "attraction": "animal",
+    "name": "ライオン",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875649910,
+  "lat": 33.5720947,
+  "lon": 130.3880751,
+  "tags": {
+    "attraction": "animal",
+    "name": "トラ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875649912,
+  "lat": 33.5722776,
+  "lon": 130.3879009,
+  "tags": {
+    "attraction": "animal",
+    "name": "コンドル・ワシ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875649913,
+  "lat": 33.5723069,
+  "lon": 130.3880859,
+  "tags": {
+    "attraction": "animal",
+    "name": "カンガルー",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875649914,
+  "lat": 33.5723205,
+  "lon": 130.3882069,
+  "tags": {
+    "attraction": "animal",
+    "name": "エミュー",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875649915,
+  "lat": 33.5722803,
+  "lon": 130.3883070,
+  "tags": {
+    "attraction": "animal",
+    "name": "ヒクイドリ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875649916,
+  "lat": 33.5726952,
+  "lon": 130.3893558,
+  "tags": {
+    "attraction": "animal",
+    "name": "アラビアオリックス",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875649917,
+  "lat": 33.5726658,
+  "lon": 130.3868958,
+  "tags": {
+    "attraction": "animal",
+    "name": "カバ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875649918,
+  "lat": 33.5728295,
+  "lon": 130.3871572,
+  "tags": {
+    "attraction": "animal",
+    "name": "ウンピョウ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875649919,
+  "lat": 33.5697186,
+  "lon": 130.3926997,
+  "tags": {
+    "name": "温室",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875649920,
+  "lat": 33.5698987,
+  "lon": 130.3922849,
+  "tags": {
+    "name": "花壇・バラ園",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875650421,
+  "lat": 33.5697882,
+  "lon": 130.3915424,
+  "tags": {
+    "name": "花木園Ｃ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875650422,
+  "lat": 33.5699469,
+  "lon": 130.3908123,
+  "tags": {
+    "name": "モデル庭園",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875650423,
+  "lat": 33.5700472,
+  "lon": 130.3904206,
+  "tags": {
+    "name": "花木園Ｂ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875650424,
+  "lat": 33.5701589,
+  "lon": 130.3898567,
+  "tags": {
+    "name": "野草園",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875650425,
+  "lat": 33.5703507,
+  "lon": 130.3903962,
+  "tags": {
+    "name": "郷土樹木園",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875650426,
+  "lat": 33.5702267,
+  "lon": 130.3912896,
+  "tags": {
+    "name": "花木園Ａ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875650427,
+  "lat": 33.5710150,
+  "lon": 130.3914170,
+  "tags": {
+    "name": "芝生広場",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875650428,
+  "lat": 33.5712384,
+  "lon": 130.3908966,
+  "tags": {
+    "name": "針葉樹林園",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875650429,
+  "lat": 33.5709036,
+  "lon": 130.3919770,
+  "tags": {
+    "name": "広葉樹園",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875650430,
+  "lat": 33.5706412,
+  "lon": 130.3919717,
+  "tags": {
+    "name": "庭木園",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4875650431,
+  "lat": 33.5710250,
+  "lon": 130.3907480,
+  "tags": {
+    "name": "水生植物園",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4876848394,
+  "lat": 33.5726942,
+  "lon": 130.3884784,
+  "tags": {
+    "attraction": "animal",
+    "name": "インコ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4876848987,
+  "lat": 33.5725011,
+  "lon": 130.3886103,
+  "tags": {
+    "attraction": "animal",
+    "name": "ヤギ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4876848988,
+  "lat": 33.5725857,
+  "lon": 130.3890043,
+  "tags": {
+    "attraction": "animal",
+    "name": "クジャク",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4876849169,
+  "lat": 33.5742638,
+  "lon": 130.3909583,
+  "tags": {
+    "attraction": "animal",
+    "name": "ニホンイノシシ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4876864143,
+  "lat": 33.5742576,
+  "lon": 130.3908205,
+  "tags": {
+    "attraction": "animal",
+    "name": "ホンドテン",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4999472124,
+  "lat": 33.5795546,
+  "lon": 130.4164792,
+  "tags": {
+    "name:zh": "美野島商店街",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5504541421,
+  "lat": 33.5882597,
+  "lon": 130.4007789,
+  "tags": {
+    "name": "天神地下街",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5781094054,
+  "lat": 33.5885863,
+  "lon": 130.3812776,
+  "tags": {
+    "name": "下之橋御門",
+    "name:en": "Shimonobashi Gomon Gate",
+    "name:ja": "下之橋御門",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 9555343717,
+  "lat": 33.5850366,
+  "lon": 130.4054417,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "ramen",
+    "name": "博多担々麺 有吉商店",
+    "name:en": "Tonkotsu Ramen (700 yen)",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 11117201105,
+  "lat": 33.5865950,
+  "lon": 130.3974144,
+  "tags": {
+    "name:en": "Tenjin Nishi Dori",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 11125591805,
+  "lat": 33.5887777,
+  "lon": 130.4015519,
+  "tags": {
+    "name:en": "CHRISTMAS MARKET",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 11190553937,
+  "lat": 33.5889999,
+  "lon": 130.4014260,
+  "tags": {
+    "name": "Christmas market",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13252253973,
+  "lat": 33.5736074,
+  "lon": 130.3906062,
+  "tags": {
+    "attraction": "animal",
+    "name": "カワウ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13252253974,
+  "lat": 33.5742667,
+  "lon": 130.3909162,
+  "tags": {
+    "attraction": "animal",
+    "name": "ホンドギツネ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13706456901,
+  "lat": 33.5897058,
+  "lon": 130.3972895,
+  "tags": {
+    "addr:postcode": "810-0001",
+    "name": "くらやみ遊園地 福岡天神店",
+    "name:en": "Kurayami Yūenchi Fukuoka Tenjin-ten",
+    "opening_hours": "Mo-Su 10:00-22:00",
+    "phone": "+81 92-737-5500",
+    "tourism": "attraction",
+    "website": "https://www.taito.co.jp/kurayami/fukuoka"
+  }
+},
+{
+  "type": "node",
+  "id": 1107269516,
+  "lat": 33.5901891,
+  "lon": 130.3974450,
+  "tags": {
+    "name": "新天町商店街",
+    "name:en": "Shintencho Shopping Arcade",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3210300095,
+  "lat": 33.5902881,
+  "lon": 130.3989515,
+  "tags": {
+    "fixme": "一般性のある観光スポットか判断に迷っています。もっと良い属性があれば変更してください。",
+    "image": "https://lh3.googleusercontent.com/42QFzYb0Sdg1eSbixOBnEnKIfYIkesSnihZ7q_mVn2VBJ4P_mPAFeMmiEgUCaXlpyyDj9A=w1412-h656",
+    "name": "ソラリアに眠るアンモナイト",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4619782091,
+  "lat": 33.5926411,
+  "lon": 130.3862997,
+  "tags": {
+    "check_date": "2025-03-24",
+    "name": "長浜屋台",
+    "name:en": "Yatai Nagahama",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4908537226,
+  "lat": 33.5913939,
+  "lon": 130.4070634,
+  "tags": {
+    "name": "中洲屋台",
+    "name:ja": "中洲屋台",
+    "name:zh": "中洲屋台街",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5001667124,
+  "lat": 33.5925534,
+  "lon": 130.4102258,
+  "tags": {
+    "name": "川端商店街",
+    "name:zh": "博多川端商店街",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5319355023,
+  "lat": 33.6195835,
+  "lon": 130.4175944,
+  "tags": {
+    "name": "ルミエ２",
+    "name:en": "Rumieru2",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5319368721,
+  "lat": 33.6001743,
+  "lon": 130.3999382,
+  "tags": {
+    "name": "博多みなと",
+    "name:en": "Hakata bay",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5539558822,
+  "lat": 33.5914103,
+  "lon": 130.4101968,
+  "tags": {
+    "name": "停車場",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5657109222,
+  "lat": 33.5930714,
+  "lon": 130.4121466,
+  "tags": {
+    "name": "Mangyoji Shrine",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5786025853,
+  "lat": 33.5949155,
+  "lon": 130.4167893,
+  "tags": {
+    "name:en": "Monument to Udon and Soba Noodles",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5786025953,
+  "lat": 33.5951793,
+  "lon": 130.4168347,
+  "tags": {
+    "name:en": "Sand garden",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5787229285,
+  "lat": 33.5928207,
+  "lon": 130.4105843,
+  "tags": {
+    "name": "櫛田神社飾り山笠",
+    "name:en": "Kazari Yamakasa",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5846447885,
+  "lat": 33.5906668,
+  "lon": 130.3992905,
+  "tags": {
+    "name": "天神",
+    "name:en": "天神地下街 東5",
+    "name:ja": "天神地下街 東5",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6657136685,
+  "lat": 33.5933978,
+  "lon": 130.4086710,
+  "tags": {
+    "name": "Kawabata Shopping Street",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6660634487,
+  "lat": 33.5933995,
+  "lon": 130.4087070,
+  "tags": {
+    "name": "Kawabata shopping streets",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6660678785,
+  "lat": 33.5945107,
+  "lon": 130.4035964,
+  "tags": {
+    "name": "Yatai Neo-Nakasu Area",
+    "name:ja": "屋台 ネオ中洲エリア",
+    "tourism": "attraction",
+    "website": "https://gofukuoka.jp/yatai.html"
+  }
+},
+{
+  "type": "node",
+  "id": 6660678885,
+  "lat": 33.5900773,
+  "lon": 130.3994748,
+  "tags": {
+    "name": "tenjin underground Mall",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6857491485,
+  "lat": 33.5999722,
+  "lon": 130.3838631,
+  "tags": {
+    "name": "Aratsu Ohashi Bridge",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6857530786,
+  "lat": 33.5900841,
+  "lon": 130.3956980,
+  "tags": {
+    "name:en": "Daimyo and Nishi - Dori Ave",
+    "name:ja": "天神西通り",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6860060385,
+  "lat": 33.5998658,
+  "lon": 130.3834827,
+  "tags": {
+    "name": "Aratsu Ohashi Bridge",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 9408768917,
+  "lat": 33.5903303,
+  "lon": 130.3882032,
+  "tags": {
+    "name": "福岡相続手続き相談センター",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 11125570806,
+  "lat": 33.5900329,
+  "lon": 130.4012400,
+  "tags": {
+    "name": "Tenjin Christmas Market",
+    "opening_hours": "Nov 16-Dec 25 Mo-Fr 17:00-23:00; Nov 16-Dec 25 Sa,Su,PH 12:00-23:00; Dec 23 15:00+",
+    "tourism": "attraction",
+    "website": "https://christmas-advent.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 11125582605,
+  "lat": 33.5900567,
+  "lon": 130.4192508,
+  "tags": {
+    "name:en": "CHRISTMAS Market",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 11190549837,
+  "lat": 33.5900948,
+  "lon": 130.4191329,
+  "tags": {
+    "name": "Christmas market",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 11337871815,
+  "lat": 33.5922868,
+  "lon": 130.4100858,
+  "tags": {
+    "name": "中洲ぜんざい",
+    "name:en": "Nakasu Zenzai",
+    "opening_hours": "Mo-Tu 11:00-17:00; Th-Sa 11:00-17:00",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12228661102,
+  "lat": 33.5954748,
+  "lon": 130.3637068,
+  "tags": {
+    "name": "teamLab Forest Fukuoka",
+    "opening_hours": "Mo-Fr 11:00-19:00; Sa-Su 10:00-19:00",
+    "tourism": "attraction",
+    "website": "https://www.teamlab.art/e/forest"
+  }
+}
+
+
+  ]
+}

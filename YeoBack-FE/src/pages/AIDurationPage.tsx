@@ -28,7 +28,7 @@ const AIDurationPage = () => {
     setIsLoading(true);
     setError(null);
     try {
-      const res = await generateAIPlan({ cities, styles, duration: selected });
+      const res = await generateAIPlan({ cities, styles, duration: selected,budgetRange: '' });
       navigate(`/travel-plan?cities=${cities.join(',')}&planId=${res.data.id}&duration=${encodeURIComponent(selected)}&styles=${styles.join(',')}`);
     } catch {
       setError('일정 생성에 실패했어요. 다시 시도해 주세요.');

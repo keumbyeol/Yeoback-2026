@@ -1,0 +1,4357 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-07-19T11:03:26Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 1558481078,
+  "lat": 26.1982548,
+  "lon": 127.6689131,
+  "tags": {
+    "addr:housenumber": "沖縄県那覇市金城５丁目１−１",
+    "addr:postcode": "901-0155",
+    "addr:street": "那覇内環状線",
+    "amenity": "restaurant",
+    "brand": "CoCo壱番屋",
+    "brand:en": "CoCo ICHIBANYA",
+    "brand:ja": "CoCo壱番屋",
+    "brand:wikidata": "Q5986105",
+    "brand:wikipedia": "en:Ichibanya",
+    "cuisine": "curry;japanese",
+    "name": "CoCo壱番屋",
+    "name:en": "CoCo ICHIBANYA",
+    "name:ja": "CoCo壱番屋",
+    "name:ja_rm": "Koko Ichiban-ya",
+    "opening_hours": "11:00-24:00",
+    "phone": "098-891-8277",
+    "short_name": "ココイチ",
+    "short_name:en": "CoCoICHI",
+    "short_name:ja": "ココイチ",
+    "takeaway": "yes",
+    "website": "https://tenpo.ichibanya.co.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 1560638499,
+  "lat": 26.2163801,
+  "lon": 127.6835803,
+  "tags": {
+    "addr:street": "沖縄県那覇市久茂地３－２７－１０",
+    "amenity": "restaurant",
+    "cuisine": "steak_house",
+    "name": "Han's",
+    "name:en": "Jumbo Steak HAN’S",
+    "name:ja": "ハンズ",
+    "opening_hours": "Mo-Su 11:00-23:00",
+    "phone": "+81 50-5831-4156"
+  }
+},
+{
+  "type": "node",
+  "id": 1560640348,
+  "lat": 26.2173599,
+  "lon": 127.6817334,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "barbecue",
+    "name": "我那覇焼肉店"
+  }
+},
+{
+  "type": "node",
+  "id": 1573075564,
+  "lat": 26.1924159,
+  "lon": 127.6754176,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "海樹HOUSE",
+    "name:en": "Miki HOUSE",
+    "name:ja": "海樹HOUSE"
+  }
+},
+{
+  "type": "node",
+  "id": 1573489967,
+  "lat": 26.2115126,
+  "lon": 127.6784918,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "sushi",
+    "name": "肥後勝"
+  }
+},
+{
+  "type": "node",
+  "id": 1573489973,
+  "lat": 26.2111733,
+  "lon": 127.6780304,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Curiya"
+  }
+},
+{
+  "type": "node",
+  "id": 1575524091,
+  "lat": 26.2151333,
+  "lon": 127.6838078,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "ぱいかじ",
+    "name:en": "Paikaji",
+    "phone": "098-863-3280"
+  }
+},
+{
+  "type": "node",
+  "id": 1579438018,
+  "lat": 26.2132248,
+  "lon": 127.6754600,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "トラットリア ディマーレ",
+    "name:it": "TRATTORIA DI MARE"
+  }
+},
+{
+  "type": "node",
+  "id": 1584575159,
+  "lat": 26.2153576,
+  "lon": 127.6859459,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "牛屋",
+    "phone": "861-8719"
+  }
+},
+{
+  "type": "node",
+  "id": 1584590713,
+  "lat": 26.2251107,
+  "lon": 127.6989675,
+  "tags": {
+    "addr:block_number": "19",
+    "addr:city": "那覇市",
+    "addr:housenumber": "23",
+    "addr:neighbourhood": "4",
+    "addr:postcode": "900-0006",
+    "addr:quarter": "おもろまち",
+    "addr:street": "国道330号",
+    "amenity": "restaurant",
+    "branch": "おもろまち駅前店",
+    "brand": "牛角",
+    "brand:en": "Gyū-Kaku",
+    "brand:ja": "牛角",
+    "brand:wikidata": "Q11349387",
+    "cuisine": "barbecue",
+    "name": "牛角",
+    "name:en": "Gyū-Kaku",
+    "name:ja": "牛角",
+    "name:ja_rm": "Gyukaku",
+    "phone": "098-866-2929",
+    "website": "http://e-map.ne.jp"
+  }
+},
+{
+  "type": "node",
+  "id": 1793142582,
+  "lat": 26.1950913,
+  "lon": 127.6650371,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "しゃぶ葉",
+    "brand:ja": "しゃぶ葉",
+    "brand:wikidata": "Q67710247",
+    "cuisine": "buffet",
+    "name": "しゃぶ葉",
+    "name:en": "Syabuyo",
+    "name:ja": "しゃぶ葉"
+  }
+},
+{
+  "type": "node",
+  "id": 1796424892,
+  "lat": 26.2156568,
+  "lon": 127.6856194,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "百甕",
+    "name:en": "momoga-mi",
+    "source": "image;Bing,2010-09-26"
+  }
+},
+{
+  "type": "node",
+  "id": 1796909784,
+  "lat": 26.2168446,
+  "lon": 127.6891201,
+  "tags": {
+    "amenity": "restaurant",
+    "level": "1",
+    "name": "守礼",
+    "source": "image;Bing,2010-09-26"
+  }
+},
+{
+  "type": "node",
+  "id": 1796941739,
+  "lat": 26.2179371,
+  "lon": 127.6927493,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "アメリカ食堂",
+    "source": "image;Bing,2010-09-26"
+  }
+},
+{
+  "type": "node",
+  "id": 1796942112,
+  "lat": 26.2171989,
+  "lon": 127.6904795,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "steak;grill",
+    "name": "パイレーツ",
+    "source": "image;Bing,2010-09-26"
+  }
+},
+{
+  "type": "node",
+  "id": 1796942116,
+  "lat": 26.2172501,
+  "lon": 127.6907936,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "八重山",
+    "source": "image;Bing,2010-09-26"
+  }
+},
+{
+  "type": "node",
+  "id": 1798893225,
+  "lat": 26.2196879,
+  "lon": 127.7069645,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "sushi",
+    "name": "島寿司",
+    "source": "image;Bing,2010-09-26"
+  }
+},
+{
+  "type": "node",
+  "id": 1799063056,
+  "lat": 26.2176301,
+  "lon": 127.7019610,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "ホームラン"
+  }
+},
+{
+  "type": "node",
+  "id": 1799123329,
+  "lat": 26.2067512,
+  "lon": 127.6909358,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "sushi",
+    "name": "味平",
+    "source": "image;Bing,2010-09-26"
+  }
+},
+{
+  "type": "node",
+  "id": 1799286422,
+  "lat": 26.2020898,
+  "lon": 127.6875126,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "steak",
+    "layer": "1",
+    "level": "1",
+    "name": "JOYステーキ",
+    "name:en": "JOY*STEAK",
+    "source": "image;Bing,2010-09-26"
+  }
+},
+{
+  "type": "node",
+  "id": 1799286896,
+  "lat": 26.2019238,
+  "lon": 127.6830886,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "和同開珎",
+    "source": "image;Bing,2010-09-26"
+  }
+},
+{
+  "type": "node",
+  "id": 1799418209,
+  "lat": 26.2007170,
+  "lon": 127.6756764,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "ギャラリー小禄",
+    "source": "image;Bing,2010-09-26"
+  }
+},
+{
+  "type": "node",
+  "id": 1799418373,
+  "lat": 26.2011924,
+  "lon": 127.6772863,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "天下一品",
+    "brand:en": "Tenkaippin",
+    "brand:ja": "天下一品",
+    "brand:wikidata": "Q11442172",
+    "cuisine": "ramen",
+    "cuisine:ja": "ラーメン",
+    "name": "天下一品",
+    "name:en": "Tenkaippin",
+    "name:ja": "天下一品",
+    "name:ja_rm": "Tenka Ippin",
+    "source": "image;Bing,2010-09-26"
+  }
+},
+{
+  "type": "node",
+  "id": 1799441509,
+  "lat": 26.2000582,
+  "lon": 127.6751240,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "いこい",
+    "name:en": "Ikoi",
+    "name:ja": "いこい",
+    "source": "image;Bing,2010-09-26"
+  }
+},
+{
+  "type": "node",
+  "id": 1799441512,
+  "lat": 26.1983878,
+  "lon": 127.6757919,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle;ramen",
+    "cuisine:ja": "ラーメン",
+    "name": "翔琉亭",
+    "source": "image;Bing,2010-09-26"
+  }
+},
+{
+  "type": "node",
+  "id": 1805891651,
+  "lat": 26.2187909,
+  "lon": 127.6909328,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "大戸屋",
+    "brand:en": "Ootoya",
+    "brand:ja": "大戸屋",
+    "brand:wikidata": "Q11435522",
+    "brand:wikipedia": "ja:大戸屋ホールディングス",
+    "brand:zh": "大戶屋",
+    "cuisine": "japanese",
+    "level": "2",
+    "name": "大戸屋",
+    "name:en": "Ootoya",
+    "name:ja": "大戸屋",
+    "name:ko": "우토야",
+    "name:zh": "大戶屋",
+    "source": "image;Bing,2010-09-26"
+  }
+},
+{
+  "type": "node",
+  "id": 1806701617,
+  "lat": 26.2144193,
+  "lon": 127.6822829,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "ステーキ",
+    "name": "サムズアンカーイン"
+  }
+},
+{
+  "type": "node",
+  "id": 1806709026,
+  "lat": 26.2145461,
+  "lon": 127.6826428,
+  "tags": {
+    "amenity": "restaurant",
+    "branch": "国際通り店",
+    "name": "キャプテンズ イン",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 1806736735,
+  "lat": 26.2146626,
+  "lon": 127.6837087,
+  "tags": {
+    "amenity": "restaurant",
+    "level": "0",
+    "name": "還元商店",
+    "opening_hours:covid19": "off",
+    "source": "image;Bing,2010-09-26"
+  }
+},
+{
+  "type": "node",
+  "id": 1806765155,
+  "lat": 26.2162233,
+  "lon": 127.6884262,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle;soba",
+    "cuisine:ja": "そば",
+    "name": "そば街角",
+    "name:ko": "소바 마치카도"
+  }
+},
+{
+  "type": "node",
+  "id": 1806765156,
+  "lat": 26.2161509,
+  "lon": 127.6883083,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "steak",
+    "name": "サムズセーラーイン",
+    "name:en": "Sam's Sailor Inn",
+    "source": "image;Bing,2010-09-26",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 1806765157,
+  "lat": 26.2162677,
+  "lon": 127.6885400,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "steak_house",
+    "layer": "1",
+    "level": "-1",
+    "name": "ステーキハウス88",
+    "source": "image;Bing,2010-09-26"
+  }
+},
+{
+  "type": "node",
+  "id": 1806848972,
+  "lat": 26.2155192,
+  "lon": 127.6854314,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "ちぬまん",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 1806999316,
+  "lat": 26.1981427,
+  "lon": 127.6696098,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "italian",
+    "name": "トリコ",
+    "name:en": "torico",
+    "source": "image;Bing,2010-09-26"
+  }
+},
+{
+  "type": "node",
+  "id": 1806999980,
+  "lat": 26.1985296,
+  "lon": 127.6704815,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "花ぐすく"
+  }
+},
+{
+  "type": "node",
+  "id": 1995215750,
+  "lat": 26.2353371,
+  "lon": 127.6886168,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "こなや",
+    "name:en": "Konaya",
+    "source": "survey",
+    "survey:date": "2012-10-01"
+  }
+},
+{
+  "type": "node",
+  "id": 1995215758,
+  "lat": 26.1984118,
+  "lon": 127.6882218,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "やまと",
+    "name:en": "Yamato",
+    "source": "survey",
+    "survey:date": "2012-10-01"
+  }
+},
+{
+  "type": "node",
+  "id": 1995215773,
+  "lat": 26.2039226,
+  "lon": 127.6705569,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "山下食堂",
+    "name:en": "Yamashita Shokudou",
+    "name:ja": "山下食堂",
+    "source": "survey",
+    "survey:date": "2012-10-01"
+  }
+},
+{
+  "type": "node",
+  "id": 2080961843,
+  "lat": 26.2143994,
+  "lon": 127.6881710,
+  "tags": {
+    "amenity": "restaurant",
+    "contact:fax": "088-868-8564",
+    "contact:phone": "088-868-8564",
+    "cuisine": "regional;chinese",
+    "level": "2",
+    "name": "きらく",
+    "opening_hours": "Mo-Su 10:00-20:00",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 2431778925,
+  "lat": 26.1940256,
+  "lon": 127.6937279,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "とよみそば"
+  }
+},
+{
+  "type": "node",
+  "id": 2883289307,
+  "lat": 26.2144324,
+  "lon": 127.6807479,
+  "tags": {
+    "addr:city": "那覇市",
+    "addr:housenumber": "3-9-3",
+    "addr:street": "久茂地",
+    "amenity": "restaurant",
+    "cuisine": "jerk_chicken",
+    "name": "そら食堂",
+    "name:en": "Sora Shokudo",
+    "opening_hours": "11:00-22:00",
+    "phone": "+81 98 867 9352"
+  }
+},
+{
+  "type": "node",
+  "id": 3290100588,
+  "lat": 26.2128982,
+  "lon": 127.6724589,
+  "tags": {
+    "addr:housenumber": "沖繩縣那霸市 西1-7-3",
+    "amenity": "restaurant",
+    "cuisine": "steak_house",
+    "name": "ジャッキーステーキハウス",
+    "name:en": "Jack's Steak House",
+    "name:ja": "ジャッキーステーキハウス",
+    "name:ko": "잭 스테이크하우스 (맛집)",
+    "name:zh": "傑克牛排",
+    "opening_hours": "Mo-Su 11:00-01:00"
+  }
+},
+{
+  "type": "node",
+  "id": 3399720628,
+  "lat": 26.2169565,
+  "lon": 127.7128391,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "name": "雪岳山",
+    "name:en": "Seolaksan",
+    "name:ko": "설악산",
+    "name:kr": "설악산"
+  }
+},
+{
+  "type": "node",
+  "id": 3486081425,
+  "lat": 26.2146138,
+  "lon": 127.6836524,
+  "tags": {
+    "amenity": "restaurant",
+    "level": "1",
+    "name": "響"
+  }
+},
+{
+  "type": "node",
+  "id": 3486081457,
+  "lat": 26.2196840,
+  "lon": 127.6848782,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "internet_access": "wlan",
+    "name": "我那覇豚肉店",
+    "name:en": "Ganaha pork",
+    "opening_hours": "Mo-Sa 11:30-14:30, 18:00-00:00",
+    "phone": "098-863-5380",
+    "self_service": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 3711357125,
+  "lat": 26.2189720,
+  "lon": 127.6734490,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "asian;regional;noodles",
+    "description": "It's really Okinawa local food.",
+    "name": "高良食堂",
+    "name:en": "Takara restaurant",
+    "name:ko": "타카라식당",
+    "smoking": "no",
+    "source": "Survey",
+    "takeaway": "no",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 3792759951,
+  "lat": 26.1962296,
+  "lon": 127.7026763,
+  "tags": {
+    "addr:city": "那覇市 国場",
+    "addr:housenumber": "40-1",
+    "addr:postcode": "9020075",
+    "addr:street": "国道507号",
+    "amenity": "restaurant",
+    "capacity": "50",
+    "cuisine": "japanese",
+    "delivery": "no",
+    "name": "すーまぬめぇ",
+    "note": "沖縄そばで有名",
+    "opening_hours": "11:00-16:00; Sa,Su,PH 11:00-18:00 || \"売切次第終了\"",
+    "phone": "098-834-7428",
+    "smoking": "no",
+    "takeaway": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 3983939583,
+  "lat": 26.2095877,
+  "lon": 127.6986138,
+  "tags": {
+    "amenity": "restaurant"
+  }
+},
+{
+  "type": "node",
+  "id": 3983939628,
+  "lat": 26.2108607,
+  "lon": 127.6950451,
+  "tags": {
+    "amenity": "restaurant"
+  }
+},
+{
+  "type": "node",
+  "id": 4269850490,
+  "lat": 26.2195635,
+  "lon": 127.7196401,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "琉球茶房",
+    "name:ko": "류큐타방 아시비우나",
+    "name:zn": "琉球茶坊"
+  }
+},
+{
+  "type": "node",
+  "id": 4281365090,
+  "lat": 26.1979466,
+  "lon": 127.6663237,
+  "tags": {
+    "addr:block_number": "4",
+    "addr:city": "那覇市",
+    "addr:housenumber": "6",
+    "addr:neighbourhood": "5",
+    "addr:province": "沖縄県",
+    "addr:quarter": "金城",
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "琉球新麺通堂",
+    "name:ja": "琉球新麺通堂",
+    "name:zh": "通堂拉麵",
+    "phone": "0988575577"
+  }
+},
+{
+  "type": "node",
+  "id": 4281630401,
+  "lat": 26.2178666,
+  "lon": 127.6873212,
+  "tags": {
+    "addr:full": "沖繩縣那霸市牧志2-16-10",
+    "amenity": "restaurant",
+    "cuisine": "ramen",
+    "name": "ラーメン暖暮",
+    "name:en": "ramen danbo",
+    "name:ja": "ラーメン暖暮",
+    "name:ko": "단보라멘 나하 마시키점(맛집)",
+    "name:zh": "暖幕",
+    "opening_hours": "Mo-Su 11:00-02:00",
+    "phone": "098-863-8331"
+  }
+},
+{
+  "type": "node",
+  "id": 4293162589,
+  "lat": 26.2056762,
+  "lon": 127.6989449,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "ramen",
+    "name": "通堂 寄宮十字路店"
+  }
+},
+{
+  "type": "node",
+  "id": 4310438889,
+  "lat": 26.2247784,
+  "lon": 127.6948815,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "和風亭"
+  }
+},
+{
+  "type": "node",
+  "id": 4330650192,
+  "lat": 26.2163171,
+  "lon": 127.6839858,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "神戸Bar仲々"
+  }
+},
+{
+  "type": "node",
+  "id": 4330710290,
+  "lat": 26.2150500,
+  "lon": 127.6879900,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "american",
+    "diet:vegetarian": "yes",
+    "name": "C&C Breakfast",
+    "opening_hours": "We-Mo 09:00-17:00",
+    "phone": "+81 98-948-2073",
+    "website": "https://www.ccbokinawa.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 4330721291,
+  "lat": 26.2177239,
+  "lon": 127.6715550,
+  "tags": {
+    "amenity": "restaurant",
+    "branch": "辻本店",
+    "cuisine": "steak_house",
+    "indoor_seating": "yes",
+    "name": "ステーキハウス88",
+    "name:en": "Steak house 88",
+    "name:ja": "ステーキハウス88",
+    "name:ko": "스테이크 하우스 88",
+    "name:zh": "88牛排",
+    "opening_hours": "Mo-Su 11:30-14:30, 17:00-23:55",
+    "outdoor_seating": "no",
+    "phone": "0988630808",
+    "website": "https://s88.co.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 4330740595,
+  "lat": 26.2167300,
+  "lon": 127.6860300,
+  "tags": {
+    "addr:street": "国際通り",
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "大東そば",
+    "name:en": "Daito soba",
+    "name:ko": "다이토소바(맛집)",
+    "name:zh": "大東沖繩麵",
+    "opening_hours": "Mo-Su 11:00-21:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4330765391,
+  "lat": 26.2140800,
+  "lon": 127.6834700,
+  "tags": {
+    "addr:street": "沖繩縣那霸市松尾 1-6-8",
+    "amenity": "restaurant",
+    "name": "琉家拉麵",
+    "name:ja": "町の麺処 琉家 本店",
+    "opening_hours": "Su-We 11:30-00:00; Fr-Sa 11:30-01:00",
+    "phone": "098-862-3480"
+  }
+},
+{
+  "type": "node",
+  "id": 4347934633,
+  "lat": 26.2178125,
+  "lon": 127.6873828,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "夢・いおり"
+  }
+},
+{
+  "type": "node",
+  "id": 4354916491,
+  "lat": 26.2172298,
+  "lon": 127.6797326,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "description:en": "cheap okinawa food",
+    "name": "みかど",
+    "name:en": "Mikado",
+    "name:ja": "みかど",
+    "name:ko": "미카도(맛집)",
+    "phone": "+81 98 868 7082"
+  }
+},
+{
+  "type": "node",
+  "id": 4359599491,
+  "lat": 26.2152241,
+  "lon": 127.6795852,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "ramen",
+    "name": "麺や 偶もとなり",
+    "phone": "+81 98 943 3302"
+  }
+},
+{
+  "type": "node",
+  "id": 4360209689,
+  "lat": 26.2149049,
+  "lon": 127.6889492,
+  "tags": {
+    "addr:housenumber": "沖縄県那覇市牧志3-2-48",
+    "addr:street": "国際通り",
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "name": "花笠食堂",
+    "name:en": "Hanagasa Shokudo",
+    "name:ja-Hira": "はながさしょくどう",
+    "name:ko": "하나가사식당(맛집)",
+    "name:zh": "花苙",
+    "opening_hours": "Mo-Su 11:00-20:00",
+    "phone": "0988666085"
+  }
+},
+{
+  "type": "node",
+  "id": 4370432289,
+  "lat": 26.2180344,
+  "lon": 127.6799506,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "彩食酒蔵OUKA"
+  }
+},
+{
+  "type": "node",
+  "id": 4370432290,
+  "lat": 26.2182396,
+  "lon": 127.6803201,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "sushi",
+    "name": "兄弟鮨"
+  }
+},
+{
+  "type": "node",
+  "id": 4384116604,
+  "lat": 26.2027288,
+  "lon": 127.6531679,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "琉風",
+    "name:en": "Ryufuu",
+    "name:ja": "琉風"
+  }
+},
+{
+  "type": "node",
+  "id": 4384127399,
+  "lat": 26.1958012,
+  "lon": 127.6612761,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese",
+    "name": "上海ヌードル珊",
+    "name:en": "Shanghai Noodle San",
+    "name:ja": "上海ヌードル珊"
+  }
+},
+{
+  "type": "node",
+  "id": 4384556292,
+  "lat": 26.1946478,
+  "lon": 127.6763165,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "NOTOKO CAFE",
+    "name:ja": "NOTOKO CAFE"
+  }
+},
+{
+  "type": "node",
+  "id": 4394239316,
+  "lat": 26.2264401,
+  "lon": 127.6976063,
+  "tags": {
+    "amenity": "restaurant",
+    "branch": "沖縄本店",
+    "cuisine": "regional",
+    "name": "ぱいかじ"
+  }
+},
+{
+  "type": "node",
+  "id": 4397542744,
+  "lat": 26.2140081,
+  "lon": 127.6818451,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "碧",
+    "name:en": "Heki"
+  }
+},
+{
+  "type": "node",
+  "id": 4397542745,
+  "lat": 26.2149956,
+  "lon": 127.6832101,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "なんくる",
+    "name:en": "Nankuru"
+  }
+},
+{
+  "type": "node",
+  "id": 4397542746,
+  "lat": 26.2156703,
+  "lon": 127.6820328,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "En Garden",
+    "name:ja": "エンガーデン"
+  }
+},
+{
+  "type": "node",
+  "id": 4397542750,
+  "lat": 26.2156375,
+  "lon": 127.6823702,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Applause"
+  }
+},
+{
+  "type": "node",
+  "id": 4397542751,
+  "lat": 26.2153131,
+  "lon": 127.6826031,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "琉歌",
+    "name:en": "Ryuka"
+  }
+},
+{
+  "type": "node",
+  "id": 4397542754,
+  "lat": 26.2155576,
+  "lon": 127.6821380,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "えん",
+    "name:en": "En Okinawa"
+  }
+},
+{
+  "type": "node",
+  "id": 4402466094,
+  "lat": 26.2141608,
+  "lon": 127.6823550,
+  "tags": {
+    "addr:block_number": "3",
+    "addr:city": "那覇市",
+    "addr:housenumber": "4",
+    "addr:neighbourhood": "1",
+    "addr:postcode": "900-0014",
+    "addr:province": "沖縄県",
+    "addr:quarter": "松尾",
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "level": "2",
+    "name": "いつでも朝ごはん 本店",
+    "opening_hours": "Mo-Su 07:00-17:00",
+    "phone": "+81-98-941-2929",
+    "website": "https://yapparigroup.jp/itudemogohan/"
+  }
+},
+{
+  "type": "node",
+  "id": 4420011492,
+  "lat": 26.1949360,
+  "lon": 127.6648416,
+  "tags": {
+    "addr:housenumber": "沖繩縣那覇市金城5-11-7",
+    "addr:postcode": "900-8585",
+    "amenity": "restaurant",
+    "cuisine": "noodles;ramen",
+    "name": "吾妻屋"
+  }
+},
+{
+  "type": "node",
+  "id": 4422062689,
+  "lat": 26.2155572,
+  "lon": 127.6823750,
+  "tags": {
+    "amenity": "restaurant",
+    "name:en": "Hokkaido Ramen"
+  }
+},
+{
+  "type": "node",
+  "id": 4443290707,
+  "lat": 26.2148508,
+  "lon": 127.6840752,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "kurto kalacs",
+    "opening_hours": "Mo-Su 10:00-22:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4457851585,
+  "lat": 26.2177431,
+  "lon": 127.6969190,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "SUDAKA",
+    "name:ja": "スダカ"
+  }
+},
+{
+  "type": "node",
+  "id": 4489306992,
+  "lat": 26.2144650,
+  "lon": 127.6818600,
+  "tags": {
+    "addr:postcode": "900-8585",
+    "addr:street": "国際通り",
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "ゆうなんぎい",
+    "name:en": "Yuunangi",
+    "name:ko": "유우난기",
+    "opening_hours": "Mo-Sa 12:00-15:00, 17:30-22:30"
+  }
+},
+{
+  "type": "node",
+  "id": 4489317292,
+  "lat": 26.2152932,
+  "lon": 127.6830065,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "スチームダイニング しまぶた屋",
+    "name:ko": "스팀다이닝 시마부타야",
+    "opening_hours": "Th-Tu 17:00-00:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4489318192,
+  "lat": 26.2160148,
+  "lon": 127.6816969,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "pizza",
+    "name:en": "Bacar Pizza",
+    "name:ko": "바카르 피자(맛집)",
+    "opening_hours": "Mo-Su 18:00-23:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4489321990,
+  "lat": 26.2176414,
+  "lon": 127.6871772,
+  "tags": {
+    "addr:street": "国際通り",
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "まほろば",
+    "name:en": "Stir Noodles Mahoroba",
+    "name:ko": "마제멘 마호로바"
+  }
+},
+{
+  "type": "node",
+  "id": 4489395093,
+  "lat": 26.2203728,
+  "lon": 127.6822597,
+  "tags": {
+    "addr:postcode": "900-8585",
+    "amenity": "restaurant",
+    "cuisine": "grill",
+    "name": "焼肉本舗 島牛",
+    "name:en": "Yakiniku Honpo Shimagyu",
+    "name:ko": "시마규(맛집)",
+    "opening_hours": "Mo-Su 11:30-14:00,17:00-24:00",
+    "outdoor_seating": "no",
+    "phone": "+81988632941",
+    "website": "https://www.yakiniku-shimagyu.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 4489404896,
+  "lat": 26.2182220,
+  "lon": 127.6790990,
+  "tags": {
+    "amenity": "restaurant",
+    "branch": "那覇店",
+    "cuisine": "sushi",
+    "level": "0",
+    "name": "築地青空三代目",
+    "name:en": "Ryukyu Sushi",
+    "name:ko": "츠키지 아오조라 산다이메(맛집)",
+    "opening_hours": "Mo-Sa 18:00-03:00",
+    "website": "https://tsukijiaozora-sandaime.com",
+    "website:menu": "https://gurunavi.com/en/fayz800/mn/menu1/rst/?__ngt__=TT17b0e504300cac1e4ae036w4vBEt9r2AvJxjwC_lgUZ-"
+  }
+},
+{
+  "type": "node",
+  "id": 4489410789,
+  "lat": 26.2227574,
+  "lon": 127.6850047,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "fish",
+    "name": "喜作",
+    "name:ko": "키사쿠(맛집)",
+    "opening_hours": "Mo-Sa 18:00-00:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4489442590,
+  "lat": 26.2177450,
+  "lon": 127.6732667,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "千日",
+    "name:en": "Sennichi",
+    "name:ko": "세니치",
+    "opening_hours": "Tu-Su 11:30-19:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4489443590,
+  "lat": 26.2170850,
+  "lon": 127.6786660,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "name": "まつもと",
+    "name:ko": "마츠모토(맛집)",
+    "opening_hours": "Mo-Su 17:00-23:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4489444690,
+  "lat": 26.2045833,
+  "lon": 127.7100057,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "てんtoてん",
+    "name:en": "Ten to Ten",
+    "name:ja": "てんtoてん",
+    "name:ko": "텐토텐(맛집)",
+    "opening_hours": "Tu-Su 11:30-15:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4489823990,
+  "lat": 26.2171655,
+  "lon": 127.6971401,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "friture",
+    "name": "べんり屋",
+    "name:ko": "벤리야(맛집)",
+    "opening_hours": "Mo-Sa 18:00-23:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4489860091,
+  "lat": 26.2195175,
+  "lon": 127.7163305,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "soba",
+    "name": "ほりかわ",
+    "name:ko": "슈리 호리카와(맛집)",
+    "opening_hours": "Fr-We 11:00-18:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4489880290,
+  "lat": 26.2159829,
+  "lon": 127.6964184,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "和食のすゝめ",
+    "name:ko": "와쇼구노스스메(맛집)",
+    "opening_hours": "Mo-Sa 19:00-00:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4489886889,
+  "lat": 26.2173615,
+  "lon": 127.6964482,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "うりずん",
+    "name:ko": "우리준(맛집)",
+    "opening_hours": "Mo-Su 17:30-00:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4489886989,
+  "lat": 26.2292530,
+  "lon": 127.6911185,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "びっくりドンキー",
+    "brand:en": "Bikkuri Donkey",
+    "brand:ja": "びっくりドンキー",
+    "brand:wikidata": "Q11276815",
+    "brand:wikipedia": "ja:びっくりドンキー",
+    "cuisine": "burger",
+    "name": "びっくりドンキー",
+    "name:en": "Bikkuri Donkey",
+    "name:ja": "びっくりドンキー",
+    "name:ko": "빗쿠리 돈키",
+    "opening_hours": "Mo-Su 11:00-02:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4547405690,
+  "lat": 26.2127232,
+  "lon": 127.6930216,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "name": "ぬちがふう",
+    "name:en": "Nuchigafu",
+    "name:ja": "ぬちがふう"
+  }
+},
+{
+  "type": "node",
+  "id": 4623628091,
+  "lat": 26.2176424,
+  "lon": 127.6790652,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "japanese;traditional",
+    "indoor_seating": "yes",
+    "name": "三笠 松山店",
+    "name:en": "Mikasa",
+    "name:ko": "미카사",
+    "opening_hours": "Mo-Su 08:15-00:00",
+    "outdoor_seating": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 4780279221,
+  "lat": 26.2141312,
+  "lon": 127.6864303,
+  "tags": {
+    "amenity": "restaurant",
+    "diet:vegan": "yes",
+    "diet:vegetarian": "yes",
+    "name:en": "Ukishima Garden (Vegetarian & Vegan)",
+    "opening_hours": "Mo-Su 11:30-15:00, 18:00-22:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4780313521,
+  "lat": 26.2139472,
+  "lon": 127.6926377,
+  "tags": {
+    "amenity": "restaurant",
+    "diet:vegan": "yes",
+    "name:en": "Niffera"
+  }
+},
+{
+  "type": "node",
+  "id": 4833604821,
+  "lat": 26.2184584,
+  "lon": 127.6754563,
+  "tags": {
+    "amenity": "restaurant",
+    "check_date": "2023-10-03",
+    "cuisine": "chinese",
+    "diet:meat": "yes",
+    "diet:vegetarian": "yes",
+    "name": "福州園-GARDEN",
+    "name:en": "Fukushūen Garden Restaurant"
+  }
+},
+{
+  "type": "node",
+  "id": 4833906623,
+  "lat": 26.2141584,
+  "lon": 127.6861539,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "local",
+    "name:en": "Okinawan Katsu",
+    "opening_hours": "Mo-Su 18:00-03:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4833906624,
+  "lat": 26.2146787,
+  "lon": 127.6864764,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "italian",
+    "name:en": "Trattoria Someya"
+  }
+},
+{
+  "type": "node",
+  "id": 4833945023,
+  "lat": 26.2138471,
+  "lon": 127.6863858,
+  "tags": {
+    "amenity": "restaurant",
+    "name:en": "Santeria",
+    "opening_hours": "Mo-Su 15:00-00:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4835831421,
+  "lat": 26.2168775,
+  "lon": 127.6829295,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "thai",
+    "name:en": "Spice Herb Holiday"
+  }
+},
+{
+  "type": "node",
+  "id": 4835831521,
+  "lat": 26.2165295,
+  "lon": 127.6836858,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "seafood",
+    "level": "1",
+    "name": "Shell Garden Queen",
+    "name:en": "Shell Garden Queen"
+  }
+},
+{
+  "type": "node",
+  "id": 4837722021,
+  "lat": 26.2159015,
+  "lon": 127.6846328,
+  "tags": {
+    "amenity": "restaurant",
+    "contact:facebook": "praveen.kumar.52056",
+    "cuisine": "indian",
+    "diet:vegan": "yes",
+    "diet:vegetarian": "yes",
+    "name": "ラージャ",
+    "name:en": "Raja Indian Restaurant",
+    "opening_hours": "Mo-Su 11:00-14:30, 17:00-22:00",
+    "phone": "0988612545"
+  }
+},
+{
+  "type": "node",
+  "id": 4840682837,
+  "lat": 26.2216023,
+  "lon": 127.6819258,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "Ijihu"
+  }
+},
+{
+  "type": "node",
+  "id": 4842594823,
+  "lat": 26.2147508,
+  "lon": 127.6905627,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "indian;curry",
+    "name": "食堂インド",
+    "opening_hours": "Mo-Su 11:30-22:00",
+    "phone": "0988687981"
+  }
+},
+{
+  "type": "node",
+  "id": 4852699321,
+  "lat": 26.2175992,
+  "lon": 127.6813058,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "italian",
+    "name:en": "Naha Cucina"
+  }
+},
+{
+  "type": "node",
+  "id": 4855574521,
+  "lat": 26.2171814,
+  "lon": 127.6896337,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Jirocho",
+    "name:ja": "Jirocho"
+  }
+},
+{
+  "type": "node",
+  "id": 5215011081,
+  "lat": 26.2267784,
+  "lon": 127.6855706,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "local",
+    "name": "ルビー",
+    "name:en": "Ruby",
+    "opening_hours": "Th-Tu 10:00-23:00",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5215012437,
+  "lat": 26.2413478,
+  "lon": 127.6819407,
+  "tags": {
+    "air_conditioning": "yes",
+    "amenity": "restaurant",
+    "branch": "曙本店",
+    "cuisine": "chinese;noodle",
+    "name": "あけぼのラーメン",
+    "name:en": "Akebono Ramen",
+    "name:ja": "あけぼのラーメン",
+    "name:ko": "아케보노라멘",
+    "name:zh": "曙拉麵",
+    "opening_hours": "10:30-22:30",
+    "phone": "+81 98-863-1807"
+  }
+},
+{
+  "type": "node",
+  "id": 5349297143,
+  "lat": 26.2164145,
+  "lon": 127.6889753,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "steak_house",
+    "name": "焼肉パナリ",
+    "opening_hours:covid19": "off",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 5357394886,
+  "lat": 26.2167531,
+  "lon": 127.6879695,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "beef_bowl;noodle;japanese;curry;local;friture",
+    "internet_access": "wlan",
+    "name": "どん亭",
+    "name:en": "Dontei",
+    "opening_hours": "24/7"
+  }
+},
+{
+  "type": "node",
+  "id": 5369575093,
+  "lat": 26.2484235,
+  "lon": 127.6988707,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "curry;nepalese",
+    "name": "カスタマンダップ",
+    "name:en": "KASTAMANDAUP"
+  }
+},
+{
+  "type": "node",
+  "id": 5372661692,
+  "lat": 26.2227388,
+  "lon": 127.6833987,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "我部祖河そば",
+    "opening_hours": "Mo-Su 11:00-21:00",
+    "smoking": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 5412184530,
+  "lat": 26.2194593,
+  "lon": 127.6805913,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "steak_house",
+    "name": "ステーキハウス88Jr 松山店",
+    "name:en": "steakhouse 88Jr",
+    "name:zh": "牛排家88"
+  }
+},
+{
+  "type": "node",
+  "id": 5412185625,
+  "lat": 26.2192336,
+  "lon": 127.6809088,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "steak_house",
+    "name": "やっぱりステーキ",
+    "name:en": "Yappari Steak 2nd Matsuyama"
+  }
+},
+{
+  "type": "node",
+  "id": 5435676731,
+  "lat": 26.2292951,
+  "lon": 127.7021049,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "yakiniku",
+    "level": "2",
+    "name": "焼肉五苑",
+    "smoking": "no",
+    "takeaway": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 5453989325,
+  "lat": 26.2193259,
+  "lon": 127.6820677,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "焼肉きんぐ",
+    "brand:en": "Yakiniku King",
+    "brand:ja": "焼肉きんぐ",
+    "brand:wikidata": "Q99735922",
+    "cuisine": "japanese",
+    "name": "焼肉きんぐ",
+    "name:en": "Yakiniku King",
+    "name:ja": "焼肉きんぐ",
+    "name:zh": "燒肉王"
+  }
+},
+{
+  "type": "node",
+  "id": 5484125721,
+  "lat": 26.2245676,
+  "lon": 127.6981913,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "fine_dining",
+    "name": "叙々苑",
+    "name:en": "Jojoen"
+  }
+},
+{
+  "type": "node",
+  "id": 5529616823,
+  "lat": 26.2179983,
+  "lon": 127.6929954,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "burger;mexican",
+    "name": "Sand's diner",
+    "website": "http://www.sands-diner.com"
+  }
+},
+{
+  "type": "node",
+  "id": 5582106122,
+  "lat": 26.2175504,
+  "lon": 127.6917267,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "grill",
+    "name:en": "Tonka Tonka"
+  }
+},
+{
+  "type": "node",
+  "id": 5598586721,
+  "lat": 26.2306696,
+  "lon": 127.6895534,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "はなまるうどん",
+    "brand:en": "Hanamarūdon",
+    "brand:ja": "はなまるうどん",
+    "brand:wikidata": "Q11275674",
+    "brand:wikipedia": "ja:はなまるうどん",
+    "cuisine": "japanese;udon",
+    "name": "はなまるうどん",
+    "name:en": "Hanamarūdon",
+    "name:ja": "はなまるうどん"
+  }
+},
+{
+  "type": "node",
+  "id": 5625624822,
+  "lat": 26.2068481,
+  "lon": 127.6801563,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "浜とん",
+    "name:en": "Hamaton"
+  }
+},
+{
+  "type": "node",
+  "id": 5626766128,
+  "lat": 26.2286844,
+  "lon": 127.6815852,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "田舎"
+  }
+},
+{
+  "type": "node",
+  "id": 5699728222,
+  "lat": 26.2144790,
+  "lon": 127.6812078,
+  "tags": {
+    "amenity": "restaurant"
+  }
+},
+{
+  "type": "node",
+  "id": 5735368563,
+  "lat": 26.1993724,
+  "lon": 127.6677771,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "東江そば"
+  }
+},
+{
+  "type": "node",
+  "id": 5840596785,
+  "lat": 26.2180928,
+  "lon": 127.6866698,
+  "tags": {
+    "addr:street": "沖映大通り",
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "name": "しぃーぶん",
+    "name:en": "Shiibun, Isakaya restaurant"
+  }
+},
+{
+  "type": "node",
+  "id": 5885022993,
+  "lat": 26.2333543,
+  "lon": 127.6930065,
+  "tags": {
+    "addr:housenumber": "沖縄県那覇市天久1-2-8",
+    "addr:postcode": "900-0005",
+    "amenity": "restaurant",
+    "branch": "那覇天久店",
+    "brand": "CoCo壱番屋",
+    "brand:en": "CoCo ICHIBANYA",
+    "brand:ja": "CoCo壱番屋",
+    "brand:wikidata": "Q5986105",
+    "brand:wikipedia": "ja:壱番屋",
+    "cuisine": "curry;japanese",
+    "name": "CoCo壱番屋",
+    "name:en": "CoCo ICHIBANYA",
+    "name:ja": "CoCo壱番屋",
+    "phone": "098-941-7400",
+    "short_name": "ココイチ",
+    "short_name:en": "CoCoICHI",
+    "short_name:ja": "ココイチ",
+    "takeaway": "yes",
+    "website": "https://ichibanya.co.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 5885029923,
+  "lat": 26.2330087,
+  "lon": 127.6935759,
+  "tags": {
+    "addr:housenumber": "沖縄県那覇市天久1-28-28",
+    "addr:postcode": "900-0005",
+    "amenity": "restaurant",
+    "branch": "天久店",
+    "brand": "牛角",
+    "brand:en": "Gyū-Kaku",
+    "brand:ja": "牛角",
+    "brand:wikidata": "Q11349387",
+    "brand:wikipedia": "en:Gyu-Kaku",
+    "cuisine": "barbecue",
+    "name": "牛角",
+    "name:en": "Gyū-Kaku",
+    "name:ja": "牛角",
+    "phone": "098-943-1804",
+    "website": "https://www.gyukaku.ne.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 5885031410,
+  "lat": 26.2141103,
+  "lon": 127.6812181,
+  "tags": {
+    "addr:street": "国際通り",
+    "amenity": "restaurant",
+    "branch": "国際通り店",
+    "brand": "牛角",
+    "brand:en": "Gyū-Kaku",
+    "brand:ja": "牛角",
+    "brand:wikidata": "Q11349387",
+    "cuisine": "barbecue",
+    "name": "牛角",
+    "name:en": "Gyū-Kaku",
+    "name:ja": "牛角",
+    "name:ja-Hira": "ぎゅうかく",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5885062924,
+  "lat": 26.2058890,
+  "lon": 127.6505488,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "sushi",
+    "name": "回転寿司海來",
+    "name:en": "Kaiten Zushi Mirai"
+  }
+},
+{
+  "type": "node",
+  "id": 5885064095,
+  "lat": 26.2286529,
+  "lon": 127.6917470,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "sushi",
+    "name": "やざえもん 沖縄新都心あっぷるタウン店",
+    "name:en": "Yazaemon Okinawa Shintoshin Apple Town Store"
+  }
+},
+{
+  "type": "node",
+  "id": 5979353059,
+  "lat": 26.2275893,
+  "lon": 127.6963340,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "traditional;noodle",
+    "internet_access": "wlan",
+    "name": "けんぱーのすばやー",
+    "opening_hours": "We-Mo 11:00-19:00",
+    "smoking": "no",
+    "website": "https://www.kenpar.net/"
+  }
+},
+{
+  "type": "node",
+  "id": 6018882686,
+  "lat": 26.2145947,
+  "lon": 127.6810473,
+  "tags": {
+    "addr:housenumber": "9",
+    "addr:postcode": "900-0015",
+    "addr:street": "沖縄県那覇市久茂地3-9-9 9番地大樓 1F",
+    "amenity": "restaurant",
+    "cuisine": "kebab;yakiniku",
+    "name": "焼肉バカ一代",
+    "name:ja": "焼肉バカ一代 那覇県庁前店",
+    "name:ko": "야키니쿠 바카이치다이",
+    "opening_hours": "Mo-Sa 18:00-03:00; Su 18:00-00:00",
+    "phone": "050-5592-9957"
+  }
+},
+{
+  "type": "node",
+  "id": 6024232285,
+  "lat": 26.1935543,
+  "lon": 127.6773204,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "name": "大高屋",
+    "smoking": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6066307387,
+  "lat": 26.2169709,
+  "lon": 127.6967668,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "name": "韓国食堂アリラン",
+    "name:en": "Korean Restaurant Ariran",
+    "name:ja": "韓国食堂アリラン",
+    "name:ko": "한국식당 아리랑",
+    "opening_hours": "Mo-Su 17:00-02:00",
+    "phone": "0989883321"
+  }
+},
+{
+  "type": "node",
+  "id": 6169674985,
+  "lat": 26.2154561,
+  "lon": 127.6883288,
+  "tags": {
+    "addr:street": "沖縄県 那覇市 牧志 3-1-1",
+    "amenity": "restaurant",
+    "name": "鉄板焼き ししや",
+    "name:zh": "肉屋ししゃ",
+    "opening_hours": "Mo-Su 11:00-22:00",
+    "phone": "098-869-5448"
+  }
+},
+{
+  "type": "node",
+  "id": 6176258993,
+  "lat": 26.2142367,
+  "lon": 127.6754644,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "藍"
+  }
+},
+{
+  "type": "node",
+  "id": 6185481386,
+  "lat": 26.2181658,
+  "lon": 127.6866389,
+  "tags": {
+    "addr:street": "沖映大通り",
+    "amenity": "restaurant",
+    "cuisine": "noodles;local;soba",
+    "name:en": "Noodle Restaurant"
+  }
+},
+{
+  "type": "node",
+  "id": 6187443286,
+  "lat": 26.2173546,
+  "lon": 127.6973576,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "ひいき屋"
+  }
+},
+{
+  "type": "node",
+  "id": 6187521385,
+  "lat": 26.2167797,
+  "lon": 127.6970308,
+  "tags": {
+    "addr:city": "那覇市",
+    "addr:full": "沖縄県那覇市安里388-5",
+    "addr:postcode": "902-0067",
+    "addr:province": "沖縄県",
+    "amenity": "restaurant",
+    "contact:instagram": "https://instagram.com/explore/locations/304703643685784",
+    "contact:tablelog": "https://tabelog.com/okinawa/A4701/A470101/47016755",
+    "cuisine": "chinese;gyoza",
+    "description": "栄町市場の南口にある手包み餃子専門店。厚くてモチモチの皮とジューシーな具が特徴で、チャーハン、ビールとの相性抜群。屋内外席あり、手頃な深夜食に最適。現金のみ、予約不可。",
+    "description:en": "Handmade gyoza specialist in Sakae-machi Market with thick, chewy skins and meaty fillings; popular for fried rice, beer pairings, indoor/outdoor seating, and affordable late-night eats. Cash-only, no reservations.",
+    "description:es": "Especialista en gyoza hechos a mano en el Mercado Sakae-machi, con pieles gruesas y masticables y rellenos jugosos; popular por arroz frito, maridaje con cerveza, asientos interiores/exteriores y comidas nocturnas asequibles. Solo efectivo, sin reservas.",
+    "description:fr": "Spécialiste des gyoza faits main au marché Sakae-machi, avec peaux épaisses et moelleuses et farces juteuses ; apprécié pour riz frit, accords bière, sièges intérieurs/extérieurs et en-cas de fin de soirée abordables. Espèces uniquement, sans réservation.",
+    "description:ja": "栄町市場の南口にある手包み餃子専門店。厚くてモチモチの皮とジューシーな具が特徴で、チャーハン、ビールとの相性抜群。屋内外席あり、手頃な深夜食に最適。現金のみ、予約不可。",
+    "description:ko": "사카에마치 시장의 수제 교자 전문점. 두껍고 쫄깃한 피와 육즙 가득한 속이 특징; 볶음밥, 맥주와 잘 어울림. 실내외 좌석, 저렴한 늦은 밤 안주. 현금만, 예약 불가.",
+    "description:ryu": "栄町市場の南口で手包み餃子専門。厚くてモチの皮、ジューシーな具。チャーハン、ビールぴったり。外内席、手頃な夜食。現金だけ、予約なし。（Okinawan Japanese variant）",
+    "description:zh": "栄町市场手工饺子専門店，皮厚Q弹，馅料多汁；炒饭、啤酒绝配。室内外座位，便宜宵夜首选。只收现金，无预订。",
+    "level": "0",
+    "name": "一番餃子屋",
+    "name:en": "Ichiban Gyoza Sakaemachi",
+    "name:ja": "一番餃子屋",
+    "opening_hours": "Tu-Su 17:00-24:00",
+    "outdoor_seating": "yes",
+    "payment:cash": "only",
+    "phone": "+81 70-5371-8091",
+    "source": "https://sakaemachi.okinawa/?p=70",
+    "takeaway": "yes",
+    "website": "https://koushou-okinawa.com/store.php"
+  }
+},
+{
+  "type": "node",
+  "id": 6211828751,
+  "lat": 26.2208716,
+  "lon": 127.6804549,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle;ramen",
+    "name": "赤ひげ",
+    "name:en": "Akahige ramen",
+    "name:ja": "赤ひげラーメン",
+    "opening_hours": "Tu-Su 11:30-14:30, 18:00-21:00",
+    "smoking": "no",
+    "takeaway": "yes",
+    "twitter": "akahigenaha"
+  }
+},
+{
+  "type": "node",
+  "id": 6217816999,
+  "lat": 26.2174225,
+  "lon": 127.6869451,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Borrachos"
+  }
+},
+{
+  "type": "node",
+  "id": 6316321412,
+  "lat": 26.2181299,
+  "lon": 127.7021338,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "Okinawa soba",
+    "name": "ゆうなみ",
+    "name:en": "Yunami",
+    "phone": "098-887-5080"
+  }
+},
+{
+  "type": "node",
+  "id": 6327461686,
+  "lat": 26.2155499,
+  "lon": 127.6826850,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "古都里"
+  }
+},
+{
+  "type": "node",
+  "id": 6327463385,
+  "lat": 26.2118249,
+  "lon": 127.6736174,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "しゃぶしゃぶ紺"
+  }
+},
+{
+  "type": "node",
+  "id": 6327463386,
+  "lat": 26.2181469,
+  "lon": 127.6792001,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "燒肉華"
+  }
+},
+{
+  "type": "node",
+  "id": 6337106695,
+  "lat": 26.2153150,
+  "lon": 127.6794094,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "steak;meat",
+    "name": "もとぶ牧場",
+    "name:en": "Motobu Farm naha Bbq Beef",
+    "name:ja": "もとぶ牧場"
+  }
+},
+{
+  "type": "node",
+  "id": 6337141312,
+  "lat": 26.2196400,
+  "lon": 127.7195328,
+  "tags": {
+    "addr:street": "沖縄県那覇市首里当蔵町２丁目13",
+    "amenity": "restaurant",
+    "name": "Ryukyu sabo Aibiuna",
+    "name:zh": "琉球茶坊",
+    "opening_hours": "Mo-Su 11:00-15:00, 17:00-23:00",
+    "phone": "98-884-0035"
+  }
+},
+{
+  "type": "node",
+  "id": 6349112238,
+  "lat": 26.2208952,
+  "lon": 127.6740223,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "japanese"
+  }
+},
+{
+  "type": "node",
+  "id": 6432514593,
+  "lat": 26.2173505,
+  "lon": 127.6826919,
+  "tags": {
+    "addr:housenumber": "1-13-17",
+    "addr:street": "牧志",
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "name": "魚酔",
+    "opening_hours": "Mo-Sa 17:30-00:00",
+    "phone": "098-869-5303"
+  }
+},
+{
+  "type": "node",
+  "id": 6486194305,
+  "lat": 26.2167984,
+  "lon": 127.6775098,
+  "tags": {
+    "addr:city": "那覇市",
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "食彩倶楽部 愛魚人",
+    "outdoor_seating": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 6486218022,
+  "lat": 26.2206184,
+  "lon": 127.6768094,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "スビードキング",
+    "name:en": "SPEEDKING"
+  }
+},
+{
+  "type": "node",
+  "id": 6536217159,
+  "lat": 26.2196184,
+  "lon": 127.6810164,
+  "tags": {
+    "addr:block_number": "7-6",
+    "addr:city": "Naha",
+    "addr:neighbourhood": "2-Chome",
+    "addr:postcode": "900-0032",
+    "addr:province": "Okinawa",
+    "addr:quarter": "Matsuyama",
+    "amenity": "restaurant",
+    "cuisine": "regional;japanese",
+    "name": "Sanshin",
+    "name:ja": "さんしん",
+    "opening_hours": "17:00-24:00",
+    "phone": "+81 98 943 4344"
+  }
+},
+{
+  "type": "node",
+  "id": 6569788404,
+  "lat": 26.2163295,
+  "lon": 127.6892194,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "japanese;kebab",
+    "name": "琉球の牛",
+    "name:zh": "琉球之牛 那霸國際通"
+  }
+},
+{
+  "type": "node",
+  "id": 6589435044,
+  "lat": 26.2267738,
+  "lon": 127.6845504,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "うちなあ屋",
+    "name:en": "Uchinaaya",
+    "name:ja": "うちなあ屋",
+    "opening_hours": "Mo-Sa 11:00-14:00"
+  }
+},
+{
+  "type": "node",
+  "id": 6602207586,
+  "lat": 26.2283542,
+  "lon": 127.6920836,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Seafood Crusine Ichi Naha"
+  }
+},
+{
+  "type": "node",
+  "id": 6795994141,
+  "lat": 26.2193544,
+  "lon": 127.6800006,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle"
+  }
+},
+{
+  "type": "node",
+  "id": 6833234685,
+  "lat": 26.2165906,
+  "lon": 127.6904695,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "串焼き 鷠",
+    "opening_hours": "Tu-Su 11:00-00:00"
+  }
+},
+{
+  "type": "node",
+  "id": 6853925388,
+  "lat": 26.2157501,
+  "lon": 127.6827996,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "三丁目そば"
+  }
+},
+{
+  "type": "node",
+  "id": 6871479008,
+  "lat": 26.2175515,
+  "lon": 127.6734172,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "玉那覇ウシ商店"
+  }
+},
+{
+  "type": "node",
+  "id": 7103775978,
+  "lat": 26.2148835,
+  "lon": 127.6869390,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "steak_house",
+    "name": "やっぱりステーキ"
+  }
+},
+{
+  "type": "node",
+  "id": 7103775979,
+  "lat": 26.2149297,
+  "lon": 127.6871391,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "seafood",
+    "name": "節子鮮魚店"
+  }
+},
+{
+  "type": "node",
+  "id": 7372078985,
+  "lat": 26.2115330,
+  "lon": 127.6784124,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "わたんじ"
+  }
+},
+{
+  "type": "node",
+  "id": 7386173130,
+  "lat": 26.2268847,
+  "lon": 127.6965664,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "korean"
+  }
+},
+{
+  "type": "node",
+  "id": 7592654867,
+  "lat": 26.2070284,
+  "lon": 127.6800173,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "こどら"
+  }
+},
+{
+  "type": "node",
+  "id": 7939939887,
+  "lat": 26.2252964,
+  "lon": 127.6944542,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "大阪王将",
+    "brand:en": "Osaka Ohsho",
+    "brand:ja": "大阪王将",
+    "brand:wikidata": "Q48743717",
+    "brand:wikipedia": "ja:大阪王将",
+    "brand:zh": "大阪王將",
+    "cuisine": "japanese;chinese",
+    "name": "大阪王将",
+    "name:en": "Osaka Ohsho",
+    "name:ja": "大阪王将",
+    "name:zh": "大阪王將"
+  }
+},
+{
+  "type": "node",
+  "id": 8010466575,
+  "lat": 26.2141005,
+  "lon": 127.6905360,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "山楽"
+  }
+},
+{
+  "type": "node",
+  "id": 8185954768,
+  "lat": 26.2185444,
+  "lon": 127.6959515,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "opening_hours": "Mo-Su 19:00-02:00"
+  }
+},
+{
+  "type": "node",
+  "id": 8219501808,
+  "lat": 26.2162441,
+  "lon": 127.6854730,
+  "tags": {
+    "amenity": "restaurant"
+  }
+},
+{
+  "type": "node",
+  "id": 8219637795,
+  "lat": 26.2402462,
+  "lon": 127.6907938,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "steak_house",
+    "name": "ステーキハウス88 Jr."
+  }
+},
+{
+  "type": "node",
+  "id": 8246770681,
+  "lat": 26.2171620,
+  "lon": 127.6903683,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "餃子、沾麵 竹蘭",
+    "name:ja": "餃子、沾麵 竹蘭"
+  }
+},
+{
+  "type": "node",
+  "id": 8281000674,
+  "lat": 26.2389743,
+  "lon": 127.7057310,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "fries",
+    "name": "かつ屋"
+  }
+},
+{
+  "type": "node",
+  "id": 8437524294,
+  "lat": 26.2185209,
+  "lon": 127.6952627,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "name": "Papa Chicken"
+  }
+},
+{
+  "type": "node",
+  "id": 8445248508,
+  "lat": 26.2135655,
+  "lon": 127.6681338,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "かみゅう～"
+  }
+},
+{
+  "type": "node",
+  "id": 8495967917,
+  "lat": 26.2163323,
+  "lon": 127.6979253,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "asian",
+    "name": "マンダレー食堂",
+    "name:en": "Restaurant Mandalay",
+    "opening_hours": "Mo-We 11:30-15:00,18:00-00:00; Th 11:30-15:00; Fr-Sa 17:00-00:00"
+  }
+},
+{
+  "type": "node",
+  "id": 8589938219,
+  "lat": 26.2248987,
+  "lon": 127.7004709,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "大戸屋",
+    "brand:en": "Ootoya",
+    "brand:ja": "大戸屋",
+    "brand:wikidata": "Q11435522",
+    "brand:wikipedia": "ja:大戸屋ホールディングス",
+    "brand:zh": "大戶屋",
+    "cuisine": "japanese",
+    "name": "大戸屋",
+    "name:en": "Ootoya",
+    "name:ja": "大戸屋",
+    "name:zh": "大戶屋"
+  }
+},
+{
+  "type": "node",
+  "id": 8607620886,
+  "lat": 26.2179543,
+  "lon": 127.6892715,
+  "tags": {
+    "addr:postcode": "900-8585",
+    "amenity": "restaurant",
+    "cuisine": "indian",
+    "name": "エベレストカリーハウス",
+    "name:en": "Everest Curry house"
+  }
+},
+{
+  "type": "node",
+  "id": 9005056973,
+  "lat": 26.2427392,
+  "lon": 127.6980123,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "latin_american",
+    "name": "カミニート",
+    "name:es": "CAMINITO",
+    "website": "https://piyoto.ti-da.net/"
+  }
+},
+{
+  "type": "node",
+  "id": 9008803470,
+  "lat": 26.2139026,
+  "lon": 127.6893664,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "name": "韓琉苑"
+  }
+},
+{
+  "type": "node",
+  "id": 9015264061,
+  "lat": 26.2173970,
+  "lon": 127.6896814,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese",
+    "name": "餃子屋 弐ノ弐"
+  }
+},
+{
+  "type": "node",
+  "id": 9042344143,
+  "lat": 26.2239903,
+  "lon": 127.7182445,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "琉球新麺 通堂 儀保駅前店",
+    "name:en": "Ryūkyūshinmen Tondō Gibo Station Shop"
+  }
+},
+{
+  "type": "node",
+  "id": 9079046119,
+  "lat": 26.2149383,
+  "lon": 127.6904709,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "steak_house",
+    "name": "ステーキ松屋"
+  }
+},
+{
+  "type": "node",
+  "id": 9079046124,
+  "lat": 26.2142473,
+  "lon": 127.6907128,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "indian",
+    "diet:vegetarian": "yes",
+    "name:en": "Spicy Kitchen",
+    "opening_hours": "Mo-Su 11:30-22:00",
+    "phone": "+81 98-868-7981"
+  }
+},
+{
+  "type": "node",
+  "id": 9253206319,
+  "lat": 26.2002483,
+  "lon": 127.7006409,
+  "tags": {
+    "addr:block_number": "5",
+    "addr:city": "那覇市",
+    "addr:neighbourhood": "長田ニ丁目",
+    "addr:postcode": "902-0077",
+    "addr:province": "沖縄県",
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "やんばる食堂",
+    "name:en": "Yanbaru Shokudou"
+  }
+},
+{
+  "type": "node",
+  "id": 9277825123,
+  "lat": 26.2187768,
+  "lon": 127.6856589,
+  "tags": {
+    "alt_name:en": "Italian Tomato Cafe Jr.",
+    "amenity": "restaurant",
+    "cuisine": "italian",
+    "name": "イタリアントマトカフェジュニア",
+    "name:en": "Italian Tomato Cafe Junior",
+    "name:ja": "イタリアントマトカフェジュニア"
+  }
+},
+{
+  "type": "node",
+  "id": 9277825125,
+  "lat": 26.2139654,
+  "lon": 127.6884712,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "cuisine:ja": "沖縄そば",
+    "name": "田舎"
+  }
+},
+{
+  "type": "node",
+  "id": 9289637616,
+  "lat": 26.2198351,
+  "lon": 127.6829911,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "やまや"
+  }
+},
+{
+  "type": "node",
+  "id": 9364151707,
+  "lat": 26.2040649,
+  "lon": 127.6691064,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "indian;nepalese",
+    "name": "アティティ",
+    "name:en": "Atithi",
+    "website": "https://atithi-okinawa.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 9364170634,
+  "lat": 26.2139284,
+  "lon": 127.6894626,
+  "tags": {
+    "addr:postcode": "900-8585",
+    "amenity": "restaurant",
+    "contact:instagram": "takoya_curry",
+    "cuisine": "indian",
+    "name": "蛸屋のカレー屋さん",
+    "name:en": "Takoya curry"
+  }
+},
+{
+  "type": "node",
+  "id": 9387641042,
+  "lat": 26.2137824,
+  "lon": 127.6897007,
+  "tags": {
+    "amenity": "restaurant",
+    "bar": "yes",
+    "cuisine": "italian;pizza",
+    "name": "Restaurant & Bar VERY",
+    "name:en": "Restaurant & Bar VERY",
+    "outdoor_seating": "yes",
+    "phone": "098-866-0901"
+  }
+},
+{
+  "type": "node",
+  "id": 9500741390,
+  "lat": 26.2201532,
+  "lon": 127.7191475,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "nepalese;indian;curry",
+    "name": "Nepal Spice Kitchen KASTHAMANDAP"
+  }
+},
+{
+  "type": "node",
+  "id": 9530412306,
+  "lat": 26.2177607,
+  "lon": 127.6684874,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodles;traditional",
+    "name": "なかむら屋"
+  }
+},
+{
+  "type": "node",
+  "id": 9685698850,
+  "lat": 26.2222609,
+  "lon": 127.6837877,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "オサカナタイガー"
+  }
+},
+{
+  "type": "node",
+  "id": 9691925266,
+  "lat": 26.1996470,
+  "lon": 127.6860951,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "sushi",
+    "name": "銀のさら",
+    "takeaway": "only"
+  }
+},
+{
+  "type": "node",
+  "id": 9781485699,
+  "lat": 26.2200709,
+  "lon": 127.7195686,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "RYUKYU-LIFE"
+  }
+},
+{
+  "type": "node",
+  "id": 9792506875,
+  "lat": 26.2192978,
+  "lon": 127.7077099,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional"
+  }
+},
+{
+  "type": "node",
+  "id": 9812262853,
+  "lat": 26.2196542,
+  "lon": 127.7159551,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "たこ焼き　安さん"
+  }
+},
+{
+  "type": "node",
+  "id": 9812262893,
+  "lat": 26.2196031,
+  "lon": 127.7159404,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "首里そば"
+  }
+},
+{
+  "type": "node",
+  "id": 9825743272,
+  "lat": 26.2237702,
+  "lon": 127.6884718,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "asian",
+    "name": "ゴルカリーキッチン",
+    "name:en": "Gorkhali Kitchen"
+  }
+},
+{
+  "type": "node",
+  "id": 9829417649,
+  "lat": 26.1904231,
+  "lon": 127.6598659,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "魚まる"
+  }
+},
+{
+  "type": "node",
+  "id": 9830299403,
+  "lat": 26.2142221,
+  "lon": 127.7163338,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "琉球料理　いろは庭"
+  }
+},
+{
+  "type": "node",
+  "id": 9830299404,
+  "lat": 26.2129789,
+  "lon": 127.7179835,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Dessert Labo Chocolat"
+  }
+},
+{
+  "type": "node",
+  "id": 9833565865,
+  "lat": 26.2190988,
+  "lon": 127.7150026,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "おうちごはんe"
+  }
+},
+{
+  "type": "node",
+  "id": 9833565886,
+  "lat": 26.2190081,
+  "lon": 127.7154885,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "おにぎり処　nana-musubi"
+  }
+},
+{
+  "type": "node",
+  "id": 9853909978,
+  "lat": 26.2172400,
+  "lon": 127.6713622,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "level": "2",
+    "name": "宮良そば",
+    "opening_hours": "Mo-Su 11:00-14:00"
+  }
+},
+{
+  "type": "node",
+  "id": 9863099671,
+  "lat": 26.2188671,
+  "lon": 127.7117760,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "ポケットマーニー"
+  }
+},
+{
+  "type": "node",
+  "id": 9919382355,
+  "lat": 26.2204127,
+  "lon": 127.6765039,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "vietnamese",
+    "level": "-1",
+    "name": "NT Hội Quán"
+  }
+},
+{
+  "type": "node",
+  "id": 9981264167,
+  "lat": 26.2112696,
+  "lon": 127.6970775,
+  "tags": {
+    "amenity": "restaurant",
+    "contact:facebook": "ナズカニヤ-Nazukaniya",
+    "contact:instagram": "nazukaniya",
+    "cuisine": "asian",
+    "facebook": "ナズカニヤ-Nazukaniya",
+    "name": "ナズカニヤ",
+    "name:en": "Nazukaniya",
+    "source": "ナズカニア"
+  }
+},
+{
+  "type": "node",
+  "id": 9981264168,
+  "lat": 26.2111361,
+  "lon": 127.6966489,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "vietnamese",
+    "facebook": "100083432224885",
+    "name": "Hải Sản ĐỨC TUYẾN",
+    "name:ja": "ベトナム！レストラン DUC TUYEN",
+    "name:vi": "Hải Sản ĐỨC TUYẾN"
+  }
+},
+{
+  "type": "node",
+  "id": 10048989423,
+  "lat": 26.2409604,
+  "lon": 127.6951589,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "nepalese",
+    "name": "ネパール食堂 くまり",
+    "name:en": "Nepal Restraint KUMARI",
+    "website": "https://www.kumari.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 10087626250,
+  "lat": 26.2189525,
+  "lon": 127.6885925,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese"
+  }
+},
+{
+  "type": "node",
+  "id": 10121256598,
+  "lat": 26.2204914,
+  "lon": 127.6765040,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "vietnamese",
+    "level": "2",
+    "name": "Hà nội quán",
+    "name:ja": "ハノイ屋",
+    "name:vi": "Hà nội quán"
+  }
+},
+{
+  "type": "node",
+  "id": 10202074089,
+  "lat": 26.2183743,
+  "lon": 127.6730620,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "亀そば"
+  }
+},
+{
+  "type": "node",
+  "id": 10202074090,
+  "lat": 26.2237582,
+  "lon": 127.6815133,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "いかり屋"
+  }
+},
+{
+  "type": "node",
+  "id": 10294991546,
+  "lat": 26.2120723,
+  "lon": 127.6769625,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese",
+    "name": "Mr.WU 台湾屋台丸 タンパオ那覇店"
+  }
+},
+{
+  "type": "node",
+  "id": 10573841309,
+  "lat": 26.2147767,
+  "lon": 127.6861579,
+  "tags": {
+    "amenity": "restaurant",
+    "contact:instagram": "jojositalianbar_okinawa",
+    "cuisine": "italian",
+    "name": "JOJO'S",
+    "name:ja": "JOJO'S 南イタリアの家庭料理バル",
+    "opening_hours": "Mo-Tu 18:00-00:00; We, Fr-Su 15:00-00:00",
+    "phone": "08088579556"
+  }
+},
+{
+  "type": "node",
+  "id": 10670728969,
+  "lat": 26.2062900,
+  "lon": 127.6799621,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "大戸屋",
+    "brand:en": "Ootoya",
+    "brand:ja": "大戸屋",
+    "brand:wikidata": "Q11435522",
+    "brand:zh": "大戶屋",
+    "cuisine": "japanese",
+    "name": "大戸屋",
+    "name:en": "Ootoya",
+    "name:ja": "大戸屋",
+    "name:zh": "大戶屋",
+    "opening_hours": "Mo-Su,PH 11:00-21:30"
+  }
+},
+{
+  "type": "node",
+  "id": 10671309363,
+  "lat": 26.2138001,
+  "lon": 127.6815679,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "沖縄ダイニング 松尾",
+    "source": "image;Bing,2010-09-26"
+  }
+},
+{
+  "type": "node",
+  "id": 10743281783,
+  "lat": 26.2156288,
+  "lon": 127.6856645,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "一蘭",
+    "name:en": "Ichiran"
+  }
+},
+{
+  "type": "node",
+  "id": 10753381574,
+  "lat": 26.2258681,
+  "lon": 127.6909944,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Cafeゆんたく",
+    "opening_hours": "Mo-Fr 10:00-18:00"
+  }
+},
+{
+  "type": "node",
+  "id": 10789216163,
+  "lat": 26.2209014,
+  "lon": 127.7185004,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "name": "富久屋"
+  }
+},
+{
+  "type": "node",
+  "id": 10789216199,
+  "lat": 26.2205300,
+  "lon": 127.7198680,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "A demain"
+  }
+},
+{
+  "type": "node",
+  "id": 10833630673,
+  "lat": 26.2212306,
+  "lon": 127.7011633,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "ルーラーズ・タコライス"
+  }
+},
+{
+  "type": "node",
+  "id": 10857538293,
+  "lat": 26.2200623,
+  "lon": 127.7196168,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "suisui"
+  }
+},
+{
+  "type": "node",
+  "id": 10867742704,
+  "lat": 26.1992573,
+  "lon": 127.6679117,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese;noodle",
+    "instagram": "kuukai.1031",
+    "name": "らぁめん空海"
+  }
+},
+{
+  "type": "node",
+  "id": 10902473116,
+  "lat": 26.2142672,
+  "lon": 127.6897803,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese"
+  }
+},
+{
+  "type": "node",
+  "id": 10921553981,
+  "lat": 26.2147861,
+  "lon": 127.6817207,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "okinawan",
+    "name": "黒うさぎ"
+  }
+},
+{
+  "type": "node",
+  "id": 10921553987,
+  "lat": 26.2105362,
+  "lon": 127.6798674,
+  "tags": {
+    "amenity": "restaurant",
+    "contact:website": "http://marutama-miso.com/",
+    "cuisine": "japanese",
+    "name": "味噌めしや まるたま"
+  }
+},
+{
+  "type": "node",
+  "id": 10941899126,
+  "lat": 26.2135572,
+  "lon": 127.6889244,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "korean"
+  }
+},
+{
+  "type": "node",
+  "id": 11005359405,
+  "lat": 26.2450846,
+  "lon": 127.6991027,
+  "tags": {
+    "addr:postcode": "901-2501",
+    "amenity": "restaurant",
+    "contact:facebook": "wind.cloud.ramen",
+    "cuisine": "ramen",
+    "name": "風雲",
+    "opening_hours": "Mo-Sa 11:30-15:00",
+    "phone": "098-800-2895"
+  }
+},
+{
+  "type": "node",
+  "id": 11109470407,
+  "lat": 26.2174394,
+  "lon": 127.6971487,
+  "tags": {
+    "addr:street": "安里",
+    "amenity": "restaurant",
+    "name": "寿司亭 暖治",
+    "name:en": "Sushi Tei Danji"
+  }
+},
+{
+  "type": "node",
+  "id": 11109501805,
+  "lat": 26.2174744,
+  "lon": 127.6794148,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "阿蘇",
+    "name:en": "Aso",
+    "opening_hours": "Mo-Fr 11:30-14:00"
+  }
+},
+{
+  "type": "node",
+  "id": 11198102168,
+  "lat": 26.2174214,
+  "lon": 127.6717190,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "グルメ館つじ",
+    "opening_hours": "Mo-Su 17:00-00:00"
+  }
+},
+{
+  "type": "node",
+  "id": 11371825110,
+  "lat": 26.2157586,
+  "lon": 127.6974460,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "nepalese;indian",
+    "name": "ダ ヴィレッジ"
+  }
+},
+{
+  "type": "node",
+  "id": 11377207946,
+  "lat": 26.2199208,
+  "lon": 127.6812410,
+  "tags": {
+    "addr:block_number": "6",
+    "addr:city": "那覇市",
+    "addr:housenumber": "1",
+    "addr:neighbourhood": "松山2丁目",
+    "addr:postcode": "900-0032",
+    "addr:province": "沖縄県",
+    "amenity": "restaurant",
+    "branch": "松山店",
+    "branch:en": "Matsuyama",
+    "brand": "歴史を刻め",
+    "capacity": "10",
+    "cuisine": "ramen",
+    "facebook": "rekishiwokizame",
+    "name": "らーめんふぁんくらぶ 歴史を刻め",
+    "name:en": "Ramen fun club Rekishiwokizame",
+    "opening_hours": "11:00-15:00,18:00-22:00; Su 11:00-15:00; Th off",
+    "source": "https://tabelog.com/okinawa/A4701/A470101/47024482/dtlmap/",
+    "twitter": "rekishi_okinawa"
+  }
+},
+{
+  "type": "node",
+  "id": 11513544169,
+  "lat": 26.2143040,
+  "lon": 127.6881661,
+  "tags": {
+    "amenity": "restaurant",
+    "name:en": "Junk Terrace Bar"
+  }
+},
+{
+  "type": "node",
+  "id": 11513600069,
+  "lat": 26.2159107,
+  "lon": 127.6839593,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "japanese;mexican",
+    "name:en": "Drunk Tacos"
+  }
+},
+{
+  "type": "node",
+  "id": 11515432369,
+  "lat": 26.2190063,
+  "lon": 127.6859044,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "bagel",
+    "name:en": "Vita Smoothies"
+  }
+},
+{
+  "type": "node",
+  "id": 11569303758,
+  "lat": 26.2208410,
+  "lon": 127.6986173,
+  "tags": {
+    "addr:postcode": "900-8585",
+    "amenity": "restaurant",
+    "contact:instagram": "330samgyeopsal_okinawa",
+    "cuisine": "korean",
+    "name": "330サムギョプサル",
+    "name:en": "330 samgyeopsal",
+    "name:ko": "330삼겹살"
+  }
+},
+{
+  "type": "node",
+  "id": 11579091593,
+  "lat": 26.2163665,
+  "lon": 127.6760633,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "indian;nepalese",
+    "name": "Himalayan Curry House and Spice Center",
+    "name:ja": "ヒマラヤンカリーハウス&スパイスセンター"
+  }
+},
+{
+  "type": "node",
+  "id": 11690890372,
+  "lat": 26.2442322,
+  "lon": 127.6796409,
+  "tags": {
+    "amenity": "restaurant"
+  }
+},
+{
+  "type": "node",
+  "id": 11764013169,
+  "lat": 26.2170958,
+  "lon": 127.6912978,
+  "tags": {
+    "amenity": "restaurant",
+    "contact:instagram": "hongkonghanten_okinawa",
+    "cuisine": "chinese;korean",
+    "level": "2",
+    "name": "香港飯店0410",
+    "name:en": "PAIK’s noodle",
+    "name:ko": "홍콩반점0410",
+    "opening_hours": "Mo-Su 11:00-22:00"
+  }
+},
+{
+  "type": "node",
+  "id": 11775797743,
+  "lat": 26.2243414,
+  "lon": 127.6954804,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "pizza",
+    "level": "2",
+    "name": "pizza salvatore cuomo"
+  }
+},
+{
+  "type": "node",
+  "id": 11905463831,
+  "lat": 26.2146436,
+  "lon": 127.6837185,
+  "tags": {
+    "amenity": "restaurant",
+    "level": "1",
+    "name": "ちゅらちゅら"
+  }
+},
+{
+  "type": "node",
+  "id": 11908190016,
+  "lat": 26.2149177,
+  "lon": 127.6850746,
+  "tags": {
+    "amenity": "restaurant",
+    "branch": "松尾店",
+    "cuisine": "steak_house",
+    "level": "2",
+    "name": "ステーキハウス88"
+  }
+},
+{
+  "type": "node",
+  "id": 11908190018,
+  "lat": 26.2165173,
+  "lon": 127.6837364,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese",
+    "name": "琉球餃子マニア"
+  }
+},
+{
+  "type": "node",
+  "id": 11964467942,
+  "lat": 26.2016841,
+  "lon": 127.6637549,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "なかざ屋"
+  }
+},
+{
+  "type": "node",
+  "id": 12086330586,
+  "lat": 26.2224560,
+  "lon": 127.6799001,
+  "tags": {
+    "amenity": "restaurant"
+  }
+},
+{
+  "type": "node",
+  "id": 12091667703,
+  "lat": 26.2230347,
+  "lon": 127.6824816,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese",
+    "name": "新北投",
+    "name:ja": "新北投",
+    "name:ja-Hira": "しんぺいとう"
+  }
+},
+{
+  "type": "node",
+  "id": 12095523150,
+  "lat": 26.2225898,
+  "lon": 127.6822485,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle;regional",
+    "name": "八重山そば ジュネ"
+  }
+},
+{
+  "type": "node",
+  "id": 12118853197,
+  "lat": 26.2163441,
+  "lon": 127.6959413,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "二十番"
+  }
+},
+{
+  "type": "node",
+  "id": 12133827533,
+  "lat": 26.2232467,
+  "lon": 127.6837470,
+  "tags": {
+    "amenity": "restaurant",
+    "contact:instagram": "okinawa_sobadokoro_marusoba",
+    "cuisine": "regional;noodle",
+    "name": "沖縄そば処 まるそば"
+  }
+},
+{
+  "type": "node",
+  "id": 12206403401,
+  "lat": 26.2126740,
+  "lon": 127.6900415,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "soba",
+    "name:en": "Okinawa Soba Eibun",
+    "opening_hours": "Mo-Su 11:00-16:00",
+    "website": "https://sobaeibun.okinawa"
+  }
+},
+{
+  "type": "node",
+  "id": 12237788783,
+  "lat": 26.2216867,
+  "lon": 127.6881632,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "泊そば"
+  }
+},
+{
+  "type": "node",
+  "id": 12311572966,
+  "lat": 26.2175583,
+  "lon": 127.6685177,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "indian;nepalese",
+    "name": "カマル"
+  }
+},
+{
+  "type": "node",
+  "id": 12382504083,
+  "lat": 26.2410514,
+  "lon": 127.6850346,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese"
+  }
+},
+{
+  "type": "node",
+  "id": 12398978601,
+  "lat": 26.2158110,
+  "lon": 127.6827120,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "我部祖河そば げんじゃー 久茂地店",
+    "opening_hours": "Sa-Su 11:30-15:30; Mo 00:00-24:00"
+  }
+},
+{
+  "type": "node",
+  "id": 12399010103,
+  "lat": 26.2075657,
+  "lon": 127.6858830,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "プーランkichen"
+  }
+},
+{
+  "type": "node",
+  "id": 12399648901,
+  "lat": 26.2149855,
+  "lon": 127.6817132,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "南の島のビストロ ocean good table"
+  }
+},
+{
+  "type": "node",
+  "id": 12412618955,
+  "lat": 26.2341867,
+  "lon": 127.7104845,
+  "tags": {
+    "amenity": "restaurant"
+  }
+},
+{
+  "type": "node",
+  "id": 12448346801,
+  "lat": 26.2157912,
+  "lon": 127.6788090,
+  "tags": {
+    "amenity": "restaurant",
+    "contact:tablelog": "https://tabelog.com/okinawa/A4701/A470101/47030781/party",
+    "name": "Yellou Bar & Grill",
+    "not:name": "Yellow Bar & Grill",
+    "opening_hours": "Tu-Sa 11:00-23:00"
+  }
+},
+{
+  "type": "node",
+  "id": 12458969309,
+  "lat": 26.2006454,
+  "lon": 127.6745359,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "金城畜産"
+  }
+},
+{
+  "type": "node",
+  "id": 12468980653,
+  "lat": 26.2149436,
+  "lon": 127.6846426,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "金武アグーと山城牛のしゃぶしゃぶ琉球"
+  }
+},
+{
+  "type": "node",
+  "id": 12470448167,
+  "lat": 26.2144509,
+  "lon": 127.6841088,
+  "tags": {
+    "amenity": "restaurant",
+    "phone": "098-886-5255"
+  }
+},
+{
+  "type": "node",
+  "id": 12528956632,
+  "lat": 26.2151829,
+  "lon": 127.6794990,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "中村麵兵衛"
+  }
+},
+{
+  "type": "node",
+  "id": 12542066725,
+  "lat": 26.1931400,
+  "lon": 127.7074535,
+  "tags": {
+    "amenity": "restaurant"
+  }
+},
+{
+  "type": "node",
+  "id": 12542066778,
+  "lat": 26.2021081,
+  "lon": 127.6967940,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "タートル"
+  }
+},
+{
+  "type": "node",
+  "id": 12545953301,
+  "lat": 26.2126992,
+  "lon": 127.6784062,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "ぶうや"
+  }
+},
+{
+  "type": "node",
+  "id": 12548372788,
+  "lat": 26.1952484,
+  "lon": 127.6613843,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "curry",
+    "diet:vegan": "yes",
+    "instagram": "anjinmoko",
+    "level": "2",
+    "name": "あんじんもこ"
+  }
+},
+{
+  "type": "node",
+  "id": 12659505830,
+  "lat": 26.2232257,
+  "lon": 127.6847343,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "nepalese",
+    "name": "City Mart Okinawa",
+    "website": "https://fbrc801.gorp.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 12681372539,
+  "lat": 26.2259721,
+  "lon": 127.6970582,
+  "tags": {
+    "addr:block_number": "7",
+    "addr:city": "那覇市",
+    "addr:housenumber": "29",
+    "addr:neighbourhood": "4",
+    "addr:postcode": "900-0006",
+    "addr:province": "沖縄県",
+    "addr:quarter": "おもろまち",
+    "amenity": "restaurant",
+    "capacity": "31",
+    "cuisine": "soup",
+    "email": "info@yuifood.co.jp",
+    "name": "Soup Soup",
+    "opening_hours": "Mo-Su 10:00-21:00",
+    "outdoor_seating": "no",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:visa": "yes",
+    "phone": "+81 98-943-1875",
+    "reservation": "no",
+    "smoking": "no",
+    "takeaway": "yes",
+    "website": "https://www.yuifood.co.jp/shop",
+    "website:menu": "https://www.yuifood.co.jp/soup"
+  }
+},
+{
+  "type": "node",
+  "id": 12691057542,
+  "lat": 26.1944095,
+  "lon": 127.6948018,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "ramen"
+  }
+},
+{
+  "type": "node",
+  "id": 12753777498,
+  "lat": 26.1998316,
+  "lon": 127.6724808,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "垣花食堂",
+    "opening_hours": "Mo-Sa 11:30-20:00"
+  }
+},
+{
+  "type": "node",
+  "id": 12788186994,
+  "lat": 26.2181396,
+  "lon": 127.6898241,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "金月そば"
+  }
+},
+{
+  "type": "node",
+  "id": 12870689928,
+  "lat": 26.2110415,
+  "lon": 127.6926734,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "vietnamese",
+    "facebook": "ngooooon",
+    "instagram": "com_ngon",
+    "name": "CO'M NCON",
+    "name:ja": "コムゴン"
+  }
+},
+{
+  "type": "node",
+  "id": 12872426347,
+  "lat": 26.2148975,
+  "lon": 127.6829385,
+  "tags": {
+    "addr:block_number": "4",
+    "addr:city": "那覇市",
+    "addr:housenumber": "10",
+    "addr:neighbourhood": "3",
+    "addr:postcode": "900-0015",
+    "addr:province": "沖縄県",
+    "addr:quarter": "久茂地",
+    "amenity": "restaurant",
+    "diet:vegan": "yes",
+    "name": "リューネス（ゆかるひ店）",
+    "phone": "090-7586-5880"
+  }
+},
+{
+  "type": "node",
+  "id": 12886664240,
+  "lat": 26.2173614,
+  "lon": 127.6996009,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "thai",
+    "name": "ホチホチ",
+    "name:en": "hochi hochi",
+    "website": "https://hochi-hochi.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 12969590647,
+  "lat": 26.2158536,
+  "lon": 127.6873383,
+  "tags": {
+    "amenity": "restaurant",
+    "branch": "久茂地店",
+    "level": "-1",
+    "name": "輪っしょい"
+  }
+},
+{
+  "type": "node",
+  "id": 13021137193,
+  "lat": 26.2135358,
+  "lon": 127.6809053,
+  "tags": {
+    "addr:block_number": "1",
+    "addr:city": "那覇市",
+    "addr:housenumber": "2",
+    "addr:neighbourhood": "1",
+    "addr:postcode": "900-0014",
+    "addr:province": "沖縄県",
+    "addr:quarter": "松尾",
+    "amenity": "restaurant",
+    "branch": "那覇国際通り県庁前店",
+    "check_date": "2025-07-24",
+    "cuisine": "sushi",
+    "level": "0",
+    "name": "金沢まいもん寿司",
+    "opening_hours": "Mo-Su 11:00-22:00",
+    "phone": "+81-98-917-4144",
+    "start_date": "2025-07-02",
+    "website": "https://www.maimon-susi.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 13022360806,
+  "lat": 26.2176368,
+  "lon": 127.6970450,
+  "tags": {
+    "addr:block_number": "382",
+    "addr:city": "那覇市",
+    "addr:housenumber": "1",
+    "addr:postcode": "902-0067",
+    "addr:province": "沖縄県",
+    "addr:quarter": "安里",
+    "amenity": "restaurant",
+    "cuisine": "mexican",
+    "diet:vegetarian": "yes",
+    "name": "FAB MART",
+    "opening_hours": "Mo-Sa 11:00-21:00",
+    "phone": "098-975-7170"
+  }
+},
+{
+  "type": "node",
+  "id": 13036611402,
+  "lat": 26.2204651,
+  "lon": 127.7169472,
+  "tags": {
+    "addr:block_number": "2",
+    "addr:city": "那覇市",
+    "addr:housenumber": "1F",
+    "addr:postcode": "903-0824",
+    "addr:province": "沖縄県",
+    "addr:quarter": "首里池端町",
+    "amenity": "restaurant",
+    "cuisine": "italian",
+    "name": "engastronomia Giulietta",
+    "name:ja": "エンガストロノミア　ジュリエッタ",
+    "opening_hours": "Tu-Sa 11:30-20:00",
+    "website": "https://instagram.com/giulietta.okinawa"
+  }
+},
+{
+  "type": "node",
+  "id": 13038566459,
+  "lat": 26.2138081,
+  "lon": 127.6880257,
+  "tags": {
+    "addr:block_number": "11",
+    "addr:city": "那覇市",
+    "addr:housenumber": "23",
+    "addr:neighbourhood": "2",
+    "addr:postcode": "900-0014",
+    "addr:province": "沖縄県",
+    "addr:quarter": "松尾",
+    "amenity": "restaurant",
+    "diet:vegan": "yes",
+    "diet:vegetarian": "yes",
+    "name": "SABORAMI",
+    "opening_hours": "Mo-We, Fr-Sa 12:00-19:00",
+    "phone": "090-7451-8327"
+  }
+},
+{
+  "type": "node",
+  "id": 13038566460,
+  "lat": 26.2138342,
+  "lon": 127.6879592,
+  "tags": {
+    "addr:block_number": "11",
+    "addr:city": "那覇市",
+    "addr:housenumber": "24",
+    "addr:neighbourhood": "2",
+    "addr:postcode": "900-0014",
+    "addr:province": "沖縄県",
+    "addr:quarter": "松尾",
+    "amenity": "restaurant",
+    "diet:vegetarian": "yes",
+    "name": "キッチンカノン",
+    "opening_hours": "Tu-Fr 11:00-15:00, Sa 11:00-16:00",
+    "phone": "098-867-8056"
+  }
+},
+{
+  "type": "node",
+  "id": 13038740295,
+  "lat": 26.2130045,
+  "lon": 127.6898793,
+  "tags": {
+    "addr:block_number": "6",
+    "addr:city": "那覇市",
+    "addr:housenumber": "9",
+    "addr:neighbourhood": "1丁目",
+    "addr:postcode": "902-0065",
+    "addr:province": "沖縄県",
+    "addr:quarter": "壺屋",
+    "amenity": "restaurant",
+    "diet:vegan": "yes",
+    "diet:vegetarian": "yes",
+    "name": "自然食とおやつmana",
+    "name:en": "Natural Food and Snack Mana",
+    "opening_hours": "We-Sa 11:00-15:00",
+    "phone": "098-943-1487"
+  }
+},
+{
+  "type": "node",
+  "id": 13058208148,
+  "lat": 26.2157228,
+  "lon": 127.6832412,
+  "tags": {
+    "amenity": "restaurant"
+  }
+},
+{
+  "type": "node",
+  "id": 13108920701,
+  "lat": 26.2377862,
+  "lon": 127.6955718,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "アイランドグリル那覇",
+    "opening_hours": "Mo-Su 11:00-15:30, 17:30-21:00",
+    "website": "https://www.jimmys.co.jp/view/page/stores_restaurant#about"
+  }
+},
+{
+  "type": "node",
+  "id": 13197690964,
+  "lat": 26.2282348,
+  "lon": 127.6917765,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "しゃぶ葉",
+    "brand:ja": "しゃぶ葉",
+    "brand:wikidata": "Q67710247",
+    "cuisine": "buffet",
+    "level": "2",
+    "name": "しゃぶ葉",
+    "name:en": "Syabuyo",
+    "name:ja": "しゃぶ葉"
+  }
+},
+{
+  "type": "node",
+  "id": 13261646525,
+  "lat": 26.2023230,
+  "lon": 127.6623122,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "那覇そば"
+  }
+},
+{
+  "type": "node",
+  "id": 13359133701,
+  "lat": 26.2173916,
+  "lon": 127.6973156,
+  "tags": {
+    "amenity": "restaurant",
+    "contact:instagram": "yakiniku_ryukyuan",
+    "cuisine": "barbecue;japanese",
+    "name": "焼肉韓国キッチン琉球庵",
+    "name:en": "Ryukyuan Yakiniku",
+    "opening_hours": "Fr-We 17:00-23:00",
+    "phone": "070-5691-0358",
+    "self_service": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 13399297301,
+  "lat": 26.2161097,
+  "lon": 127.6907771,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "diet:vegan": "yes",
+    "diet:vegetarian": "yes",
+    "name": "Tamatebako",
+    "opening_hours": "Fr-We 17:00-21:00"
+  }
+},
+{
+  "type": "node",
+  "id": 13399630901,
+  "lat": 26.2141940,
+  "lon": 127.6844616,
+  "tags": {
+    "amenity": "restaurant",
+    "diet:vegan": "only",
+    "diet:vegetarian": "yes",
+    "name": "LaLa Zorba",
+    "opening_hours": "Th-Mo 17:30-22:00"
+  }
+},
+{
+  "type": "node",
+  "id": 13399631101,
+  "lat": 26.2173436,
+  "lon": 127.6971752,
+  "tags": {
+    "alt_name:en": "ITALSYOKUDOU;Aital Dining Hall;Aital Cafeteria",
+    "amenity": "restaurant",
+    "contact:instagram": "https://instagram.com/ital_syokudou",
+    "cuisine": "indian",
+    "diet:gluten_free": "yes",
+    "diet:nut_free": "yes",
+    "diet:organic": "yes",
+    "diet:vegan": "only",
+    "diet:vegetarian": "yes",
+    "name": "アイタル食堂",
+    "name:en": "Ital Shokudo",
+    "name:ja": "アイタル食堂",
+    "opening_hours": "Tu-Sa 11:30-15:30"
+  }
+},
+{
+  "type": "node",
+  "id": 13400302201,
+  "lat": 26.2156735,
+  "lon": 127.6976887,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "indian;mexican;nepali",
+    "name": "Namaste the Village Curry & Mexican Food",
+    "opening_hours": "Mo-Su 11:00-15:00, 17:00-01:00"
+  }
+},
+{
+  "type": "node",
+  "id": 13403790901,
+  "lat": 26.2136724,
+  "lon": 127.6899402,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese",
+    "diet:vegan": "yes",
+    "diet:vegetarian": "yes",
+    "name": "Kintsubo Shokudo",
+    "opening_hours": "Fr-We 08:00-13:30"
+  }
+},
+{
+  "type": "node",
+  "id": 13403794101,
+  "lat": 26.2155731,
+  "lon": 127.6768117,
+  "tags": {
+    "amenity": "restaurant",
+    "contact:tablelog": "https://tabelog.com/en/okinawa/A4701/A470101/47028798",
+    "cuisine": "nepalese;indian",
+    "email": "omrestaurant7@gmail.com",
+    "name": "OM Restaurant",
+    "opening_hours": "Mo-Su 11:00-23:00",
+    "phone": "+81 98-975-5464"
+  }
+},
+{
+  "type": "node",
+  "id": 13403953901,
+  "lat": 26.2150442,
+  "lon": 127.6841178,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Okinawa Sweets Cafe Pancake & Gelato",
+    "opening_hours": "Mo-Su 12:00-03:00"
+  }
+},
+{
+  "type": "node",
+  "id": 13408420001,
+  "lat": 26.2168307,
+  "lon": 127.6883979,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "shabu-shabu",
+    "name": "旬菜庵 豚球",
+    "name:en": "Organic Marché Noon",
+    "opening_hours": "Fr-Tu 15:00-22:00; We-Th 12:00-22:00"
+  }
+},
+{
+  "type": "node",
+  "id": 13450483365,
+  "lat": 26.1960633,
+  "lon": 127.6656160,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "ramen",
+    "name": "麺やKEIJIRO"
+  }
+},
+{
+  "type": "node",
+  "id": 13514277101,
+  "lat": 26.2137540,
+  "lon": 127.6772739,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "くもざき",
+    "name:en": "Kumozaki",
+    "opening_hours": "Mo-Sa 11:30-23:30"
+  }
+},
+{
+  "type": "node",
+  "id": 13572774282,
+  "lat": 26.2055415,
+  "lon": 127.6509356,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "空港食堂",
+    "opening_hours": "09:00-20:00",
+    "website": "https://www.kukousyokudou.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 13572774283,
+  "lat": 26.2111799,
+  "lon": 127.6503676,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "seafood",
+    "name": "海來2nd",
+    "opening_hours": "11:00-19:00",
+    "payment:cash": "yes",
+    "payment:edy": "yes",
+    "payment:waon": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13619614506,
+  "lat": 26.2176783,
+  "lon": 127.6968868,
+  "tags": {
+    "addr:block_number": "384",
+    "addr:city": "那覇市",
+    "addr:country": "JP",
+    "addr:housename": "栄町市場",
+    "addr:housenumber": "5",
+    "addr:neighbourhood": "安里",
+    "addr:postcode": "902-0067",
+    "addr:province": "沖縄県",
+    "amenity": "restaurant",
+    "contact:facebook": "https://facebook.com/people/Royal-Myanmar/100057256188403",
+    "contact:instagram": "https://instagram.com/royalmyanmarokinawa",
+    "cuisine": "burmese",
+    "email": "royalmyanrokoneawa@gmail.com",
+    "level": "0",
+    "name": "Royal Myanmar",
+    "name:en": "Royal Myanmar",
+    "name:ja": "ロイヤルミャンマー",
+    "name:my": "တော်ဝင် မြန်မာ",
+    "opening_hours": "Tu-Sa 11:30-15:00, 17:00-23:00",
+    "phone": "+81 98-884-5711",
+    "source:opening_hours": "https://facebook.com/1221413199777208",
+    "start_date": "2013",
+    "website": "https://royal-myanmar.jp"
+  }
+},
+{
+  "type": "node",
+  "id": 13624728550,
+  "lat": 26.2172961,
+  "lon": 127.6972606,
+  "tags": {
+    "addr:city": "那覇市",
+    "addr:full": "〒902-0067 沖縄県那覇市379",
+    "addr:postcode": "902-0067",
+    "addr:province": "沖縄県",
+    "amenity": "restaurant",
+    "contact:instagram": "https://instagram.com/kotsu.2_sakaetown_oka",
+    "cuisine": "smoothie;juice;breakfast;lunch",
+    "name": "野菜と果物Factoryコツコツ",
+    "name:en": "Yasai to Kudamono Factory Kotukotu",
+    "name:ja": "野菜と果物Factoryコツコツ",
+    "opening_hours": "Mo-Sa 08:00-14:00",
+    "takeaway": "yes",
+    "website": "https://sakaemachi.okinawa/?p=3343"
+  }
+},
+{
+  "type": "node",
+  "id": 13624728551,
+  "lat": 26.2172027,
+  "lon": 127.6972218,
+  "tags": {
+    "amenity": "restaurant",
+    "contact:facebook": "https://facebook.com/people/%E9%A3%9F%E5%A0%82%E5%B1%85%E9%85%92%E5%B1%8B-%E4%B8%80%E8%BB%92%E7%9B%AE/100064083218334/",
+    "contact:instagram": "https://instagram.com/nikenme2",
+    "cuisine": "japanese",
+    "description:en": "Japanese izakaya in Sakaemachi, Naha, serving Okinawan dishes and drinks including goat sashimi, tempura, and awamori. Small counter-style restaurant known for reasonable prices and a casual atmosphere.",
+    "description:es": "Izakaya japonesa en Sakaemachi, Naha, que sirve platos y bebidas de Okinawa como sashimi de cabra, tempura y awamori. Pequeño restaurante de mostrador conocido por sus precios razonables y ambiente informal.",
+    "description:fr": "Izakaya japonais à Sakaemachi, Naha, servant des plats et boissons d’Okinawa tels que le sashimi de chèvre, la tempura et l’awamori. Petit restaurant avec comptoir, connu pour ses prix raisonnables et son ambiance décontractée.",
+    "description:ja": "那覇・栄町にある日本の居酒屋で、ヤギ刺し、天ぷら、泡盛などの沖縄料理と飲み物を提供。小さなカウンターのみの店で、価格は手頃で雰囲気は気軽です。",
+    "description:ko": "나하 사카에마치에 위치한 일본 이자카야로, 염소회, 튀김, 아와모리 등 오키나와 요리와 음료를 제공합니다. 작은 카운터식 식당으로 합리적인 가격과 편안한 분위기로 알려져 있습니다.",
+    "description:ryu": "ナーファーさかえまちにあるうちなーいざかや。やぎのさしみ、てんぷら、あわもりなどうちなーのりょうりとかりぬみものぬあいびーん。ちいさなかうんたーしきぬみせやい、やすさとゆたしくるふんいきでしららっとーいびーん。",
+    "name": "二軒目",
+    "name:en": "The second house.",
+    "name:es": "Ni-kenme",
+    "name:fr": "Ni-kenme",
+    "name:ja": "二軒目",
+    "name:ko": "이켄메",
+    "name:ryu": "にけんめ",
+    "opening_hours": "17:00-23:00",
+    "phone": "+81 98-868-7117",
+    "start_date": "2021-10",
+    "website": "ttps://sakaemachi.okinawa/?p=4087"
+  }
+},
+{
+  "type": "node",
+  "id": 13628761677,
+  "lat": 26.2169716,
+  "lon": 127.6968736,
+  "tags": {
+    "alt_name:en": "Kissu Hideya;Café Hideya",
+    "amenity": "restaurant",
+    "contact:instagram": "hideya1997",
+    "contact:tablelog": "https://tabelog.com/okinawa/A4701/A470101/47033814",
+    "cuisine": "japanese;izakaya",
+    "level": "0",
+    "name": "喫酒ヒデヤ",
+    "name:en": "Café & Bar Hideya",
+    "opening_hours": "Fr-Tu 18:00-24:00",
+    "phone": "+81 98-8809-726",
+    "reservation": "yes",
+    "start_date": "2025-09-09"
+  }
+},
+{
+  "type": "node",
+  "id": 13628769690,
+  "lat": 26.2168624,
+  "lon": 127.6970484,
+  "tags": {
+    "addr:city": "那覇市",
+    "addr:postcode": "〒900-0015",
+    "addr:region": "沖縄県",
+    "addr:street": "沖縄県那覇市久茂地3-12-1",
+    "amenity": "restaurant",
+    "branch": "Okinawa 那覇店",
+    "contact:tablelog": "https://tabelog.com/okinawa/A4701/A470101/47032558",
+    "cuisine": "japanese;okinawan;izakaya",
+    "internet_access": "wlan",
+    "internet_access:fee": "no",
+    "level": "0",
+    "name": "居酒屋大都会",
+    "name:en": "Daitokai",
+    "name:ja": "居酒屋大都会",
+    "opening_hours": "12:00-26:00",
+    "outdoor_seating": "no",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:diners_club": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13647721802,
+  "lat": 26.1987050,
+  "lon": 127.6757148,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "nepalese;indian"
+  }
+},
+{
+  "type": "node",
+  "id": 13676786205,
+  "lat": 26.2125122,
+  "lon": 127.6768114,
+  "tags": {
+    "addr:floor": "1",
+    "amenity": "restaurant",
+    "check_date": "2026-03-24",
+    "cuisine": "seafood;japanese;soba",
+    "level": "0",
+    "name": "海鮮丼五星 那覇本店",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13676786206,
+  "lat": 26.2128017,
+  "lon": 127.6901102,
+  "tags": {
+    "addr:floor": "1",
+    "amenity": "restaurant",
+    "check_date": "2026-03-24",
+    "cuisine": "seafood",
+    "level": "0",
+    "name": "海鮮丼五星 壺屋店",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13716549922,
+  "lat": 26.2135230,
+  "lon": 127.6809740,
+  "tags": {
+    "addr:block_number": "1",
+    "addr:city": "那覇市",
+    "addr:housenumber": "2",
+    "addr:neighbourhood": "1",
+    "addr:postcode": "900-0014",
+    "addr:province": "沖縄県",
+    "addr:quarter": "松尾",
+    "amenity": "restaurant",
+    "branch": "那覇国際通り店",
+    "brand": "ロイヤルホスト",
+    "brand:en": "Royal Host",
+    "brand:ja": "ロイヤルホスト",
+    "brand:wikidata": "Q11120884",
+    "cuisine": "japanese;italian;french",
+    "level": "1",
+    "name": "ロイヤルホスト",
+    "name:en": "Royal Host",
+    "name:ja": "ロイヤルホスト",
+    "opening_hours": "Mo-Su 06:30-10:00,11:00-22:00",
+    "phone": "+81-98-866-7758",
+    "start_date": "2026-04-03",
+    "website": "https://locations.royalhost.jp/detail/199620/"
+  }
+},
+{
+  "type": "node",
+  "id": 13739550416,
+  "lat": 26.2248885,
+  "lon": 127.6948040,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "asian",
+    "name": "かつ乃屋"
+  }
+},
+{
+  "type": "node",
+  "id": 13739550422,
+  "lat": 26.2249596,
+  "lon": 127.6947200,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "ramen",
+    "name": "すずらん"
+  }
+},
+{
+  "type": "node",
+  "id": 13741733994,
+  "lat": 26.2310667,
+  "lon": 127.7008573,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "asian"
+  }
+},
+{
+  "type": "node",
+  "id": 13741734002,
+  "lat": 26.2335186,
+  "lon": 127.7026142,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "barbecue"
+  }
+},
+{
+  "type": "node",
+  "id": 13786875300,
+  "lat": 26.2151171,
+  "lon": 127.6834856,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "barbecue",
+    "name": "江戸ロック"
+  }
+},
+{
+  "type": "node",
+  "id": 13935644784,
+  "lat": 26.2346953,
+  "lon": 127.6894253,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "しゃぶしゃぶ温野菜",
+    "brand:ja": "しゃぶしゃぶ温野菜",
+    "brand:wikidata": "Q117475549",
+    "cuisine": "japanese",
+    "level": "2",
+    "name": "しゃぶしゃぶ温野菜",
+    "name:ja": "しゃぶしゃぶ温野菜"
+  }
+},
+{
+  "type": "node",
+  "id": 13972328576,
+  "lat": 26.2168714,
+  "lon": 127.6966280,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "name": "韓国食堂 アリラン"
+  }
+},
+{
+  "type": "node",
+  "id": 13972328584,
+  "lat": 26.2163390,
+  "lon": 127.6968652,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "ヘンサ森"
+  }
+},
+{
+  "type": "node",
+  "id": 13989707179,
+  "lat": 26.2157908,
+  "lon": 127.7016786,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "ramen",
+    "name": "沖縄そば あん"
+  }
+},
+{
+  "type": "node",
+  "id": 14023631265,
+  "lat": 26.1995465,
+  "lon": 127.7009374,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "下町",
+    "name:en": "Shitamachi"
+  }
+},
+{
+  "type": "node",
+  "id": 14023631267,
+  "lat": 26.2016578,
+  "lon": 127.7004033,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "ramen",
+    "name": "あさひ"
+  }
+},
+{
+  "type": "node",
+  "id": 14026196838,
+  "lat": 26.2035733,
+  "lon": 127.6997401,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "ramen",
+    "name": "BIG GOOD"
+  }
+}
+
+  ]
+}

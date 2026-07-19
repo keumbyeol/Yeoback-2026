@@ -6,6 +6,7 @@ from typing import List
 class TravelPlanRequest(BaseModel):
     region: str
     totalDays: int
+    budgetRange: str
     styles:List[str]
 
 #타임라인에 매핑될 데이터

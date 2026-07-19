@@ -1,0 +1,1273 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-07-18T12:27:10Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 3072880233,
+  "lat": 34.6500950,
+  "lon": 135.5071240,
+  "tags": {
+    "attraction": "animal",
+    "name": "キジ",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3072886933,
+  "lat": 34.6501619,
+  "lon": 135.5084042,
+  "tags": {
+    "attraction": "animal",
+    "name": "ニホンシカ",
+    "name:en": "Japanese Deer",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3072890033,
+  "lat": 34.6535470,
+  "lon": 135.5084770,
+  "tags": {
+    "attraction": "animal",
+    "name": "ワシ",
+    "name:en": "Eagles",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094954698,
+  "lat": 34.6510288,
+  "lon": 135.5088101,
+  "tags": {
+    "attraction": "animal",
+    "name": "うさぎ",
+    "name:en": "Rabbits",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094954699,
+  "lat": 34.6511892,
+  "lon": 135.5088146,
+  "tags": {
+    "attraction": "animal",
+    "name": "エミュー",
+    "name:en": "Emus",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094954700,
+  "lat": 34.6524549,
+  "lon": 135.5086546,
+  "tags": {
+    "attraction": "animal",
+    "name": "エランド",
+    "name:en": "Elands",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094954701,
+  "lat": 34.6517075,
+  "lon": 135.5088856,
+  "tags": {
+    "attraction": "animal",
+    "name": "オウサマペンギン",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094954703,
+  "lat": 34.6527583,
+  "lon": 135.5087400,
+  "tags": {
+    "attraction": "animal",
+    "name": "キリン",
+    "name:en": "Giraffes",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094954706,
+  "lat": 34.6512145,
+  "lon": 135.5084184,
+  "tags": {
+    "attraction": "animal",
+    "name": "シギ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094955700,
+  "lat": 34.6525319,
+  "lon": 135.5084668,
+  "tags": {
+    "attraction": "animal",
+    "name": "ハイエナ",
+    "name:en": "Hyenas",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094955701,
+  "lat": 34.6512857,
+  "lon": 135.5091031,
+  "tags": {
+    "attraction": "animal",
+    "name": "ヒツジ",
+    "name:en": "Sheep",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094955702,
+  "lat": 34.6510746,
+  "lon": 135.5084161,
+  "tags": {
+    "attraction": "animal",
+    "name": "フラミンゴ",
+    "name:en": "Flamingos",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094955703,
+  "lat": 34.6517299,
+  "lon": 135.5090339,
+  "tags": {
+    "attraction": "animal",
+    "name": "フンボルトペンギン",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094955706,
+  "lat": 34.6526610,
+  "lon": 135.5084154,
+  "tags": {
+    "attraction": "animal",
+    "name": "ライオン",
+    "name:en": "Lions",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094955707,
+  "lat": 34.6510121,
+  "lon": 135.5089057,
+  "tags": {
+    "attraction": "animal",
+    "name": "ラクダ",
+    "name:en": "Camels",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3507545614,
+  "lat": 34.6689260,
+  "lon": 135.5010546,
+  "tags": {
+    "access": "no",
+    "advertising": "billboard",
+    "animated": "no",
+    "brand": "江崎グリコ",
+    "brand:ja-Latn": "Ezaki Glico",
+    "brand:wikidata": "Q391534",
+    "contact:tripadvisor": "12730945",
+    "lit": "no",
+    "luminous": "yes",
+    "message": "commercial",
+    "name": "道頓堀グリコサイン",
+    "name:en": "Glico Man Sign",
+    "name:es": "Times square de Osaka",
+    "name:fr": "Panneau Glico de Dōtonbori",
+    "name:ko": "도톤보리 글리코 사인",
+    "name:th": "ป้ายกูลิโกะ",
+    "name:zh": "固力果標誌",
+    "sides": "1",
+    "start_date": "1935",
+    "support": "wall_mounted",
+    "tourism": "attraction",
+    "visibility": "street",
+    "wikidata": "Q18337476",
+    "wikimedia_commons": "Category:Glico Man (Dotonbori)",
+    "wikipedia": "ja:道頓堀グリコサイン"
+  }
+},
+{
+  "type": "node",
+  "id": 3904027787,
+  "lat": 34.6532296,
+  "lon": 135.5092323,
+  "tags": {
+    "attraction": "animal",
+    "name": "トラ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4190281189,
+  "lat": 34.6639801,
+  "lon": 135.5034923,
+  "tags": {
+    "name": "千日前道具屋筋店街",
+    "name:en": "Sennichimae Doguyasuji",
+    "name:ja": "千日前道具屋筋店街",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4190308689,
+  "lat": 34.6520901,
+  "lon": 135.5061908,
+  "tags": {
+    "name": "新世界",
+    "name:en": "Shinsekai",
+    "name:ko": "신세카이",
+    "tourism": "attraction",
+    "wikidata": "Q1049117",
+    "wikimedia_commons": "Category:Shinsekai",
+    "wikipedia": "en:Shinsekai"
+  }
+},
+{
+  "type": "node",
+  "id": 4236954890,
+  "lat": 34.6685828,
+  "lon": 135.5038166,
+  "tags": {
+    "name": "ドラゴンゲート",
+    "name:en": "Dragon Gate",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4417440996,
+  "lat": 34.6687491,
+  "lon": 135.5043300,
+  "tags": {
+    "name:en": "Dōtombori Arcade",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4586410090,
+  "lat": 34.6720061,
+  "lon": 135.4988014,
+  "tags": {
+    "alt_name": "Amerika-Mura",
+    "name": "アメリカ村",
+    "name:en": "American Village",
+    "name:ja": "アメリカ村",
+    "name:ja-Hira": "あめりかむら",
+    "name:ja-Latn": "Amerikamura",
+    "name:ko": "아메리카무라",
+    "name:zh": "美國村",
+    "tourism": "attraction",
+    "wheelchair": "limited",
+    "wikidata": "Q4745722",
+    "wikimedia_commons": "Category:Amerika-mura",
+    "wikipedia": "ja:アメリカ村"
+  }
+},
+{
+  "type": "node",
+  "id": 4586417790,
+  "lat": 34.6726167,
+  "lon": 135.5003673,
+  "tags": {
+    "name": "御堂筋銀杏",
+    "name:ja": "御堂筋銀杏",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4586420089,
+  "lat": 34.6742186,
+  "lon": 135.5013722,
+  "tags": {
+    "name": "心斎橋筋商店街",
+    "name:en": "Shinsaibashi Suji Shopping Street",
+    "name:ja": "心斎橋筋商店街",
+    "name:ko": "홉슈크림",
+    "tourism": "attraction",
+    "website": "https://shinsaibashi-noh.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 4586420091,
+  "lat": 34.6710156,
+  "lon": 135.4954996,
+  "tags": {
+    "addr:street": "南堀江立花通",
+    "name": "オレンジストリート",
+    "name:en": "orange street",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4698067490,
+  "lat": 34.6759714,
+  "lon": 135.5013854,
+  "tags": {
+    "name:en": "Shinsaibashi-suji Shopping Arcade",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4849725626,
+  "lat": 34.6687933,
+  "lon": 135.5014975,
+  "tags": {
+    "name:en": "Kani Doraku Crab",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4888173123,
+  "lat": 34.6691362,
+  "lon": 135.5027051,
+  "tags": {
+    "alt_name": "道頓堀川遊覽船",
+    "name": "とんぼりリバークルーズ",
+    "name:en": "Tombori River Cruise",
+    "name:th": "ท่าขึ้นเรือ",
+    "tourism": "attraction",
+    "website": "https://www.ipponmatsu.co.jp/cruise/tombori.html",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 4888177821,
+  "lat": 34.6691158,
+  "lon": 135.4999380,
+  "tags": {
+    "name": "道頓堀川遊覽船",
+    "name:ja": "道頓堀川遊覽船",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4950215822,
+  "lat": 34.6694410,
+  "lon": 135.5012919,
+  "tags": {
+    "name": "心斋桥筋商店街",
+    "name:en": "Shisaibashi-Suji",
+    "name:ja": "心斋桥筋商店街",
+    "name:th": "ชินไชบาชิ",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5149144823,
+  "lat": 34.6662720,
+  "lon": 135.5070387,
+  "tags": {
+    "name": "黒門市場",
+    "name:en": "Kuromon Ichiba Market",
+    "name:ja": "黒門市場",
+    "name:ko": "쿠로몬시장",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 7045931690,
+  "lat": 34.6658658,
+  "lon": 135.5000950,
+  "tags": {
+    "name": "旧新歌舞伎座",
+    "name:en": "Shin Kabukiza site",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 7151168589,
+  "lat": 34.6503662,
+  "lon": 135.5091745,
+  "tags": {
+    "attraction": "animal",
+    "name": "夜行性動物舎",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 7153734918,
+  "lat": 34.6511302,
+  "lon": 135.5091275,
+  "tags": {
+    "attraction": "animal",
+    "name": "ヤギ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 7629301812,
+  "lat": 34.6605981,
+  "lon": 135.5370490,
+  "tags": {
+    "addr:city": "大阪市生野区",
+    "addr:quarter": "桃谷",
+    "addr:suburb": "生野区",
+    "alt_name:en": "Ikaino Korea Town;Tsuruhashi Korea Town;Osaka Korea Town",
+    "alt_name:ja": "大阪生野コリアタウン",
+    "name": "大阪コリアタウン",
+    "name:en": "Osaka Korea Town",
+    "name:ko": "오사카 코리아타운",
+    "official_name:en": "Osaka Ikuno Korea Town",
+    "tourism": "attraction",
+    "website": "https://ikuno-koreatown.com/",
+    "wikidata": "Q11261321",
+    "wikimedia_commons": "File:Osaka Ikuno Korea Town 001.jpg",
+    "wikipedia": "en:Ikuno Korea Town"
+  }
+},
+{
+  "type": "node",
+  "id": 10846261105,
+  "lat": 34.6719424,
+  "lon": 135.4981520,
+  "tags": {
+    "name:en": "Amerikamura",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 10857445433,
+  "lat": 34.6611047,
+  "lon": 135.5070825,
+  "tags": {
+    "name": "Akiba Kart Osaka",
+    "sport": "karting",
+    "tourism": "attraction",
+    "website": "https://osakakart.com/en/"
+  }
+},
+{
+  "type": "node",
+  "id": 11223679537,
+  "lat": 34.6653030,
+  "lon": 135.5126698,
+  "tags": {
+    "name:en": "Ikutama shrine",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12366983201,
+  "lat": 34.6606235,
+  "lon": 135.5018839,
+  "tags": {
+    "name": "Namba Parks Light Waterfall",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12781301802,
+  "lat": 34.6511463,
+  "lon": 135.5116039,
+  "tags": {
+    "name": "ワケ橋",
+    "name:en": "Wake Bridge",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13026720401,
+  "lat": 34.6685224,
+  "lon": 135.5027565,
+  "tags": {
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3072880233,
+  "lat": 34.6500950,
+  "lon": 135.5071240,
+  "tags": {
+    "attraction": "animal",
+    "name": "キジ",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3072886933,
+  "lat": 34.6501619,
+  "lon": 135.5084042,
+  "tags": {
+    "attraction": "animal",
+    "name": "ニホンシカ",
+    "name:en": "Japanese Deer",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3072890033,
+  "lat": 34.6535470,
+  "lon": 135.5084770,
+  "tags": {
+    "attraction": "animal",
+    "name": "ワシ",
+    "name:en": "Eagles",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094954698,
+  "lat": 34.6510288,
+  "lon": 135.5088101,
+  "tags": {
+    "attraction": "animal",
+    "name": "うさぎ",
+    "name:en": "Rabbits",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094954699,
+  "lat": 34.6511892,
+  "lon": 135.5088146,
+  "tags": {
+    "attraction": "animal",
+    "name": "エミュー",
+    "name:en": "Emus",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094954700,
+  "lat": 34.6524549,
+  "lon": 135.5086546,
+  "tags": {
+    "attraction": "animal",
+    "name": "エランド",
+    "name:en": "Elands",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094954701,
+  "lat": 34.6517075,
+  "lon": 135.5088856,
+  "tags": {
+    "attraction": "animal",
+    "name": "オウサマペンギン",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094954703,
+  "lat": 34.6527583,
+  "lon": 135.5087400,
+  "tags": {
+    "attraction": "animal",
+    "name": "キリン",
+    "name:en": "Giraffes",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094954706,
+  "lat": 34.6512145,
+  "lon": 135.5084184,
+  "tags": {
+    "attraction": "animal",
+    "name": "シギ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094955700,
+  "lat": 34.6525319,
+  "lon": 135.5084668,
+  "tags": {
+    "attraction": "animal",
+    "name": "ハイエナ",
+    "name:en": "Hyenas",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094955701,
+  "lat": 34.6512857,
+  "lon": 135.5091031,
+  "tags": {
+    "attraction": "animal",
+    "name": "ヒツジ",
+    "name:en": "Sheep",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094955702,
+  "lat": 34.6510746,
+  "lon": 135.5084161,
+  "tags": {
+    "attraction": "animal",
+    "name": "フラミンゴ",
+    "name:en": "Flamingos",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094955703,
+  "lat": 34.6517299,
+  "lon": 135.5090339,
+  "tags": {
+    "attraction": "animal",
+    "name": "フンボルトペンギン",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094955706,
+  "lat": 34.6526610,
+  "lon": 135.5084154,
+  "tags": {
+    "attraction": "animal",
+    "name": "ライオン",
+    "name:en": "Lions",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3094955707,
+  "lat": 34.6510121,
+  "lon": 135.5089057,
+  "tags": {
+    "attraction": "animal",
+    "name": "ラクダ",
+    "name:en": "Camels",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 3507545614,
+  "lat": 34.6689260,
+  "lon": 135.5010546,
+  "tags": {
+    "access": "no",
+    "advertising": "billboard",
+    "animated": "no",
+    "brand": "江崎グリコ",
+    "brand:ja-Latn": "Ezaki Glico",
+    "brand:wikidata": "Q391534",
+    "contact:tripadvisor": "12730945",
+    "lit": "no",
+    "luminous": "yes",
+    "message": "commercial",
+    "name": "道頓堀グリコサイン",
+    "name:en": "Glico Man Sign",
+    "name:es": "Times square de Osaka",
+    "name:fr": "Panneau Glico de Dōtonbori",
+    "name:ko": "도톤보리 글리코 사인",
+    "name:th": "ป้ายกูลิโกะ",
+    "name:zh": "固力果標誌",
+    "sides": "1",
+    "start_date": "1935",
+    "support": "wall_mounted",
+    "tourism": "attraction",
+    "visibility": "street",
+    "wikidata": "Q18337476",
+    "wikimedia_commons": "Category:Glico Man (Dotonbori)",
+    "wikipedia": "ja:道頓堀グリコサイン"
+  }
+},
+{
+  "type": "node",
+  "id": 3904027787,
+  "lat": 34.6532296,
+  "lon": 135.5092323,
+  "tags": {
+    "attraction": "animal",
+    "name": "トラ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4190281189,
+  "lat": 34.6639801,
+  "lon": 135.5034923,
+  "tags": {
+    "name": "千日前道具屋筋店街",
+    "name:en": "Sennichimae Doguyasuji",
+    "name:ja": "千日前道具屋筋店街",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4190308689,
+  "lat": 34.6520901,
+  "lon": 135.5061908,
+  "tags": {
+    "name": "新世界",
+    "name:en": "Shinsekai",
+    "name:ko": "신세카이",
+    "tourism": "attraction",
+    "wikidata": "Q1049117",
+    "wikimedia_commons": "Category:Shinsekai",
+    "wikipedia": "en:Shinsekai"
+  }
+},
+{
+  "type": "node",
+  "id": 4236954890,
+  "lat": 34.6685828,
+  "lon": 135.5038166,
+  "tags": {
+    "name": "ドラゴンゲート",
+    "name:en": "Dragon Gate",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4417440996,
+  "lat": 34.6687491,
+  "lon": 135.5043300,
+  "tags": {
+    "name:en": "Dōtombori Arcade",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4586410090,
+  "lat": 34.6720061,
+  "lon": 135.4988014,
+  "tags": {
+    "alt_name": "Amerika-Mura",
+    "name": "アメリカ村",
+    "name:en": "American Village",
+    "name:ja": "アメリカ村",
+    "name:ja-Hira": "あめりかむら",
+    "name:ja-Latn": "Amerikamura",
+    "name:ko": "아메리카무라",
+    "name:zh": "美國村",
+    "tourism": "attraction",
+    "wheelchair": "limited",
+    "wikidata": "Q4745722",
+    "wikimedia_commons": "Category:Amerika-mura",
+    "wikipedia": "ja:アメリカ村"
+  }
+},
+{
+  "type": "node",
+  "id": 4586417790,
+  "lat": 34.6726167,
+  "lon": 135.5003673,
+  "tags": {
+    "name": "御堂筋銀杏",
+    "name:ja": "御堂筋銀杏",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4586420089,
+  "lat": 34.6742186,
+  "lon": 135.5013722,
+  "tags": {
+    "name": "心斎橋筋商店街",
+    "name:en": "Shinsaibashi Suji Shopping Street",
+    "name:ja": "心斎橋筋商店街",
+    "name:ko": "홉슈크림",
+    "tourism": "attraction",
+    "website": "https://shinsaibashi-noh.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 4586420091,
+  "lat": 34.6710156,
+  "lon": 135.4954996,
+  "tags": {
+    "addr:street": "南堀江立花通",
+    "name": "オレンジストリート",
+    "name:en": "orange street",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4698067490,
+  "lat": 34.6759714,
+  "lon": 135.5013854,
+  "tags": {
+    "name:en": "Shinsaibashi-suji Shopping Arcade",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4849725626,
+  "lat": 34.6687933,
+  "lon": 135.5014975,
+  "tags": {
+    "name:en": "Kani Doraku Crab",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4888173123,
+  "lat": 34.6691362,
+  "lon": 135.5027051,
+  "tags": {
+    "alt_name": "道頓堀川遊覽船",
+    "name": "とんぼりリバークルーズ",
+    "name:en": "Tombori River Cruise",
+    "name:th": "ท่าขึ้นเรือ",
+    "tourism": "attraction",
+    "website": "https://www.ipponmatsu.co.jp/cruise/tombori.html",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 4888177821,
+  "lat": 34.6691158,
+  "lon": 135.4999380,
+  "tags": {
+    "name": "道頓堀川遊覽船",
+    "name:ja": "道頓堀川遊覽船",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4950215822,
+  "lat": 34.6694410,
+  "lon": 135.5012919,
+  "tags": {
+    "name": "心斋桥筋商店街",
+    "name:en": "Shisaibashi-Suji",
+    "name:ja": "心斋桥筋商店街",
+    "name:th": "ชินไชบาชิ",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5149144823,
+  "lat": 34.6662720,
+  "lon": 135.5070387,
+  "tags": {
+    "name": "黒門市場",
+    "name:en": "Kuromon Ichiba Market",
+    "name:ja": "黒門市場",
+    "name:ko": "쿠로몬시장",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 7045931690,
+  "lat": 34.6658658,
+  "lon": 135.5000950,
+  "tags": {
+    "name": "旧新歌舞伎座",
+    "name:en": "Shin Kabukiza site",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 7151168589,
+  "lat": 34.6503662,
+  "lon": 135.5091745,
+  "tags": {
+    "attraction": "animal",
+    "name": "夜行性動物舎",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 7153734918,
+  "lat": 34.6511302,
+  "lon": 135.5091275,
+  "tags": {
+    "attraction": "animal",
+    "name": "ヤギ",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 7629301812,
+  "lat": 34.6605981,
+  "lon": 135.5370490,
+  "tags": {
+    "addr:city": "大阪市生野区",
+    "addr:quarter": "桃谷",
+    "addr:suburb": "生野区",
+    "alt_name:en": "Ikaino Korea Town;Tsuruhashi Korea Town;Osaka Korea Town",
+    "alt_name:ja": "大阪生野コリアタウン",
+    "name": "大阪コリアタウン",
+    "name:en": "Osaka Korea Town",
+    "name:ko": "오사카 코리아타운",
+    "official_name:en": "Osaka Ikuno Korea Town",
+    "tourism": "attraction",
+    "website": "https://ikuno-koreatown.com/",
+    "wikidata": "Q11261321",
+    "wikimedia_commons": "File:Osaka Ikuno Korea Town 001.jpg",
+    "wikipedia": "en:Ikuno Korea Town"
+  }
+},
+{
+  "type": "node",
+  "id": 10846261105,
+  "lat": 34.6719424,
+  "lon": 135.4981520,
+  "tags": {
+    "name:en": "Amerikamura",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 10857445433,
+  "lat": 34.6611047,
+  "lon": 135.5070825,
+  "tags": {
+    "name": "Akiba Kart Osaka",
+    "sport": "karting",
+    "tourism": "attraction",
+    "website": "https://osakakart.com/en/"
+  }
+},
+{
+  "type": "node",
+  "id": 11223679537,
+  "lat": 34.6653030,
+  "lon": 135.5126698,
+  "tags": {
+    "name:en": "Ikutama shrine",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12366983201,
+  "lat": 34.6606235,
+  "lon": 135.5018839,
+  "tags": {
+    "name": "Namba Parks Light Waterfall",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12781301802,
+  "lat": 34.6511463,
+  "lon": 135.5116039,
+  "tags": {
+    "name": "ワケ橋",
+    "name:en": "Wake Bridge",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13026720401,
+  "lat": 34.6685224,
+  "lon": 135.5027565,
+  "tags": {
+    "tourism": "attraction"
+  }
+},
+
+{
+  "type": "node",
+  "id": 4702930289,
+  "lat": 34.7047450,
+  "lon": 135.5191215,
+  "tags": {
+    "name:en": "Kema Sakuranomiya Park",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4702930389,
+  "lat": 34.6990598,
+  "lon": 135.5234091,
+  "tags": {
+    "name:en": "Kema Sakuranomiya Park",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4794637923,
+  "lat": 34.6809146,
+  "lon": 135.5006223,
+  "tags": {
+    "name": "芭蕉終焉の地",
+    "name:ja": "芭蕉終焉の地",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4900389800,
+  "lat": 34.7016851,
+  "lon": 135.4966139,
+  "tags": {
+    "amenity": "fountain",
+    "level": "0",
+    "name": "水の時計",
+    "name:en": "Water Clock",
+    "name:ru": "Графический фонтан",
+    "tourism": "attraction",
+    "url": "https://www.youtube.com/watch?v=9cFN_S8NflQ"
+  }
+},
+{
+  "type": "node",
+  "id": 7259838585,
+  "lat": 34.7078053,
+  "lon": 135.5044930,
+  "tags": {
+    "name:en": "Nakazakicho Street",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 7573379495,
+  "lat": 34.6829159,
+  "lon": 135.5009368,
+  "tags": {
+    "name": "松栄堂",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 9836021665,
+  "lat": 34.7049058,
+  "lon": 135.4986984,
+  "tags": {
+    "level": "0",
+    "name": "阪急BIGMAN",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 10123924015,
+  "lat": 34.6801037,
+  "lon": 135.5144665,
+  "tags": {
+    "historic": "ditch",
+    "name": "太閤下水見学施設",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13516357601,
+  "lat": 34.7093677,
+  "lon": 135.5033041,
+  "tags": {
+    "name": "エレメカ研究所",
+    "name:en": "Elemeka Laboratory - Electro-Mechanical Arcade Games",
+    "opening_hours": "Mo-Su 12:00-17:00",
+    "tourism": "attraction",
+    "website": "https://x.com/elemecalabo"
+  }
+},
+{
+  "type": "node",
+  "id": 4702930289,
+  "lat": 34.7047450,
+  "lon": 135.5191215,
+  "tags": {
+    "name:en": "Kema Sakuranomiya Park",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4702930389,
+  "lat": 34.6990598,
+  "lon": 135.5234091,
+  "tags": {
+    "name:en": "Kema Sakuranomiya Park",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4794637923,
+  "lat": 34.6809146,
+  "lon": 135.5006223,
+  "tags": {
+    "name": "芭蕉終焉の地",
+    "name:ja": "芭蕉終焉の地",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4900389800,
+  "lat": 34.7016851,
+  "lon": 135.4966139,
+  "tags": {
+    "amenity": "fountain",
+    "level": "0",
+    "name": "水の時計",
+    "name:en": "Water Clock",
+    "name:ru": "Графический фонтан",
+    "tourism": "attraction",
+    "url": "https://www.youtube.com/watch?v=9cFN_S8NflQ"
+  }
+},
+{
+  "type": "node",
+  "id": 7259838585,
+  "lat": 34.7078053,
+  "lon": 135.5044930,
+  "tags": {
+    "name:en": "Nakazakicho Street",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 7573379495,
+  "lat": 34.6829159,
+  "lon": 135.5009368,
+  "tags": {
+    "name": "松栄堂",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 9836021665,
+  "lat": 34.7049058,
+  "lon": 135.4986984,
+  "tags": {
+    "level": "0",
+    "name": "阪急BIGMAN",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 10123924015,
+  "lat": 34.6801037,
+  "lon": 135.5144665,
+  "tags": {
+    "historic": "ditch",
+    "name": "太閤下水見学施設",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13516357601,
+  "lat": 34.7093677,
+  "lon": 135.5033041,
+  "tags": {
+    "name": "エレメカ研究所",
+    "name:en": "Elemeka Laboratory - Electro-Mechanical Arcade Games",
+    "opening_hours": "Mo-Su 12:00-17:00",
+    "tourism": "attraction",
+    "website": "https://x.com/elemecalabo"
+  }
+}
+
+  ]
+}

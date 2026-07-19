@@ -110,6 +110,7 @@ public class TravelDto {
     public static class AiPlanRequest{
         private String region;
         private Integer totalDays;
+        private String budgetRange;
         private List<String> styles;
     }
 

@@ -54,6 +54,9 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/ai/generate-plan"
                         ).permitAll()
+                        .requestMatchers(
+                                "/api/place-api/**"
+                        ).permitAll()
                         //일반 로그인
                         .requestMatchers(
                                 "/api/auth/signup",

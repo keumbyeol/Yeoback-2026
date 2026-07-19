@@ -73,7 +73,7 @@ const AIGenerateModal = ({ onClose, onGenerated }: Props) => {
     setIsLoading(true);
     setError(null);
     try {
-      const res = await generateAIPlan({ cities: selectedCities, styles: selectedStyles, duration: selectedDuration });
+      const res = await generateAIPlan({ cities: selectedCities, styles: selectedStyles, duration: selectedDuration,budgetRange: selectedBudget ?? '', });
       console.log('[AI 응답 원본]', res.data);
       const days = convertAIResponseToDays(res.data);
       onGenerated(days, { cities: selectedCities });

@@ -1,0 +1,693 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-07-18T12:31:13Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 4198049508,
+  "lat": 35.0025240,
+  "lon": 135.7747856,
+  "tags": {
+    "name": "gion 衹园",
+    "name:de": "Gion Viertel",
+    "name:en": "Gion Quarter",
+    "name:fr": "Quartier de Gion",
+    "name:ja": "祇園",
+    "name:ko": "기온",
+    "name:th": "ย่านกิออน เกอิชา",
+    "name:zh": "衹园",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4230208589,
+  "lat": 35.0031498,
+  "lon": 135.7593650,
+  "tags": {
+    "addr:street": "烏丸通",
+    "name": "Kira Karacho",
+    "phone": "075-353-5885",
+    "tourism": "attraction",
+    "website": "https://kirakaracho.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 4233370290,
+  "lat": 35.0042456,
+  "lon": 135.7712126,
+  "tags": {
+    "name": "先斗町",
+    "name:en": "Pontochō",
+    "name:zh": "先斗町",
+    "tourism": "attraction",
+    "website": "https://www.japan-guide.com/e/e3921.html"
+  }
+},
+{
+  "type": "node",
+  "id": 4242307490,
+  "lat": 35.0071110,
+  "lon": 135.7786745,
+  "tags": {
+    "name": "行者橋",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4259712692,
+  "lat": 35.0009533,
+  "lon": 135.7786703,
+  "tags": {
+    "name": "石塀小路",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4259721789,
+  "lat": 35.0000375,
+  "lon": 135.7798699,
+  "tags": {
+    "name": "寧寧之道",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4558124689,
+  "lat": 34.9828295,
+  "lon": 135.7541642,
+  "tags": {
+    "name:en": "Namco Wonder Tower",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4798098775,
+  "lat": 35.0012125,
+  "lon": 135.7738834,
+  "tags": {
+    "access": "customers",
+    "name": "唐子の間",
+    "name:en": "Room of the Chinese Boys",
+    "name:ja": "唐子の間",
+    "name:ja_rm": "Karako no ma",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4828484323,
+  "lat": 35.0112545,
+  "lon": 135.7480717,
+  "tags": {
+    "name": "神泉苑",
+    "name:en": "Shinsen-en Garden",
+    "name:ja": "神泉苑",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4828484324,
+  "lat": 35.0103111,
+  "lon": 135.7486973,
+  "tags": {
+    "email": "info_isckyoto@yh-kyoto.or.jp",
+    "name": "二条陣屋",
+    "name:en": "Nijō Jinya",
+    "name:ja": "条城陣屋",
+    "phone": "+81 75 381-6487",
+    "tourism": "attraction",
+    "website": "https://nijyojinya.net/english/"
+  }
+},
+{
+  "type": "node",
+  "id": 4866111228,
+  "lat": 35.0108461,
+  "lon": 135.7550730,
+  "tags": {
+    "name:en": "koyamaen",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4902517026,
+  "lat": 35.0085565,
+  "lon": 135.7431278,
+  "tags": {
+    "name": "京都三条会商店街",
+    "name:en": "Sanjo-kai Shotengai",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4946001221,
+  "lat": 34.9888369,
+  "lon": 135.7606563,
+  "tags": {
+    "name:en": "Tea Ceremony Ju-An",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4966399522,
+  "lat": 35.0105136,
+  "lon": 135.7543472,
+  "tags": {
+    "name:zh": "京友禪體驗工坊",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4968138821,
+  "lat": 34.9888074,
+  "lon": 135.7784528,
+  "tags": {
+    "name:en": "Imahie Jingu",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4968235421,
+  "lat": 34.9934086,
+  "lon": 135.7786846,
+  "tags": {
+    "name:en": "Otani Honbyo",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5464510921,
+  "lat": 35.0056034,
+  "lon": 135.7767745,
+  "tags": {
+    "name:ko": "기온거리",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5555705821,
+  "lat": 34.9995200,
+  "lon": 135.7709518,
+  "tags": {
+    "name": "Miyagawa",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5586453224,
+  "lat": 35.0093706,
+  "lon": 135.7754380,
+  "tags": {
+    "name": "花見小路 開始點",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5589968421,
+  "lat": 34.9944348,
+  "lon": 135.7763256,
+  "tags": {
+    "name": "五条坂",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5590010221,
+  "lat": 34.9999654,
+  "lon": 135.7795165,
+  "tags": {
+    "name": "石塀小路",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6163744231,
+  "lat": 35.0053718,
+  "lon": 135.7744924,
+  "tags": {
+    "name:en": "Old shop path",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6199656002,
+  "lat": 35.0071404,
+  "lon": 135.7710580,
+  "tags": {
+    "name:en": "Ponto-Cho Dori",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6433376185,
+  "lat": 34.9870399,
+  "lon": 135.7571194,
+  "tags": {
+    "name:fr": "Location de voiture",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6544614886,
+  "lat": 35.0024305,
+  "lon": 135.7748314,
+  "tags": {
+    "name:en": "Geisha Watching Spot (between 5-6pm)",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6680911405,
+  "lat": 34.9865798,
+  "lon": 135.7604012,
+  "tags": {
+    "name": "羅城門",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 7229373585,
+  "lat": 34.9987036,
+  "lon": 135.7771017,
+  "tags": {
+    "name:en": "Hhhh",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 7318123859,
+  "lat": 35.0137059,
+  "lon": 135.7495864,
+  "tags": {
+    "name:en": "Uguisubari corridors (Nightingale Floor)",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 7327194615,
+  "lat": 35.0139501,
+  "lon": 135.7483420,
+  "tags": {
+    "name:en": "Tiger throat gateway",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 7327194622,
+  "lat": 35.0147198,
+  "lon": 135.7459791,
+  "tags": {
+    "name:en": "Masugata gateway",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 10700828049,
+  "lat": 34.9918066,
+  "lon": 135.7662717,
+  "tags": {
+    "name": "任天堂株式会社旧本社",
+    "name:en": "Former Headquarters of Nintendo Co.",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12779869002,
+  "lat": 34.9999925,
+  "lon": 135.7735501,
+  "tags": {
+    "name": "Kenninji Temple",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12782918003,
+  "lat": 35.0131220,
+  "lon": 135.7680852,
+  "tags": {
+    "name:en": "Wright Antiques",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12786661703,
+  "lat": 35.0060084,
+  "lon": 135.7594417,
+  "tags": {
+    "name:en": "old building",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12841034947,
+  "lat": 34.9954572,
+  "lon": 135.7642552,
+  "tags": {
+    "name": "Tea Ceremony Ju-an at Jotokuji",
+    "source": "survey",
+    "tourism": "attraction",
+    "website": "https://www.teaceremonyjuan.com"
+  }
+},
+{
+  "type": "node",
+  "id": 12850263611,
+  "lat": 34.9976950,
+  "lon": 135.7740148,
+  "tags": {
+    "addr:block_number": "100",
+    "addr:city": "Kyoto",
+    "addr:county": "Gion",
+    "addr:neighbourhood": "1 Chome",
+    "addr:postcode": "605-0813",
+    "addr:province": "Kyoto",
+    "addr:quarter": "Rokurochō",
+    "addr:suburb": "Higashiyama-ku",
+    "name": "KIMONO TEA CEREMONY MAIKOYA at GION KIYOMIZU",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12850316688,
+  "lat": 35.0072811,
+  "lon": 135.7635723,
+  "tags": {
+    "addr:block_number": "109",
+    "addr:city": "Kyoto City",
+    "addr:county": "Horinouecho",
+    "addr:postcode": "604-8117",
+    "addr:province": "Kyoto",
+    "addr:suburb": "Nakagyo-ku",
+    "name": "KYOTO SAMURAI NINJA MUSEUM With Experience",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12850366223,
+  "lat": 35.0048744,
+  "lon": 135.7667701,
+  "tags": {
+    "addr:block_number": "292-4",
+    "addr:city": "Kyoto City",
+    "addr:county": "Higashidaimonjicho",
+    "addr:postcode": "604-8071",
+    "addr:province": "Kyoto",
+    "addr:suburb": "Nakagyo-ku",
+    "name": "KYOTO SAMURAI NINJA MUSEUM With Experience (Experience Floor of the Kyoto Samurai Ninja Museum)",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12850369649,
+  "lat": 35.0015239,
+  "lon": 135.7574987,
+  "tags": {
+    "addr:block_number": "219",
+    "addr:city": "Kyoto City",
+    "addr:county": "Itoyacho",
+    "addr:housenumber": "1F & 2F",
+    "addr:postcode": "600-8432",
+    "addr:province": "Kyoto",
+    "addr:suburb": "Shimogyo-ku",
+    "name": "PRIVATE KimonoTea Ceremony by MAIKOYA Karasuma Shijo",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12850396749,
+  "lat": 34.9982265,
+  "lon": 135.7741432,
+  "tags": {
+    "addr:city": "Kyoto",
+    "addr:postcode": "605-0811",
+    "addr:province": "Kyoto",
+    "addr:suburb": "Higashiyama-ku",
+    "name": "KIMONO PRIVATE TEA CEREMONY MAIKOYA GION",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12850473560,
+  "lat": 35.0072637,
+  "lon": 135.7635721,
+  "tags": {
+    "addr:block_number": "4",
+    "addr:city": "Kyoto City",
+    "addr:county": "Higashidaimonjicho",
+    "addr:housename": "Utanokoji Building",
+    "addr:postcode": "604-8043",
+    "addr:province": "Kyoto",
+    "addr:suburb": "Nakagyo-ku",
+    "name": "Kyoto Samurai & Kyoto Swords (Annex of Kyoto Samurai Museum)",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13360558540,
+  "lat": 34.9837455,
+  "lon": 135.7654182,
+  "tags": {
+    "name": "teamLab BioVortex",
+    "opening_hours": "Mo-Su 09:00-21:00",
+    "operator": "teamLab",
+    "tourism": "attraction",
+    "website": "https://www.teamlab.art/e/kyoto/"
+  }
+},
+{
+  "type": "node",
+  "id": 13613531301,
+  "lat": 35.0130596,
+  "lon": 135.7507982,
+  "tags": {
+    "name:en": "Phoenix Trer",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13913771965,
+  "lat": 34.9815125,
+  "lon": 135.7475928,
+  "tags": {
+    "name": "Goshuin Stamp Place",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13913901761,
+  "lat": 34.9921043,
+  "lon": 135.7589161,
+  "tags": {
+    "fixme": "Location isn’t precise, but it’s there somewhere",
+    "name": "Stamp Point №3",
+    "opening_hours": "09:00-16:00",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13913901762,
+  "lat": 34.9906654,
+  "lon": 135.7586886,
+  "tags": {
+    "name": "Stamp Point №1",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13913901763,
+  "lat": 34.9905007,
+  "lon": 135.7586328,
+  "tags": {
+    "name": "Stamp Point №2",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4900800422,
+  "lat": 35.0243707,
+  "lon": 135.7679279,
+  "tags": {
+    "name:en": "Genji / Murasaki Shikibu",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5110367297,
+  "lat": 35.0447122,
+  "lon": 135.7458331,
+  "tags": {
+    "name": "Daisen-in Zen Garden",
+    "name:en": "Daisen-in Zen Garden",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5556969810,
+  "lat": 35.0176202,
+  "lon": 135.7612306,
+  "tags": {
+    "name": "間ノ町口",
+    "name:ja": "間ノ町口",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5679163221,
+  "lat": 35.0258134,
+  "lon": 135.7609261,
+  "tags": {
+    "name": "京都御所入口",
+    "name:en": "Kyoto Imperial Palace Entrance",
+    "name:zh": "京都御所入口",
+    "opening_hours": "Tu-Sa 09:00-17:00",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6199656003,
+  "lat": 35.0395179,
+  "lon": 135.7284537,
+  "tags": {
+    "contact:instagram": "rokuonji_kinkakuji.official",
+    "image": "https://photos.app.goo.gl/eE4SAepMdCafhVkGA",
+    "name": "金閣",
+    "name:en": "Golden Pavilion",
+    "name:fr": "Pavillon d'Or",
+    "name:ja-Hira": "きんかく",
+    "name:ja-Latn": "Kinkaku",
+    "opening_hours": "Mo-Su 09:00-17:00",
+    "tourism": "attraction",
+    "url": "https://youtu.be/hWW7aHgMlwk",
+    "website": "https://www.shokoku-ji.jp/kinkakuji/",
+    "wikidata": "Q126391445",
+    "wikimedia_commons": "Category:Golden Pavilion"
+  }
+},
+{
+  "type": "node",
+  "id": 6612942886,
+  "lat": 35.0261813,
+  "lon": 135.7353975,
+  "tags": {
+    "name": "大将軍商店街 一条妖怪ストリート",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6643079185,
+  "lat": 35.0235324,
+  "lon": 135.7493039,
+  "tags": {
+    "addr:housenumber": "582",
+    "addr:street": "Tōgōrōchō",
+    "name": "Cours de calligraphie japonaise",
+    "opening_hours": "24/7",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12528695145,
+  "lat": 35.0189821,
+  "lon": 135.7382633,
+  "tags": {
+    "name": "京都市平安京創生館",
+    "reservation": "no",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12782917901,
+  "lat": 35.0220499,
+  "lon": 135.7661553,
+  "tags": {
+    "name:en": "North Pond",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12782918001,
+  "lat": 35.0213350,
+  "lon": 135.7663992,
+  "tags": {
+    "name:en": "South Pond",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12782918002,
+  "lat": 35.0237496,
+  "lon": 135.7727415,
+  "tags": {
+    "name:en": "Church",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13998480701,
+  "lat": 35.0294645,
+  "lon": 135.7717386,
+  "tags": {
+    "name": "Turtle stepping stones",
+    "tourism": "attraction"
+  }
+}
+
+  ]
+}

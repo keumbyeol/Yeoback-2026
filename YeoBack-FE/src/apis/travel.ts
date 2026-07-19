@@ -31,6 +31,7 @@ export interface GenerateAIPlanRequest {
   cities: string[];
   styles: TravelStyle[];
   duration: TripDuration;
+  budgetRange:string;
 }
 
 export interface SearchPlacesParams {
@@ -104,6 +105,7 @@ export const generateAIPlan = (data: GenerateAIPlanRequest) => {
     region: data.cities.join(', '),
     totalDays: DURATION_DAYS[data.duration],
     styles: data.styles,
+    budgetRange:data.budgetRange
   });
 };
 

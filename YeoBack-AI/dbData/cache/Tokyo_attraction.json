@@ -1,0 +1,2058 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-07-18T12:22:09Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 252675438,
+  "lat": 35.6620432,
+  "lon": 139.6935718,
+  "tags": {
+    "name": "観世能楽堂",
+    "name:en": "Kanze No Theater",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4154282189,
+  "lat": 35.6930689,
+  "lon": 139.6995016,
+  "tags": {
+    "addr:block_number": "2",
+    "addr:city": "新宿区",
+    "addr:housename": "ナガセ西新宿ビル 13",
+    "addr:neighbourhood": "1丁目",
+    "addr:postcode": "160-0023",
+    "addr:province": "東京都",
+    "loc_name:ja": "小便横丁",
+    "name": "思い出横丁",
+    "name:en": "Omoide-yokochō",
+    "name:es": "Omoide-yokochō",
+    "name:fr": "Omoide-yokochō",
+    "name:ja-Hira": "おもいで よこちょう",
+    "name:ja-Latn": "Omoide-yokochō",
+    "name:ko": "오모이데 골목",
+    "name:zh": "思出横丁",
+    "tourism": "attraction",
+    "wheelchair": "yes",
+    "wikidata": "Q11501868",
+    "wikimedia_commons": "Category:Omoide-Yokochō, Shinjuku",
+    "wikipedia": "ja:新宿西口商店街"
+  }
+},
+{
+  "type": "node",
+  "id": 4303422825,
+  "lat": 35.6898050,
+  "lon": 139.7022802,
+  "tags": {
+    "name": "Taito Station Shinjuku South Exit",
+    "name:ja": "タイトー ゲームセンター",
+    "name:ko": "타이토 스테이션 게임 아케이드",
+    "tourism": "attraction",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "node",
+  "id": 4409374259,
+  "lat": 35.6990340,
+  "lon": 139.7267530,
+  "tags": {
+    "name": "試衛館跡",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4439024091,
+  "lat": 35.6646235,
+  "lon": 139.7095717,
+  "tags": {
+    "name:en": "Aoyama St. Grace Cathedral",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4442533093,
+  "lat": 35.6627325,
+  "lon": 139.7341023,
+  "tags": {
+    "name:en": "Metrix",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4449910691,
+  "lat": 35.6830719,
+  "lon": 139.7580866,
+  "tags": {
+    "name:en": "Gardens Free Guided Tour",
+    "tourism": "attraction",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4460646696,
+  "lat": 35.6673035,
+  "lon": 139.7042469,
+  "tags": {
+    "name:en": "Alice on Wednesday",
+    "opening_hours": "Mo-Su 11:00-20:00",
+    "phone": "0364279868",
+    "tourism": "attraction",
+    "website": "https://www.aliceonwednesday.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 4646514992,
+  "lat": 35.6803754,
+  "lon": 139.7678774,
+  "tags": {
+    "amenity": "food_court",
+    "name": "東京ラーメンストリート",
+    "name:en": "Tokyo Ramen Street",
+    "name:ja": "東京ラーメンストリート",
+    "name:zh": "東京拉麵街",
+    "tourism": "attraction",
+    "website": "https://www.tokyoeki-1bangai.co.jp/street/ramen/",
+    "wheelchair": "yes",
+    "wikidata": "Q11524461",
+    "wikipedia": "ja:東京ラーメンストリート"
+  }
+},
+{
+  "type": "node",
+  "id": 4719495289,
+  "lat": 35.6910955,
+  "lon": 139.6991799,
+  "tags": {
+    "name:en": "Mosaic Street",
+    "opening_hours": "Mo-Su 10:00-21:00",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4784287722,
+  "lat": 35.6754882,
+  "lon": 139.6973748,
+  "tags": {
+    "name:en": "Meiji Jingū Forest",
+    "name:signed": "no",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4803759626,
+  "lat": 35.6628143,
+  "lon": 139.7095380,
+  "tags": {
+    "addr:block_number": "51",
+    "addr:city": "渋谷区",
+    "addr:country": "JP",
+    "addr:housenumber": "8",
+    "addr:neighbourhood": "神宮前五丁目",
+    "addr:postcode": "150-0001",
+    "addr:province": "東京都",
+    "name": "La Porte Aoyama",
+    "name:ja": "La Porte Aoyama",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4881027723,
+  "lat": 35.6952491,
+  "lon": 139.7031183,
+  "tags": {
+    "name": "歌舞伎町",
+    "name:en": "Kabukicho",
+    "tourism": "attraction",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 4881036321,
+  "lat": 35.6887750,
+  "lon": 139.6975936,
+  "tags": {
+    "name:en": "Electric Street",
+    "tourism": "attraction",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 5016411427,
+  "lat": 35.6661000,
+  "lon": 139.7587437,
+  "tags": {
+    "historic": "locomotive_driving_wheel",
+    "name": "D51機関車の動輪",
+    "tourism": "attraction",
+    "wikipedia": "ja:国鉄D51形蒸気機関車"
+  }
+},
+{
+  "type": "node",
+  "id": 5237361821,
+  "lat": 35.6895874,
+  "lon": 139.7018630,
+  "tags": {
+    "name:en": "Shinjuku Information Center",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5292835775,
+  "lat": 35.7015606,
+  "lon": 139.7679825,
+  "tags": {
+    "name": "さざれ石",
+    "natural": "stone",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5369726735,
+  "lat": 35.6693941,
+  "lon": 139.7677132,
+  "tags": {
+    "image": "https://photos.app.goo.gl/7c38EwZdbNV6dQrRA",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5403391605,
+  "lat": 35.6958600,
+  "lon": 139.7586067,
+  "tags": {
+    "alt_name": "神保町古書街",
+    "name": "神田古書店街",
+    "name:en": "Kanda Book Town",
+    "name:es": "Ciudad del libro Kanda",
+    "name:ja": "神田古書店街",
+    "name:zh": "神保町古書街",
+    "tourism": "attraction",
+    "wikidata": "Q10445002",
+    "wikimedia_commons": "Category:Second-hand bookshops in Kanda-Jinbocho",
+    "wikipedia": "ja:神田古書店街"
+  }
+},
+{
+  "type": "node",
+  "id": 5439020592,
+  "lat": 35.6646201,
+  "lon": 139.7604893,
+  "tags": {
+    "alt_name": "汐留",
+    "alt_name:en": "Shiodome",
+    "name": "汐留SIO-SITE",
+    "name:en": "Shiodome Sio-Site",
+    "name:es": "Shiodome Sio-Site",
+    "name:ja": "汐留SIO-SITE",
+    "name:zh": "汐留Sio-Site",
+    "tourism": "attraction",
+    "wikidata": "Q1185910",
+    "wikipedia": "ja:汐留"
+  }
+},
+{
+  "type": "node",
+  "id": 5439434433,
+  "lat": 35.6772124,
+  "lon": 139.7478515,
+  "tags": {
+    "man_made": "survey_point",
+    "name": "水準原点",
+    "name:en": "Japanese Datum of Lebeling",
+    "survey_point:purpose": "vertical",
+    "tourism": "attraction",
+    "wikidata": "Q11508443"
+  }
+},
+{
+  "type": "node",
+  "id": 5471047452,
+  "lat": 35.6723363,
+  "lon": 139.7355878,
+  "tags": {
+    "addr:city": "港区",
+    "addr:neighbourhood": "5丁目",
+    "addr:province": "東京都",
+    "addr:quarter": "赤坂",
+    "name": "赤坂サカス",
+    "name:en": "akasaka Sacas",
+    "name:es": "akasaka Sacas",
+    "name:ja": "赤坂サカス",
+    "name:zh": "赤坂Sacas",
+    "tourism": "attraction",
+    "website": "https://sacas.net/",
+    "wikidata": "Q864638",
+    "wikimedia_commons": "Category:Akasaka Sacas",
+    "wikipedia": "ja:赤坂サカス"
+  }
+},
+{
+  "type": "node",
+  "id": 5537282825,
+  "lat": 35.6690741,
+  "lon": 139.7011219,
+  "tags": {
+    "name:en": "Yoyogi Park Rockers",
+    "opening_hours": "Su 00:00-24:00",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5575697322,
+  "lat": 35.6907459,
+  "lon": 139.7015121,
+  "tags": {
+    "name:en": "Big Neon Boards",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5603040005,
+  "lat": 35.6790070,
+  "lon": 139.7657470,
+  "tags": {
+    "name": "はとバス東京営業所",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5632475574,
+  "lat": 35.7075342,
+  "lon": 139.7687091,
+  "tags": {
+    "name": "水琴窟",
+    "source": "survey",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5640559022,
+  "lat": 35.6934337,
+  "lon": 139.7005679,
+  "tags": {
+    "name:en": "YUNIKA VISION",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5808073053,
+  "lat": 35.6873627,
+  "lon": 139.7553982,
+  "tags": {
+    "historic": "ruins",
+    "historic:civilization": "medieval",
+    "name": "大奥跡",
+    "name:en": "Site of Ōoku",
+    "name:es": "Sitio de Ōoku",
+    "name:ja": "大奥跡",
+    "name:ko": "오오쿠 터",
+    "name:zh": "大奧遺址",
+    "tourism": "attraction",
+    "wikidata": "Q1064983",
+    "wikipedia": "ja:大奥"
+  }
+},
+{
+  "type": "node",
+  "id": 5911510186,
+  "lat": 35.6695560,
+  "lon": 139.7370353,
+  "tags": {
+    "name": "東京バーチャルサーキット",
+    "name:en": "TOKYO VIRTUAL CIRCUIT",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5920275585,
+  "lat": 35.6711253,
+  "lon": 139.6982773,
+  "tags": {
+    "name": "バードサンクチュアリ",
+    "name:en": "Bird Sanctuary",
+    "name:es": "Vistazo a las aves",
+    "name:fr": "Sanctuaire d'oiseaux",
+    "name:ja-Latn": "Bādo-sankuchuari",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6127216097,
+  "lat": 35.6591800,
+  "lon": 139.7298671,
+  "tags": {
+    "description": "六本木ヒルズ・けやき坂通りのクリスマスイルミネーション",
+    "fee": "no",
+    "name": "六本木ヒルズイルミネーション",
+    "name:en": "Roppongi Hills Lighting",
+    "name:ja": "六本木ヒルズイルミネーション",
+    "tourism": "attraction",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6127216098,
+  "lat": 35.6665798,
+  "lon": 139.7315986,
+  "tags": {
+    "name:en": "Hinokicho Park (Tokyo MidTown Main Winter Illumination)",
+    "tourism": "attraction",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6127216100,
+  "lat": 35.6673218,
+  "lon": 139.7080856,
+  "tags": {
+    "name:en": "Omotesando Dori Winter Illumination",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6127216118,
+  "lat": 35.6745536,
+  "lon": 139.7596546,
+  "tags": {
+    "name:en": "Hibiya Subway Exit A9-2",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6127218291,
+  "lat": 35.6901700,
+  "lon": 139.7060551,
+  "tags": {
+    "check_date": "2026-03-26",
+    "check_date:opening_hours": "2026-03-22",
+    "level": "0",
+    "name:en": "Godzilla Store",
+    "opening_hours": "Mo-Su 11:00-20:00",
+    "phone": "03-6709-9652",
+    "tourism": "attraction",
+    "website": "https://godzilla.store/tokyo/"
+  }
+},
+{
+  "type": "node",
+  "id": 6127218488,
+  "lat": 35.6653727,
+  "lon": 139.7611267,
+  "tags": {
+    "name:en": "Shiodome City Center Winter Illumination",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6127218492,
+  "lat": 35.6868199,
+  "lon": 139.7004528,
+  "tags": {
+    "name:en": "Shinjuku Southern Terrace Winter Illumination",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6127218493,
+  "lat": 35.6660655,
+  "lon": 139.6982005,
+  "tags": {
+    "name:en": "Shibuya Blue Cave Winter Illumination",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6127218496,
+  "lat": 35.6667226,
+  "lon": 139.7605136,
+  "tags": {
+    "name:en": "South end of Ginza Illumination",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6127218504,
+  "lat": 35.6552550,
+  "lon": 139.7493634,
+  "tags": {
+    "name:en": "Memorial Peace Flame",
+    "tourism": "attraction",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6199655893,
+  "lat": 35.6736842,
+  "lon": 139.7019092,
+  "tags": {
+    "image": "https://photos.app.goo.gl/3c283BeyCxrUvPYo8",
+    "name": "奉献酒樽",
+    "name:en": "Barrels of Sake Wrapped in Straw",
+    "name:fr": "Ballots de Saké",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6222818680,
+  "lat": 35.6593672,
+  "lon": 139.6985057,
+  "tags": {
+    "name": "渋谷駅 A0",
+    "name:en": "Exit A0",
+    "railway": "subway_entrance",
+    "ref": "A0",
+    "source": "knowledge",
+    "tourism": "attraction",
+    "was:ref": "1",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 6309003796,
+  "lat": 35.6922741,
+  "lon": 139.7474966,
+  "tags": {
+    "name:en": "Cherry Blossom Viewing",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6319618885,
+  "lat": 35.6766860,
+  "lon": 139.7644506,
+  "tags": {
+    "name:en": "Tokyo International Forum",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6340053385,
+  "lat": 35.6709419,
+  "lon": 139.7023936,
+  "tags": {
+    "name": "Harajuku Station",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6346639685,
+  "lat": 35.6712197,
+  "lon": 139.7650359,
+  "tags": {
+    "alt_name:en": "Sukiyabashi intersection",
+    "name": "銀座四丁目交差点",
+    "name:en": "Ginza Crossing",
+    "name:ja-Latn": "Ginza Yon-chōme Kōsaten",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6350139786,
+  "lat": 35.6827329,
+  "lon": 139.7687319,
+  "tags": {
+    "name": "Kitchen Street",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6618323185,
+  "lat": 35.6736541,
+  "lon": 139.7017042,
+  "tags": {
+    "name": "奉献葡萄酒樽",
+    "name:en": "Barrels of French Bourgogne wine",
+    "name:fr": "Tonneaux de vin de Bourgogne",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6632188885,
+  "lat": 35.6877509,
+  "lon": 139.7126698,
+  "tags": {
+    "name:en": "Place M - Red Photo Gallery",
+    "tourism": "attraction",
+    "website": "https://placem.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 6861499285,
+  "lat": 35.6710162,
+  "lon": 139.7079177,
+  "tags": {
+    "name:en": "Harajuku Street",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6981927885,
+  "lat": 35.6733202,
+  "lon": 139.7626088,
+  "tags": {
+    "name:en": "Yurakucho [Seiko] Mullion Musical Clock",
+    "start_date": "1984",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 7106414685,
+  "lat": 35.6918562,
+  "lon": 139.7682069,
+  "tags": {
+    "name": "VR忍者道場",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 8995417645,
+  "lat": 35.6975133,
+  "lon": 139.7695765,
+  "tags": {
+    "name": "万世橋駅 跡地",
+    "tourism": "attraction",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 10288326509,
+  "lat": 35.6697365,
+  "lon": 139.7061950,
+  "tags": {
+    "name:en": "Galaxy Shop",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 10592573005,
+  "lat": 35.6734124,
+  "lon": 139.7664041,
+  "tags": {
+    "name:en": "V88 Building",
+    "tourism": "attraction",
+    "wikidata": "Q128687191"
+  }
+},
+{
+  "type": "node",
+  "id": 10768189905,
+  "lat": 35.6853632,
+  "lon": 139.7229993,
+  "tags": {
+    "description": "The stairs with red hand rails made famous in the movie Your Name.",
+    "name": "須賀神社 女坂",
+    "name:en": "Suga Shrine Onnazaka",
+    "name:ja": "須賀神社 女坂",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 10816244605,
+  "lat": 35.6669770,
+  "lon": 139.7063131,
+  "tags": {
+    "addr:postcode": "150-0001",
+    "name:en": "Cat Street",
+    "tourism": "attraction",
+    "wikidata": "Q11511093"
+  }
+},
+{
+  "type": "node",
+  "id": 10816259205,
+  "lat": 35.6723225,
+  "lon": 139.7098527,
+  "tags": {
+    "addr:postcode": "150-0001",
+    "name:en": "Cat Street",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 10849593505,
+  "lat": 35.6926184,
+  "lon": 139.7007975,
+  "tags": {
+    "advertising": "screen",
+    "animated": "screen",
+    "description": "新宿東口の猫",
+    "message": "commercial",
+    "name": "クロス新宿ビジョン",
+    "name:en": "3D billboard (Shinjuku Cat)",
+    "name:fr": "Chat 3D géant de Shinjuku",
+    "name:ja-Hira": "くろす しんじゅく びじょん",
+    "name:ja-Latn": "Kurosu Shinjuku bijon",
+    "opening_hours": "Mo-Su 07:00-25:00",
+    "operator": "Cross Space",
+    "sides": "1",
+    "start_date": "2020-07",
+    "support": "wall_mounted",
+    "tourism": "attraction",
+    "website": "https://shinjuku.xspace.tokyo",
+    "wikidata": "Q109702546",
+    "wikimedia_commons": "Category:Cross Shinjuku Vision",
+    "wikipedia": "ja:クロス新宿ビジョン"
+  }
+},
+{
+  "type": "node",
+  "id": 11216987537,
+  "lat": 35.6953961,
+  "lon": 139.7007081,
+  "tags": {
+    "addr:block_number": "27",
+    "addr:city": "新宿区",
+    "addr:housenumber": "5",
+    "addr:neighbourhood": "歌舞伎町一丁目",
+    "addr:province": "東京都",
+    "name:en": "Tokyo mystery circus",
+    "tourism": "attraction",
+    "website": "https://mysterycircus.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 11801372169,
+  "lat": 35.6996534,
+  "lon": 139.7049386,
+  "tags": {
+    "name:en": "KOIZUMI YAKUMO PARK LAFKADIO HEARN",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 11991698170,
+  "lat": 35.6881200,
+  "lon": 139.7009331,
+  "tags": {
+    "addr:postcode": "151-0051",
+    "name": "Suica ペンギンの広場",
+    "opening_hours": "24/7",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12085123069,
+  "lat": 35.6611340,
+  "lon": 139.7576313,
+  "tags": {
+    "addr:housenumber": "2-9-5",
+    "addr:postcode": "105-0021",
+    "name": "イタリア街",
+    "name:it": "Viale Italia",
+    "tourism": "attraction",
+    "website": "https://www.sio-site.or.jp/facility/facility.html#sec3_03"
+  }
+},
+{
+  "type": "node",
+  "id": 12118392722,
+  "lat": 35.6850727,
+  "lon": 139.7233388,
+  "tags": {
+    "name": "Your Name (Kimi no na wa.) Stairs",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12318738602,
+  "lat": 35.6735636,
+  "lon": 139.7624539,
+  "tags": {
+    "name": "コニカミノルタ プラネタリア",
+    "name:en": "Konica Minolta Planetaria Tokyo",
+    "tourism": "attraction",
+    "website": "https://planetarium.konicaminolta.jp/planetariatokyo/",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 12593014303,
+  "lat": 35.6811103,
+  "lon": 139.7649563,
+  "tags": {
+    "historic": "memorial",
+    "name": "動輪の広場(C62形蒸気機関車)",
+    "name:en": "Dōrin Square B1 (C62 Steam Locomotive)",
+    "name:id": "Dorin Square B1 (C62 Steam Locomotive)",
+    "place": "square",
+    "ref": "C62 15",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12606700702,
+  "lat": 35.6828884,
+  "lon": 139.7656450,
+  "tags": {
+    "name": "Cat face facade",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12843360101,
+  "lat": 35.6750149,
+  "lon": 139.7390775,
+  "tags": {
+    "name": "Thousand Torii",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12850486293,
+  "lat": 35.6854903,
+  "lon": 139.6907130,
+  "tags": {
+    "addr:block_number": "7",
+    "addr:city": "新宿区",
+    "addr:housenumber": "1",
+    "addr:neighbourhood": "西新宿三丁目",
+    "addr:postcode": "160-0023",
+    "addr:province": "東京都",
+    "name": "Samurai Museum Tokyo Ticket Centre",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12880383001,
+  "lat": 35.6576735,
+  "lon": 139.6989454,
+  "tags": {
+    "name": "JOYSOUND カラオケ",
+    "name:en": "JOYSOUND Karaoke",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12995300064,
+  "lat": 35.6575928,
+  "lon": 139.7004876,
+  "tags": {
+    "name": "shibuya-san tourist information＆art center",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13012902080,
+  "lat": 35.6628373,
+  "lon": 139.7018875,
+  "tags": {
+    "name": "MIYASHITA PARK North",
+    "name:en": "Miyashita Park North",
+    "name:ja": "ミヤシタパークノース",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13012902081,
+  "lat": 35.6611547,
+  "lon": 139.7017118,
+  "tags": {
+    "name": "MIYASHITA PARK South",
+    "name:en": "Miyashita Park south",
+    "name:ja": "ミヤシタパークサウス",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13092779368,
+  "lat": 35.6611376,
+  "lon": 139.7458654,
+  "tags": {
+    "alt_name:en": "Sailor Moon Manhole Cover",
+    "name:en": "Sailor Five Senshi (Spring Green) Manhole cover",
+    "name:ja": "セーラー5戦士（新緑）",
+    "name:ja-Latn": "Sailor 5 senshi (shinryoku)",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13092807674,
+  "lat": 35.6597480,
+  "lon": 139.7501363,
+  "tags": {
+    "alt_name:en": "Sailor Moon Manhole Cover",
+    "name:en": "5 Sailor Senshi (blue) [manhole cover]",
+    "name:ja": "セーラー5戦士（青）",
+    "name:ja-Latn": "Sailor 5 senshi (ao)",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13264304601,
+  "lat": 35.6715932,
+  "lon": 139.7030663,
+  "tags": {
+    "name": "Takeshita Street",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13347336514,
+  "lat": 35.6858514,
+  "lon": 139.7604285,
+  "tags": {
+    "name": "Entry to the East Gardens",
+    "tourism": "attraction",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13380627701,
+  "lat": 35.6672831,
+  "lon": 139.7305213,
+  "tags": {
+    "alt_name": "Christmas Garden Lights",
+    "fee": "no",
+    "level": "0",
+    "name": "Winter Illumination at Tokyo Midtown Garden",
+    "opening_hours": "Nov 19-Dec 25 17:00-20:00",
+    "seasonal": "winter",
+    "tourism": "attraction",
+    "website": "https://www.tokyo-midtown.com/jp/event/wintermoments/"
+  }
+},
+{
+  "type": "node",
+  "id": 13690713202,
+  "lat": 35.6944836,
+  "lon": 139.7443152,
+  "tags": {
+    "name": "甲東会",
+    "name:en": "Kotokai",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 246572372,
+  "lat": 41.8938436,
+  "lon": 12.5055161,
+  "tags": {
+    "access": "yes",
+    "amenity": "drinking_water",
+    "fee": "no",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Nasone Piazza Vittorio Emanuele II, Roma, Italia Mar 22, 2022 05-21-45 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 246572374,
+  "lat": 41.8939406,
+  "lon": 12.5056111,
+  "tags": {
+    "access": "yes",
+    "amenity": "drinking_water",
+    "fee": "no",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Nasone Piazza Vittorio Emanuele II, Roma, Italia Mar 22, 2022 05-21-58 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 246574144,
+  "lat": 41.8953181,
+  "lon": 12.5031327,
+  "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2023-12-31",
+    "flow": "constant",
+    "fountain": "nasone"
+  }
+},
+{
+  "type": "node",
+  "id": 246574145,
+  "lat": 41.8952417,
+  "lon": 12.5030581,
+  "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2023-12-31",
+    "flow": "constant",
+    "fountain": "nasone"
+  }
+},
+{
+  "type": "node",
+  "id": 246574149,
+  "lat": 41.8948060,
+  "lon": 12.4919399,
+  "tags": {
+    "amenity": "drinking_water",
+    "flow": "push-button",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Drinking fountain, Via Leonina, Roma, Italia May 03, 2023 07-31-24 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 246574150,
+  "lat": 41.8948869,
+  "lon": 12.4909457,
+  "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2026-04-30",
+    "fee": "no",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Fountain Piazza dei Serpenti, Roma, Italia Oct 05, 2022 04-43-54 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 246574151,
+  "lat": 41.8944984,
+  "lon": 12.4877390,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Drinking fountain Via degli Ibernesi, Roma, Italia Jul 08, 2023 05-22-02 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 246661213,
+  "lat": 41.8950278,
+  "lon": 12.5046834,
+  "tags": {
+    "access": "yes",
+    "amenity": "drinking_water",
+    "fee": "no",
+    "flow": "constant",
+    "fountain": "nasone"
+  }
+},
+{
+  "type": "node",
+  "id": 246661214,
+  "lat": 41.8949655,
+  "lon": 12.5047944,
+  "tags": {
+    "access": "yes",
+    "amenity": "drinking_water",
+    "fee": "no",
+    "flow": "constant",
+    "fountain": "nasone"
+  }
+},
+{
+  "type": "node",
+  "id": 248743324,
+  "lat": 41.8935288,
+  "lon": 12.4877431,
+  "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2021-11-01",
+    "fountain": "roman_wolf",
+    "wikimedia_commons": "File:Roman wolf fountain, Torre dei Conti, Roma, Italia Oct 05, 2022 04-47-28 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 251773348,
+  "lat": 41.8853910,
+  "lon": 12.4852890,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Drinking fountain, Belvedere Romolo e Remo, Circo Massimo, Roma, Italia Jun 16, 2023 11-48-14 AM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 251773349,
+  "lat": 41.8870009,
+  "lon": 12.4827727,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Drinking fountain, via del Circo Massimo, Roma, Italia Jun 16, 2023 12-02-12 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 251773551,
+  "lat": 41.8933168,
+  "lon": 12.4838554,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "drinking",
+    "inscription": "Acqua Marcia",
+    "wheelchair": "yes",
+    "wikimedia_commons": "File:Drinking fountain Campidoglio, Roma, Italia Jul 08, 2023 05-48-27 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 251792639,
+  "lat": 41.8885804,
+  "lon": 12.4836676,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "tap": "no",
+    "wikimedia_commons": "File:Nasone via di San Teodoro, Roma, Italia Sep 08, 2021 06-03-56 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 252441818,
+  "lat": 41.8941782,
+  "lon": 12.5038691,
+  "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2024-01-05",
+    "flow": "constant",
+    "fountain": "nasone"
+  }
+},
+{
+  "type": "node",
+  "id": 252441819,
+  "lat": 41.8941232,
+  "lon": 12.5039706,
+  "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2024-01-05",
+    "flow": "constant",
+    "fountain": "nasone"
+  }
+},
+{
+  "type": "node",
+  "id": 252899499,
+  "lat": 41.8917675,
+  "lon": 12.5022052,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Nasone Merulana, Roma, Italia Mar 22, 2022 04-53-33 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 256572272,
+  "lat": 41.8947199,
+  "lon": 12.4963709,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone"
+  }
+},
+{
+  "type": "node",
+  "id": 264897052,
+  "lat": 41.8883122,
+  "lon": 12.4809626,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone"
+  }
+},
+{
+  "type": "node",
+  "id": 265837380,
+  "lat": 41.8865531,
+  "lon": 12.5038415,
+  "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2022-03-08",
+    "fountain": "nasone"
+  }
+},
+{
+  "type": "node",
+  "id": 266310817,
+  "lat": 41.8926848,
+  "lon": 12.4931113,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Drinking fountain in Largo della Polveriera, Roma, Italia Sep 22, 2025 01-16-07 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 266317282,
+  "lat": 41.8932611,
+  "lon": 12.4901658,
+  "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2023-10-03",
+    "fountain": "drinking"
+  }
+},
+{
+  "type": "node",
+  "id": 266773744,
+  "lat": 41.8850606,
+  "lon": 12.4803272,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "roman_wolf",
+    "wikimedia_commons": "File:Drinking fountain, Parco Savello - Giardino degli Aranci, Roma, Italia Jun 16, 2023 11-33-13 AM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 270198478,
+  "lat": 41.8855249,
+  "lon": 12.4943580,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "roman_wolf",
+    "wikimedia_commons": "File:Roman wolf fountain, Parco del Celio, Roma, Italia Sep 01, 2020 12-32-47 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 270198480,
+  "lat": 41.8854777,
+  "lon": 12.4932314,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "roman_wolf",
+    "wikimedia_commons": "File:Roman wolf fountain, Celio, Roma, Italia Sep 01, 2020 12-03-35 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 280155143,
+  "lat": 41.8894610,
+  "lon": 12.5009036,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 281348358,
+  "lat": 41.8936532,
+  "lon": 12.4786635,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "drinking",
+    "wikimedia_commons": "File:EWP281348358.jpg"
+  }
+},
+{
+  "type": "node",
+  "id": 281348360,
+  "lat": 41.8929056,
+  "lon": 12.4767467,
+  "tags": {
+    "access": "yes",
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Nasone Piazza delle Cinque Scole.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 281352641,
+  "lat": 41.8915913,
+  "lon": 12.5003989,
+  "tags": {
+    "amenity": "drinking_water",
+    "bottle": "yes",
+    "fountain": "nasone",
+    "wheelchair": "yes",
+    "wikimedia_commons": "File:Nasone via botta, Roma, Italia Jun 30, 2022 06-23-28 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 307961720,
+  "lat": 41.8878479,
+  "lon": 12.4766733,
+  "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2022-10-02",
+    "created_by": "Potlatch 0.10e"
+  }
+},
+{
+  "type": "node",
+  "id": 327114989,
+  "lat": 41.8937726,
+  "lon": 12.5010324,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Drinking fountain at Via Merulana, Brancaccio, Roma, Italia Sep 12, 2025 10-48-50 AM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 388983995,
+  "lat": 41.8869371,
+  "lon": 12.4949446,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 388984003,
+  "lat": 41.8877413,
+  "lon": 12.4945190,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone"
+  }
+},
+{
+  "type": "node",
+  "id": 469752582,
+  "lat": 41.8903641,
+  "lon": 12.5029448,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone"
+  }
+},
+{
+  "type": "node",
+  "id": 495113034,
+  "lat": 41.8913309,
+  "lon": 12.4934283,
+  "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2025-09-22",
+    "fountain": "stone_block",
+    "wikimedia_commons": "File:Drinking fountain in Parco del Colle Oppio, Roma, Italia Sep 22, 2025 01-18-55 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 685457655,
+  "lat": 41.8902623,
+  "lon": 12.4867108,
+  "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2024-11-14",
+    "fountain": "drinking",
+    "man_made": "water_tap",
+    "wikimedia_commons": "File:Drinking fountain in the Orti Farnesiani sul Palatino, Roma, Italia Mar 01, 2026 04-32-10 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 685461877,
+  "lat": 41.8891234,
+  "lon": 12.4875779,
+  "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2021-11-01"
+  }
+},
+{
+  "type": "node",
+  "id": 953890053,
+  "lat": 41.8887986,
+  "lon": 12.4879526,
+  "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2023-04-30",
+    "man_made": "water_tap"
+  }
+},
+{
+  "type": "node",
+  "id": 953890062,
+  "lat": 41.8909850,
+  "lon": 12.4883755,
+  "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2021-11-01",
+    "man_made": "water_tap"
+  }
+},
+{
+  "type": "node",
+  "id": 953909049,
+  "lat": 41.8922771,
+  "lon": 12.4823800,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "roman_wolf",
+    "wikimedia_commons": "File:Fountain, Foro Romano, Roma, Italia Mar 15, 2022 10-52-31 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 953909059,
+  "lat": 41.8889852,
+  "lon": 12.4968765,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Nasone via dei santi Quattro,roma,italy 62022.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 1157932638,
+  "lat": 41.8867552,
+  "lon": 12.4954695,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Drinking fountain in Piazza Celimontana, Roma, Italia Jul 12, 2025 04-51-22 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 1166747360,
+  "lat": 41.8923849,
+  "lon": 12.5044176,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "roman_wolf",
+    "wikimedia_commons": "File:Fountain Piazza Dante, Roma, Italia Mar 22, 2022 05-46-54 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 1170494282,
+  "lat": 41.8900377,
+  "lon": 12.4942213,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Drinking fountain, Piazza del Colosseo, Rome, Italy Oct 28, 2023 06-05-04 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 1393905944,
+  "lat": 41.8923696,
+  "lon": 12.4756264,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "drinking"
+  }
+},
+{
+  "type": "node",
+  "id": 1407542660,
+  "lat": 41.8952404,
+  "lon": 12.4919485,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Drinking fountain Via degli Zingari, Roma, Italia May 03, 2023 07-35-28 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 1412552556,
+  "lat": 41.8876892,
+  "lon": 12.5069638,
+  "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2024-01-04",
+    "fountain": "nasone"
+  }
+},
+{
+  "type": "node",
+  "id": 1605062945,
+  "lat": 41.8943810,
+  "lon": 12.4768045,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "note": "push the botton to have water,water flux not costant"
+  }
+},
+{
+  "type": "node",
+  "id": 1656861982,
+  "lat": 41.8907173,
+  "lon": 12.4883955,
+  "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2021-11-01",
+    "fountain": "drinking",
+    "man_made": "water_tap",
+    "wikimedia_commons": "File:Drinking fountain on the Foro Romano, Roma, Italia Mar 01, 2026 04-11-51 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 1701085924,
+  "lat": 41.8901521,
+  "lon": 12.5072327,
+  "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2024-01-04",
+    "fountain": "nasone"
+  }
+},
+{
+  "type": "node",
+  "id": 1701226235,
+  "lat": 41.8890191,
+  "lon": 12.5019658,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 2537299968,
+  "lat": 41.8911676,
+  "lon": 12.4987211,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "indoor": "no",
+    "wikimedia_commons": "File:Nasone via mecenate, Roma, Italia Jun 30, 2022 06-19-16 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 2724305949,
+  "lat": 41.8877205,
+  "lon": 12.5020523,
+  "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2025-05-01",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Drinking fountain in Via San Giovanni in Laterano, Roma, Italia May 01, 2025 05-08-26 PM.jpg"
+  }
+},
+{
+  "type": "node",
+  "id": 3056141350,
+  "lat": 41.8911658,
+  "lon": 12.4821627,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Nasone Piazza della Consolazione, Roma, Italia Sep 08, 2021 06-22-13 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 3098527533,
+  "lat": 41.8915162,
+  "lon": 12.4841145,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone"
+  }
+},
+{
+  "type": "node",
+  "id": 3606092352,
+  "lat": 41.8913464,
+  "lon": 12.4793142,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikidata": "Q76969100"
+  }
+},
+{
+  "type": "node",
+  "id": 3780804950,
+  "lat": 41.8869249,
+  "lon": 12.4766411,
+  "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2023-11-06",
+    "man_made": "water_tap"
+  }
+},
+{
+  "type": "node",
+  "id": 3785014818,
+  "lat": 41.8873381,
+  "lon": 12.4934389,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 3786621294,
+  "lat": 41.8867114,
+  "lon": 12.4927208,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 5028312325,
+  "lat": 41.8946273,
+  "lon": 12.4796055,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 5314059440,
+  "lat": 41.8863528,
+  "lon": 12.4901240,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Nasone piazza di San Gregorio, Roma, Italia Sep 01, 2020 11-51-42 AM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 5340247517,
+  "lat": 41.8912427,
+  "lon": 12.4978518,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "drinking",
+    "note": "not a nasone, historic drinking fountain",
+    "wikimedia_commons": "File:Drinking fountain, Parco del Colle Oppio, Roma, Italia Jun 30, 2022 07-51-16 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 5340252322,
+  "lat": 41.8913872,
+  "lon": 12.4973968,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "drinking",
+    "note": "not a nasone, historic drinking fountain",
+    "wikimedia_commons": "File:Drinking fountain, Parco del Colle Oppio, Roma, Italia Jun 30, 2022 07-49-50 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 5426719922,
+  "lat": 41.8885390,
+  "lon": 12.4781407,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Drinking Fountain in Piazza dei Ponziani, Roma, Italia Oct 15, 2022 12-05-13 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 5426719923,
+  "lat": 41.8879054,
+  "lon": 12.4765943,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 5535092255,
+  "lat": 41.8917992,
+  "lon": 12.4915230,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Drinking fountain at Largo Gaetana Agnesi, Colosseo, Roma, Italia Sep 22, 2025 11-22-58 AM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 5732659653,
+  "lat": 41.8936702,
+  "lon": 12.4923174,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Drinking fountain, Piazza di San Pietro in Vincoli, Roma, Italia May 03, 2023 10-23-44 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 5747437099,
+  "lat": 41.8849679,
+  "lon": 12.4787120,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone"
+  }
+},
+{
+  "type": "node",
+  "id": 5801329944,
+  "lat": 41.8880861,
+  "lon": 12.4884569,
+  "tags": {
+    "amenity": "drinking_water",
+    "description:de": "Wasserbrunnen",
+    "man_made": "water_tap"
+  }
+},
+{
+  "type": "node",
+  "id": 6205713285,
+  "lat": 41.8929075,
+  "lon": 12.4789270,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "bubbler"
+  }
+},
+{
+  "type": "node",
+  "id": 6280605307,
+  "lat": 41.8939824,
+  "lon": 12.4936946,
+  "tags": {
+    "amenity": "drinking_water",
+    "indoor": "yes",
+    "level": "1"
+  }
+},
+{
+  "type": "node",
+  "id": 6426417754,
+  "lat": 41.8935580,
+  "lon": 12.4754331,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Nasone in Piazza Benedetto Cairoli, Roma, Italia Aug 02, 2020 07-05-39 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 6547164641,
+  "lat": 41.8924043,
+  "lon": 12.4870814,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Fountain Via in Miranda, Foro Romano, Roma, Italia Oct 05, 2022 04-55-47 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 6841124063,
+  "lat": 41.8906483,
+  "lon": 12.4926424,
+  "tags": {
+    "access": "customers",
+    "amenity": "drinking_water",
+    "bottle": "yes",
+    "check_date": "2024-01-04",
+    "fee": "no",
+    "man_made": "water_tap",
+    "wheelchair": "yes",
+    "wikimedia_commons": "File:Drinking water tap, Colosseo, Roma, Italia Mar 11, 2023 03-29-29 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 7085935353,
+  "lat": 41.8915996,
+  "lon": 12.4941883,
+  "tags": {
+    "access": "yes",
+    "amenity": "drinking_water",
+    "fee": "no",
+    "man_made": "water_tap"
+  }
+},
+{
+  "type": "node",
+  "id": 7203154248,
+  "lat": 41.8882028,
+  "lon": 12.4955486,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Nasone Via Marco Aurelio, Roma, Italia Jun 30, 2022 08-08-32 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 7780730299,
+  "lat": 41.8894443,
+  "lon": 12.4918731,
+  "tags": {
+    "access": "yes",
+    "amenity": "drinking_water",
+    "bottle": "yes",
+    "building": "water_dispenser",
+    "carbonized": "yes",
+    "chilled": "yes",
+    "drinking_water": "yes",
+    "fee": "no",
+    "man_made": "water_tap",
+    "operator": "Acea",
+    "operator:wikidata": "Q3604235",
+    "wikimedia_commons": "File:Casetta dell’acqua al Colosseo, Roma, Italia Mar 11, 2023 04-38-01 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 9108120217,
+  "lat": 41.8877336,
+  "lon": 12.4847106,
+  "tags": {
+    "amenity": "drinking_water",
+    "name": "Acqua",
+    "name:en": "Drinkable water",
+    "name:fr": "Eau potable"
+  }
+},
+{
+  "type": "node",
+  "id": 9878433809,
+  "lat": 41.8931636,
+  "lon": 12.4971047,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "stone_block",
+    "man_made": "water_tap",
+    "wikimedia_commons": "File:Drinking fountain in Parco del Colle Oppio, Roma, Italia Oct 03, 2025 11-02-58 AM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 9983658444,
+  "lat": 41.8923945,
+  "lon": 12.4836941,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 10082714502,
+  "lat": 41.8919755,
+  "lon": 12.4818028,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "drinking",
+    "historic": "yes",
+    "note": "this is a unique historic drinking fountain, not a nasone"
+  }
+},
+{
+  "type": "node",
+  "id": 10994133196,
+  "lat": 41.8909862,
+  "lon": 12.4825648,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone",
+    "wikimedia_commons": "File:Drinking fountain, via dei Fienili, Roma, Italia Jun 16, 2023 12-08-40 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 11494105831,
+  "lat": 41.8942566,
+  "lon": 12.5057407,
+  "tags": {
+    "access": "yes",
+    "addr:floor": "G",
+    "amenity": "drinking_water",
+    "bottle": "no",
+    "covered": "no",
+    "fee": "no",
+    "indoor": "no",
+    "level": "0",
+    "man_made": "water_tap"
+  }
+},
+{
+  "type": "node",
+  "id": 11773723130,
+  "lat": 41.8868210,
+  "lon": 12.4910146,
+  "tags": {
+    "access": "yes",
+    "amenity": "drinking_water",
+    "bottle": "yes",
+    "fee": "no",
+    "fountain": "nasone",
+    "wheelchair": "yes",
+    "wikimedia_commons": "File:Drinking water at the Museo della Forma Urbis, Rome, Italy Mar 30, 2024 01-12-54 PM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 11812551762,
+  "lat": 41.8927804,
+  "lon": 12.4947847,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "stone_block",
+    "wikimedia_commons": "File:Drinking fountain in Parco del Colle Oppio, Roma, Italia Oct 03, 2025 11-07-06 AM.jpeg"
+  }
+},
+{
+  "type": "node",
+  "id": 11885861241,
+  "lat": 41.8903500,
+  "lon": 12.4896798,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "drinking"
+  }
+},
+{
+  "type": "node",
+  "id": 12033088194,
+  "lat": 41.8901826,
+  "lon": 12.4902836,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "drinking"
+  }
+},
+{
+  "type": "node",
+  "id": 12033095972,
+  "lat": 41.8904503,
+  "lon": 12.4892954,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "drinking"
+  }
+},
+{
+  "type": "node",
+  "id": 12097935090,
+  "lat": 41.8924751,
+  "lon": 12.4870232,
+  "tags": {
+    "amenity": "drinking_water",
+    "bottle": "yes",
+    "fountain": "bottle_refill"
+  }
+},
+{
+  "type": "node",
+  "id": 12622944323,
+  "lat": 41.8898644,
+  "lon": 12.4902565,
+  "tags": {
+    "amenity": "drinking_water",
+    "bottle": "yes",
+    "fountain": "bottle_refill"
+  }
+},
+{
+  "type": "node",
+  "id": 12623101980,
+  "lat": 41.8906947,
+  "lon": 12.4870931,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 12816938731,
+  "lat": 41.8890613,
+  "lon": 12.4769211,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "drinking"
+  }
+},
+{
+  "type": "node",
+  "id": 12873430690,
+  "lat": 41.8930706,
+  "lon": 12.4978446,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 13758097442,
+  "lat": 41.8905987,
+  "lon": 12.4769054,
+  "tags": {
+    "amenity": "drinking_water",
+    "fountain": "nasone"
+  }
+}
+
+  ]
+}

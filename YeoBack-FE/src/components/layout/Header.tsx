@@ -26,8 +26,8 @@ const Header = () => {
           {accessToken ? (
             <ul className="flex items-center gap-4">
               <li><NavButton Icon={Plane} variant="header" onClick={() => navigate('/start-trip')} /></li>
-              <li><NavButton Icon={BookOpen} variant="header" onClick={() => navigate('/my-plans')} /></li>
-              <li><NavButton Icon={User} variant="header" onClick={() => navigate('/my')} /></li>
+              <li><NavButton Icon={BookOpen} variant="header" onClick={() => navigate('/travel-plan')} /></li>
+              <li><NavButton Icon={User} variant="header" onClick={() => navigate('/mypage')} /></li>
               <li>
                 <button
                   onClick={handleLogout}

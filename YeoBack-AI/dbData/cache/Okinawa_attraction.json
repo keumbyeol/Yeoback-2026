@@ -1,0 +1,157 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-07-18T12:38:30Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 4079528336,
+  "lat": 26.2152241,
+  "lon": 127.6864551,
+  "tags": {
+    "name": "南ヌ窯",
+    "name:en": "Minami Kiln",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4079528337,
+  "lat": 26.2125734,
+  "lon": 127.6929171,
+  "tags": {
+    "name": "新垣家住宅",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4079528338,
+  "lat": 26.2125915,
+  "lon": 127.6931115,
+  "tags": {
+    "name": "東ヌ窯",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4313911489,
+  "lat": 26.2182048,
+  "lon": 127.7168346,
+  "tags": {
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4443290812,
+  "lat": 26.2138122,
+  "lon": 127.6808596,
+  "tags": {
+    "name": "国際通り",
+    "name:en": "Kokushidori shopping street",
+    "name:ja": "国際通り",
+    "name:ko": "고쿠사이도리(국제거리)",
+    "name:zh": "國際通",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4443291005,
+  "lat": 26.2176273,
+  "lon": 127.6922070,
+  "tags": {
+    "name": "国際通り右入口",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4548744190,
+  "lat": 26.2172490,
+  "lon": 127.6923987,
+  "tags": {
+    "name:zh": "牧志電車站（國際通）",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4623314705,
+  "lat": 26.2171921,
+  "lon": 127.6910100,
+  "tags": {
+    "name:en": "Kokusai Dori",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4788735123,
+  "lat": 26.2161023,
+  "lon": 127.6879629,
+  "tags": {
+    "addr:postcode": "900-8585",
+    "name": "市場本通",
+    "name:en": "Shopping Street",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4832572822,
+  "lat": 26.2190817,
+  "lon": 127.7121143,
+  "tags": {
+    "email": "info@shuri-ryusen.com",
+    "name:en": "Shuri Ryusen (Coral dyeing and shop)",
+    "opening_hours": "Mo-Su 09:00-18:00",
+    "phone": "+81988861131",
+    "tourism": "attraction",
+    "website": "https://www.shuri-ryusen.com/en/"
+  }
+},
+{
+  "type": "node",
+  "id": 4892165021,
+  "lat": 26.2176698,
+  "lon": 127.6621210,
+  "tags": {
+    "name:en": "Miigusu Port",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6337141310,
+  "lat": 26.2171042,
+  "lon": 127.6972249,
+  "tags": {
+    "alt_name:en": "Sakemachi Arcade Night Food St",
+    "name": "栄町商店街夜市",
+    "name:en": "Sakaemachi Arcade Night Food St",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6337141311,
+  "lat": 26.2166208,
+  "lon": 127.6904330,
+  "tags": {
+    "name": "国際通り屋台村",
+    "name:en": "Yataimura Food St.",
+    "name:ja": "国際通り屋台村",
+    "name:zh": "國際通屋台村",
+    "tourism": "attraction"
+  }
+}
+
+  ]
+}

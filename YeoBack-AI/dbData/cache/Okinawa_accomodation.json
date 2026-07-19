@@ -1,0 +1,558 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-07-19T11:04:27Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 600684470,
+  "lat": 26.2133241,
+  "lon": 127.6728019,
+  "tags": {
+    "name": "マリンウエスト那覇",
+    "name:en": "Hotel Marine",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 1210107167,
+  "lat": 26.2104965,
+  "lon": 127.6783556,
+  "tags": {
+    "check_date": "2025-06-15",
+    "name": "ルートイン那覇旭橋駅東",
+    "phone": "+81 98-8608-010",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 1211897069,
+  "lat": 26.2097409,
+  "lon": 127.6774416,
+  "tags": {
+    "name": "那覇東急REIホテル",
+    "name:en": "Naha TOKYU REI hotel",
+    "name:ja": "那覇東急REIホテル",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 1574105583,
+  "lat": 26.2137436,
+  "lon": 127.6752008,
+  "tags": {
+    "name": "GRGホテル那覇東町",
+    "name:en": "GRG Hotel Naha Higashimachi",
+    "tourism": "hotel",
+    "wikidata": "Q111865783"
+  }
+},
+{
+  "type": "node",
+  "id": 1575414536,
+  "lat": 26.2182679,
+  "lon": 127.6885533,
+  "tags": {
+    "name": "那覇セントラルホテル",
+    "name:en": "Naha Central Hotel",
+    "name:ko": "나하 센트럴호텔",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 1583677053,
+  "lat": 26.2251806,
+  "lon": 127.6937086,
+  "tags": {
+    "addr:housenumber": "那覇市おもろまち1-2-27",
+    "addr:postcode": "900-0006",
+    "brand": "東横イン",
+    "brand:en": "Toyoko Inn",
+    "brand:ja": "東横イン",
+    "brand:wikidata": "Q1320541",
+    "check_date": "2026-05-03",
+    "internet_access": "wlan",
+    "name": "東横INN那覇新都心おもろまち",
+    "name:en": "Toyoko Inn Naha Shintoshin Omoromachi",
+    "name:ja": "東横INN那覇新都心おもろまち",
+    "opening_hours": "24/7",
+    "operator": "東横イン",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "phone": "098-863-1045",
+    "ref": "99",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 1583677055,
+  "lat": 26.2250942,
+  "lon": 127.6965184,
+  "tags": {
+    "addr:block_number": "3",
+    "addr:city": "那覇市",
+    "addr:housenumber": "8",
+    "addr:neighbourhood": "4",
+    "addr:postcode": "900-0006",
+    "addr:province": "沖縄県",
+    "addr:quarter": "おもろまち",
+    "branch": "那覇おもろまち",
+    "name": "アルモントホテル",
+    "name:en": "almont Hotel",
+    "phone": "+81-98-860-6611",
+    "tourism": "hotel",
+    "website": "https://www.almont.jp/naha-omoromachi/"
+  }
+},
+{
+  "type": "node",
+  "id": 1583677059,
+  "lat": 26.2231562,
+  "lon": 127.6953425,
+  "tags": {
+    "branch": "那覇おもろまち",
+    "internet_access": "wlan",
+    "name": "ダイワロイネットホテル",
+    "name:en": "Daiwa Roynet Hotel",
+    "name:ja": "ダイワロイネットホテル",
+    "tourism": "hotel",
+    "website": "https://www.daiwaroynet.jp/naha-omoromachi/"
+  }
+},
+{
+  "type": "node",
+  "id": 1795422363,
+  "lat": 26.2176182,
+  "lon": 127.6938224,
+  "tags": {
+    "name": "ダイワロイネットホテル",
+    "source": "image;Bing,2010-09-26",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 1995120717,
+  "lat": 26.2219477,
+  "lon": 127.6836422,
+  "tags": {
+    "name": "ホテルルートイン 那覇泊港",
+    "name:en": "Hotel Route Inn",
+    "source": "survey",
+    "survey:date": "2012-10-01",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 1995120731,
+  "lat": 26.2232016,
+  "lon": 127.6824942,
+  "tags": {
+    "name": "沖縄オリエンタルホテル",
+    "name:en": "Oriental Hotel",
+    "name:ja": "沖縄オリエンタルホテル",
+    "source": "survey",
+    "survey:date": "2012-10-01",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 1995120741,
+  "lat": 26.2231094,
+  "lon": 127.6835960,
+  "tags": {
+    "name": "スマイルホテル沖縄那覇",
+    "name:en": "Smile Hotel",
+    "name:ja": "スマイルホテル沖縄那覇",
+    "source": "survey",
+    "survey:date": "2012-10-01",
+    "tourism": "hotel",
+    "website": "https://smile-hotels.com/okinawanaha/"
+  }
+},
+{
+  "type": "node",
+  "id": 2435048800,
+  "lat": 26.2135000,
+  "lon": 127.6776490,
+  "tags": {
+    "name": "コンフォートホテル",
+    "name:en": "comfort hotel",
+    "name:ja": "コンフォートホテル",
+    "tourism": "hotel",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 3036127433,
+  "lat": 26.2162080,
+  "lon": 127.6873990,
+  "tags": {
+    "name": "ホテルシーサーイン",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 3983939647,
+  "lat": 26.2106453,
+  "lon": 127.6953080,
+  "tags": {
+    "name": "ホワイトテラス壺屋",
+    "name:en": "White Terrace Tsuboya Guesthouse",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 4241174991,
+  "lat": 26.2126300,
+  "lon": 127.6831788,
+  "tags": {
+    "addr:postcode": "900-0014",
+    "internet_access": "wlan",
+    "name": "民宿月桃",
+    "name:en": "Minshuku Getto",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 4252204289,
+  "lat": 26.2139475,
+  "lon": 127.6922383,
+  "tags": {
+    "name": "微笑那霸",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 4340881892,
+  "lat": 26.2202459,
+  "lon": 127.6913535,
+  "tags": {
+    "name": "沖縄サンプラザホテル",
+    "name:en": "Sun Plaza Hotel Okinawa",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 4354899394,
+  "lat": 26.2224130,
+  "lon": 127.6817882,
+  "tags": {
+    "name": "ゲストハウスけらま",
+    "name:en": "Guesthouse Kerama",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 4354923490,
+  "lat": 26.2159040,
+  "lon": 127.6811210,
+  "tags": {
+    "name": "くもじ荘",
+    "name:en": "kumoji So Hostel",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 4409297990,
+  "lat": 26.2117016,
+  "lon": 127.6819430,
+  "tags": {
+    "internet_access": "wlan",
+    "name": "グレイス沖縄",
+    "name:en": "Inn GRACE NAHA",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 4563075689,
+  "lat": 26.2158691,
+  "lon": 127.6820689,
+  "tags": {
+    "name": "幸ビル 5 0 1",
+    "name:zh": "Sachi Building 501, 3-15-6 Kumoji, Naha-City, Okinawa-ken 900-0015  沖縄県那覇市久茂地 3-15-6, 幸ビル 5 0 1",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 5010880558,
+  "lat": 26.2177752,
+  "lon": 127.6742732,
+  "tags": {
+    "addr:full": "沖縄県那覇市久米２－３２－１",
+    "contact:phone": "+81-98-869-2511",
+    "mapillary": "462332101539783",
+    "name": "スマイルホテル那覇シティリゾート",
+    "name:en": "Smile Hotel Naha City Resort",
+    "tourism": "hotel",
+    "website": "https://www.smile-hotels.com/okinawa-nahacity/",
+    "wheelchair": "yes",
+    "wikidata": "Q112008686"
+  }
+},
+{
+  "type": "node",
+  "id": 5615871022,
+  "lat": 26.2177819,
+  "lon": 127.6874135,
+  "tags": {
+    "name": "サンキョウビジネスホテル",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 6343311034,
+  "lat": 26.2167869,
+  "lon": 127.6880949,
+  "tags": {
+    "name": "ロハスヴィラ",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 6522173518,
+  "lat": 26.2145843,
+  "lon": 127.6815100,
+  "tags": {
+    "addr:block_number": "9",
+    "addr:city": "那覇市",
+    "addr:housenumber": "18",
+    "addr:neighbourhood": "3",
+    "addr:postcode": "900-0015",
+    "addr:province": "沖縄県",
+    "addr:quarter": "久茂地",
+    "internet_access": "wlan",
+    "internet_access:fee": "no",
+    "name": "Y's CABIN&HOTEL 那覇国際通り",
+    "phone": "+81 988695137",
+    "tourism": "hotel",
+    "website": "https://yscabin-naha.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 6881539337,
+  "lat": 26.2134123,
+  "lon": 127.6895852,
+  "tags": {
+    "name": "リトルアジア",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 7293659945,
+  "lat": 26.2126650,
+  "lon": 127.6895875,
+  "tags": {
+    "name": "Dormitory Okinawa",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 8437524293,
+  "lat": 26.2183843,
+  "lon": 127.6951936,
+  "tags": {
+    "guest_house": "guest_house",
+    "name": "マキシーアルパ",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 10106064291,
+  "lat": 26.2267070,
+  "lon": 127.6817130,
+  "tags": {
+    "name": "MyPlace",
+    "name:ja-Hira": "マイプレイス",
+    "tourism": "hostel",
+    "website": "https://myplace-guesthouse.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 11109431705,
+  "lat": 26.2199393,
+  "lon": 127.6768086,
+  "tags": {
+    "addr:housenumber": "29-7",
+    "addr:postcode": "900-0032",
+    "addr:street": "松山一丁目",
+    "check_date": "2026-02-14",
+    "internet_access": "wlan",
+    "name": "ホテル カクテルステイナハ",
+    "name:en": "Hotel Cocktail Stay Naha",
+    "phone": "+81988607201",
+    "tourism": "hotel",
+    "website": "https://resorts.co.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 11204754932,
+  "lat": 26.2298969,
+  "lon": 127.6892281,
+  "tags": {
+    "name": "コスモス新都心ホテル",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11821942198,
+  "lat": 26.2114305,
+  "lon": 127.6740012,
+  "tags": {
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12486356973,
+  "lat": 26.2079705,
+  "lon": 127.6808064,
+  "tags": {
+    "name": "Weekly Harborview Mansion",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12749199301,
+  "lat": 26.2110106,
+  "lon": 127.6779469,
+  "tags": {
+    "addr:block_number": "18",
+    "addr:housenumber": "3",
+    "addr:neighbourhood": "泉崎一丁目",
+    "addr:street": "泉崎一丁目",
+    "internet_access": "wlan",
+    "name": "Santiago Guesthouse Naha",
+    "name:en": "Santiago Gueshouse",
+    "phone": "08044378570",
+    "tourism": "guest_house",
+    "website": "https://guesthouse.sansansantiago.com/",
+    "wikidata": "Q111121258"
+  }
+},
+{
+  "type": "node",
+  "id": 13370552901,
+  "lat": 26.2130809,
+  "lon": 127.6680230,
+  "tags": {
+    "contact:facebook": "androoms.nahaport",
+    "contact:instagram": "androoms_nahaport",
+    "email": "mailto:androoms-anp@solarehotels.com",
+    "internet_access": "wlan",
+    "level": "14",
+    "name": "ホテル・アンドルームス那覇ポート",
+    "name:en": "hotel androoms Naha Port",
+    "opening_hours": "24/7",
+    "phone": "098-861-8111",
+    "tourism": "hotel",
+    "website": "https://www.hotel-androoms.com/anp/?utm_source=google&utm_medium=gbp&utm_campaign=gbp_anp"
+  }
+},
+{
+  "type": "node",
+  "id": 13513645101,
+  "lat": 26.2134845,
+  "lon": 127.6774428,
+  "tags": {
+    "name": "The Kitchen Hostel Ao",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 13621523340,
+  "lat": 26.2176952,
+  "lon": 127.6970640,
+  "tags": {
+    "name": "FAB Inn",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13716549921,
+  "lat": 26.2134803,
+  "lon": 127.6811295,
+  "tags": {
+    "addr:block_number": "1",
+    "addr:city": "那覇市",
+    "addr:housenumber": "2",
+    "addr:neighbourhood": "1",
+    "addr:postcode": "900-0014",
+    "addr:province": "沖縄県",
+    "addr:quarter": "松尾",
+    "name": "ホテルモントレ",
+    "name:en": "Hotel Monterey La Soeur Naha",
+    "name:ja": "ホテルモントレ ラ・スール那覇",
+    "phone": "+81-98-869-7111",
+    "rooms": "223",
+    "start_date": "2026-04-03",
+    "tourism": "hotel",
+    "website": "https://www.hotelmonterey.co.jp/lasoeur_naha/"
+  }
+},
+{
+  "type": "node",
+  "id": 13793760067,
+  "lat": 26.2252342,
+  "lon": 127.6923067,
+  "tags": {
+    "brand": "Hotel Sunroute",
+    "brand:en": "Hotel Sunroute",
+    "brand:ja": "ホテルサンルート",
+    "brand:wikidata": "Q11306081",
+    "check_date": "2026-05-04",
+    "name": "ホテルストーク",
+    "name:ja": "ホテルストーク",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13888484416,
+  "lat": 26.2238048,
+  "lon": 127.6838922,
+  "tags": {
+    "building:levels": "1;15",
+    "name": "サウスゲートホテル沖縄",
+    "name:en": "South Gate Hotel Okinawa",
+    "tourism": "hotel",
+    "website": "https://southgatehotel.jp/"
+  }
+}
+
+  ]
+}

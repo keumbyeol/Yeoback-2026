@@ -1,0 +1,299 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-07-18T12:35:28Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 4733405580,
+  "lat": 43.0266389,
+  "lon": 141.3742664,
+  "tags": {
+    "name": "水曜どうでしょう聖地",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5603043125,
+  "lat": 43.0499136,
+  "lon": 141.3107908,
+  "tags": {
+    "name": "円山公園",
+    "name:en": "Maruyama Park",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5617397621,
+  "lat": 43.0310110,
+  "lon": 141.2989600,
+  "tags": {
+    "name": "幌見峠展望駐車場",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6515253385,
+  "lat": 42.9637649,
+  "lon": 141.2357075,
+  "tags": {
+    "name": "八剣山果樹園",
+    "name:en": "Hakkenzan Kajuen Yakenyama Orchard",
+    "opening_hours": "Mo-Su 09:00-17:00",
+    "phone": "0115962280",
+    "tourism": "attraction",
+    "website": "http://www.hakkenzan.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 8834767239,
+  "lat": 42.9687009,
+  "lon": 141.3358402,
+  "tags": {
+    "addr:block_number": "1",
+    "addr:city": "札幌市",
+    "addr:housenumber": "26",
+    "addr:neighbourhood": "3丁目",
+    "addr:postcode": "005-0842",
+    "addr:province": "北海道",
+    "addr:quarter": "石山2条",
+    "addr:suburb": "南区",
+    "name": "旧石山郵便局 ぽすとかん",
+    "name:en": "POST-O-KAN",
+    "name:ja": "旧石山郵便局 ぽすとかん",
+    "opening_hours": "Tu-Su 10:00-18:00; Mo Tu[2,4] off",
+    "phone": "+81 70 4087 2975",
+    "tourism": "attraction",
+    "website": "https://www.postokan.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 8834767242,
+  "lat": 42.9688970,
+  "lon": 141.3353541,
+  "tags": {
+    "name": "旧 石切山駅",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 9052390009,
+  "lat": 43.0450488,
+  "lon": 141.3522126,
+  "tags": {
+    "name": "北海道の形をした切り株",
+    "name:en": "Hokkaido Shape Stump",
+    "name:ja": "北海道の形をした切り株",
+    "name:ja-Hira": "ほっかいどうのかたちをしたきりかぶ",
+    "natural": "tree_stump",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 9343324373,
+  "lat": 43.0267827,
+  "lon": 141.3742040,
+  "tags": {
+    "name": "園名碑",
+    "operator": "札幌市",
+    "start_date": "2021-04-30",
+    "tourism": "attraction",
+    "website": "https://www.city.sapporo.jp/toyohira/news/202104/30.html"
+  }
+},
+{
+  "type": "node",
+  "id": 11061746281,
+  "lat": 43.0221819,
+  "lon": 141.3226124,
+  "tags": {
+    "name": "幸せの鐘",
+    "name:ja-Latn": "Shiawase no Kane",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5603039941,
+  "lat": 43.0507629,
+  "lon": 141.2858571,
+  "tags": {
+    "name": "大倉山展望台",
+    "name:en": "Okurayama Observatory",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5603039942,
+  "lat": 43.0781900,
+  "lon": 141.3331570,
+  "tags": {
+    "name": "ポプラ並木",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5603039967,
+  "lat": 43.0535810,
+  "lon": 141.3512330,
+  "tags": {
+    "name": "重役室",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5603043122,
+  "lat": 43.0702040,
+  "lon": 141.3210272,
+  "tags": {
+    "name": "場外市場",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5617368221,
+  "lat": 43.1258972,
+  "lon": 141.4223481,
+  "tags": {
+    "name": "陸上競技場",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5617387423,
+  "lat": 43.1279790,
+  "lon": 141.2257420,
+  "tags": {
+    "name": "JR運転所車庫",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5628197721,
+  "lat": 43.0561910,
+  "lon": 141.3510469,
+  "tags": {
+    "name": "観覧車",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5735053731,
+  "lat": 43.0709582,
+  "lon": 141.3201097,
+  "tags": {
+    "name": "場外市場",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5735296434,
+  "lat": 43.0536620,
+  "lon": 141.3517280,
+  "tags": {
+    "name": "ルピナス",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5735315921,
+  "lat": 43.0515488,
+  "lon": 141.3539877,
+  "tags": {
+    "name": "スターすすきの",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 6033502206,
+  "lat": 43.0634883,
+  "lon": 141.3570316,
+  "tags": {
+    "addr:city": "札幌市",
+    "addr:neighbourhood": "北1条東1丁目",
+    "addr:postcode": "060-0031",
+    "addr:province": "北海道",
+    "addr:suburb": "中央区",
+    "amenity": "place_of_worship",
+    "denomination": "protestant",
+    "name": "日本キリスト教団 札幌教会",
+    "name:en": "Old Sapporo Methodist Church",
+    "name:ja": "日本キリスト教団 札幌教会",
+    "religion": "christian",
+    "tourism": "attraction",
+    "website": "http://www.jcu-sapporo.com/",
+    "wikidata": "Q11506381"
+  }
+},
+{
+  "type": "node",
+  "id": 9504115746,
+  "lat": 43.0603281,
+  "lon": 141.3545114,
+  "tags": {
+    "information": "yes",
+    "name": "小説家・武林無想庵 生誕地",
+    "name:ja": "小説家・武林無想庵 生誕地",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12591780477,
+  "lat": 43.0554795,
+  "lon": 141.3541995,
+  "tags": {
+    "name": "さっぽろ名所 新ラーメン横丁",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 12761504401,
+  "lat": 43.0639544,
+  "lon": 141.3515963,
+  "tags": {
+    "name": "まねきねこ　カラオケ",
+    "name:en": "Manekineko Karaoke",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 13658759804,
+  "lat": 43.0554048,
+  "lon": 141.3536128,
+  "tags": {
+    "advertising": "billboard",
+    "alt_name:ja": "ニッカウイスキー",
+    "name": "ニッカウヰスキー",
+    "name:en": "Nikka",
+    "name:ja": "ニッカウヰスキー",
+    "support": "wall",
+    "tourism": "attraction"
+  }
+}
+
+  ]
+}

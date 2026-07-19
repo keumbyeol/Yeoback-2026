@@ -1,0 +1,4354 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-07-19T10:57:14Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 299441374,
+  "lat": 34.9858426,
+  "lon": 135.7598191,
+  "tags": {
+    "addr:block_number": "901",
+    "addr:city": "京都市",
+    "addr:postcode": "600-8216",
+    "addr:province": "京都府",
+    "addr:quarter": "東塩小路町",
+    "addr:suburb": "下京区",
+    "check_date": "2023-09-05",
+    "name": "ホテルグランヴィア京都",
+    "name:en": "Hotel Granvia Kyoto",
+    "name:ja": "ホテルグランヴィア京都",
+    "rooms": "537",
+    "source": "survey",
+    "stars": "5",
+    "tourism": "hotel",
+    "website": "https://www.granvia-kyoto.co.jp",
+    "wheelchair": "yes",
+    "wikidata": "Q11337862",
+    "wikipedia": "ja:ホテルグランヴィア京都"
+  }
+},
+{
+  "type": "node",
+  "id": 304484248,
+  "lat": 34.9862057,
+  "lon": 135.7524872,
+  "tags": {
+    "check_date": "2025-06-06",
+    "name": "リーガロイヤルホテル京都",
+    "name:en": "Rihga Royal Hotel Kyoto",
+    "tourism": "hotel",
+    "wikidata": "Q111406787"
+  }
+},
+{
+  "type": "node",
+  "id": 304484262,
+  "lat": 34.9874746,
+  "lon": 135.7577206,
+  "tags": {
+    "contact:website": "https://www.hankyu-hotel.com/hotel/hh/kyotoshh",
+    "name": "京都新阪急ホテル",
+    "rooms": "325",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 311766379,
+  "lat": 34.9886103,
+  "lon": 135.7737055,
+  "tags": {
+    "air_conditioning": "yes",
+    "bar": "yes",
+    "internet_access": "yes",
+    "name": "ハイアットリージェンシー 京都",
+    "name:en": "Hyatt Regency Kyoto",
+    "swimming_pool": "no",
+    "tourism": "hotel",
+    "wikidata": "Q11325962"
+  }
+},
+{
+  "type": "node",
+  "id": 601836465,
+  "lat": 34.9874608,
+  "lon": 135.7587809,
+  "tags": {
+    "check_date": "2025-01-30",
+    "name": "ホテル法華クラブ京都",
+    "name:en": "Hotel Hokke Club Kyoto",
+    "tourism": "hotel",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 601837053,
+  "lat": 34.9865001,
+  "lon": 135.7615609,
+  "tags": {
+    "addr:block_number": "570",
+    "addr:city": "京都市",
+    "addr:postcode": "600-8216",
+    "addr:province": "京都府",
+    "addr:quarter": "東塩小路町",
+    "addr:suburb": "下京区",
+    "internet_access": "wlan",
+    "name": "ザ・サウザンド キョウト",
+    "name:en": "THE THOUSAND KYOTO",
+    "name:ja": "ザ・サウザンド キョウト",
+    "rooms": "222",
+    "tourism": "hotel",
+    "website": "https://www.keihanhotels-resorts.co.jp/the-thousand-kyoto/",
+    "wikidata": "Q106358239"
+  }
+},
+{
+  "type": "node",
+  "id": 601837055,
+  "lat": 34.9860822,
+  "lon": 135.7616536,
+  "tags": {
+    "name": "京都 センチュリー ホテル",
+    "name:en": "Kyoto Century Hotel",
+    "name:ja": "京都 センチュリー ホテル",
+    "tourism": "hotel",
+    "website": "https://www.keihanhotels-resorts.co.jp/kyoto-centuryhotel/",
+    "wikidata": "Q111406783"
+  }
+},
+{
+  "type": "node",
+  "id": 810067048,
+  "lat": 35.0013908,
+  "lon": 135.7602386,
+  "tags": {
+    "description": "カプセルホテル",
+    "description:en": "capsule",
+    "internet_access": "wlan",
+    "internet_access:fee": "no",
+    "name": "ファーストキャビン京都烏丸 (First Cabin Kyoto Karasuma)",
+    "name:en": "First Cabin Kyoto-Karasuma",
+    "phone": "+81 75 361 1113",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 810650905,
+  "lat": 34.9986459,
+  "lon": 135.7595479,
+  "tags": {
+    "name": "東横イン五条烏丸 (Toyoko Inn)",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 810684734,
+  "lat": 34.9925249,
+  "lon": 135.7602772,
+  "tags": {
+    "check_date": "2025-07-29",
+    "name": "Guest-inn ちた (Guest Inn Chita)",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 810684747,
+  "lat": 34.9927886,
+  "lon": 135.7601913,
+  "tags": {
+    "name": "わかさや旅館 (Wakasaya Ryokan)",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 810684752,
+  "lat": 34.9919448,
+  "lon": 135.7603737,
+  "tags": {
+    "name": "山田屋旅館 (Yamadaya Ryokan)",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 810684756,
+  "lat": 34.9922410,
+  "lon": 135.7604035,
+  "tags": {
+    "name": "御宿にわ (Oyado Niwa)",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 830809923,
+  "lat": 34.9866583,
+  "lon": 135.7535750,
+  "tags": {
+    "air_conditioning": "yes",
+    "branch": "京都駅堀川通り",
+    "check_date": "2025-08-03",
+    "name": "アパホテル京都駅堀川通",
+    "name:en": "APA Hotel Horikawadori",
+    "phone": "+81 75-341-6111",
+    "rooms": "516",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 830809924,
+  "lat": 34.9864173,
+  "lon": 135.7550647,
+  "tags": {
+    "branch": "京都駅前",
+    "branch:en": "Kyoto Ekimae",
+    "brand": "アパホテル",
+    "brand:en": "APA Hotel",
+    "brand:ja": "アパホテル",
+    "brand:wikidata": "Q17191643",
+    "name": "アパホテル",
+    "name:en": "APA Hotel",
+    "name:ja": "アパホテル",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 924675163,
+  "lat": 34.9897331,
+  "lon": 135.7605644,
+  "tags": {
+    "name": "京都花宿 (Hana Hostel Kyoto)",
+    "operator": "J-Hoppers",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 1224217739,
+  "lat": 35.0296243,
+  "lon": 135.7504392,
+  "tags": {
+    "name": "Petit Hôtel Pension Kyoto",
+    "tourism": "hotel",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 1422963155,
+  "lat": 35.0093080,
+  "lon": 135.7563300,
+  "tags": {
+    "addr:city": "京都市",
+    "addr:housenumber": "105",
+    "addr:neighbourhood": "町頭町",
+    "addr:province": "京都府",
+    "addr:suburb": "中京区",
+    "email": "shinmachi-sanjo@chm.cigr.co.jp",
+    "name": "Mimaru 京都 新町三条",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "phone": "075-606-5013",
+    "source": "KSJ2;survey",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "tourism": "hotel",
+    "website": "https://mimaruhotels.com/jp/hotel/shinmachi-sanjo/?utm_source=google&utm_medium=cpc&utm_campaign=areabrandkyoto&utm_content=JP&utm_content=Brand&utm_content=Brand_Kyoto_Sanjyo&gad_source=1&gclid=CjwKCAiA9dGqBhAqEiwAmRpTCzx0YBJWtKJM4OpJhsEwb0Ep28tXUBZ-Iqkh"
+  }
+},
+{
+  "type": "node",
+  "id": 1541941592,
+  "lat": 35.0172411,
+  "lon": 135.7482342,
+  "tags": {
+    "addr:housenumber": "783",
+    "addr:postcode": "602-8145",
+    "email": "kyoto@cheapest-inn.com",
+    "internet_access": "wlan",
+    "name": "ゲストハウス京都っ子",
+    "name:en": "Hostel Kyotokko",
+    "opening_hours": "Mo-Su 07:30-11:00, 16:00-21:00",
+    "phone": "+81 75 821 3323",
+    "tourism": "guest_house",
+    "website": "http://kyoto.cheapest-inn.com"
+  }
+},
+{
+  "type": "node",
+  "id": 1541942323,
+  "lat": 35.0372976,
+  "lon": 135.7449243,
+  "tags": {
+    "name": "ゲストハウス 月光荘",
+    "name:en": "Guesthouse Gekkousou",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 1541942881,
+  "lat": 35.0244788,
+  "lon": 135.7504323,
+  "tags": {
+    "name": "ゲストハウス 弁天",
+    "name:en": "Guesthouse Venten",
+    "name:ja": "ゲストハウス 弁天",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 1541946388,
+  "lat": 35.0345201,
+  "lon": 135.7453519,
+  "tags": {
+    "internet_access": "wlan",
+    "name": "ゲストハウス　金魚家",
+    "name:en": "Guesthouse Kingyo-ya",
+    "opening_hours": "Mo-Su 07:00-21:00",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 1682446801,
+  "lat": 34.9906736,
+  "lon": 135.7543914,
+  "tags": {
+    "addr:city": "京都 Kyoto",
+    "addr:housenumber": "600-8345",
+    "name": "Tour Club Kyoto",
+    "phone": "+81 75-353-6968",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 1826792510,
+  "lat": 34.9835851,
+  "lon": 135.7608635,
+  "tags": {
+    "brand": "Hotel Keihan",
+    "name": "ホテル京阪 京都 グランデ",
+    "name:en": "Hotel Keihan Kyoto Grande",
+    "phone": "+81 75 661 0321",
+    "smoking": "isolated",
+    "source": "survey",
+    "tourism": "hotel",
+    "website": "https://www.hotelkeihan.co.jp/kyoto/",
+    "wheelchair": "yes",
+    "wikidata": "Q111406786"
+  }
+},
+{
+  "type": "node",
+  "id": 1854928858,
+  "lat": 35.0050025,
+  "lon": 135.7680091,
+  "tags": {
+    "internet_access": "wired",
+    "internet_access:fee": "no",
+    "name": "スーパーホテル",
+    "name:en": "Super Hotel Karawamachi",
+    "name:zh": "超級酒店",
+    "smoking": "separated",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 1914029682,
+  "lat": 34.9953152,
+  "lon": 135.7721965,
+  "tags": {
+    "addr:housenumber": "3-396-2",
+    "fax": "+81-75-525-2299",
+    "internet_access": "wlan",
+    "internet_access:fee": "no",
+    "name": "Gojo Guest House",
+    "name:en": "Gino",
+    "phone": "+81-75-525-2299",
+    "smoking": "no",
+    "tourism": "guest_house",
+    "website": "http://www.gojo-guest-house.com/",
+    "wheelchair": "no",
+    "wikidata": "Q111127590"
+  }
+},
+{
+  "type": "node",
+  "id": 2014866889,
+  "lat": 35.0088083,
+  "lon": 135.7787933,
+  "tags": {
+    "internet_access": "yes",
+    "internet_access:fee": "no",
+    "name": "桜香楽 (Sakara)",
+    "name:en": "Sakara",
+    "name:ja": "桜香楽",
+    "phone": "+81 (0)75 708 5400",
+    "tourism": "guest_house",
+    "website": "https://www.sakarakyoto.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 2053263593,
+  "lat": 34.9897649,
+  "lon": 135.7604192,
+  "tags": {
+    "internet_access": "yes",
+    "internet_access:fee": "no",
+    "name": "Ryokan Kyoraku",
+    "phone": "+81 75-371-1260",
+    "tourism": "guest_house",
+    "website": "http://www.ryokankyoraku.jp/",
+    "wikidata": "Q111866401"
+  }
+},
+{
+  "type": "node",
+  "id": 2116169980,
+  "lat": 34.9830361,
+  "lon": 135.7594780,
+  "tags": {
+    "check_date": "2026-04-27",
+    "name": "R&Bホテル京都駅八条口",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 2365751839,
+  "lat": 35.0033468,
+  "lon": 135.7546131,
+  "tags": {
+    "name": "スマイルホテル京都四条",
+    "name:en": "Smile Hotel (Kyoto Shijo)",
+    "name:ja-Hira": "すまいるほてるきょうとしじょう",
+    "tourism": "hotel",
+    "website": "https://smile-hotels.com/hotels/show/kyotoshijo",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 2459587505,
+  "lat": 34.9922301,
+  "lon": 135.7606032,
+  "tags": {
+    "name": "松葉家旅館",
+    "name:en": "Matsubaya Inn",
+    "tourism": "guest_house",
+    "website": "http://www.matsubayainn.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 2503697554,
+  "lat": 35.0049067,
+  "lon": 135.7724751,
+  "tags": {
+    "internet_access": "wlan",
+    "internet_access:fee": "no",
+    "name": "Jam Hostel",
+    "smoking": "no",
+    "tourism": "hotel",
+    "wheelchair": "no",
+    "wikidata": "Q111114382"
+  }
+},
+{
+  "type": "node",
+  "id": 2503711859,
+  "lat": 34.9941696,
+  "lon": 135.7653872,
+  "tags": {
+    "internet_access": "wlan",
+    "internet_access:fee": "no",
+    "name": "Econo inn",
+    "smoking": "no",
+    "tourism": "hostel",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 2510114313,
+  "lat": 35.0055753,
+  "lon": 135.7599692,
+  "tags": {
+    "internet_access": "yes",
+    "name": "ホテル チェックイン 四条烏丸",
+    "smoking": "separated",
+    "source": "survey",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 2674310775,
+  "lat": 34.9926470,
+  "lon": 135.7437000,
+  "tags": {
+    "name": "旅館 さんき",
+    "name:ja_rm": "Sanki",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 2674324441,
+  "lat": 34.9923440,
+  "lon": 135.7443290,
+  "tags": {
+    "name": "松栄",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 2691296677,
+  "lat": 35.0245870,
+  "lon": 135.7557450,
+  "tags": {
+    "addr:city": "京都市",
+    "name": "ブライトンホテル",
+    "name:en": "Brighton Hotel Kyoto",
+    "operator": "Brighton Hotels",
+    "tourism": "hotel",
+    "website": "https://www.brightonhotels.co.jp/kyoto/",
+    "wikidata": "Q111406760"
+  }
+},
+{
+  "type": "node",
+  "id": 2746574242,
+  "lat": 34.9972832,
+  "lon": 135.7666966,
+  "tags": {
+    "name": "Kyoto Rich Hotel",
+    "stars": "2",
+    "tourism": "hotel",
+    "website": "http://www.rich-hotels.co.jp/kyoto/"
+  }
+},
+{
+  "type": "node",
+  "id": 2746574243,
+  "lat": 34.9994367,
+  "lon": 135.7687050,
+  "tags": {
+    "name": "Tazuru",
+    "tourism": "guest_house",
+    "website": "http://www.tazuru.com",
+    "wikidata": "Q111866374"
+  }
+},
+{
+  "type": "node",
+  "id": 2758064502,
+  "lat": 35.0294385,
+  "lon": 135.7777589,
+  "tags": {
+    "name": "Guesthouse 百万遍Cross",
+    "name:en": "Guesthouse Hyakumanben Cross",
+    "tourism": "guest_house",
+    "website": "https://www.gh100manben.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 2789981138,
+  "lat": 34.9868666,
+  "lon": 135.7549750,
+  "tags": {
+    "name": "京湯元 ハトヤ瑞鳳閣",
+    "tourism": "hotel",
+    "website": "https://www.kyoto-hatoya.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 2991605933,
+  "lat": 34.9951413,
+  "lon": 135.7516852,
+  "tags": {
+    "name": "京都東急ホテル",
+    "name:en": "Kyoto Tokyu Hotel",
+    "tourism": "hotel",
+    "website": "https://www.kyoto-h.tokyuhotels.co.jp/",
+    "wikidata": "Q111406780"
+  }
+},
+{
+  "type": "node",
+  "id": 3064536433,
+  "lat": 34.9812560,
+  "lon": 135.7534820,
+  "tags": {
+    "check_date": "2024-05-14",
+    "name": "京都プラザホテル",
+    "name:en": "Kyoto Plaza Hotel",
+    "tourism": "hotel",
+    "wikidata": "Q111662084"
+  }
+},
+{
+  "type": "node",
+  "id": 3137582929,
+  "lat": 35.0258347,
+  "lon": 135.7764540,
+  "tags": {
+    "name": "GUESTHOUSE地球号",
+    "source": "Bing; survey",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 3196891063,
+  "lat": 35.0168630,
+  "lon": 135.7681180,
+  "tags": {
+    "name": "UNO HOUSE",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 3259701361,
+  "lat": 35.0090983,
+  "lon": 135.7709616,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "加茂川館",
+    "name:ja": "加茂川館",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 3337057131,
+  "lat": 34.9945287,
+  "lon": 135.7489355,
+  "tags": {
+    "branch": "京都五条大宮",
+    "brand": "東横イン",
+    "brand:en": "Toyoko Inn",
+    "brand:ja": "東横イン",
+    "brand:wikidata": "Q1320541",
+    "brand:wikipedia": "en:Toyoko Inn",
+    "check_date": "2026-01-27",
+    "internet_access": "yes",
+    "internet_access:fee": "no",
+    "name": "東横イン",
+    "name:en": "Toyoko Inn",
+    "name:ja": "東横イン",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 3404816448,
+  "lat": 34.9844519,
+  "lon": 135.7783715,
+  "tags": {
+    "addr:city": "Kyoto",
+    "addr:street": "605-0953",
+    "name": "Kyoto Inn Higashiyama",
+    "note": "Guest House",
+    "tourism": "guest_house",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 3518389965,
+  "lat": 34.9874601,
+  "lon": 135.7617839,
+  "tags": {
+    "check_date": "2025-02-25",
+    "name": "ドーミーインプレミアム京都駅前",
+    "name:en": "Dormy Inn Premium Kyoto Ekimae",
+    "name:ja": "ドーミーインプレミアム京都駅前",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 3521850089,
+  "lat": 34.9885376,
+  "lon": 135.7486717,
+  "tags": {
+    "addr:city": "Kyoto",
+    "check_date": "2026-04-27",
+    "name": "Hostel HARUYA Aqua",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 3607062593,
+  "lat": 35.0011460,
+  "lon": 135.7550780,
+  "tags": {
+    "contact:email": "guesthouse.origami@gmail.com",
+    "internet_access": "wlan",
+    "name": "Guesthouse Origami",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 3645503959,
+  "lat": 34.9894222,
+  "lon": 135.7602555,
+  "tags": {
+    "name": "Hotel Station Kyoto 西館",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 3779970797,
+  "lat": 34.9835580,
+  "lon": 135.7620716,
+  "tags": {
+    "air_conditioning": "yes",
+    "bar": "no",
+    "email": "info@piecehostel.com",
+    "internet_access": "yes",
+    "internet_access:fee": "no",
+    "name": "Piece Hostel Kyoto",
+    "phone": "+81 75-693-7077",
+    "stars": "2",
+    "swimming_pool": "no",
+    "tourism": "hostel",
+    "website": "http://www.piecehostel.com/kyoto/en/",
+    "wikidata": "Q111114377"
+  }
+},
+{
+  "type": "node",
+  "id": 4107707115,
+  "lat": 34.9977160,
+  "lon": 135.7713459,
+  "tags": {
+    "name": "增井家",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 4125686690,
+  "lat": 35.0086117,
+  "lon": 135.7786232,
+  "tags": {
+    "name": "519 Kitakinomotochō",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 4134752594,
+  "lat": 34.9957402,
+  "lon": 135.7732981,
+  "tags": {
+    "addr:street": "東大路通 ; 京都府道143号四ノ宮四ツ塚線",
+    "internet_access": "wlan",
+    "name": "Peace House Sakura",
+    "opening_hours": "24/7",
+    "phone": "080-4762-5587",
+    "tourism": "hostel",
+    "website": "http://www.osaka-guest-house.com/kyoto/"
+  }
+},
+{
+  "type": "node",
+  "id": 4151038489,
+  "lat": 34.9827888,
+  "lon": 135.7584609,
+  "tags": {
+    "name": "サクラテラスザ・ギャラリー",
+    "name:en": "Sakura terrace gallery",
+    "name:ja-Hira": "さくらてらすざ ぎゃらりい",
+    "name:ja_rm": "sakuraterasuza gyararii",
+    "tourism": "hotel",
+    "website": "https://www.sakuraterrace-gallery.jp/",
+    "wikidata": "Q111406789"
+  }
+},
+{
+  "type": "node",
+  "id": 4197389154,
+  "lat": 35.0026307,
+  "lon": 135.7667774,
+  "tags": {
+    "alt_name": "Nine Hours Kyoto",
+    "name": "ナインアワーズ京都",
+    "name:en": "9hours Kyoto",
+    "tourism": "hostel",
+    "website": "https://ninehours.co.jp/kyoto/"
+  }
+},
+{
+  "type": "node",
+  "id": 4199874889,
+  "lat": 34.9943943,
+  "lon": 135.7554318,
+  "tags": {
+    "name": "o Yafo",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 4205580708,
+  "lat": 35.0022552,
+  "lon": 135.7625827,
+  "tags": {
+    "addr:housenumber": "369",
+    "addr:street": "高倉通 (Takakura-dori)",
+    "name": "Ryokan Nakajimaya ",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 4206105090,
+  "lat": 35.0081367,
+  "lon": 135.7514207,
+  "tags": {
+    "addr:street": "堀川通 ; 京都府道38号京都広河原美山線",
+    "name": "CMM Monthly Mansions Horikawa Sanjou 堀川三条",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 4223141489,
+  "lat": 34.9869090,
+  "lon": 135.7518266,
+  "tags": {
+    "internet_access": "wlan",
+    "name": "Tomato Guest House",
+    "name:ja": "京都 とまとゲストハウス",
+    "name:ja_rm": "Kyoto Tomato Gesuto Hausu",
+    "opening_hours": "Mo-Su 09:00-11:00, 16:00-21:00",
+    "tourism": "hostel",
+    "website": "http://kyoto.ihostelz.com/enindex.html"
+  }
+},
+{
+  "type": "node",
+  "id": 4225072197,
+  "lat": 35.0195855,
+  "lon": 135.7476749,
+  "tags": {
+    "name": "京都汉娜宾馆",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 4225428994,
+  "lat": 35.0137071,
+  "lon": 135.7654002,
+  "tags": {
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 4259599859,
+  "lat": 35.0080462,
+  "lon": 135.7652048,
+  "tags": {
+    "name": "Piece Hostel Sanjo",
+    "tourism": "hostel",
+    "website": "https://piecehostel.com/sanjo/jp"
+  }
+},
+{
+  "type": "node",
+  "id": 4259909192,
+  "lat": 35.0330246,
+  "lon": 135.7363401,
+  "tags": {
+    "internet_access": "wlan",
+    "name": "Oto Guest House",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 4264486914,
+  "lat": 35.0355103,
+  "lon": 135.7363826,
+  "tags": {
+    "addr:city": "北区",
+    "addr:postcode": "6038312",
+    "name": "京紫",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 4267761399,
+  "lat": 35.0096970,
+  "lon": 135.7685520,
+  "tags": {
+    "addr:housenumber": "410-3",
+    "addr:postcode": "604-8006",
+    "addr:street": "Shimomaruya-Cho",
+    "internet_access": "wlan",
+    "name": "Hotel Gran Ms Kyoto",
+    "phone": "0752412000",
+    "tourism": "hotel",
+    "website": "https://granms.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 4268106294,
+  "lat": 35.0110995,
+  "lon": 135.7559546,
+  "tags": {
+    "addr:block_number": "1",
+    "addr:city": "京都市",
+    "addr:neighbourhood": "745",
+    "addr:postcode": "6040033",
+    "addr:province": "京都府",
+    "addr:quarter": "御池通西洞院東入橋之町",
+    "addr:suburb": "中央区",
+    "check_date": "2026-06-01",
+    "internet_access": "wlan",
+    "name": "Hotel Chatelet Inn Kyoto",
+    "name:ja": "ホテルシャトレーイン京都",
+    "phone": "075-223-4800",
+    "rooms": "41",
+    "tourism": "hotel",
+    "website": "https://www.chatelet.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 4269013789,
+  "lat": 34.9999731,
+  "lon": 135.7641262,
+  "tags": {
+    "internet_access": "wlan",
+    "name": "Sakura Urushi tei",
+    "name:ja": "さくらうるし邸",
+    "phone": "+81 75 3430 003",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 4269870191,
+  "lat": 34.9833835,
+  "lon": 135.7639467,
+  "tags": {
+    "check_date": "2025-01-20",
+    "contact:website": "https://www.almont.jp/kyoto/",
+    "name": "アルモントホテル京都",
+    "name:en": "Almont Hotel Kyoto",
+    "name:ja": "アルモントホテル京都",
+    "name:zh": "京都阿尔蒙特旅馆",
+    "tourism": "hotel",
+    "wikidata": "Q111406785"
+  }
+},
+{
+  "type": "node",
+  "id": 4317625791,
+  "lat": 34.9882596,
+  "lon": 135.7305763,
+  "tags": {
+    "name": "Sakura Guesthouse Kyoto",
+    "tourism": "guest_house",
+    "wikidata": "Q111064747"
+  }
+},
+{
+  "type": "node",
+  "id": 4335289102,
+  "lat": 35.0300858,
+  "lon": 135.7454086,
+  "tags": {
+    "addr:city": "京都市",
+    "addr:housenumber": "202",
+    "addr:postcode": "602-8472",
+    "addr:street": "浄福寺通",
+    "internet_access": "yes",
+    "level": "2",
+    "name": "ゲストハウス糸屋",
+    "name:en": "Guesthouse Itoya",
+    "name:zh": "糸屋民宿",
+    "phone": "+81 75 441 0078",
+    "rooms": "4",
+    "smoking": "outside",
+    "tourism": "hostel",
+    "website": "http://kyoto-itoya.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 4359948191,
+  "lat": 35.0054270,
+  "lon": 135.7728041,
+  "tags": {
+    "name:fr": "Baton",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 4397268292,
+  "lat": 34.9947604,
+  "lon": 135.7505652,
+  "tags": {
+    "email": "renjishi.kabuki@gmail.com",
+    "internet_access": "wlan",
+    "name": "renjishi kabuki",
+    "name:ja": "renjishi kabuki",
+    "phone": "+81 75-341-4044",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 4421690095,
+  "lat": 34.9949598,
+  "lon": 135.7611998,
+  "tags": {
+    "addr:housenumber": "524 Izumi-cho",
+    "addr:postcode": "600-8188",
+    "addr:street": "東洞院通",
+    "internet_access": "wlan",
+    "name": "時遊人",
+    "name:de": "Jiyu-jin",
+    "name:en": "Guest house Jiyu-jin",
+    "name:ja-Hira": "じゆうじん",
+    "opening_hours": "Mo-Su 08:00-11:00, 16:00-21:00",
+    "phone": "+81-75-708-5177",
+    "tourism": "hostel",
+    "website": "http://www.0757085177.com/english.html"
+  }
+},
+{
+  "type": "node",
+  "id": 4450301191,
+  "lat": 35.0075211,
+  "lon": 135.7673230,
+  "tags": {
+    "check_date": "2026-07-02",
+    "contact:facebook": "https://www.facebook.com/HotelGraceryKyotoSanjo/",
+    "contact:instagram": "https://www.instagram.com/hotel_gracery_kyoto_sanjo",
+    "fax": "+81 75-2221-112",
+    "name": "ホテルグレイスリー 京都三条",
+    "name:en": "Hotel Gracery Kyoto Sanjo",
+    "name:ja": "ホテルグレイスリー 京都三条",
+    "phone": "+81 75-2221-111",
+    "tourism": "hotel",
+    "website": "https://gracery.com/kyoto/"
+  }
+},
+{
+  "type": "node",
+  "id": 4465721391,
+  "lat": 34.9978733,
+  "lon": 135.7702360,
+  "tags": {
+    "name:en": "Quinta guesthouse",
+    "name:fr": "Quinta guesthouse",
+    "opening_hours": "Mo-Su 15:00-22:00",
+    "tourism": "motel"
+  }
+},
+{
+  "type": "node",
+  "id": 4466416609,
+  "lat": 35.0138974,
+  "lon": 135.7784968,
+  "tags": {
+    "name": "kyoto Guesthouse",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 4467936289,
+  "lat": 35.0101779,
+  "lon": 135.7703629,
+  "tags": {
+    "name": "Marion",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 4478933693,
+  "lat": 35.0317207,
+  "lon": 135.7535341,
+  "tags": {
+    "addr:street": "油小路通",
+    "internet_access": "wlan",
+    "name:en": "Oil Street Guest House",
+    "phone": "+81754328867",
+    "tourism": "hostel",
+    "website": "https://www.oilstreetkyoto.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 4498541291,
+  "lat": 34.9952794,
+  "lon": 135.7722169,
+  "tags": {
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 4505616991,
+  "lat": 34.9898649,
+  "lon": 135.7545242,
+  "tags": {
+    "name:de": "kyoto",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 4551239594,
+  "lat": 35.0053292,
+  "lon": 135.7735443,
+  "tags": {
+    "name": "Shiraume",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 4563417477,
+  "lat": 35.0069676,
+  "lon": 135.7686114,
+  "tags": {
+    "name": "ユニゾイン 京都河原町四条",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 4607726060,
+  "lat": 34.9887101,
+  "lon": 135.7594526,
+  "tags": {
+    "level": "0;1;2",
+    "name": "Daiwa Roynet Hotel",
+    "name:ja": "ダイワロイネットホテル京都駅前",
+    "tourism": "hotel",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "node",
+  "id": 4686773893,
+  "lat": 34.9907708,
+  "lon": 135.7533850,
+  "tags": {
+    "name": "和泉屋旅館",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 4686773898,
+  "lat": 34.9906448,
+  "lon": 135.7533906,
+  "tags": {
+    "name": "旅館あづまや",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 4696959112,
+  "lat": 34.9839261,
+  "lon": 135.7655238,
+  "tags": {
+    "name": "Guesthouse Kyoto Ekimae",
+    "name:ja": "ゲストハウス京都駅前",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 4698815290,
+  "lat": 35.0090531,
+  "lon": 135.7700265,
+  "tags": {
+    "name:en": "airbnb dan and co",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 4743134425,
+  "lat": 35.0015038,
+  "lon": 135.7798494,
+  "tags": {
+    "name:fr": "Monotago",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 4744341222,
+  "lat": 35.0053412,
+  "lon": 135.7675419,
+  "tags": {
+    "level": "4",
+    "name": "コミカプ京都",
+    "name:en": "Comicap Kyoto",
+    "name:ja": "コミカプ京都",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 4748951321,
+  "lat": 34.9816402,
+  "lon": 135.7515262,
+  "tags": {
+    "name:en": "air BnB",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 4761911855,
+  "lat": 35.0021901,
+  "lon": 135.7667508,
+  "tags": {
+    "guest_house": "guest_house",
+    "name": "Khaosan Guesthouse",
+    "tourism": "hostel",
+    "wikidata": "Q111114348"
+  }
+},
+{
+  "type": "node",
+  "id": 4761918522,
+  "lat": 35.0068366,
+  "lon": 135.7662644,
+  "tags": {
+    "name": "Khaosan Theater",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 4766260362,
+  "lat": 34.9835230,
+  "lon": 135.7540546,
+  "tags": {
+    "addr:city": "京都市",
+    "addr:housenumber": "5番",
+    "addr:postcode": "601-8417",
+    "addr:province": "京都府",
+    "addr:quarter": "西九条鳥居口町",
+    "addr:suburb": "南区",
+    "check_date": "2024-05-14",
+    "contact:fax": "+81 75-672-2122",
+    "contact:phone": "+81 75-672-5861",
+    "name": "ホテルエクセレンス京都駅八条口",
+    "name:en": "Hotel Excellence Kyoto Station Hachijo",
+    "name:ja": "ホテルエクセレンス京都駅八条口",
+    "stars": "2",
+    "tourism": "hotel",
+    "website": "http://excellence.mollette.jp/%e4%ba%ac%e9%83%bd%e9%a7%85%e5%85%ab%e6%9d%a1%e5%8f%a3%e5%ba%97/"
+  }
+},
+{
+  "type": "node",
+  "id": 4768905036,
+  "lat": 34.9873823,
+  "lon": 135.7533708,
+  "tags": {
+    "name:en": "Guest House Rinn",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 4785958121,
+  "lat": 35.0119674,
+  "lon": 135.7388970,
+  "tags": {
+    "name": "Guesthouse Oumi",
+    "name:ja": "Guesthouse Oumi",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 4795303523,
+  "lat": 35.0114437,
+  "lon": 135.7558430,
+  "tags": {
+    "addr:housenumber": "726-4",
+    "addr:postcode": "6040034",
+    "addr:street": "釜座通",
+    "internet_access": "wlan",
+    "name": "IMAYA Hostel Kyoto",
+    "name:en": "IMAYA Hostel Kyoto",
+    "name:ja": "IMAYA Hostel Kyoto",
+    "name:nl": "IMAYA Hostel Kyoto",
+    "phone": "81752055281",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 4813050121,
+  "lat": 35.0030109,
+  "lon": 135.7549679,
+  "tags": {
+    "building": "yes",
+    "name": "Mitsui Garden Hotel Kyoto Shijo",
+    "operator": "Mitsui Garden",
+    "stars": "4",
+    "tourism": "hotel",
+    "website": "https://www.gardenhotels.co.jp/eng/kyoto-shijo/",
+    "wikidata": "Q111406776"
+  }
+},
+{
+  "type": "node",
+  "id": 4847413321,
+  "lat": 34.9859316,
+  "lon": 135.7731462,
+  "tags": {
+    "name": "Inari Inn",
+    "name:ja": "Inari Inn",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 4896347865,
+  "lat": 34.9848136,
+  "lon": 135.7574061,
+  "tags": {
+    "name": "都シティ近鉄京都駅",
+    "name:en": "Miyako City Kintetsu Kyoto Station",
+    "rooms": "386",
+    "tourism": "hotel",
+    "website": "https://www.miyakohotels.ne.jp/kyoto-station/",
+    "wheelchair": "yes",
+    "wikidata": "Q11337956"
+  }
+},
+{
+  "type": "node",
+  "id": 4905252634,
+  "lat": 35.0156825,
+  "lon": 135.7678529,
+  "tags": {
+    "internet_access": "wlan",
+    "name:en": "Kyoto Morris Hostel",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 4917100021,
+  "lat": 34.9982140,
+  "lon": 135.7758003,
+  "tags": {
+    "internet_access": "wlan",
+    "name": "五条ゲストハウス別館",
+    "name:en": "Gojo guest house annex",
+    "name:ja": "五条ゲストハウス別館",
+    "name:zh": "五条旅舍別館",
+    "tourism": "hostel",
+    "wikidata": "Q111114361"
+  }
+},
+{
+  "type": "node",
+  "id": 4946001022,
+  "lat": 34.9886892,
+  "lon": 135.7551224,
+  "tags": {
+    "name": "Urban Kinoshita (Noriko Guest House)",
+    "name:en": "Urban Kinoshita (Noriko Guest House)",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 4973337124,
+  "lat": 34.9936475,
+  "lon": 135.7664940,
+  "tags": {
+    "name:en": "Guesthouse Maika",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 4989711023,
+  "lat": 34.9981278,
+  "lon": 135.7719790,
+  "tags": {
+    "addr:housenumber": "246-2",
+    "addr:street": "薬師町",
+    "name:en": "Yoko ST",
+    "tourism": "guest_house",
+    "website": "https://www.airbnb.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 5001657122,
+  "lat": 35.0316236,
+  "lon": 135.7401412,
+  "tags": {
+    "name:fr": "Tom Airbnb",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5005273424,
+  "lat": 35.0264794,
+  "lon": 135.7505520,
+  "tags": {
+    "addr:street": "猪熊通",
+    "internet_access": "wlan",
+    "name": "一条Premium",
+    "name:ja": "一条Premium",
+    "phone": "752559009",
+    "tourism": "hotel",
+    "website": "http://ivy.free-jp"
+  }
+},
+{
+  "type": "node",
+  "id": 5010312270,
+  "lat": 35.0024671,
+  "lon": 135.7588807,
+  "tags": {
+    "name": "相鉄Fresca Inn Kyoto Shijo",
+    "name:ja": "相鉄Fresca Inn Kyoto Shijo",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5047325221,
+  "lat": 35.0107964,
+  "lon": 135.7545508,
+  "tags": {
+    "addr:street": "御池通;京都府道37号二条停車場東山三条線",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5049770422,
+  "lat": 34.9985710,
+  "lon": 135.7714032,
+  "tags": {
+    "name": "Gion united hotel",
+    "name:ja": "Gion united hotel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5085959343,
+  "lat": 34.9950508,
+  "lon": 135.7609735,
+  "tags": {
+    "name": "Stella Inn Karasuma",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5085959345,
+  "lat": 34.9932320,
+  "lon": 135.7609709,
+  "tags": {
+    "name": "たき川旅館",
+    "name:en": "Takigawa Ryokan",
+    "tourism": "guest_house",
+    "website": "http://www.takigawa-ryokan.jp"
+  }
+},
+{
+  "type": "node",
+  "id": 5085959347,
+  "lat": 34.9927139,
+  "lon": 135.7609601,
+  "tags": {
+    "name": "Petit Hotel Racine Home",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5085959350,
+  "lat": 34.9909187,
+  "lon": 135.7611801,
+  "tags": {
+    "name": "Ryokan Izuyasu",
+    "tourism": "guest_house",
+    "website": "https://izuyasu.com/en/"
+  }
+},
+{
+  "type": "node",
+  "id": 5085959352,
+  "lat": 34.9904561,
+  "lon": 135.7611854,
+  "tags": {
+    "name": "だいや旅館",
+    "name:en": "Daiya ryokan",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5086047335,
+  "lat": 35.0026442,
+  "lon": 135.7664131,
+  "tags": {
+    "name": "たびやホテル",
+    "name:en": "Tabiya Hotel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5086047343,
+  "lat": 35.0024706,
+  "lon": 135.7637939,
+  "tags": {
+    "name": "川島旅館",
+    "name:en": "Inn Kawashima",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5103375121,
+  "lat": 34.9998420,
+  "lon": 135.7464008,
+  "tags": {
+    "addr:housenumber": "4-9",
+    "addr:street": "高辻通",
+    "name:en": "Retro Authentic Machiya",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5132372223,
+  "lat": 34.9966801,
+  "lon": 135.7556052,
+  "tags": {
+    "name:en": "Kyoto airbnb",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5267463723,
+  "lat": 35.0035410,
+  "lon": 135.7423725,
+  "tags": {
+    "addr:city": "中京区",
+    "addr:housenumber": "6-9",
+    "addr:postcode": "604-8824",
+    "addr:province": "kyoto",
+    "addr:quarter": "壬生高樋町",
+    "addr:street": "四条通;京都市道186号嵐山祇園線",
+    "email": "slowhousekyoto@gmail.com",
+    "internet_access": "wlan",
+    "internet_access:fee": "no",
+    "name": "スローハウス京都",
+    "name:en": "Slow House Kyoto",
+    "phone": "075-334-9155",
+    "tourism": "guest_house",
+    "website": "https://www.booking.com/Share-Lm2FjD"
+  }
+},
+{
+  "type": "node",
+  "id": 5272804388,
+  "lat": 35.0339458,
+  "lon": 135.7498191,
+  "tags": {
+    "name": "レディースホテル西陣",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5273633881,
+  "lat": 35.0308747,
+  "lon": 135.7515761,
+  "tags": {
+    "name": "京都シティーホテル",
+    "source": "bing",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5279762880,
+  "lat": 34.9837508,
+  "lon": 135.7583895,
+  "tags": {
+    "brand": "Ibis Styles",
+    "brand:wikidata": "Q3147425",
+    "check_date": "2024-09-26",
+    "contact:website": "https://all.accor.com/hotel/9418/index.ja.shtml",
+    "email": "H9418-RE1@accor.com",
+    "name": "イビススタイルズ京都ステーション",
+    "name:en": "Hotel Ibis Styles Kyoto",
+    "name:ja": "イビススタイルズ京都ステーション",
+    "phone": "+81 75 693 8444",
+    "rooms": "215",
+    "tourism": "hotel",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5280818606,
+  "lat": 34.9822125,
+  "lon": 135.7595976,
+  "tags": {
+    "name": "Kyomachiya Hachijo Kyomachiya Condominium",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5284029371,
+  "lat": 34.9825421,
+  "lon": 135.7589549,
+  "tags": {
+    "name": "Good day kyoto",
+    "phone": "075-681-2555",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5284029373,
+  "lat": 34.9823638,
+  "lon": 135.7590847,
+  "tags": {
+    "name": "Kura Kura",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5284029375,
+  "lat": 34.9821644,
+  "lon": 135.7590764,
+  "tags": {
+    "name": "JQ Villa Kyoto Hachijo",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5293768188,
+  "lat": 34.9808255,
+  "lon": 135.7590264,
+  "tags": {
+    "name": "Sakura Terrace The Atelier",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5293768191,
+  "lat": 34.9819923,
+  "lon": 135.7583261,
+  "tags": {
+    "name": "Kyo-Oyado Muramachi",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5382326726,
+  "lat": 35.0086331,
+  "lon": 135.7787384,
+  "tags": {
+    "name": "小町屋",
+    "shop": "yes",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5382326728,
+  "lat": 35.0089277,
+  "lon": 135.7788249,
+  "tags": {
+    "name": "梵居",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 5382328145,
+  "lat": 35.0087597,
+  "lon": 135.7789331,
+  "tags": {
+    "name": "宿はる屋",
+    "name:en": "Hostel HARUYA KYOTO",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5382328146,
+  "lat": 35.0086864,
+  "lon": 135.7789159,
+  "tags": {
+    "name": "沖のまちやど",
+    "name:en": "Guesthouse OKI's Inn",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5382338310,
+  "lat": 35.0074233,
+  "lon": 135.7783506,
+  "tags": {
+    "name": "稲荷 院",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5382345666,
+  "lat": 35.0081657,
+  "lon": 135.7788346,
+  "tags": {
+    "name": "ジャパニングホテル東山三条",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5393194046,
+  "lat": 34.9986956,
+  "lon": 135.7673244,
+  "tags": {
+    "name": "Len Kyoto Kawaramachi",
+    "tourism": "hostel",
+    "wikidata": "Q111114347"
+  }
+},
+{
+  "type": "node",
+  "id": 5393194047,
+  "lat": 34.9916610,
+  "lon": 135.7616955,
+  "tags": {
+    "name": "Bochi bochi karasuma",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 5393194051,
+  "lat": 34.9968855,
+  "lon": 135.7653309,
+  "tags": {
+    "name": "サイ・ホテル",
+    "name:en": "Sai Hotel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5393194053,
+  "lat": 35.0015565,
+  "lon": 135.7697368,
+  "tags": {
+    "check_date": "2026-06-14",
+    "name": "Aoi Hotel Kyoto",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5393194055,
+  "lat": 34.9885447,
+  "lon": 135.7603127,
+  "tags": {
+    "name": "藤家旅館",
+    "name:en": "Fujiya ryokan",
+    "name:ja-Hira": "ふじやりょかん",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5393194057,
+  "lat": 34.9884124,
+  "lon": 135.7604712,
+  "tags": {
+    "name": "Hifumi ryokan",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5498563823,
+  "lat": 35.0162099,
+  "lon": 135.7786240,
+  "tags": {
+    "name": "京都ゲストハウス 忍者",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5498628021,
+  "lat": 35.0228638,
+  "lon": 135.7420641,
+  "tags": {
+    "name": "Hostel Otro Mundo",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5504606149,
+  "lat": 34.9812914,
+  "lon": 135.7568752,
+  "tags": {
+    "check_date": "2024-05-03",
+    "name": "えびす旅館",
+    "name:en": "Ebisu Ryokan",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5504606154,
+  "lat": 34.9824757,
+  "lon": 135.7571224,
+  "tags": {
+    "name": "Kyo Oyado Hana",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5504886328,
+  "lat": 34.9939117,
+  "lon": 135.7550472,
+  "tags": {
+    "name": "ふくざわ",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5504886330,
+  "lat": 34.9936795,
+  "lon": 135.7550666,
+  "tags": {
+    "check_date": "2025-11-14",
+    "name": "Guest House Bokuyado",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5523865122,
+  "lat": 35.0135593,
+  "lon": 135.7754453,
+  "tags": {
+    "addr:block_number": "249",
+    "addr:housenumber": "1",
+    "check_date": "2026-07-02",
+    "internet_access": "wlan",
+    "name": "YaDo! Kyoto Okazaki",
+    "tourism": "guest_house",
+    "website": "https://yado-kyoto.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 5537301289,
+  "lat": 35.0091025,
+  "lon": 135.7687315,
+  "tags": {
+    "description": "Cabin Hotel",
+    "name": "First Cabin Kyoto Kawaramachi Sanyo",
+    "tourism": "hotel",
+    "website": "https://first-cabin.jp/en/hotels/25"
+  }
+},
+{
+  "type": "node",
+  "id": 5561316934,
+  "lat": 35.0034638,
+  "lon": 135.7477580,
+  "tags": {
+    "name": "アークホテル",
+    "name:en": "Arc Hotel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5561327945,
+  "lat": 35.0027188,
+  "lon": 135.7499863,
+  "tags": {
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5561362921,
+  "lat": 35.0035807,
+  "lon": 135.7479406,
+  "tags": {
+    "addr:street": "大宮通り",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5568334521,
+  "lat": 35.0367084,
+  "lon": 135.7465277,
+  "tags": {
+    "email": "hostel.expo@gmail.com",
+    "internet_access": "wlan",
+    "name:en": "Expo hostel",
+    "phone": "+818078250249",
+    "tourism": "hotel",
+    "website": "https://www.expohostel.info/"
+  }
+},
+{
+  "type": "node",
+  "id": 5729555123,
+  "lat": 35.0047402,
+  "lon": 135.7648774,
+  "tags": {
+    "internet_access": "wlan",
+    "name": "グリッズ河原町",
+    "name:en": "GRIDS Kawaramachi",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 5800568353,
+  "lat": 35.0027405,
+  "lon": 135.7529713,
+  "tags": {
+    "internet_access": "wlan",
+    "name:en": "grand japaning hotel central omita",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5807851134,
+  "lat": 34.9944753,
+  "lon": 135.7757858,
+  "tags": {
+    "internet_access": "wlan",
+    "internet_access:fee": "no",
+    "name": "Santiago Guesthouse",
+    "tourism": "hostel",
+    "website": "https://santiago-guesthouse-jp.book.direct/en-gb",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 5809700876,
+  "lat": 34.9864432,
+  "lon": 135.7697929,
+  "tags": {
+    "addr:city": "京都市",
+    "addr:housenumber": "86番地",
+    "addr:neighbourhood": "8丁目",
+    "addr:postcode": "605-0981",
+    "addr:province": "京都府",
+    "addr:quarter": "本町",
+    "addr:suburb": "東山区",
+    "brand": "器（utsuwa）",
+    "name": "器（utsuwa）designed hostel",
+    "operator": "株式会社ロクヨン",
+    "smoking": "isolated",
+    "stars": "2",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5903245455,
+  "lat": 35.0183785,
+  "lon": 135.7324358,
+  "tags": {
+    "name": "ホテルエクセレンス円町駅前",
+    "name:en": "Hotel Excellence Enmachi Ekimae",
+    "tourism": "hotel",
+    "wikidata": "Q112009160"
+  }
+},
+{
+  "type": "node",
+  "id": 6003055788,
+  "lat": 35.0172743,
+  "lon": 135.7525236,
+  "tags": {
+    "check_date": "2025-02-16",
+    "name": "アゴーラプレイス 京都二条",
+    "name:ja": "アゴーラプレイス 京都二条",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 6023948485,
+  "lat": 35.0267687,
+  "lon": 135.7772661,
+  "tags": {
+    "name:en": "MARIKOJIKAIKAN",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 6147035202,
+  "lat": 34.9800471,
+  "lon": 135.7626091,
+  "tags": {
+    "name:en": "LA Kyoto Guesthouse",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 6158006185,
+  "lat": 34.9830036,
+  "lon": 135.7642137,
+  "tags": {
+    "internet_access": "wlan",
+    "name:zh": "京都中野屋",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 6208421224,
+  "lat": 35.0005488,
+  "lon": 135.7761165,
+  "tags": {
+    "name": "Kyoto Inn Gion The Second",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 6360431688,
+  "lat": 35.0174778,
+  "lon": 135.7424608,
+  "tags": {
+    "name": "Gate 80",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 6371162886,
+  "lat": 34.9900573,
+  "lon": 135.7534219,
+  "tags": {
+    "name:de": "Uoiwa Ryokan",
+    "tourism": "hotel",
+    "wikidata": "Q111114378"
+  }
+},
+{
+  "type": "node",
+  "id": 6407821261,
+  "lat": 35.0115594,
+  "lon": 135.7603593,
+  "tags": {
+    "email": "karasumaoike-info@hotel-prezio.co.jp",
+    "internet_access": "wlan",
+    "name": "静鉄ホテルプレジオ",
+    "name:en": "Shizutetsu Hotel Prezio",
+    "phone": "075-741-6071",
+    "tourism": "hotel",
+    "website": "https://www.hotel-prezio.co.jp/kyoto-karasumaoike/"
+  }
+},
+{
+  "type": "node",
+  "id": 6407821262,
+  "lat": 35.0040454,
+  "lon": 135.7524972,
+  "tags": {
+    "name": "ABホテル 京都四条堀川",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 6413871585,
+  "lat": 34.9913906,
+  "lon": 135.7613957,
+  "tags": {
+    "internet_access": "wlan",
+    "name": "IRORI",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 6415343885,
+  "lat": 35.0075557,
+  "lon": 135.7633611,
+  "tags": {
+    "name": "旅館こうろ",
+    "name:en": "Ryokan Kohro",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 6450761777,
+  "lat": 35.0106549,
+  "lon": 135.7742427,
+  "tags": {
+    "internet_access": "yes",
+    "name": "Sanjo Kyonoya",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 6679599752,
+  "lat": 34.9967337,
+  "lon": 135.7749803,
+  "tags": {
+    "addr:street": "110-1, Rokurocho, Higashiyama-ku Kyoto-shi, Kyoto, 605-0813",
+    "name": "Rak Kiyomizu",
+    "tourism": "hostel",
+    "website": "https://rak-kyoto-hostel.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 6702423814,
+  "lat": 34.9900596,
+  "lon": 135.7491010,
+  "tags": {
+    "internet_access": "wlan",
+    "internet_access:fee": "no",
+    "name": "いろは",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 6702423825,
+  "lat": 34.9903533,
+  "lon": 135.7476625,
+  "tags": {
+    "name": "onsen",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 6702423834,
+  "lat": 35.0014533,
+  "lon": 135.7489240,
+  "tags": {
+    "name": "京都市下京区綾大宮町 66番地, 600-8383, Japan",
+    "name:en": "Hotel Meldia Kyotoshijoomiya",
+    "name:pl": "Hotel Meldia Kyotoshijoomiya",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 6702423841,
+  "lat": 34.9965976,
+  "lon": 135.7493780,
+  "tags": {
+    "name": "APA Hotel Kyoto Gojo Omiya",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 6702423847,
+  "lat": 34.9927941,
+  "lon": 135.7488667,
+  "tags": {
+    "name": "Stay Sakura Kyoto",
+    "tourism": "guest_house",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 6702423848,
+  "lat": 34.9922288,
+  "lon": 135.7477801,
+  "tags": {
+    "name": "Oyo",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 6737206433,
+  "lat": 35.0050729,
+  "lon": 135.7549003,
+  "tags": {
+    "check_date": "2025-11-06",
+    "internet_access": "yes",
+    "internet_access:fee": "no",
+    "name": "静鉄ホテルプレジオ京都四条",
+    "start_date": "2019-08-23",
+    "tourism": "hotel",
+    "website": "https://www.hotel-prezio.co.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 6796484086,
+  "lat": 35.0185990,
+  "lon": 135.7427627,
+  "tags": {
+    "name": "千丸",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 6821845672,
+  "lat": 34.9913264,
+  "lon": 135.7643794,
+  "tags": {
+    "addr:street": "333 Yoruzuya-cho, Kawaramachi-dori, Shimogyo-ku, Kyoto City, Kyoto Prefecture",
+    "air_conditioning": "yes",
+    "amenity": "Laundromat",
+    "name": "IL Verde Kyoto Hotel",
+    "opening_hours": "24/7",
+    "phone": "0753540505",
+    "tourism": "hotel",
+    "website": "https://hotel-ilverde.com/",
+    "wikidata": "Q112009197"
+  }
+},
+{
+  "type": "node",
+  "id": 6832313486,
+  "lat": 34.9873597,
+  "lon": 135.7607156,
+  "tags": {
+    "name": "M’s hotel",
+    "name:en": "M's Kyoto Information Center",
+    "tourism": "hotel",
+    "website": "https://kyohotel.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 6869698446,
+  "lat": 34.9836243,
+  "lon": 135.7702706,
+  "tags": {
+    "internet_access": "wlan",
+    "name": "Kyogura Tofukuji",
+    "tourism": "hotel",
+    "website": "https://kyoguratofukuji.jphotel.site/en",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "node",
+  "id": 7005276944,
+  "lat": 35.0096330,
+  "lon": 135.7604641,
+  "tags": {
+    "addr:city": "京都市",
+    "addr:neighbourhood": "烏丸通姉小路下ル",
+    "addr:province": "京都府",
+    "addr:quarter": "場之町",
+    "addr:suburb": "中京区",
+    "brand": "Ace Hotel",
+    "brand:wikidata": "Q4672982",
+    "brand:wikipedia": "ja:エースホテル",
+    "contact:instagram": "acehotelkyoto",
+    "contact:phone": "+81 75-229-9000",
+    "contact:website": "https://www.acehotel.com/kyoto/",
+    "internet_access": "wlan",
+    "name": "Ace Hotel Kyoto",
+    "name:fr": "Ace Hotel Kyoto",
+    "name:ja": "エースホテル京都",
+    "start_date": "2020-06-11",
+    "tourism": "hotel",
+    "wikidata": "Q100253504"
+  }
+},
+{
+  "type": "node",
+  "id": 7366091185,
+  "lat": 35.0000333,
+  "lon": 135.7408676,
+  "tags": {
+    "addr:housenumber": "28-2",
+    "addr:postcode": "606-8323",
+    "addr:street": "Mibumatsubaracho",
+    "internet_access": "wlan",
+    "name": "ブリエ京都丹波口",
+    "name:en": "Briller Kyoto Tambaguchi",
+    "tourism": "hotel",
+    "website": "https://serviced-accommodation-947.business.site/"
+  }
+},
+{
+  "type": "node",
+  "id": 7366128285,
+  "lat": 34.9960217,
+  "lon": 135.7564001,
+  "tags": {
+    "addr:housenumber": "106",
+    "addr:postcode": "600-8302",
+    "addr:street": "Ebisucho",
+    "internet_access": "wlan",
+    "name:en": "Matabi Stay Gojo",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 7393597696,
+  "lat": 34.9854336,
+  "lon": 135.7795477,
+  "tags": {
+    "diet:vegan": "only",
+    "email": "contact@veganminshuku3neko.com",
+    "name": "Vegan Minshuku Sanbiki Neko",
+    "tourism": "hotel",
+    "website": "https://www.veganminshuku3neko.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 7428574567,
+  "lat": 34.9834469,
+  "lon": 135.7594632,
+  "tags": {
+    "brand": "Granvia",
+    "internet_access": "yes",
+    "name": "ホテルヴィスキオ京都 by GRANVIA",
+    "name:en": "HOTEL VISCHIO KYOTO by GRANVIA",
+    "name:ja": "ホテルヴィスキオ京都 by GRANVIA",
+    "phone": "+81 75-280-1111",
+    "tourism": "hotel",
+    "website": "https://www.hotelvischio-kyoto.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 7944169506,
+  "lat": 35.0105768,
+  "lon": 135.7683322,
+  "tags": {
+    "addr:postcode": "604-8091",
+    "name": "ホテル本能寺",
+    "name:en": "Hotel Honnoji",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 8179936344,
+  "lat": 35.0059032,
+  "lon": 135.7699705,
+  "tags": {
+    "name": "ザ・ゲートホテル京都高瀬川 by HULIC",
+    "name:en": "The Gate Hotel Takesegawa by Hulic",
+    "operator": "Hulic",
+    "stars": "4",
+    "tourism": "hotel",
+    "website": "https://go-gate-hotel.reservation.jp/en/hotels/gate-kyoto",
+    "wikidata": "Q112009132"
+  }
+},
+{
+  "type": "node",
+  "id": 8293234415,
+  "lat": 34.9984901,
+  "lon": 135.7676417,
+  "tags": {
+    "brand": "Fauchon",
+    "name": "フォションホテル京都",
+    "name:en": "Fauchon L’Hôtel Kyoto",
+    "name:fr": "Fauchon L’Hôtel Kyoto",
+    "start_date": "2021-03-16",
+    "tourism": "hotel",
+    "website": "https://hotelfauchonkyoto.com/",
+    "wikidata": "Q104465530"
+  }
+},
+{
+  "type": "node",
+  "id": 8840587666,
+  "lat": 34.9842238,
+  "lon": 135.7614466,
+  "tags": {
+    "check_date": "2025-01-20",
+    "contact:website": "https://www.daiwaroynet.jp/kyoto-terrace/",
+    "name": "ダイワロイネットホテル京都テラス八条東口",
+    "name:en": "Daiwa Roynet Hotel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 8886451183,
+  "lat": 35.0090689,
+  "lon": 135.7522288,
+  "tags": {
+    "name": "堀川イン",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 8971351383,
+  "lat": 35.0062784,
+  "lon": 135.7563882,
+  "tags": {
+    "name": "ホテルビスタプレミオ京都 和邸",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 8979318486,
+  "lat": 35.0072793,
+  "lon": 135.7589056,
+  "tags": {
+    "name": "CANDEO Hotels",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 8979320565,
+  "lat": 35.0066230,
+  "lon": 135.7568322,
+  "tags": {
+    "check_date": "2025-07-05",
+    "name": "三井ガーデンホテル京都新町別邸",
+    "tourism": "hotel",
+    "wikidata": "Q111406770"
+  }
+},
+{
+  "type": "node",
+  "id": 8979987977,
+  "lat": 35.0093235,
+  "lon": 135.7648876,
+  "tags": {
+    "name": "TOMMY RICH INN KYOTO",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 9013252177,
+  "lat": 34.9880950,
+  "lon": 135.7443465,
+  "tags": {
+    "name": "ザ ロイヤルパークホテル 京都梅小路",
+    "name:en": "The Royal Park Hotel Kyoto Umekoji",
+    "name:ja": "ザ ロイヤルパークホテル 京都梅小路",
+    "name:zh": "京都梅小路皇家公園酒店",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 9168997527,
+  "lat": 35.0477278,
+  "lon": 135.7346119,
+  "tags": {
+    "addr:block_number": "44",
+    "addr:city": "Kyoto",
+    "addr:housenumber": "1",
+    "addr:postcode": "603-8451",
+    "addr:province": "Kyoto",
+    "addr:suburb": "Kita",
+    "brand": "LXR",
+    "brand:wikidata": "Q64605184",
+    "contact:facebook": "https://www.facebook.com/roku.kyoto.lxr",
+    "contact:instagram": "https://www.instagram.com/roku.kyoto",
+    "internet_access": "yes",
+    "internet_access:fee": "no",
+    "name": "ROKU KYOTO, LXR Hotels & Resorts",
+    "operator": "Hilton",
+    "phone": "+81-75-320-0111",
+    "rooms": "114",
+    "source": "Official Website",
+    "start_date": "2021-09-16",
+    "tourism": "hotel",
+    "website": "https://www.hilton.com/en/hotels/itmolol-roku-kyoto/"
+  }
+},
+{
+  "type": "node",
+  "id": 9502781369,
+  "lat": 34.9808582,
+  "lon": 135.7613236,
+  "tags": {
+    "addr:block_number": "5",
+    "addr:city": "京都市",
+    "addr:housenumber": "1",
+    "addr:neighbourhood": "東九条南山王町",
+    "addr:postcode": "601-8011",
+    "addr:suburb": "南区",
+    "name": "ホテル京阪京都八条口",
+    "name:en": "Hotel Keihan Kyoto Hachijoguchi",
+    "phone": "+81 75 662 0321",
+    "rooms": "234",
+    "tourism": "hotel",
+    "website": "https://kyoto-h.hotelkeihan.co.jp/",
+    "wikidata": "Q112009221"
+  }
+},
+{
+  "type": "node",
+  "id": 9509890208,
+  "lat": 34.9803956,
+  "lon": 135.7643284,
+  "tags": {
+    "check_date": "2025-01-20",
+    "name": "京都シティガーデンズホテル",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 9527378445,
+  "lat": 34.9915460,
+  "lon": 135.7695191,
+  "tags": {
+    "name": "Hotel The POINT 清水五条",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 9527378447,
+  "lat": 34.9919306,
+  "lon": 135.7695392,
+  "tags": {
+    "name": "The JUNEI Hotel",
+    "tourism": "hotel",
+    "wikidata": "Q112009191"
+  }
+},
+{
+  "type": "node",
+  "id": 9706484317,
+  "lat": 35.0026185,
+  "lon": 135.7741944,
+  "tags": {
+    "name": "湯河原",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 9841314153,
+  "lat": 35.0184105,
+  "lon": 135.7768013,
+  "tags": {
+    "name": "さわや本店",
+    "name:en": "SAWAYA",
+    "name:ja": "さわや本店",
+    "tourism": "hotel",
+    "website": "https://sawaya.kyoto/"
+  }
+},
+{
+  "type": "node",
+  "id": 9914783532,
+  "lat": 34.9842314,
+  "lon": 135.7619252,
+  "tags": {
+    "check_date": "2025-01-20",
+    "contact:website": "https://www.hennnahotel.com/kyoto-hachijoguchi/",
+    "name": "変なホテル 京都八条口駅前",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 10225323485,
+  "lat": 34.9802579,
+  "lon": 135.7533922,
+  "tags": {
+    "addr:block_number": "11-6",
+    "addr:city": "京都市",
+    "addr:neighbourhood": "蔵王町",
+    "addr:postcode": "601-8414",
+    "addr:province": "京都府",
+    "addr:quarter": "西九条",
+    "addr:suburb": "南区",
+    "brand": "星野リゾート",
+    "name": "OMO3京都東寺",
+    "tourism": "hotel",
+    "website": "https://hoshinoresorts.com/ja/hotels/omo3kyototoji/"
+  }
+},
+{
+  "type": "node",
+  "id": 10225323911,
+  "lat": 35.0040300,
+  "lon": 135.7768562,
+  "tags": {
+    "addr:block_number": "東入祇園町",
+    "addr:city": "京都市",
+    "addr:housenumber": "北側288",
+    "addr:neighbourhood": "大和大路",
+    "addr:postcode": "605-0073",
+    "addr:province": "京都府",
+    "addr:quarter": "四条通",
+    "addr:suburb": "東山区",
+    "air_conditioning": "yes",
+    "brand": "星野リゾート",
+    "internet_access": "wlan",
+    "internet_access:fee": "customers",
+    "internet_access:ssid": "HoshinoResortsGuest",
+    "level": "0",
+    "name": "OMO5京都祇園",
+    "name:en": "OMO5 Kyoto Gion",
+    "name:ja": "OMO5京都祇園",
+    "name:ja-Hira": "OMO5きょうとぎおん",
+    "name:ja-Latn": "OMO5 Kyōto Gion",
+    "tourism": "hotel",
+    "website": "https://hoshinoresorts.com/ja/hotels/omo5kyotogion/"
+  }
+},
+{
+  "type": "node",
+  "id": 10225323912,
+  "lat": 35.0092158,
+  "lon": 135.7685392,
+  "tags": {
+    "addr:block_number": "434番1",
+    "addr:city": "中京区",
+    "addr:neighbourhood": "三条上る恵比須町",
+    "addr:postcode": "604-8005",
+    "addr:province": "京都府",
+    "addr:quarter": "河原町通",
+    "brand": "星野リゾート",
+    "name": "OMO5京都三条",
+    "name:en": "HOSHINO OMO5 Kyoto sanjo",
+    "tourism": "hotel",
+    "website": "https://hoshinoresorts.com/ja/hotels/omo5kyotosanjo/"
+  }
+},
+{
+  "type": "node",
+  "id": 10236485075,
+  "lat": 34.9904726,
+  "lon": 135.7617786,
+  "tags": {
+    "name": "お宿はち",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 10236629687,
+  "lat": 34.9908955,
+  "lon": 135.7604721,
+  "tags": {
+    "check_date": "2022-12-04",
+    "name": "KUU",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 10236661553,
+  "lat": 34.9899772,
+  "lon": 135.7605159,
+  "tags": {
+    "check_date": "2022-12-04",
+    "name": "伊香詰所",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 10245722672,
+  "lat": 34.9837208,
+  "lon": 135.7613269,
+  "tags": {
+    "air_conditioning": "yes",
+    "brand": "Hotel Elcient",
+    "contact:facebook": "https://www.facebook.com/hotel.elcientkyoto/",
+    "contact:instagram": "https://www.instagram.com/hotel_elcient_kyoto/",
+    "contact:line": "https://lin.ee/id43Oxx",
+    "contact:twitter": "https://twitter.com/elcient",
+    "internet_access": "wlan",
+    "name": "ホテル エルシエント京都八条口",
+    "name:en": "Hotel Elcient Kyoto Hachijoguchi",
+    "name:ja": "ホテル エルシエント京都八条口",
+    "phone": "+81 75 672 1100",
+    "rooms": "562",
+    "smoking": "isolated",
+    "tourism": "hotel",
+    "website": "https://www.elcient.com/kyoto/"
+  }
+},
+{
+  "type": "node",
+  "id": 10651448949,
+  "lat": 35.0074688,
+  "lon": 135.7689125,
+  "tags": {
+    "addr:housenumber": "235",
+    "addr:street": "京都府道32号下鴨京都停車場線",
+    "contact:fax": "+81 75-212-6882",
+    "contact:instagram": "themillennialskyoto",
+    "contact:phone": "+81 75-212-6887",
+    "internet_access": "yes",
+    "internet_access:fee": "no",
+    "name": "The Millennials",
+    "smoking": "no",
+    "tourism": "hostel",
+    "website": "https://www.themillennials.jp",
+    "wheelchair": "yes",
+    "wikidata": "Q111114346"
+  }
+},
+{
+  "type": "node",
+  "id": 10680318105,
+  "lat": 34.9901041,
+  "lon": 135.7643889,
+  "tags": {
+    "addr:housenumber": "345",
+    "addr:postcode": "600-8143",
+    "addr:street": "住吉町",
+    "name": "ビージェイファミリーハウス",
+    "name:en": "BJ Family House",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 10680318205,
+  "lat": 34.9940386,
+  "lon": 135.7570539,
+  "tags": {
+    "addr:housenumber": "885",
+    "addr:postcode": "600-8304",
+    "addr:street": "六条通",
+    "name": "憩の家",
+    "name:en": "Ikoi-no-ie",
+    "tourism": "hotel",
+    "website": "https://ikoinoie.jphotel.site/ja/",
+    "wikidata": "Q111114379"
+  }
+},
+{
+  "type": "node",
+  "id": 10696154610,
+  "lat": 35.0013876,
+  "lon": 135.7780893,
+  "tags": {
+    "name": "富久家",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 10696154612,
+  "lat": 35.0010213,
+  "lon": 135.7791377,
+  "tags": {
+    "name": "石塀小路夢庵",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 10696154618,
+  "lat": 35.0013282,
+  "lon": 135.7798643,
+  "tags": {
+    "name": "松春",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 10700333591,
+  "lat": 34.9902813,
+  "lon": 135.7404471,
+  "tags": {
+    "name": "Kagan Hotel",
+    "tourism": "hotel",
+    "website": "http://kaganhotel.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 10700826595,
+  "lat": 34.9917647,
+  "lon": 135.7662681,
+  "tags": {
+    "name": "丸福樓",
+    "phone": "0753533355",
+    "tourism": "hotel",
+    "website": "https://marufukuro.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 10741049006,
+  "lat": 34.9938093,
+  "lon": 135.7659742,
+  "tags": {
+    "name": "慶有魚·高濑川",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 10752211005,
+  "lat": 35.0007991,
+  "lon": 135.7580328,
+  "tags": {
+    "addr:housenumber": "551",
+    "addr:postcode": "600-8424",
+    "internet_access": "wlan",
+    "name:en": "Nest Hotel Kyoto Shijokarasuma",
+    "tourism": "hotel",
+    "website": "https://nesthotel.co.jp",
+    "wikidata": "Q111866381"
+  }
+},
+{
+  "type": "node",
+  "id": 10763167107,
+  "lat": 34.9849609,
+  "lon": 135.7533336,
+  "tags": {
+    "check_date": "2025-06-06",
+    "name": "ホテルエクセレンス京都駅西",
+    "name:en": "Hotel Excellence Kyoto Station West",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 10764792805,
+  "lat": 35.0061530,
+  "lon": 135.7759431,
+  "tags": {
+    "name:en": "Hostel Inn Kyoto Gion",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 10771414305,
+  "lat": 35.0114420,
+  "lon": 135.7650950,
+  "tags": {
+    "name:en": "Oakwood hotel Oike",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 10804243540,
+  "lat": 35.0011861,
+  "lon": 135.7688693,
+  "tags": {
+    "addr:district": "Shimogyo Ward",
+    "addr:housenumber": "258",
+    "addr:street": "Shimogyo-ku Ichinocho",
+    "internet_access": "wlan",
+    "internet_access:fee": "no",
+    "name": "R&B Hotel Kyoto Shijo Kawaramachi",
+    "stars": "3",
+    "tourism": "hotel",
+    "wheelchair": "designated"
+  }
+},
+{
+  "type": "node",
+  "id": 10808890371,
+  "lat": 35.0448205,
+  "lon": 135.7673107,
+  "tags": {
+    "addr:city": "京都市",
+    "addr:county": "下賀茂",
+    "addr:housenumber": "67",
+    "addr:neighbourhood": "東彼杵町",
+    "addr:postcode": "606-0824",
+    "addr:province": "京都府",
+    "addr:suburb": "左京区",
+    "guest_house": "bed_and_breakfast",
+    "internet_access": "wlan",
+    "internet_access:fee": "customers",
+    "name": "Rakucho Ryokan",
+    "parking": "no",
+    "phone": "+81 75 721 2174",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 10874220286,
+  "lat": 34.9893446,
+  "lon": 135.7397583,
+  "tags": {
+    "name": "Ayome 文月",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 10970411503,
+  "lat": 35.0156355,
+  "lon": 135.7707676,
+  "tags": {
+    "name": "職員会館　かもがわ",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11036836699,
+  "lat": 35.0155093,
+  "lon": 135.7593045,
+  "tags": {
+    "brand": "Hyatt Place",
+    "brand:wikidata": "Q72629292",
+    "name": "Hyatt Place Kyoto",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11036878408,
+  "lat": 35.0160296,
+  "lon": 135.7593287,
+  "tags": {
+    "name": "ホテルマンデー京都丸太町",
+    "name:en": "Hotel Monday Kyoto Marutamachi",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11048940905,
+  "lat": 35.0090611,
+  "lon": 135.7445082,
+  "tags": {
+    "name:fr": "Miro hotel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11057828326,
+  "lat": 35.0338720,
+  "lon": 135.7446924,
+  "tags": {
+    "addr:housenumber": "732",
+    "addr:postcode": "602-8488",
+    "guest_house": "hostel",
+    "internet_access": "wlan",
+    "internet_access:fee": "customers",
+    "name": "Hostel Sui Kyoto",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 11099668905,
+  "lat": 35.0465795,
+  "lon": 135.7450814,
+  "tags": {
+    "addr:housenumber": "67-24",
+    "addr:postcode": "603-8206",
+    "addr:street": "紫竹西南町",
+    "name:en": "Ez guest house",
+    "opening_hours": "Mo-Su 09:00-18:00",
+    "tourism": "guest_house",
+    "website": "https://www.booking.com/Share-HvI4UW"
+  }
+},
+{
+  "type": "node",
+  "id": 11127498579,
+  "lat": 34.9896799,
+  "lon": 135.7644849,
+  "tags": {
+    "internet_access": "wlan",
+    "name": "しづや",
+    "name:en": "Shizuya",
+    "tourism": "hostel",
+    "website": "https://www.shizuya-kyoto.com/",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 11133798739,
+  "lat": 34.9951616,
+  "lon": 135.7695842,
+  "tags": {
+    "addr:city": "Kyoto",
+    "addr:county": "Honmachi",
+    "addr:neighbourhood": "1-chōme-45",
+    "addr:postcode": "605-0981",
+    "addr:quarter": "Honmachi",
+    "addr:suburb": "Higashiyama",
+    "air_conditioning": "yes",
+    "brand": "DoubleTree by Hilton",
+    "contact:facebook": "https://www.facebook.com/dtbhkh",
+    "email": "itmha.reservation@hilton.com",
+    "internet_access": "wlan",
+    "internet_access:fee": "yes",
+    "name": "DoubleTree by Hilton Kyoto Higashiyama",
+    "not:brand:wikidata": "Q2504643",
+    "official_name": "DoubleTree by Hilton",
+    "opening_hours": "24/7",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "phone": "+81 75-533-7070",
+    "reservation": "yes",
+    "rooms": "158",
+    "smoking": "isolated",
+    "stars": "4",
+    "tourism": "hotel",
+    "website": "https://www.hilton.com/en/hotels/itmhadi-doubletree-kyoto-higashiyama/?SEO_id=OTHR-APAC-DI-ITMHADI",
+    "wheelchair": "yes",
+    "wikidata": "Q131064874"
+  }
+},
+{
+  "type": "node",
+  "id": 11209351337,
+  "lat": 34.9829057,
+  "lon": 135.7535344,
+  "tags": {
+    "internet_access": "wlan",
+    "name:en": "Wise Owl Hostels",
+    "tourism": "hostel",
+    "wikidata": "Q111114369"
+  }
+},
+{
+  "type": "node",
+  "id": 11229816201,
+  "lat": 34.9822004,
+  "lon": 135.7600354,
+  "tags": {
+    "name": "リーガグラン京都",
+    "name:en": "RIHGA GRAN KYOTO",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11229816202,
+  "lat": 34.9821109,
+  "lon": 135.7613226,
+  "tags": {
+    "name": "HOTEL The M's KYOTO",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11229816209,
+  "lat": 34.9828397,
+  "lon": 135.7608819,
+  "tags": {
+    "branch": "京都駅八条口",
+    "brand": "Sotetsu Fresa Inn",
+    "brand:en": "Sotetsu Fresa Inn",
+    "brand:ja": "相鉄フレッサイン",
+    "brand:wikidata": "Q11582448",
+    "name": "相鉄フレッサイン 京都駅八条口",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11229816215,
+  "lat": 34.9842347,
+  "lon": 135.7617009,
+  "tags": {
+    "check_date": "2026-04-27",
+    "name": "MIMARU京都 STATION",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11229816238,
+  "lat": 34.9842093,
+  "lon": 135.7648645,
+  "tags": {
+    "name": "京都クリスタルホテルⅡ",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11304349669,
+  "lat": 35.0037302,
+  "lon": 135.7477718,
+  "tags": {
+    "name": "Hotel M's Plus Shijo Omiya",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11350763469,
+  "lat": 34.9873219,
+  "lon": 135.7537504,
+  "tags": {
+    "name": "エクセレンス",
+    "name:en": "Hotel Excellence",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11369981369,
+  "lat": 34.9824157,
+  "lon": 135.7601943,
+  "tags": {
+    "internet_access": "wlan",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11381041770,
+  "lat": 34.9955535,
+  "lon": 135.7528440,
+  "tags": {
+    "name": "Comfort Hotel Kyoto Horigawagojo",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11384797669,
+  "lat": 34.9824907,
+  "lon": 135.7644364,
+  "tags": {
+    "name:en": "Stay Sakura Kyoto Station South",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 11389914569,
+  "lat": 34.9946964,
+  "lon": 135.7726190,
+  "tags": {
+    "addr:housenumber": "79-2",
+    "addr:postcode": "605-0878",
+    "addr:street": "芳野町",
+    "internet_access": "wlan",
+    "name": "京乃宿 清水五条 呉竹荘",
+    "name:en": "Kuretake Inn",
+    "opening_hours": "24/7",
+    "phone": "0755513411",
+    "tourism": "hotel",
+    "website": "https://kuretake-inn.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 11429264535,
+  "lat": 35.0168948,
+  "lon": 135.7522950,
+  "tags": {
+    "branch": "京都二条城",
+    "check_date": "2026-06-01",
+    "internet_access": "wlan",
+    "internet_access:fee": "customers",
+    "name": "ファーストキャビン",
+    "name:en": "FIRST CABIN",
+    "name:ja": "ファーストキャビン",
+    "tourism": "hotel",
+    "website": "https://first-cabin.jp/hotels/kyotonijoujou/"
+  }
+},
+{
+  "type": "node",
+  "id": 11461820710,
+  "lat": 34.9994903,
+  "lon": 135.7663153,
+  "tags": {
+    "check_date": "2023-12-28",
+    "name": "蘇影",
+    "name:en": "SO-EI",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 11461823572,
+  "lat": 35.0012938,
+  "lon": 135.7685498,
+  "tags": {
+    "check_date": "2023-12-28",
+    "name": "Waka・京都河原町ホテル",
+    "name:en": "Waka ・Kyōto Kawaramachi Hotel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11462062964,
+  "lat": 34.9990432,
+  "lon": 135.7659397,
+  "tags": {
+    "check_date": "2023-12-28",
+    "name": "蘇影",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11462161238,
+  "lat": 34.9988092,
+  "lon": 135.7657419,
+  "tags": {
+    "check_date": "2023-12-28",
+    "name": "MUSO",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11499464213,
+  "lat": 34.9970832,
+  "lon": 135.7653613,
+  "tags": {
+    "name": "TOKA KYOTO HOTEL",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11738651469,
+  "lat": 35.0210747,
+  "lon": 135.7692158,
+  "tags": {
+    "addr:housenumber": "602-0855",
+    "name:en": "Stay SAKURA Kyoto Gyoen East",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11747510584,
+  "lat": 34.9922368,
+  "lon": 135.7608222,
+  "tags": {
+    "check_date": "2024-03-20",
+    "name": "松葉屋旅館",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11813705770,
+  "lat": 35.0051954,
+  "lon": 135.7676072,
+  "tags": {
+    "name:en": "Super Hotel Kyoto Shijokawaramachi",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11815905964,
+  "lat": 34.9883486,
+  "lon": 135.7536730,
+  "tags": {
+    "addr:floor": "-1,1,2,3,4,5,6,7,8,9,10",
+    "addr:housenumber": "288",
+    "air_conditioning": "yes",
+    "brand": "Mercure",
+    "brand:wikidata": "Q1709809",
+    "check_date": "2025-11-06",
+    "email": "HB4F4-RE1@accor.com",
+    "internet_access": "wlan",
+    "name": "メルキュール 京都ステーション",
+    "name:en": "Mercure Kyoto Station",
+    "opening_hours": "24/7",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "phone": "+81-75-343-5533",
+    "smoking": "no",
+    "stars": "4",
+    "tourism": "hotel",
+    "website": "https://all.accor.com/hotel/B4F4/index.de.shtml",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 11816397997,
+  "lat": 35.0092069,
+  "lon": 135.7589910,
+  "tags": {
+    "name": "Tokyu Stay",
+    "tourism": "hotel",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 11818620114,
+  "lat": 35.0226728,
+  "lon": 135.7422613,
+  "tags": {
+    "name": "Hostel Otro Mundo",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 11821840269,
+  "lat": 35.0035324,
+  "lon": 135.7653794,
+  "tags": {
+    "addr:housenumber": "25-1",
+    "addr:postcode": "600-8005",
+    "addr:street": "四条通;京都市道186号嵐山祇園線",
+    "internet_access": "wlan",
+    "name:en": "Hotel Forza Kyoto Shijo Kawaramachi",
+    "tourism": "hotel",
+    "website": "https://www.hotelforza.jp/kyotoshijo/en/"
+  }
+},
+{
+  "type": "node",
+  "id": 11872244069,
+  "lat": 34.9910409,
+  "lon": 135.7611650,
+  "tags": {
+    "name:fr": "Hôtel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11886473670,
+  "lat": 35.0009758,
+  "lon": 135.7580478,
+  "tags": {
+    "name": "rihga place hotel",
+    "name:es": "rihga place hotel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 11932658269,
+  "lat": 34.9964780,
+  "lon": 135.7603688,
+  "tags": {
+    "internet_access": "wlan",
+    "name": "The Pocket Hotel Karasuma Gojo",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12065600869,
+  "lat": 34.9947164,
+  "lon": 135.7661527,
+  "tags": {
+    "name:en": "Unknown Kyoto",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 12076083347,
+  "lat": 34.9886054,
+  "lon": 135.7522184,
+  "tags": {
+    "name": "アーバン京都駅西",
+    "name:en": "Urban Kyoto Eki Nishi",
+    "name:ja": "アーバン京都駅西",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12076083353,
+  "lat": 34.9886594,
+  "lon": 135.7523607,
+  "tags": {
+    "name": "エリートイン京都駅",
+    "name:en": "Elite Inn Kyoto Station",
+    "name:ja": "エリートイン京都駅",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12094830225,
+  "lat": 35.0049018,
+  "lon": 135.7521165,
+  "tags": {
+    "check_date": "2025-02-03",
+    "name": "京恋 錦",
+    "name:en": "GUEST HOUSE KYO-KOI NISHIKI",
+    "name:ja": "京恋 錦",
+    "operator": "株式会社MM",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12094830234,
+  "lat": 35.0047461,
+  "lon": 135.7544195,
+  "tags": {
+    "check_date": "2024-08-06",
+    "name": "APA GARDEN COURT 烏丸錦",
+    "name:ja": "APA GARDEN COURT 烏丸錦",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12094830253,
+  "lat": 35.0048019,
+  "lon": 135.7575098,
+  "tags": {
+    "check_date": "2024-08-06",
+    "name": "Comfort INN",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12105492762,
+  "lat": 35.0242395,
+  "lon": 135.7358119,
+  "tags": {
+    "check_date": "2024-08-12",
+    "name": "京みやび",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 12105529222,
+  "lat": 34.9890304,
+  "lon": 135.7522535,
+  "tags": {
+    "check_date": "2024-08-12",
+    "name": "MONday",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12119110673,
+  "lat": 35.0156453,
+  "lon": 135.7678798,
+  "tags": {
+    "name": "Room & Bed Fun Stay - KYOTO",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12137332606,
+  "lat": 34.9959337,
+  "lon": 135.7579439,
+  "tags": {
+    "brand": "Watermark",
+    "internet_access": "wlan",
+    "name": "変なホテルプレミア京都 五条烏丸",
+    "name:en": "Henn na Hotel Premier Kyoto Gojo Karasuma",
+    "tourism": "hotel",
+    "website": "https://www.hennnahotel.com/kyoto-gojo/"
+  }
+},
+{
+  "type": "node",
+  "id": 12142252272,
+  "lat": 35.0006723,
+  "lon": 135.7579494,
+  "tags": {
+    "name": "Hotel RESOL",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12142635001,
+  "lat": 34.9983128,
+  "lon": 135.7595155,
+  "tags": {
+    "addr:housenumber": "396",
+    "addr:street": "烏丸通",
+    "name": "京王プレリアホテル京都烏丸五条",
+    "name:en": "Keio Prelia Hotel Karasuma Gojo",
+    "outdoor_seating": "no",
+    "phone": "075-352-5111",
+    "tourism": "hotel",
+    "website": "https://www.keioprelia.co.jp/kyoto/",
+    "wikidata": "Q112009190"
+  }
+},
+{
+  "type": "node",
+  "id": 12174290010,
+  "lat": 35.0082092,
+  "lon": 135.7688498,
+  "tags": {
+    "name": "IZUTSU HOTEL",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12179977225,
+  "lat": 34.9831766,
+  "lon": 135.7577436,
+  "tags": {
+    "addr:block_number": "57",
+    "addr:city": "京都市",
+    "addr:neighbourhood": "東九条室町",
+    "addr:postcode": "6018001",
+    "addr:province": "京都府",
+    "addr:suburb": "南区",
+    "brand": "ベッセルホテルズ",
+    "name": "レフ京都八条口",
+    "phone": "+81 75 662 7001",
+    "tourism": "hotel",
+    "website": "https://www.vessel-hotel.jp/ref/kyoto/"
+  }
+},
+{
+  "type": "node",
+  "id": 12239832744,
+  "lat": 34.9896719,
+  "lon": 135.7341233,
+  "tags": {
+    "name": "Fujitaya BnB",
+    "tourism": "guest_house",
+    "website": "https://fujitayabnb.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 12319018989,
+  "lat": 34.9832911,
+  "lon": 135.7586925,
+  "tags": {
+    "brand": "VIA INN PRIME",
+    "name": "VIA INN Prime Kyotoeki Hachijoguchi",
+    "name:ja": "ヴィアインプライム京都駅八条口",
+    "phone": "+81 75 662 5489",
+    "tourism": "hotel",
+    "website": "https://www.viainn.com/kyoto-h/",
+    "wikidata": "Q112009217"
+  }
+},
+{
+  "type": "node",
+  "id": 12319018990,
+  "lat": 34.9838185,
+  "lon": 135.7576974,
+  "tags": {
+    "brand": "Hotel Keihan",
+    "check_date": "2025-12-16",
+    "contact:website": "https://www.hotelkeihan.co.jp/kyoto-e/",
+    "name": "ホテル京阪 京都駅南",
+    "name:en": "Hotel Keihan Kyoto Ekiminami",
+    "name:ja": "ホテル京阪 京都駅南",
+    "phone": "+81 75 6920321",
+    "rooms": "200",
+    "start_date": "2020-07",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12330047501,
+  "lat": 35.0107057,
+  "lon": 135.7781100,
+  "tags": {
+    "internet_access": "wlan",
+    "name": "Stay Sakura Kyoto Gion North",
+    "tourism": "hotel",
+    "website": "https://en.stay-sakura.com/gionkita"
+  }
+},
+{
+  "type": "node",
+  "id": 12404379006,
+  "lat": 35.0117432,
+  "lon": 135.7559426,
+  "tags": {
+    "name": "Pokkon Guest House",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 12422063256,
+  "lat": 35.0127958,
+  "lon": 135.7551997,
+  "tags": {
+    "name": "Sakura",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 12422063267,
+  "lat": 35.0136614,
+  "lon": 135.7571346,
+  "tags": {
+    "name": "HIZ",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12422063282,
+  "lat": 35.0144813,
+  "lon": 135.7624750,
+  "tags": {
+    "name": "Wak Japan",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 12462525061,
+  "lat": 34.9923832,
+  "lon": 135.7637260,
+  "tags": {
+    "check_date": "2024-12-30",
+    "name": "Buddha House",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 12515588570,
+  "lat": 34.9801366,
+  "lon": 135.7610075,
+  "tags": {
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12543177078,
+  "lat": 35.0172038,
+  "lon": 135.7584591,
+  "tags": {
+    "addr:block_number": "186",
+    "addr:city": "京都市",
+    "addr:postcode": "604-0867",
+    "addr:province": "京都府",
+    "addr:quarter": "常真横町",
+    "addr:suburb": "中京区",
+    "name": "RAKURO Kyoto by THE SHARE HOTELS",
+    "name:en": "RAKURO Kyoto by THE SHARE HOTELS",
+    "name:ja": "RAKURO Kyoto by THE SHARE HOTELS",
+    "phone": "+81-75-221-0960",
+    "tourism": "hotel",
+    "website": "https://www.thesharehotels.com/rakuro/",
+    "wikidata": "Q112009122"
+  }
+},
+{
+  "type": "node",
+  "id": 12709283801,
+  "lat": 35.0309025,
+  "lon": 135.7405753,
+  "tags": {
+    "internet_access": "wlan",
+    "name": "Guest House Kioto",
+    "phone": "075-366-3780",
+    "tourism": "guest_house",
+    "website": "https://kioto-kyoto.com"
+  }
+},
+{
+  "type": "node",
+  "id": 12730143539,
+  "lat": 34.9873891,
+  "lon": 135.7581680,
+  "tags": {
+    "check_date": "2025-04-05",
+    "name": "松本旅館",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12749348039,
+  "lat": 35.0094188,
+  "lon": 135.7579257,
+  "tags": {
+    "check_date": "2025-04-12",
+    "name": "ザ・ひらまつ京都",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12749358135,
+  "lat": 35.0093395,
+  "lon": 135.7564679,
+  "tags": {
+    "check_date": "2025-04-12",
+    "name": "MIMARU",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12749654641,
+  "lat": 35.0151307,
+  "lon": 135.7423992,
+  "tags": {
+    "addr:block_number": "25",
+    "addr:housenumber": "5",
+    "addr:neighbourhood": "聚楽廻南町",
+    "addr:suburb": "中京区",
+    "brand": "Urban Hotel",
+    "name": "アーバンホテル京都二条プレミアム",
+    "name:en": "Urban Hotel Kyoto Nijo Premium",
+    "phone": "+82 75 8131177",
+    "tourism": "hotel",
+    "website": "https://uh-urban.com/nijo/"
+  }
+},
+{
+  "type": "node",
+  "id": 12875007901,
+  "lat": 35.0179960,
+  "lon": 135.7475651,
+  "tags": {
+    "name": "京都うら〜らかハウス",
+    "name:en": "Kyoto Uraraka Guest House",
+    "opening_hours": "24/7",
+    "phone": "0758128066",
+    "tourism": "guest_house",
+    "website": "https://kyoto-uraraka.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 12896066202,
+  "lat": 35.0093130,
+  "lon": 135.7514570,
+  "tags": {
+    "internet_access": "wlan",
+    "name:en": "The Hedistar Hotel Kyoto Nijo",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12896066401,
+  "lat": 34.9824639,
+  "lon": 135.7640537,
+  "tags": {
+    "internet_access": "wlan",
+    "name:en": "Hotel Japanesque Kyoto Station Zequu Annex",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12997301511,
+  "lat": 35.0030681,
+  "lon": 135.7730026,
+  "tags": {
+    "name": "Laonn Inn",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13038701323,
+  "lat": 35.0141504,
+  "lon": 135.7420558,
+  "tags": {
+    "name": "The Residence",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13093811110,
+  "lat": 34.9936797,
+  "lon": 135.7740922,
+  "tags": {
+    "name": "慶有魚 東棟",
+    "operator": "（株）慶有魚",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13093811111,
+  "lat": 34.9936923,
+  "lon": 135.7740433,
+  "tags": {
+    "name": "慶有魚 西棟",
+    "operator": "（株）慶有魚",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13135641310,
+  "lat": 35.0108404,
+  "lon": 135.7491970,
+  "tags": {
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13140236187,
+  "lat": 34.9929979,
+  "lon": 135.7706275,
+  "tags": {
+    "name": "風・舎",
+    "name:en": "Machiya fu sha",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 13140261531,
+  "lat": 34.9932479,
+  "lon": 135.7702781,
+  "tags": {
+    "name": "侘助",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 13140261532,
+  "lat": 34.9932468,
+  "lon": 135.7703277,
+  "tags": {
+    "name": "五条町家",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 13176275673,
+  "lat": 34.9947871,
+  "lon": 135.7665262,
+  "tags": {
+    "check_date": "2025-09-28",
+    "name": "杉 着物の宿",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13176493302,
+  "lat": 34.9921767,
+  "lon": 135.7613073,
+  "tags": {
+    "check_date": "2025-09-28",
+    "name": "近江屋",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13202043288,
+  "lat": 34.9925574,
+  "lon": 135.7644819,
+  "tags": {
+    "name": "八重家 若宮町",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 13202043289,
+  "lat": 34.9926140,
+  "lon": 135.7645127,
+  "tags": {
+    "name": "八重家 河原町",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 13202478901,
+  "lat": 34.9962824,
+  "lon": 135.7644537,
+  "tags": {
+    "name": "FRESA INN",
+    "tourism": "hotel",
+    "website": "https://en.sotetsu-hotels.com/fresa-inn/karasuma/"
+  }
+},
+{
+  "type": "node",
+  "id": 13235587196,
+  "lat": 35.0002550,
+  "lon": 135.7585288,
+  "tags": {
+    "check_date": "2025-10-16",
+    "internet_access": "wlan",
+    "internet_access:fee": "customers",
+    "name": "Koko Hotel",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "tourism": "hotel",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13253703667,
+  "lat": 35.0048604,
+  "lon": 135.7752603,
+  "tags": {
+    "name": "Kyoto Gion Hotel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13269635901,
+  "lat": 34.9940590,
+  "lon": 135.7582926,
+  "tags": {
+    "internet_access": "wlan",
+    "name:en": "Dash Living Gojo",
+    "self_service": "only",
+    "tourism": "hotel",
+    "website": "http://dash.co"
+  }
+},
+{
+  "type": "node",
+  "id": 13350802501,
+  "lat": 34.9987814,
+  "lon": 135.7604236,
+  "tags": {
+    "addr:housenumber": "600",
+    "addr:street": "松原通",
+    "name": "ASAI Kyoto Shijo",
+    "phone": "+81753711808",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13355590156,
+  "lat": 34.9842405,
+  "lon": 135.7644556,
+  "tags": {
+    "check_date": "2025-12-05",
+    "name": "Rakuten Stay",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13369794402,
+  "lat": 35.0077827,
+  "lon": 135.7497727,
+  "tags": {
+    "addr:housenumber": "329",
+    "addr:postcode": "604-8335",
+    "addr:street": "黒門通",
+    "internet_access": "wlan",
+    "name:en": "Smart Place Inn Kyoto Nijojo Horikawa",
+    "name:ja": "スマートプレイスイン京都二条城堀川",
+    "tourism": "hotel",
+    "website": "http://smart-place-inn.jp"
+  }
+},
+{
+  "type": "node",
+  "id": 13388213772,
+  "lat": 35.0175579,
+  "lon": 135.7482998,
+  "tags": {
+    "name": "hotel livemax",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13525221867,
+  "lat": 35.0032485,
+  "lon": 135.7774139,
+  "tags": {
+    "name": "柚子屋旅館",
+    "name:en": "Yuzuya Ryokan",
+    "tourism": "hotel",
+    "website": "https://yuzuyaryokan.com/",
+    "wikidata": "Q111866354"
+  }
+},
+{
+  "type": "node",
+  "id": 13525355729,
+  "lat": 35.0008729,
+  "lon": 135.7568136,
+  "tags": {
+    "name": "岩戸山ホステル",
+    "name:en": "IWATOYAMA HOSTEL",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 13576149223,
+  "lat": 34.9929551,
+  "lon": 135.7642634,
+  "tags": {
+    "name": "ゲストハウス 弁慶",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 13594931469,
+  "lat": 34.9941538,
+  "lon": 135.7611435,
+  "tags": {
+    "check_date": "2026-02-24",
+    "name": "不思議な宿",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13620324103,
+  "lat": 34.9906298,
+  "lon": 135.7689439,
+  "tags": {
+    "name": "谷町君HOTEL京都駅東29",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13634384004,
+  "lat": 34.9963872,
+  "lon": 135.7765203,
+  "tags": {
+    "addr:housenumber": "583-2",
+    "addr:street": "清水道",
+    "name": "Stay Sakura Kyoto Kiyomizu Gojo",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13664350901,
+  "lat": 34.9964940,
+  "lon": 135.7449330,
+  "tags": {
+    "name": "エスペリアホテル京都",
+    "name:en": "S-Peria Hotel Kyoto",
+    "tourism": "hotel",
+    "wikidata": "Q111866403"
+  }
+},
+{
+  "type": "node",
+  "id": 13664351001,
+  "lat": 35.0230332,
+  "lon": 135.7589384,
+  "tags": {
+    "name": "京都ガーデンパレス",
+    "name:en": "Kyoto garden Palace",
+    "tourism": "hotel",
+    "website": "https://www.hotelgp-kyoto.com/",
+    "wikidata": "Q111866345"
+  }
+},
+{
+  "type": "node",
+  "id": 13681527602,
+  "lat": 35.0214132,
+  "lon": 135.7460225,
+  "tags": {
+    "addr:postcode": "602-8177",
+    "internet_access": "wlan",
+    "name": "Kokonoe machiya",
+    "phone": "+81 70-8314-5855",
+    "tourism": "hotel",
+    "website": "https://www.kokonoemachiya.com/hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13689042626,
+  "lat": 34.9910946,
+  "lon": 135.7656347,
+  "tags": {
+    "addr:housenumber": "196-3",
+    "addr:street": "Juzenjicho, Shimogyoku",
+    "name": "Takasegawa Bettei",
+    "tourism": "hotel",
+    "wikidata": "Q112009196"
+  }
+},
+{
+  "type": "node",
+  "id": 13689085628,
+  "lat": 35.0037640,
+  "lon": 135.7473637,
+  "tags": {
+    "addr:housenumber": "6-2",
+    "addr:street": "Mibubojo-cho, Nakagyo-ku",
+    "name": "Toyoko Inn Kyoto Shijo Omiya",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13694797932,
+  "lat": 35.0202578,
+  "lon": 135.7377565,
+  "tags": {
+    "name": "Guesthouse Rakutendo",
+    "tourism": "guest_house",
+    "website": "https://www.rakutendo.com/guesthouse/e-index.html"
+  }
+},
+{
+  "type": "node",
+  "id": 13797401371,
+  "lat": 35.0094823,
+  "lon": 135.7754793,
+  "tags": {
+    "name": "Gozan hotel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13850866601,
+  "lat": 35.0149662,
+  "lon": 135.7589984,
+  "tags": {
+    "name": "&haku",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13908708984,
+  "lat": 34.9891084,
+  "lon": 135.7562328,
+  "tags": {
+    "name": "Tune Stay Kyoto",
+    "phone": "0756446660",
+    "tourism": "hotel",
+    "website": "https://www.tune-stay.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 13927654099,
+  "lat": 34.9874223,
+  "lon": 135.7457306,
+  "tags": {
+    "name": "梅小路ポテル京都",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13932549245,
+  "lat": 34.9997649,
+  "lon": 135.7688934,
+  "tags": {
+    "name": "京と家 さくら庵",
+    "name:en": "Kyotoya Sakuraan",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 13945018001,
+  "lat": 35.0068701,
+  "lon": 135.7743713,
+  "tags": {
+    "addr:housenumber": "391-2",
+    "addr:postcode": "605-0089",
+    "addr:street": "Motomachi",
+    "contact:instagram": "ryokanhostelgion",
+    "email": "gion@ryokanhostel.com",
+    "internet_access": "wlan",
+    "name": "旅寛HOSTEL祇園",
+    "name:en": "Ryokan Hostel Gion",
+    "opening_hours": "Mo-Su 10:00-22:00",
+    "tourism": "hostel",
+    "website": "https://www.ryokanhostel.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 13947194954,
+  "lat": 35.0282361,
+  "lon": 135.7489824,
+  "tags": {
+    "addr:housenumber": "573",
+    "addr:postcode": "602-8214",
+    "contact:facebook": "https://www.facebook.com/420682771120729",
+    "contact:instagram": "https://www.instagram.com/enso_machiya/",
+    "name": "Enso Machiya",
+    "tourism": "hotel",
+    "website": "https://ensomachiya.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 13947554717,
+  "lat": 34.9956946,
+  "lon": 135.7654320,
+  "tags": {
+    "name": "琥珀 APARTMENT HOTEL KYOTO",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13955686219,
+  "lat": 34.9922622,
+  "lon": 135.7659427,
+  "tags": {
+    "addr:street": "木屋町通",
+    "check_date": "2026-06-21",
+    "name": "ともり",
+    "name:en": "TOMORI",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13955686220,
+  "lat": 34.9928452,
+  "lon": 135.7659258,
+  "tags": {
+    "check_date": "2026-06-21",
+    "name:en": "visit Kyoto",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13977379103,
+  "lat": 35.0143960,
+  "lon": 135.7752014,
+  "tags": {
+    "check_date": "2026-06-30",
+    "name": "REST COLLECTION Jingu Nijo Kyoto",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13984305802,
+  "lat": 35.0145399,
+  "lon": 135.7761400,
+  "tags": {
+    "check_date": "2026-07-03",
+    "name": "お宿聖護院",
+    "name:en": "Oyado Shogoin",
+    "phone": "+81 50-3576-6252",
+    "tourism": "guest_house"
+  }
+}
+
+  ]
+}
