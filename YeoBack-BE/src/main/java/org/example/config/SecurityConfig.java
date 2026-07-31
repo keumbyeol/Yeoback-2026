@@ -52,7 +52,7 @@ public class SecurityConfig {
                         ).permitAll()
                         //파이썬 연동 테스트 임시 허가
                         .requestMatchers(
-                                "/api/ai/generate-plan"
+                                "/api/travel/ai-plan"
                         ).permitAll()
                         .requestMatchers(
                                 "/api/admin/**"
