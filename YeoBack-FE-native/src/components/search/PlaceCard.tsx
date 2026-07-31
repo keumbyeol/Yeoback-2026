@@ -1,4 +1,4 @@
-import { Pressable, Text, View, type ViewStyle } from 'react-native';
+import { Image, Pressable, Text, View, type ViewStyle } from 'react-native';
 
 import { Colors, FontFamily } from '@/constants/theme';
 
@@ -16,13 +16,13 @@ type Props = {
   rank?: number;
   /** Stand-in fill color for the (unavailable) place photo. */
   placeholderColor?: string;
+  /** 실제 장소 사진 URL. 있으면 이미지, 없으면 placeholderColor로 대체 */
+  imageUrl?: string;
   addLabel?: string;
   style?: ViewStyle;
+  onPress?: () => void;
 };
 
-/** Reusable result card used by attractions / restaurant search screens:
- * photo + favorite heart + optional rank badge + title (+ optional rating)
- * + location + "add to planner" link. */
 export function PlaceCard({
   width,
   height,
@@ -32,11 +32,14 @@ export function PlaceCard({
   rating,
   rank,
   placeholderColor = '#9FB2CC',
+  imageUrl,
   addLabel = '플래너에 추가',
   style,
+  onPress,
 }: Props) {
   return (
-    <View
+    <Pressable
+      onPress={onPress}
       style={[
         {
           width,
@@ -49,7 +52,15 @@ export function PlaceCard({
         style,
       ]}
     >
-      <View style={{ width: '100%', height: imageHeight, backgroundColor: placeholderColor }} />
+      {imageUrl ? (
+        <Image
+          source={{ uri: imageUrl }}
+          style={{ width: '100%', height: imageHeight }}
+          resizeMode="cover"
+        />
+      ) : (
+        <View style={{ width: '100%', height: imageHeight, backgroundColor: placeholderColor }} />
+      )}
 
       {rank !== undefined && (
         <View
@@ -114,6 +125,6 @@ export function PlaceCard({
           <Text style={{ fontFamily: FontFamily.medium, fontSize: 12, color: Colors.primary }}>{addLabel}</Text>
         </Pressable>
       </View>
-    </View>
+    </Pressable>
   );
 }

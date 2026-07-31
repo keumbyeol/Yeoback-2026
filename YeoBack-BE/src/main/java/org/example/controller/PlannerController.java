@@ -1,0 +1,121 @@
+package org.example.controller;
+
+import lombok.RequiredArgsConstructor;
+import org.example.config.JwtUtil;
+import org.example.dto.PlannerDto;
+import org.example.service.PlannerService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/planners")
+@RequiredArgsConstructor
+public class PlannerController {
+
+    private final PlannerService plannerService;
+    private final JwtUtil jwtUtil;
+
+    private String getEmail(String authHeader) {
+        String token = authHeader.substring(7);
+        return jwtUtil.extractEmail(token);
+    }
+
+    @PostMapping
+    public ResponseEntity<PlannerDto.PlannerResponse> createPlanner(
+            @RequestHeader("Authorization") String authHeader,
+            @RequestBody PlannerDto.CreateRequest request) {
+        return ResponseEntity.ok(plannerService.createPlanner(getEmail(authHeader), request));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<PlannerDto.PlannerResponse>> getMyPlanners(
+            @RequestHeader("Authorization") String authHeader) {
+        return ResponseEntity.ok(plannerService.getMyPlanners(getEmail(authHeader)));
+    }
+
+    @GetMapping("/joined")
+    public ResponseEntity<List<PlannerDto.PlannerResponse>> getJoinedPlanners(
+            @RequestHeader("Authorization") String authHeader) {
+        return ResponseEntity.ok(plannerService.getJoinedPlanners(getEmail(authHeader)));
+    }
+
+    @GetMapping("/shared")
+    public ResponseEntity<List<PlannerDto.PlannerResponse>> getSharedPlanners() {
+        return ResponseEntity.ok(plannerService.getSharedPlanners());
+    }
+
+    @PostMapping("/{plannerId}/copy")
+    public ResponseEntity<PlannerDto.PlannerResponse> copyPlanner(
+            @RequestHeader("Authorization") String authHeader,
+            @PathVariable Long plannerId) {
+        return ResponseEntity.ok(plannerService.copyPlannerAsTemplate(getEmail(authHeader), plannerId));
+    }
+
+    @GetMapping("/{plannerId}")
+    public ResponseEntity<PlannerDto.PlannerDetailResponse> getPlanner(
+            @PathVariable Long plannerId) {
+        return ResponseEntity.ok(plannerService.getPlanner(plannerId));
+    }
+
+    @PutMapping("/{plannerId}")
+    public ResponseEntity<PlannerDto.PlannerResponse> updatePlanner(
+            @RequestHeader("Authorization") String authHeader,
+            @PathVariable Long plannerId,
+            @RequestBody PlannerDto.UpdateRequest request) {
+        return ResponseEntity.ok(plannerService.updatePlanner(plannerId, getEmail(authHeader), request));
+    }
+
+    @DeleteMapping("/{plannerId}")
+    public ResponseEntity<String> deletePlanner(
+            @RequestHeader("Authorization") String authHeader,
+            @PathVariable Long plannerId) {
+        plannerService.deletePlanner(plannerId, getEmail(authHeader));
+        return ResponseEntity.ok("플래너가 삭제되었습니다.");
+    }
+
+    @PostMapping("/join")
+    public ResponseEntity<PlannerDto.PlannerResponse> joinPlanner(
+            @RequestHeader("Authorization") String authHeader,
+            @RequestBody PlannerDto.JoinRequest request) {
+        return ResponseEntity.ok(plannerService.joinPlanner(getEmail(authHeader), request));
+    }
+
+    @DeleteMapping("/{plannerId}/members/{targetEmail}")
+    public ResponseEntity<String> removeMember(
+            @RequestHeader("Authorization") String authHeader,
+            @PathVariable Long plannerId,
+            @PathVariable String targetEmail) {
+        plannerService.removeMember(plannerId, getEmail(authHeader), targetEmail);
+        return ResponseEntity.ok("일행을 추방했습니다.");
+    }
+
+    @DeleteMapping("/{plannerId}/leave")
+    public ResponseEntity<String> leavePlanner(
+            @RequestHeader("Authorization") String authHeader,
+            @PathVariable Long plannerId) {
+        plannerService.leavePlanner(plannerId, getEmail(authHeader));
+        return ResponseEntity.ok("플래너에서 나왔습니다.");
+    }
+
+    @PostMapping("/{plannerId}/details")
+    public ResponseEntity<PlannerDto.DetailResponse> addDetail(
+            @PathVariable Long plannerId,
+            @RequestBody PlannerDto.AddDetailRequest request) {
+        return ResponseEntity.ok(plannerService.addDetail(plannerId, request));
+    }
+
+    @PutMapping("/details/{detailId}")
+    public ResponseEntity<PlannerDto.DetailResponse> updateDetail(
+            @PathVariable Long detailId,
+            @RequestBody PlannerDto.UpdateDetailRequest request) {
+        return ResponseEntity.ok(plannerService.updateDetail(detailId, request));
+    }
+
+    @DeleteMapping("/details/{detailId}")
+    public ResponseEntity<String> deleteDetail(@PathVariable Long detailId) {
+        plannerService.deleteDetail(detailId);
+        return ResponseEntity.ok("일정이 삭제되었습니다.");
+    }
+}

@@ -7,9 +7,9 @@ import java.util.List;
 import java.util.Optional;
 
 public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> {
-    Optional<TravelGroup> findByTravel_TravelIdAndUser_LoginId(Long travelId, String loginId);
-    boolean existsByTravel_TravelIdAndUser_LoginId(Long travelId, String loginId);
-    List<TravelGroup> findByTravel_TravelId(Long travelId);
-    List<TravelGroup> findByUser_LoginId(String loginId);
-    void deleteByTravel_TravelIdAndUser_LoginId(Long travelId, String loginId);
+    Optional<TravelGroup> findByPlanner_PlannerIdAndUser_Email(Long plannerId, String email);
+    boolean existsByPlanner_PlannerIdAndUser_Email(Long plannerId, String email);
+    List<TravelGroup> findByPlanner_PlannerId(Long plannerId);
+    List<TravelGroup> findByUser_Email(String email);
+    void deleteByPlanner_PlannerIdAndUser_Email(Long plannerId, String email);
 }

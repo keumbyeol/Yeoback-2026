@@ -17,13 +17,13 @@ public class RefreshToken {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable=false, unique = true)
-    private String loginId;
+    @Column(nullable = false, unique = true)
+    private String email;
 
-    @Column(nullable=false)
+    @Column(nullable = false)
     private String refreshToken;
 
-    //토큰 업데이트 메서드
+    // 토큰 업데이트 메서드
     public void updateToken(String newRefreshToken) {
         this.refreshToken = newRefreshToken;
     }

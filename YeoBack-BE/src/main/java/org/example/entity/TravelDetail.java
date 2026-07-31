@@ -16,12 +16,15 @@ public class TravelDetail {
     private Long detailId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "travel_id", nullable = false)
-    private Travel travel;
+    @JoinColumn(name = "planner_id", nullable = false)
+    private Planner planner;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "dest_id", nullable = false)
-    private Destination destination;
+    // Destination 참조 대신, 어느 타입의 몇 번인지를 직접 저장
+    @Column(name = "place_type", nullable = false, length = 20)
+    private String placeType; // "PLACE" / "RESTAURANT" / "ACCOMMODATION"
+
+    @Column(name = "place_id", nullable = false)
+    private Long placeId; // Place/Restaurant/Accommodation 각 테이블의 PK
 
     @Column(name = "day_number")
     private Integer dayNumber;

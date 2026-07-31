@@ -1,4 +1,4 @@
-import { Pressable, Text, View, type ViewStyle } from 'react-native';
+import { Pressable, TextInput, View, type ViewStyle } from 'react-native';
 
 import { Colors, FontFamily } from '@/constants/theme';
 
@@ -10,13 +10,25 @@ type Props = {
   placeholder: string;
   width: number;
   height?: number;
+  value: string;
+  onChangeText: (text: string) => void;
+  onSubmitEditing?: () => void;
   onFilterPress?: () => void;
   style?: ViewStyle;
 };
 
 /** Pill-shaped search field with a trailing filter button, reused across the
- * search screens (attractions / restaurant). Static mock — no live input. */
-export function SearchBar({ placeholder, width, height = 68, onFilterPress, style }: Props) {
+ * search screens (attractions / restaurant). 실제 입력 가능한 검색창. */
+export function SearchBar({
+  placeholder,
+  width,
+  height = 68,
+  value,
+  onChangeText,
+  onSubmitEditing,
+  onFilterPress,
+  style,
+}: Props) {
   return (
     <View
       style={[
@@ -34,10 +46,23 @@ export function SearchBar({ placeholder, width, height = 68, onFilterPress, styl
       ]}
     >
       <SearchIcon size={22} color={Colors.primary} />
-      <Text style={{ marginLeft: 14, fontFamily: FontFamily.regular, fontSize: 17, color: Colors.primaryMuted }}>
-        {placeholder}
-      </Text>
-      <View style={{ flex: 1 }} />
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        onSubmitEditing={onSubmitEditing}
+        placeholder={placeholder}
+        placeholderTextColor={Colors.primaryMuted}
+        returnKeyType="search"
+        style={{
+          flex: 1,
+          marginLeft: 14,
+          height: '100%',
+          fontFamily: FontFamily.regular,
+          fontSize: 17,
+          color: Colors.textBody,
+          outlineStyle: 'none' as any,
+        }}
+      />
       <Pressable
         onPress={onFilterPress}
         style={{

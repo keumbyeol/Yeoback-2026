@@ -21,8 +21,6 @@ public class Restaurant {
     @Column(length = 50)
     private String category;
 
-    private Double rating;
-
     @Column(length = 255)
     private String address;
 
@@ -30,18 +28,21 @@ public class Restaurant {
 
     private Double longitude;
 
-    @Column(name = "is_liked")
-    @Builder.Default
-    private Boolean isLiked = false;
+    @Column(name = "place_image_url", length = 500)
+    private String placeImageUrl;
 
-    @Column(name = "price_range", length = 20)
-    private String priceRange;
+    @Column(columnDefinition = "TEXT")
+    private String description;
 
-    // 외부 API(Google Places) 원본 place_id, 중복 저장 방지용
+    // TourAPI 소개정보(detailIntro)의 대표메뉴
+    @Column(name = "signature_menu", length = 255)
+    private String signatureMenu;
+
+    // TourAPI contentId, 중복 저장 방지용
     @Column(name = "external_place_id", unique = true, length = 255)
     private String externalPlaceId;
 
-    public void updateLike(Boolean isLiked) {
-        this.isLiked = isLiked;
-    }
+    // TourAPI contentTypeId (음식점=39)
+    @Column(name = "content_type_id", length = 10)
+    private String contentTypeId;
 }

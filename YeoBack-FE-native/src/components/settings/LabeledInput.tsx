@@ -1,4 +1,5 @@
 import { StyleSheet, Text, TextInput, View } from 'react-native';
+import type { TextInputProps } from 'react-native';
 
 import { Colors, FontFamily } from '@/constants/theme';
 
@@ -9,14 +10,38 @@ type Props = {
   width: number;
   secureTextEntry?: boolean;
   placeholder?: string;
+  value?: string;
+  onChangeText?: (text: string) => void;
+  autoCapitalize?: TextInputProps['autoCapitalize'];
+  keyboardType?: TextInputProps['keyboardType'];
 };
 
 /** Label-above-input pair repeated across the "프로필 설정" form fields. */
-export function LabeledInput({ label, left, top, width, secureTextEntry, placeholder }: Props) {
+export function LabeledInput({
+  label,
+  left,
+  top,
+  width,
+  secureTextEntry,
+  placeholder,
+  value,
+  onChangeText,
+  autoCapitalize,
+  keyboardType,
+}: Props) {
   return (
     <View style={{ position: 'absolute', left, top, width }}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput style={styles.input} secureTextEntry={secureTextEntry} placeholder={placeholder} />
+      <TextInput
+        style={styles.input}
+        secureTextEntry={secureTextEntry}
+        placeholder={placeholder}
+        placeholderTextColor={Colors.placeholder}
+        value={value}
+        onChangeText={onChangeText}
+        autoCapitalize={autoCapitalize}
+        keyboardType={keyboardType}
+      />
     </View>
   );
 }

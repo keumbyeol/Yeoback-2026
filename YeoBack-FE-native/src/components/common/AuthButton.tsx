@@ -7,17 +7,20 @@ type Props = {
   variant: 'filled' | 'outline';
   onPress?: () => void;
   style?: ViewStyle;
+  disabled?: boolean;
 };
 
-export function AuthButton({ label, variant, onPress, style }: Props) {
+export function AuthButton({ label, variant, onPress, style, disabled }: Props) {
   const isFilled = variant === 'filled';
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       style={[
         styles.base,
         isFilled ? styles.filled : styles.outline,
         style,
+        disabled && styles.disabled,
       ]}
     >
       <Text style={[styles.label, { color: isFilled ? Colors.white : Colors.primary }]}>{label}</Text>
@@ -38,6 +41,9 @@ const styles = StyleSheet.create({
   outline: {
     borderWidth: 3,
     borderColor: Colors.primary,
+  },
+  disabled: {
+    opacity: 0.5,
   },
   label: {
     fontFamily: FontFamily.light,

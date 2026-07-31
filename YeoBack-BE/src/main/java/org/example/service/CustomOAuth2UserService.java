@@ -47,37 +47,37 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
             throw new OAuth2AuthenticationException("지원하지 않는 소셜 로그인입니다.");
         }
 
-        String loginId = oAuth2UserInfo.getProvider() + "_" + oAuth2UserInfo.getProviderId();
+        // DB에 저장하진 않지만, 이메일 동의를 안 한 경우 대체 이메일을 만드는 용도로만 사용
+        String providerKey = oAuth2UserInfo.getProvider() + "_" + oAuth2UserInfo.getProviderId();
 
-        String email = null;
+        String rawEmail = null;
         String nickname = null;
         try {
-            email = oAuth2UserInfo.getEmail();
+            rawEmail = oAuth2UserInfo.getEmail();
             nickname = oAuth2UserInfo.getNickname();
         } catch (Exception e) {
         }
 
-        final String finalEmail = email;
+        String email = (rawEmail != null && !rawEmail.isBlank()) ? rawEmail : providerKey + "@yeoback.com";
         final String finalNickname = nickname;
 
-        User user = userRepository.findByLoginId(loginId)
+        User user = userRepository.findByEmail(email)
                 .orElseGet(() -> {
                     User newUser = User.builder()
-                            .loginId(loginId)
+                            .email(email)
                             .password(passwordEncoder.encode(UUID.randomUUID().toString()))
                             .nickname(finalNickname != null && !finalNickname.isBlank() ? finalNickname : "소셜유저")
-                            .email(finalEmail != null && !finalEmail.isBlank() ? finalEmail : loginId + "@yeoback.com")
                             .build();
                     return userRepository.save(newUser);
                 });
 
         Map<String, Object> customAttributes = new HashMap<>(oAuth2User.getAttributes());
-        customAttributes.put("loginId", loginId);
+        customAttributes.put("email", user.getEmail());
 
         return new DefaultOAuth2User(
                 Collections.singleton(new SimpleGrantedAuthority("ROLE_USER")),
                 customAttributes,
-                "loginId"
+                "email"
         );
     }
 }

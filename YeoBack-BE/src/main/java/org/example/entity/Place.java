@@ -28,18 +28,17 @@ public class Place {
     @Column(length = 50)
     private String category;
 
-    @Column(name = "is_liked")
-    @Builder.Default
-    private Boolean isLiked = false;
-
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    // 외부 API(Google Places) 원본 place_id, 중복 저장 방지용
+    @Column(name = "place_image_url", length = 500)
+    private String placeImageUrl;
+
+    // TourAPI contentId, 중복 저장 방지용
     @Column(name = "external_place_id", unique = true, length = 255)
     private String externalPlaceId;
 
-    public void updateLike(Boolean isLiked) {
-        this.isLiked = isLiked;
-    }
+    // TourAPI contentTypeId (관광지=12, 문화시설=14, 행사/공연/축제=15, 레포츠=28, 여행코스=25 등 - Place는 관광지 계열만 저장)
+    @Column(name = "content_type_id", length = 10)
+    private String contentTypeId;
 }

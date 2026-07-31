@@ -46,6 +46,13 @@ dependencies {
     // 테스트
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    //웹 클라이언트
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+
+    //웹 소켓
+    implementation 'org.springframework.boot:spring-boot-starter-websocket'
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
 }
 
 test {

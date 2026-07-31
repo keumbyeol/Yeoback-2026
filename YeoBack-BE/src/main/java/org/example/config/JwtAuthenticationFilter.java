@@ -29,7 +29,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if(authorizationHeader != null && authorizationHeader.startsWith("Bearer ")){
             String token = authorizationHeader.substring(7);
             if(jwtUtil.validateToken(token)){
-                String loginId = jwtUtil.extractLoginId(token);
+                String loginId = jwtUtil.extractEmail(token);
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(loginId, null, Collections.emptyList());
 

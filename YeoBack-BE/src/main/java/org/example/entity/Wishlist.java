@@ -19,7 +19,9 @@ public class Wishlist {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "dest_id", nullable = false)
-    private Destination destination;
+    @Column(name = "place_type", nullable = false, length = 20)
+    private String placeType; // "PLACE" / "RESTAURANT" / "ACCOMMODATION"
+
+    @Column(name = "place_id", nullable = false)
+    private Long placeId; // Place/Restaurant/Accommodation 각 테이블의 PK
 }

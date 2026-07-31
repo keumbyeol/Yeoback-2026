@@ -3,19 +3,11 @@ package org.example.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
-import org.example.entity.Accommodation;
+import org.example.client.TourApiClient;
 import org.example.entity.Place;
-import org.example.entity.Restaurant;
-import org.example.repository.AccommodationRepository;
 import org.example.repository.PlaceRepository;
-import org.example.repository.RestaurantRepository;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestTemplate;
-import org.springframework.web.util.UriComponentsBuilder;
 
-import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,236 +15,162 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PlaceApiService {
 
+    private final TourApiClient tourApiClient;
     private final PlaceRepository placeRepository;
-    private final RestaurantRepository restaurantRepository;
-    private final AccommodationRepository accommodationRepository;
-
-    @Value("${external-api.rakuten.application-id}")
-    private String rakutenApplicationId;
-
-    private final RestTemplate restTemplate = new RestTemplate();
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    // Overpass API 공개 서버 (OSM 데이터 대량 조회용, Nominatim과 달리 대량 조회 허용)
-    private static final String OVERPASS_API_URL = "https://overpass-api.de/api/interpreter";
+    // 관광지 계열 contentTypeId: 12(관광지), 14(문화시설), 15(행사/공연/축제), 25(여행코스), 28(레포츠)
+    private static final String DEFAULT_CONTENT_TYPE_ID = "12";
+    public static final java.util.Set<String> ATTRACTION_TYPE_IDS =
+            java.util.Set.of("12", "14", "15", "25", "28");
 
-    private static final String RAKUTEN_SIMPLE_HOTEL_SEARCH_URL =
-            "https://app.rakuten.co.jp/services/api/Travel/SimpleHotelSearch/20170426";
-
-    // ===================== 관광지 (Overpass API / OSM) =====================
-    @Transactional
-    public List<Place> fetchAndSavePlacesFromOsm(String areaName, String osmTagKey, String osmTagValue, String category) {
-        String query = buildOverpassQuery(areaName, osmTagKey, osmTagValue);
-        JsonNode elements = callOverpassApi(query);
-
-        List<Place> savedPlaces = new ArrayList<>();
-
-        for (JsonNode element : elements) {
-            String externalId = buildExternalId(element);
-            if (externalId == null || placeRepository.existsByExternalPlaceId(externalId)) {
-                continue; // 중복 저장 방지
-            }
-
-            JsonNode tags = element.path("tags");
-            String name = tags.path("name").asText(
-                    tags.path("name:ko").asText(tags.path("name:en").asText(""))
-            );
-            if (name.isBlank()) {
-                continue; // 이름 없는 데이터는 스킵
-            }
-
-            double[] latLng = extractLatLng(element);
-
-            Place place = Place.builder()
-                    .placeName(name)
-                    .address(buildAddress(tags))
-                    .latitude(latLng[0])
-                    .longitude(latLng[1])
-                    .category(category)
-                    .isLiked(false)
-                    .description(tags.path("description").asText(null))
-                    .externalPlaceId(externalId)
-                    .build();
-
-            savedPlaces.add(placeRepository.save(place));
-        }
-
-        return savedPlaces;
+    public List<Place> collectAndSave(String keyword, String contentTypeId, int pageNo, int numOfRows) {
+        String typeId = contentTypeId != null ? contentTypeId : DEFAULT_CONTENT_TYPE_ID;
+        JsonNode items = fetchSearchItems(keyword, typeId, pageNo, numOfRows);
+        return processItems(items);
     }
 
-    // ===================== 식당 (Overpass API / OSM) =====================
-    @Transactional
-    public List<Restaurant> fetchAndSaveRestaurantsFromOsm(String areaName, String osmTagKey, String osmTagValue, String category) {
-        String query = buildOverpassQuery(areaName, osmTagKey, osmTagValue);
-        JsonNode elements = callOverpassApi(query);
-
-        List<Restaurant> savedRestaurants = new ArrayList<>();
-
-        for (JsonNode element : elements) {
-            String externalId = buildExternalId(element);
-            if (externalId == null || restaurantRepository.existsByExternalPlaceId(externalId)) {
-                continue;
-            }
-
-            JsonNode tags = element.path("tags");
-            String name = tags.path("name").asText(
-                    tags.path("name:ko").asText(tags.path("name:en").asText(""))
-            );
-            if (name.isBlank()) {
-                continue;
-            }
-
-            double[] latLng = extractLatLng(element);
-
-            // OSM cuisine 태그가 있으면 그걸 category로, 없으면 요청받은 category 사용
-            String cuisine = tags.path("cuisine").asText(null);
-            String finalCategory = (cuisine != null && !cuisine.isBlank()) ? cuisine : category;
-
-            Restaurant restaurant = Restaurant.builder()
-                    .resName(name)
-                    .category(finalCategory)
-                    .rating(null) // OSM은 별점 정보를 제공하지 않음
-                    .address(buildAddress(tags))
-                    .latitude(latLng[0])
-                    .longitude(latLng[1])
-                    .isLiked(false)
-                    .priceRange(null) // OSM은 가격대 정보를 제공하지 않음
-                    .externalPlaceId(externalId)
-                    .build();
-
-            savedRestaurants.add(restaurantRepository.save(restaurant));
-        }
-
-        return savedRestaurants;
+    // 지역 전체 수집 (예: areaCode=1 -> 서울 전체 관광지). OSM bbox 조회와 같은 역할.
+    public List<Place> collectByArea(String areaCode, String sigunguCode, String contentTypeId, int pageNo, int numOfRows) {
+        String typeId = contentTypeId != null ? contentTypeId : DEFAULT_CONTENT_TYPE_ID;
+        JsonNode items = fetchAreaItems(areaCode, sigunguCode, typeId, pageNo, numOfRows);
+        return processItems(items);
     }
 
-    // Overpass QL 쿼리 생성 (지역명 기반, area 색인 사용 -> Nominatim 불필요)
-    private String buildOverpassQuery(String areaName, String osmTagKey, String osmTagValue) {
-        return String.format("""
-                [out:json][timeout:25];
-                area["name"="%s"]->.searchArea;
-                (
-                  node["%s"="%s"](area.searchArea);
-                  way["%s"="%s"](area.searchArea);
-                );
-                out center tags;
-                """, areaName, osmTagKey, osmTagValue, osmTagKey, osmTagValue);
-    }
-
-    private JsonNode callOverpassApi(String query) {
-        // URI 객체로 변환해서 전달해야 RestTemplate이 URL을 재인코딩(이중 인코딩)하지 않음
-        URI uri = UriComponentsBuilder.fromHttpUrl(OVERPASS_API_URL)
-                .queryParam("data", query)
-                .build()
-                .encode()
-                .toUri();
-
-        Object response = restTemplate.getForObject(uri, Object.class);
-        JsonNode root = objectMapper.valueToTree(response);
-
-        if (root.has("remark")) {
-            // Overpass가 오류/타임아웃 등을 remark 필드로 알려줘 (디버깅용 로그)
-            System.out.println("[Overpass API remark] " + root.path("remark").asText());
-        }
-
-        return root.path("elements");
-    }
-
-    // node면 lat/lon 직접, way면 out center로 받은 center.lat/lon 사용
-    private double[] extractLatLng(JsonNode element) {
-        if (!element.path("lat").isMissingNode()) {
-            return new double[]{element.path("lat").asDouble(), element.path("lon").asDouble()};
-        }
-        JsonNode center = element.path("center");
-        return new double[]{center.path("lat").asDouble(), center.path("lon").asDouble()};
-    }
-
-    // OSM element type + id 조합으로 고유 식별자 생성 (예: node/123456)
-    private String buildExternalId(JsonNode element) {
-        String type = element.path("type").asText(null);
-        String id = element.path("id").asText(null);
-        if (type == null || id == null) return null;
-        return type + "/" + id;
-    }
-
-    private String buildAddress(JsonNode tags) {
-        StringBuilder sb = new StringBuilder();
-        String[] parts = {"addr:postcode", "addr:city", "addr:street", "addr:housenumber"};
-        for (String part : parts) {
-            String value = tags.path(part).asText(null);
-            if (value != null && !value.isBlank()) {
-                if (sb.length() > 0) sb.append(" ");
-                sb.append(value);
+    private List<Place> processItems(JsonNode items) {
+        List<Place> saved = new ArrayList<>();
+        for (JsonNode item : items) {
+            Place place = saveIfNew(item);
+            if (place != null) {
+                saved.add(place);
             }
         }
-        return sb.toString();
+        return saved;
     }
 
-    // ===================== 숙소 (라쿠텐 트래블) =====================
-    @Transactional
-    public List<Accommodation> fetchAndSaveAccommodations(String largeClassCode, String middleClassCode, String smallClassCode) {
-        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(RAKUTEN_SIMPLE_HOTEL_SEARCH_URL)
-                .queryParam("applicationId", rakutenApplicationId)
-                .queryParam("format", "json")
-                .queryParam("largeClassCode", largeClassCode)
-                .queryParam("middleClassCode", middleClassCode);
+    // 항목 하나를 받아서 관광지 계열이면 저장. AreaCollectorService에서도 재사용.
+    // 관광지 계열이 아니거나, 이미 저장돼 있거나, 상세조회 실패면 null 반환.
+    public Place saveIfNew(JsonNode item) {
+        String contentId = textOrNull(item, "contentid");
+        String actualTypeId = textOrNull(item, "contenttypeid");
+        String typeId = actualTypeId != null ? actualTypeId : DEFAULT_CONTENT_TYPE_ID;
 
-        if (smallClassCode != null && !smallClassCode.isBlank()) {
-            builder.queryParam("smallClassCode", smallClassCode);
+        if (!ATTRACTION_TYPE_IDS.contains(typeId)) {
+            return null;
+        }
+        if (contentId == null || placeRepository.existsByExternalPlaceId(contentId)) {
+            return null;
         }
 
-        String url = builder.toUriString();
+        JsonNode common = fetchDetailCommon(contentId);
+        JsonNode intro = fetchDetailIntro(contentId, typeId);
 
-        JsonNode root = objectMapper.valueToTree(restTemplate.getForObject(url, Object.class));
-        JsonNode hotels = root.path("hotels");
-
-        List<Accommodation> savedAccommodations = new ArrayList<>();
-
-        for (JsonNode hotelWrapper : hotels) {
-            JsonNode hotelInfoArray = hotelWrapper.path("hotel");
-            if (!hotelInfoArray.isArray() || hotelInfoArray.isEmpty()) continue;
-
-            JsonNode basicInfo = hotelInfoArray.get(0).path("hotelBasicInfo");
-            if (basicInfo.isMissingNode()) continue;
-
-            String hotelNo = basicInfo.path("hotelNo").asText(null);
-            if (hotelNo == null || accommodationRepository.existsByExternalHotelNo(hotelNo)) {
-                continue;
-            }
-
-            String address = (basicInfo.path("address1").asText("") + " " + basicInfo.path("address2").asText("")).trim();
-
-            Accommodation accommodation = Accommodation.builder()
-                    .accName(basicInfo.path("hotelName").asText(""))
-                    .rating(basicInfo.path("reviewAverage").isMissingNode() ? null : basicInfo.path("reviewAverage").asDouble())
-                    .address(address)
-                    .latitude(basicInfo.path("latitude").isMissingNode() ? null : basicInfo.path("latitude").asDouble())
-                    .longitude(basicInfo.path("longitude").isMissingNode() ? null : basicInfo.path("longitude").asDouble())
-                    .isLiked(false)
-                    .accType(basicInfo.path("hotelSpecial").asText(null))
-                    .checkInOut(null)
-                    .externalHotelNo(hotelNo)
-                    .build();
-
-            savedAccommodations.add(accommodationRepository.save(accommodation));
+        if (common == null) {
+            return null;
         }
 
-        return savedAccommodations;
+        Place place = Place.builder()
+                .placeName(textOrNull(common, "title"))
+                .address(textOrNull(common, "addr1"))
+                .latitude(doubleOrNull(common, "mapy"))
+                .longitude(doubleOrNull(common, "mapx"))
+                .description(textOrNull(common, "overview"))
+                .placeImageUrl(textOrNull(common, "firstimage"))
+                .category(mapCategory(typeId))
+                .externalPlaceId(contentId)
+                .contentTypeId(typeId)
+                .build();
+
+        placeRepository.save(place);
+        return place;
     }
 
-    // ===================== 조회 =====================
-    @Transactional(readOnly = true)
-    public List<Place> getAllPlaces() {
-        return placeRepository.findAll();
+    private JsonNode fetchAreaItems(String areaCode, String sigunguCode, String contentTypeId, int pageNo, int numOfRows) {
+        try {
+            String raw = tourApiClient.getAreaBasedList(areaCode, sigunguCode, contentTypeId, pageNo, numOfRows).block();
+            JsonNode root = objectMapper.readTree(raw);
+            JsonNode item = root.path("response").path("body").path("items").path("item");
+            return toArray(item);
+        } catch (org.springframework.web.reactive.function.client.WebClientResponseException e) {
+            System.out.println("지역 조회 실패 (상태코드: " + e.getStatusCode() + ")");
+            System.out.println("응답 본문: " + e.getResponseBodyAsString());
+            return objectMapper.createArrayNode();
+        } catch (Exception e) {
+            System.out.println("지역 조회 실패: " + e.getMessage());
+            return objectMapper.createArrayNode();
+        }
     }
 
-    @Transactional(readOnly = true)
-    public List<Restaurant> getAllRestaurants() {
-        return restaurantRepository.findAll();
+    private JsonNode fetchSearchItems(String keyword, String contentTypeId, int pageNo, int numOfRows) {
+        try {
+            String raw = tourApiClient.searchKeyword(keyword, contentTypeId, pageNo, numOfRows).block();
+            JsonNode root = objectMapper.readTree(raw);
+            JsonNode item = root.path("response").path("body").path("items").path("item");
+            return toArray(item);
+        } catch (org.springframework.web.reactive.function.client.WebClientResponseException e) {
+            System.out.println("검색 실패 (상태코드: " + e.getStatusCode() + ")");
+            System.out.println("응답 본문: " + e.getResponseBodyAsString());
+            return objectMapper.createArrayNode();
+        } catch (Exception e) {
+            System.out.println("검색 실패: " + e.getMessage());
+            return objectMapper.createArrayNode();
+        }
     }
 
-    @Transactional(readOnly = true)
-    public List<Accommodation> getAllAccommodations() {
-        return accommodationRepository.findAll();
+    private JsonNode fetchDetailCommon(String contentId) {
+        try {
+            String raw = tourApiClient.getDetailCommon(contentId).block();
+            JsonNode root = objectMapper.readTree(raw);
+            JsonNode item = root.path("response").path("body").path("items").path("item");
+            JsonNode arr = toArray(item);
+            return arr.size() > 0 ? arr.get(0) : null;
+        } catch (Exception e) {
+            System.out.println("공통정보 조회 실패 (contentId=" + contentId + "): " + e.getMessage());
+            return null;
+        }
+    }
+
+    private JsonNode fetchDetailIntro(String contentId, String contentTypeId) {
+        try {
+            String raw = tourApiClient.getDetailIntro(contentId, contentTypeId).block();
+            JsonNode root = objectMapper.readTree(raw);
+            JsonNode item = root.path("response").path("body").path("items").path("item");
+            JsonNode arr = toArray(item);
+            return arr.size() > 0 ? arr.get(0) : null;
+        } catch (Exception e) {
+            System.out.println("소개정보 조회 실패 (contentId=" + contentId + "): " + e.getMessage());
+            return null;
+        }
+    }
+
+    private JsonNode toArray(JsonNode item) {
+        if (item.isMissingNode() || item.isNull()) {
+            return objectMapper.createArrayNode();
+        }
+        if (item.isArray()) {
+            return item;
+        }
+        return objectMapper.createArrayNode().add(item);
+    }
+
+    private String textOrNull(JsonNode node, String field) {
+        JsonNode v = node.get(field);
+        return (v == null || v.isNull() || v.asText().isBlank()) ? null : v.asText();
+    }
+
+    private Double doubleOrNull(JsonNode node, String field) {
+        String v = textOrNull(node, field);
+        return v == null ? null : Double.parseDouble(v);
+    }
+
+    private String mapCategory(String contentTypeId) {
+        return switch (contentTypeId) {
+            case "12" -> "관광명소";
+            case "14" -> "문화시설";
+            case "15" -> "행사/공연/축제";
+            case "25" -> "여행코스";
+            case "28" -> "레포츠";
+            default -> "기타";
+        };
     }
 }

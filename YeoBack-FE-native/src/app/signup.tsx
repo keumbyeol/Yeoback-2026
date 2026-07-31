@@ -1,13 +1,49 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import axios from 'axios';
 
 import { AuthButton } from '@/components/common/AuthButton';
 import { ModalCard } from '@/components/common/ModalCard';
 import { LabeledInput } from '@/components/settings/LabeledInput';
 import { Colors, FontFamily } from '@/constants/theme';
+import { signup } from '@/lib/api/auth';
 
 export default function SignupScreen() {
   const router = useRouter();
+
+  const [email, setEmail] = useState('');
+  const [nickname, setNickname] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSignup = async () => {
+    setError('');
+
+    if (!email || !password || !nickname) {
+      setError('모든 항목을 입력해주세요.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError('비밀번호가 일치하지 않습니다.');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await signup({ email, password, nickname });
+      router.replace('/login'); // 회원가입 성공 -> 로그인 화면으로 이동
+    } catch (e) {
+      const message = axios.isAxiosError(e)
+        ? e.response?.data?.message ?? '회원가입에 실패했습니다.'
+        : '회원가입에 실패했습니다.';
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <ModalCard width={360} height={480} onRequestClose={() => router.back()}>
@@ -28,16 +64,69 @@ export default function SignupScreen() {
         회원가입
       </Text>
 
-      <LabeledInput label="이름" left={32} top={92} width={296} placeholder="이름을 입력해주세요" />
-      <LabeledInput label="아이디" left={32} top={162} width={296} placeholder="아이디를 입력해주세요" />
-      <LabeledInput label="비밀번호" left={32} top={232} width={296} secureTextEntry placeholder="비밀번호를 입력해주세요" />
-      <LabeledInput label="비밀번호 확인" left={32} top={302} width={296} secureTextEntry placeholder="비밀번호를 다시 입력해주세요" />
+      <LabeledInput
+        label="이름"
+        left={32}
+        top={92}
+        width={296}
+        placeholder="이름을 입력해주세요"
+        value={nickname}
+        onChangeText={setNickname}
+      />
+      <LabeledInput
+        label="이메일"
+        left={32}
+        top={162}
+        width={296}
+        placeholder="이메일을 입력해주세요"
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        keyboardType="email-address"
+      />
+      <LabeledInput
+        label="비밀번호"
+        left={32}
+        top={232}
+        width={296}
+        secureTextEntry
+        placeholder="비밀번호를 입력해주세요"
+        value={password}
+        onChangeText={setPassword}
+      />
+      <LabeledInput
+        label="비밀번호 확인"
+        left={32}
+        top={302}
+        width={296}
+        secureTextEntry
+        placeholder="비밀번호를 다시 입력해주세요"
+        value={confirmPassword}
+        onChangeText={setConfirmPassword}
+      />
+
+      {error ? (
+        <Text
+          style={{
+            position: 'absolute',
+            left: 32,
+            top: 358,
+            width: 296,
+            fontFamily: FontFamily.regular,
+            fontSize: 12,
+            color: '#e53935',
+          }}
+        >
+          {error}
+        </Text>
+      ) : null}
 
       <AuthButton
-        label="회원가입"
+        label={loading ? '가입 중...' : '회원가입'}
         variant="filled"
         style={{ position: 'absolute', left: 32, top: 376, width: 296, height: 40, borderRadius: 8 }}
-        onPress={() => router.push('/main')}
+        onPress={handleSignup}
+        disabled={loading}
       />
 
       <View style={{ position: 'absolute', left: 32, top: 436, width: 296, flexDirection: 'row', justifyContent: 'center', gap: 6 }}>

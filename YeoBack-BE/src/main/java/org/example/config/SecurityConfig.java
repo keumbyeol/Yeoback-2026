@@ -55,20 +55,23 @@ public class SecurityConfig {
                                 "/api/ai/generate-plan"
                         ).permitAll()
                         .requestMatchers(
-                                "/api/place-api/**"
+                                "/api/admin/**"
                         ).permitAll()
                         //일반 로그인
                         .requestMatchers(
                                 "/api/auth/signup",
                                 "/api/auth/login",
                                 "/api/auth/reissue",
+                                "/api/auth/password/find",
+                                "/api/auth/password/verify",
+                                "/api/auth/password/reset",
                                 "/login/**",
                                 "/oauth2/**"
                         ).permitAll()
                         // 여행지 조회는 로그인 없이 허용
                         .requestMatchers(
-                                "/api/destinations",
-                                "/api/destinations/**"
+                                "/api/search",
+                                "/api/search/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

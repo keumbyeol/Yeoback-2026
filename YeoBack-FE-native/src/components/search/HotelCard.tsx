@@ -1,4 +1,4 @@
-import { Pressable, Text, View, type ViewStyle } from 'react-native';
+import { Image, Pressable, Text, View, type ViewStyle } from 'react-native';
 
 import { Colors, FontFamily } from '@/constants/theme';
 
@@ -22,13 +22,13 @@ type Props = {
   amenities: Amenity[];
   price: string;
   placeholderColor?: string;
+  imageUrl?: string;
   style?: ViewStyle;
+  onPress?: () => void;
 };
 
 const amenityIcon = { wifi: WifiIcon, parking: ParkingIcon, restaurant: RestaurantIcon };
 
-/** Accommodation search-result row: photo, badge/title/rating, amenities,
- * per-night price, and a "사이트 이동" link — used on the accommodation screen. */
 export function HotelCard({
   width,
   height,
@@ -40,7 +40,9 @@ export function HotelCard({
   amenities,
   price,
   placeholderColor = '#9FB2CC',
+  imageUrl,
   style,
+  onPress,
 }: Props) {
   return (
     <View
@@ -57,7 +59,11 @@ export function HotelCard({
         style,
       ]}
     >
-      <View style={{ width: 228, height: '100%', backgroundColor: placeholderColor }} />
+      {imageUrl ? (
+        <Image source={{ uri: imageUrl }} style={{ width: 228, height: '100%' }} resizeMode="cover" />
+      ) : (
+        <View style={{ width: 228, height: '100%', backgroundColor: placeholderColor }} />
+      )}
       <View
         style={{
           position: 'absolute',
@@ -122,7 +128,7 @@ export function HotelCard({
 
       <View style={{ width: 1, height: '68%', backgroundColor: Colors.primaryMuted, alignSelf: 'center' }} />
 
-      <Pressable style={{ width: 76, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+      <Pressable onPress={onPress} style={{ width: 76, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
         <Text style={{ fontFamily: FontFamily.regular, fontSize: 13, color: Colors.primary, textAlign: 'center' }}>
           사이트{'\n'}이동
         </Text>

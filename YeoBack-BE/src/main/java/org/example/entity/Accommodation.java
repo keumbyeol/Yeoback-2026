@@ -18,7 +18,8 @@ public class Accommodation {
     @Column(name = "acc_name", nullable = false)
     private String accName;
 
-    private Double rating;
+    @Column(length = 50)
+    private String category;
 
     @Column(length = 255)
     private String address;
@@ -27,21 +28,24 @@ public class Accommodation {
 
     private Double longitude;
 
-    @Column(name = "is_liked")
-    @Builder.Default
-    private Boolean isLiked = false;
+    @Column(name = "place_image_url", length = 500)
+    private String placeImageUrl;
 
-    @Column(name = "acc_type", length = 50)
-    private String accType;
+    @Column(columnDefinition = "TEXT")
+    private String description;
 
-    @Column(name = "check_in_out", length = 50)
-    private String checkInOut;
+    // TourAPI 소개정보(detailIntro) - 부가 설명이 붙어 길게 오는 경우가 있어 넉넉하게 잡음
+    @Column(name = "check_in", length = 255)
+    private String checkIn;
 
-    // 라쿠텐 트래블 호텔 번호(hotelNo), 중복 저장 방지용
-    @Column(name = "external_hotel_no", unique = true, length = 50)
-    private String externalHotelNo;
+    @Column(name = "check_out", length = 255)
+    private String checkOut;
 
-    public void updateLike(Boolean isLiked) {
-        this.isLiked = isLiked;
-    }
+    // TourAPI contentId, 중복 저장 방지용
+    @Column(name = "external_place_id", unique = true, length = 255)
+    private String externalPlaceId;
+
+    // TourAPI contentTypeId (숙박=32)
+    @Column(name = "content_type_id", length = 10)
+    private String contentTypeId;
 }
