@@ -1,11 +1,10 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 
+import { AppShell } from '@/components/common/AppShell';
 import { AvatarPicker } from '@/components/common/AvatarPicker';
-import { Header } from '@/components/common/Header';
 import { IconBriefcase, IconFileText, IconGear, IconMoreHorizontal } from '@/components/common/Icons';
-import { ScreenCanvas } from '@/components/common/ScreenCanvas';
-import { Sidebar } from '@/components/common/Sidebar';
 import { GuideCard } from '@/components/mypage/GuideCard';
 import { Colors, FontFamily } from '@/constants/theme';
 
@@ -21,14 +20,11 @@ const MUTED_GRAY = '#9C9C9C';
 
 export default function MyPageScreen() {
   const router = useRouter();
+  const [tripMenuOpen, setTripMenuOpen] = useState(false);
 
   return (
-    <ScreenCanvas width={1655} height={1050}>
-      <Header frameWidth={1655} />
-      <Sidebar activeRoute="/mypage" />
-
-      {/* Content pane: sits right of the 313px sidebar, below the 96px header */}
-      <View style={abs(313, 96, 1343, 954)}>
+    <AppShell activeRoute="/mypage" contentWidth={1343} contentHeight={954}>
+      <View style={abs(0, 0, 1343, 954)}>
         <Text style={[abs(165, 98, 300, 40), styles.title]}>마이 페이지</Text>
         <Text style={[abs(165, 145, 500, 26), styles.subtitle]}>그동안의 내 기록을 확인해 보세요</Text>
 
@@ -52,19 +48,35 @@ export default function MyPageScreen() {
         <IconBriefcase size={22} color={Colors.primary} style={abs(165, 407, 22, 22)} />
         <Text style={[abs(200, 406, 300, 26), styles.sectionTitle]}>현재 진행 중인 여행</Text>
 
-        <View style={[abs(165, 450, 330, 120), styles.tripCard]}>
+        <Pressable style={[abs(165, 450, 330, 120), styles.tripCard]} onPress={() => router.push('/planner/timeline')}>
           <Image
             source={require('../../assets/images/mypage/trip-tokyo.png')}
             style={abs(0, 0, 113, 120)}
             resizeMode="cover"
           />
           <Text style={[abs(132, 13, 160, 22), styles.tripTitle]}>도쿄 여행</Text>
-          <Pressable style={abs(300, 10, 24, 24)}>
+          <Pressable
+            style={abs(300, 10, 24, 24)}
+            onPress={(e) => {
+              e.stopPropagation();
+              setTripMenuOpen((v) => !v);
+            }}
+          >
             <IconMoreHorizontal size={20} color={Colors.primaryMuted} />
           </Pressable>
+          {tripMenuOpen && (
+            <View style={[abs(240, 34, 84, 66), styles.tripMenu]}>
+              <Pressable style={styles.tripMenuRow} onPress={() => router.push('/planner/timeline')}>
+                <Text style={styles.tripMenuText}>일정 보기</Text>
+              </Pressable>
+              <Pressable style={styles.tripMenuRow} onPress={() => router.push('/map')}>
+                <Text style={styles.tripMenuText}>지도 보기</Text>
+              </Pressable>
+            </View>
+          )}
           <Text style={[abs(132, 37, 200, 18), styles.tripDate]}>2026.07.11-07.15</Text>
           <Text style={abs(132, 76, 100, 24)}>🌐🐼</Text>
-        </View>
+        </Pressable>
 
         <IconFileText size={22} color={Colors.primary} style={abs(165, 619, 22, 22)} />
         <Text style={[abs(200, 618, 300, 26), styles.sectionTitle]}>여행 가이드북</Text>
@@ -80,7 +92,7 @@ export default function MyPageScreen() {
           style={abs(384, 662, 183, 216)}
         />
       </View>
-    </ScreenCanvas>
+    </AppShell>
   );
 }
 
@@ -126,6 +138,25 @@ const styles = {
     borderRadius: 10,
     overflow: 'hidden' as const,
     boxShadow: '0px 4px 12px rgba(0, 31, 97, 0.12)',
+  },
+  tripMenu: {
+    backgroundColor: Colors.white,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Colors.primaryMuted,
+    boxShadow: '0px 4px 12px rgba(0, 31, 97, 0.15)',
+    overflow: 'hidden' as const,
+    zIndex: 10,
+  },
+  tripMenuRow: {
+    flex: 1,
+    justifyContent: 'center' as const,
+    paddingHorizontal: 12,
+  },
+  tripMenuText: {
+    fontFamily: FontFamily.regular,
+    fontSize: 13,
+    color: Colors.primary,
   },
   tripTitle: {
     fontFamily: FontFamily.semiBold,

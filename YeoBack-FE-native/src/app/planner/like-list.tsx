@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { ModalCard } from '@/components/common/ModalCard';
 import { HeartIcon } from '@/components/common/SharedIcons';
@@ -30,6 +31,26 @@ const places = [
  */
 export default function PlannerLikeListScreen() {
   const router = useRouter();
+  const [keyword, setKeyword] = useState('');
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+
+  const visible = useMemo(() => {
+    const q = keyword.trim();
+    if (q === '') return places;
+    return places.filter((p) => p.title.includes(q) || p.location.includes(q));
+  }, [keyword]);
+
+  const toggleSelected = (title: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(title)) {
+        next.delete(title);
+      } else {
+        next.add(title);
+      }
+      return next;
+    });
+  };
 
   return (
     <ModalCard width={503} height={646} onRequestClose={() => router.back()}>
@@ -39,7 +60,13 @@ export default function PlannerLikeListScreen() {
       <Text style={[abs(66, 28, 200, 32), styles.title]}>찜 목록</Text>
 
       <View style={[abs(32, 76, 340, 46), styles.inputBox]}>
-        <Text style={styles.inputPlaceholder}>찜한 장소를 검색해 보세요</Text>
+        <TextInput
+          value={keyword}
+          onChangeText={setKeyword}
+          placeholder="찜한 장소를 검색해 보세요"
+          placeholderTextColor={Colors.primaryMuted}
+          style={[styles.inputField, { outlineStyle: 'none' as any }]}
+        />
       </View>
       <Pressable style={[abs(384, 76, 87, 46), styles.searchButton]}>
         <Text style={styles.searchButtonLabel}>검색</Text>
@@ -47,19 +74,21 @@ export default function PlannerLikeListScreen() {
 
       <Text style={[abs(32, 134, 400, 20), styles.hint]}>드래그 &amp; 드롭으로 일정에 추가해 보세요.</Text>
 
-      {places.map((place, i) => (
-        <View key={place.title}>
-          <LikeListRow
-            title={place.title}
-            location={place.location}
-            placeholderColor={place.color}
-            width={439}
-            height={90}
-            style={abs(32, 166 + i * 90)}
-          />
-          {i < places.length - 1 && <View style={[abs(32, 166 + (i + 1) * 90 - 1, 439, 1), styles.rowDivider]} />}
-        </View>
-      ))}
+      {visible.length === 0 ? (
+        <Text style={[abs(32, 176, 400, 22), styles.hint]}>표시할 장소가 없어요</Text>
+      ) : (
+        visible.map((place, i) => (
+          <View key={place.title}>
+            <Pressable
+              onPress={() => toggleSelected(place.title)}
+              style={[abs(32, 166 + i * 90, 439, 90), selected.has(place.title) ? styles.rowSelected : null]}
+            >
+              <LikeListRow title={place.title} location={place.location} placeholderColor={place.color} width={439} height={90} />
+            </Pressable>
+            {i < visible.length - 1 && <View style={[abs(32, 166 + (i + 1) * 90 - 1, 439, 1), styles.rowDivider]} />}
+          </View>
+        ))
+      )}
     </ModalCard>
   );
 }
@@ -75,6 +104,7 @@ const styles = {
     backgroundColor: Colors.white,
   },
   inputPlaceholder: { fontFamily: FontFamily.regular, fontSize: 14, color: Colors.primaryMuted },
+  inputField: { fontFamily: FontFamily.regular, fontSize: 14, color: Colors.primary, width: '100%' as const },
   searchButton: {
     borderRadius: 10,
     backgroundColor: Colors.primary,
@@ -84,4 +114,5 @@ const styles = {
   searchButtonLabel: { fontFamily: FontFamily.medium, fontSize: 15, color: Colors.white },
   hint: { fontFamily: FontFamily.regular, fontSize: 13, color: Colors.primaryMuted },
   rowDivider: { backgroundColor: '#E5E9EF' },
+  rowSelected: { backgroundColor: '#EAF2FF', borderRadius: 8 },
 };

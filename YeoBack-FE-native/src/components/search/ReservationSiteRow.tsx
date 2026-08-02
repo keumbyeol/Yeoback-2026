@@ -8,13 +8,23 @@ type Props = {
   logoColor: string;
   logoTextColor?: string;
   style?: ViewStyle;
+  selected?: boolean;
+  onPress?: () => void;
 };
 
 /** One row of the reservation-site picker: a small brand-color logo badge
  * (text approximation — no real logo assets available) + the site name. */
-export function ReservationSiteRow({ name, logoText, logoColor, logoTextColor = '#FFFFFF', style }: Props) {
+export function ReservationSiteRow({
+  name,
+  logoText,
+  logoColor,
+  logoTextColor = '#FFFFFF',
+  style,
+  selected,
+  onPress,
+}: Props) {
   return (
-    <Pressable style={[{ flexDirection: 'row', alignItems: 'center' }, style]}>
+    <Pressable style={[{ flexDirection: 'row', alignItems: 'center' }, style]} onPress={onPress}>
       <View
         style={{
           width: 48,
@@ -23,8 +33,8 @@ export function ReservationSiteRow({ name, logoText, logoColor, logoTextColor = 
           backgroundColor: logoColor,
           alignItems: 'center',
           justifyContent: 'center',
-          borderWidth: 1,
-          borderColor: '#E5E9EF',
+          borderWidth: selected ? 2 : 1,
+          borderColor: selected ? '#3B6FD4' : '#E5E9EF',
         }}
       >
         <Text style={{ fontFamily: FontFamily.bold, fontSize: 11, color: logoTextColor }}>{logoText}</Text>
@@ -34,9 +44,9 @@ export function ReservationSiteRow({ name, logoText, logoColor, logoTextColor = 
           flex: 1,
           marginLeft: 16,
           textAlign: 'right',
-          fontFamily: FontFamily.medium,
+          fontFamily: selected ? FontFamily.bold : FontFamily.medium,
           fontSize: 16,
-          color: Colors.primary,
+          color: selected ? '#3B6FD4' : Colors.primary,
         }}
       >
         {name}

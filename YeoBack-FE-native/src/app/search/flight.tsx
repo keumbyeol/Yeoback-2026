@@ -1,21 +1,16 @@
-import { Fragment } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Fragment, useState } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
-import { Header } from '@/components/common/Header';
-import { ScreenCanvas } from '@/components/common/ScreenCanvas';
-import { Sidebar } from '@/components/common/Sidebar';
+import { AppShell } from '@/components/common/AppShell';
 import { BookingSiteCard } from '@/components/search/BookingSiteCard';
 import { CalendarIcon, ClockIcon, PinIcon } from '@/components/common/SharedIcons';
 import { CheckboxIcon, PersonIcon, PlaneIcon, SearchIcon } from '@/components/search/icons';
 import { Colors, FontFamily } from '@/constants/theme';
 
-const CONTENT_LEFT = 313;
-const CONTENT_TOP = 96;
-
 const abs = (left: number, top: number, width?: number, height?: number) => ({
   position: 'absolute' as const,
-  left: CONTENT_LEFT + left,
-  top: CONTENT_TOP + top,
+  left,
+  top,
   ...(width !== undefined ? { width } : {}),
   ...(height !== undefined ? { height } : {}),
 });
@@ -28,23 +23,35 @@ const searchRows = [
   { label: '탑승객', icon: PersonIcon },
 ];
 
-const bookingSites: { brand: string; color: string; fontSize?: number }[] = [
-  { brand: 'Trip.com', color: '#1A73C7' },
-  { brand: 'ASIANA AIRLINES', color: '#3A3A3A', fontSize: 13 },
-  { brand: 'KOREAN AIR', color: '#003876', fontSize: 16 },
-  { brand: 'klook', color: '#1A1A1A' },
-  { brand: 'Skyscanner', color: '#0770E3', fontSize: 18 },
-  { brand: 'yanolja', color: '#E6007E' },
-  { brand: 'Expedia', color: '#2B2B2B', fontSize: 18 },
-  { brand: "t'way", color: '#E4002B' },
+const bookingSites: { brand: string; color: string; url: string; fontSize?: number }[] = [
+  { brand: 'Trip.com', color: '#1A73C7', url: 'https://www.trip.com' },
+  { brand: 'ASIANA AIRLINES', color: '#3A3A3A', fontSize: 13, url: 'https://flyasiana.com' },
+  { brand: 'KOREAN AIR', color: '#003876', fontSize: 16, url: 'https://www.koreanair.com' },
+  { brand: 'klook', color: '#1A1A1A', url: 'https://www.klook.com' },
+  { brand: 'Skyscanner', color: '#0770E3', fontSize: 18, url: 'https://www.skyscanner.co.kr' },
+  { brand: 'yanolja', color: '#E6007E', url: 'https://www.yanolja.com' },
+  { brand: 'Expedia', color: '#2B2B2B', fontSize: 18, url: 'https://www.expedia.co.kr' },
+  { brand: "t'way", color: '#E4002B', url: 'https://www.twayair.com' },
 ];
 
 export default function FlightScreen() {
-  return (
-    <ScreenCanvas width={1655} height={1050}>
-      <Header frameWidth={1655} />
-      <Sidebar activeRoute="/search/flight" />
+  const [fieldValues, setFieldValues] = useState(['', '', '', '', '']);
+  const [tripType, setTripType] = useState<'round' | 'oneway'>('round');
 
+  const updateField = (index: number, value: string) => {
+    setFieldValues((prev) => prev.map((v, i) => (i === index ? value : v)));
+  };
+
+  const isSearchDisabled = !fieldValues[0].trim() || !fieldValues[1].trim();
+
+  const handleSearch = () => {
+    if (isSearchDisabled) return;
+    // 실제 검색/API 연동은 추후 담당자가 구현합니다.
+    console.log('flight search', { ...fieldValues, tripType });
+  };
+
+  return (
+    <AppShell activeRoute="/search/flight" contentWidth={1343} contentHeight={954}>
       <Text style={[abs(165, 96, 320, 40), styles.title]}>항공권 탐색</Text>
       <Text style={[abs(165, 146, 420, 24), styles.subtitle]}>당신의 여백을 시작할 방법을 찾아보세요</Text>
 
@@ -61,22 +68,30 @@ export default function FlightScreen() {
         <Fragment key={row.label}>
           <View style={[abs(179, 230 + i * 45 + 16, 155, 20), styles.searchRow]}>
             <row.icon size={13} color={Colors.primary} />
-            <Text style={styles.searchRowLabel}>{row.label}</Text>
+            <TextInput
+              value={fieldValues[i]}
+              onChangeText={(text) => updateField(i, text)}
+              placeholder={row.label}
+              placeholderTextColor={Colors.primaryMuted}
+              style={styles.searchRowInput}
+            />
           </View>
           {i > 0 && <View style={[abs(165, 230 + i * 45, 183, 1), { backgroundColor: Colors.primaryMuted }]} />}
         </Fragment>
       ))}
 
-      <View style={[abs(179, 468, 16, 16)]}>
-        <CheckboxIcon size={16} color={Colors.primary} />
-      </View>
+      <Pressable style={abs(179, 468, 16, 16)} onPress={() => setTripType('round')}>
+        <CheckboxIcon size={16} color={Colors.primary} checked={tripType === 'round'} />
+      </Pressable>
       <Text style={[abs(200, 468, 40, 18), styles.searchRowLabel]}>왕복</Text>
-      <View style={[abs(275, 468, 16, 16)]}>
-        <CheckboxIcon size={16} color={Colors.primary} />
-      </View>
+      <Pressable style={abs(275, 468, 16, 16)} onPress={() => setTripType('oneway')}>
+        <CheckboxIcon size={16} color={Colors.primary} checked={tripType === 'oneway'} />
+      </Pressable>
       <Text style={[abs(296, 468, 40, 18), styles.searchRowLabel]}>편도</Text>
 
       <Pressable
+        disabled={isSearchDisabled}
+        onPress={handleSearch}
         style={[
           abs(165, 503, 183, 37),
           {
@@ -87,6 +102,7 @@ export default function FlightScreen() {
             justifyContent: 'center',
             gap: 6,
           },
+          isSearchDisabled && { opacity: 0.5 },
         ]}
       >
         <SearchIcon size={15} color={Colors.primary} />
@@ -121,6 +137,7 @@ export default function FlightScreen() {
             key={site.brand}
             brand={site.brand}
             color={site.color}
+            url={site.url}
             fontSize={site.fontSize ?? 21}
             width={210}
             height={100}
@@ -128,7 +145,7 @@ export default function FlightScreen() {
           />
         );
       })}
-    </ScreenCanvas>
+    </AppShell>
   );
 }
 
@@ -138,6 +155,14 @@ const styles = {
   panelHeading: { fontFamily: FontFamily.semiBold, fontSize: 17, color: Colors.primary },
   searchRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8 },
   searchRowLabel: { fontFamily: FontFamily.regular, fontSize: 14, color: Colors.primary },
+  searchRowInput: {
+    flex: 1,
+    fontFamily: FontFamily.regular,
+    fontSize: 14,
+    color: Colors.primary,
+    padding: 0,
+    outlineStyle: 'none' as any,
+  },
   searchButtonLabel: { fontFamily: FontFamily.medium, fontSize: 15, color: Colors.primary },
   fareLabel: { fontFamily: FontFamily.medium, fontSize: 16, color: Colors.primary },
   farePrice: { fontFamily: FontFamily.bold, fontSize: 32, color: Colors.primary },

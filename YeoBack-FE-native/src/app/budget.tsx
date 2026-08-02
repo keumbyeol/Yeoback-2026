@@ -1,12 +1,11 @@
-import { Pressable, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { CategoryCard } from '@/components/budget/CategoryCard';
 import { DonutChart, type DonutSegment } from '@/components/budget/DonutChart';
 import { ExpenseRow } from '@/components/budget/ExpenseRow';
-import { Header } from '@/components/common/Header';
+import { AppShell } from '@/components/common/AppShell';
 import { IconBed, IconCamera, IconCar, IconChevronDown, IconChevronRight, IconMoreHorizontal, IconPlus, IconUtensils } from '@/components/common/Icons';
-import { ScreenCanvas } from '@/components/common/ScreenCanvas';
-import { Sidebar } from '@/components/common/Sidebar';
 import { Colors, FontFamily } from '@/constants/theme';
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
@@ -78,22 +77,52 @@ const expenseRows = [
   },
 ];
 
-export default function BudgetScreen() {
-  return (
-    <ScreenCanvas width={1655} height={1500}>
-      <Header frameWidth={1655} />
-      <Sidebar activeRoute="/budget" />
+const tripOptions = ['도쿄 여행', '싱가포르 연수', '부산 여행'];
 
-      <View style={abs(313, 96, 1343, 1500)}>
+export default function BudgetScreen() {
+  const [tripPickerOpen, setTripPickerOpen] = useState(false);
+  const [selectedTrip, setSelectedTrip] = useState('도쿄 여행');
+  const [showAllExpenses, setShowAllExpenses] = useState(false);
+  const [addingCategory, setAddingCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [customCategories, setCustomCategories] = useState<string[]>([]);
+
+  const submitNewCategory = () => {
+    const name = newCategoryName.trim();
+    if (name) setCustomCategories((prev) => [...prev, name]);
+    setNewCategoryName('');
+    setAddingCategory(false);
+  };
+
+  return (
+    <AppShell activeRoute="/budget" contentWidth={1343} contentHeight={1500}>
+      <View style={abs(0, 0, 1343, 1500)}>
         <Text style={[abs(165, 98, 250, 40), styles.title]}>여행 예산</Text>
         <Text style={[abs(165, 146, 400, 24), styles.subtitle]}>여행의 예산을 쉽게 관리해 보세요</Text>
 
-        <Pressable style={abs(1075, 148, 130, 24)}>
+        <Pressable style={abs(1075, 148, 130, 24)} onPress={() => setTripPickerOpen((v) => !v)}>
           <View style={styles.tripSelector}>
-            <Text style={styles.tripSelectorText}>도쿄 여행</Text>
+            <Text style={styles.tripSelectorText}>{selectedTrip}</Text>
             <IconChevronDown size={16} color={Colors.primary} />
           </View>
         </Pressable>
+
+        {tripPickerOpen && (
+          <View style={[abs(1075, 176, 160), styles.tripDropdown]}>
+            {tripOptions.map((name) => (
+              <Pressable
+                key={name}
+                style={styles.tripDropdownRow}
+                onPress={() => {
+                  setSelectedTrip(name);
+                  setTripPickerOpen(false);
+                }}
+              >
+                <Text style={styles.tripDropdownText}>{name}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
 
         {/* Summary card */}
         <View style={[abs(228, 213, 880, 277), styles.summaryCard]}>
@@ -108,7 +137,7 @@ export default function BudgetScreen() {
             <DonutChart data={donutData} size={200} strokeWidth={34} centerLabel="지출 비율" centerLabelColor={Colors.primary} />
           </View>
 
-          <View style={abs(715, 85, 160, 130)}>
+          <View style={abs(715, 85, 200, 130 + customCategories.length * 21)}>
             {donutData.map((seg, i) => (
               <View key={seg.label} style={[styles.legendRow, { top: i * 21 }]}>
                 <View style={[styles.legendDot, { backgroundColor: seg.color }]} />
@@ -116,10 +145,35 @@ export default function BudgetScreen() {
                 <Text style={styles.legendAmount}>{legendAmounts[seg.label]}</Text>
               </View>
             ))}
-            <View style={[styles.legendRow, { top: 5 * 21 + 8 }]}>
-              <IconPlus size={11} color={MUTED_GRAY} />
-              <Text style={styles.addItemText}> 항목 추가</Text>
-            </View>
+            {customCategories.map((name, i) => (
+              <View key={`${name}-${i}`} style={[styles.legendRow, { top: (5 + i) * 21 }]}>
+                <View style={[styles.legendDot, { backgroundColor: MUTED_GRAY }]} />
+                <Text style={styles.legendLabel}>{name}</Text>
+                <Text style={styles.legendAmount}>₩ 0</Text>
+              </View>
+            ))}
+            {addingCategory ? (
+              <View style={[styles.legendRow, { top: (5 + customCategories.length) * 21 }]}>
+                <TextInput
+                  autoFocus
+                  value={newCategoryName}
+                  onChangeText={setNewCategoryName}
+                  onSubmitEditing={submitNewCategory}
+                  onBlur={submitNewCategory}
+                  placeholder="항목 이름"
+                  placeholderTextColor={MUTED_GRAY}
+                  style={styles.addItemInput}
+                />
+              </View>
+            ) : (
+              <Pressable
+                style={[styles.legendRow, { top: (5 + customCategories.length) * 21 + 8 }]}
+                onPress={() => setAddingCategory(true)}
+              >
+                <IconPlus size={11} color={MUTED_GRAY} />
+                <Text style={styles.addItemText}> 항목 추가</Text>
+              </Pressable>
+            )}
           </View>
         </View>
 
@@ -138,10 +192,12 @@ export default function BudgetScreen() {
         ))}
 
         <Text style={[abs(228, 990, 300, 32), styles.sectionTitle]}>최근 지출 내역</Text>
-        <Pressable style={abs(955, 994, 130, 26)}>
+        <Pressable style={abs(955, 994, 130, 26)} onPress={() => setShowAllExpenses((v) => !v)}>
           <View style={styles.viewAllRow}>
-            <Text style={styles.viewAllText}>전체 보기</Text>
-            <IconChevronRight size={16} color={Colors.primary} />
+            <Text style={styles.viewAllText}>{showAllExpenses ? '간략히 보기' : '전체 보기'}</Text>
+            <View style={{ transform: [{ rotate: showAllExpenses ? '90deg' : '0deg' }] }}>
+              <IconChevronRight size={16} color={Colors.primary} />
+            </View>
           </View>
         </Pressable>
 
@@ -151,7 +207,7 @@ export default function BudgetScreen() {
           ))}
         </View>
       </View>
-    </ScreenCanvas>
+    </AppShell>
   );
 }
 
@@ -175,6 +231,22 @@ const styles = {
   tripSelectorText: {
     fontFamily: FontFamily.regular,
     fontSize: 18,
+    color: Colors.primary,
+  },
+  tripDropdown: {
+    backgroundColor: Colors.white,
+    borderRadius: 14,
+    boxShadow: '0px 4px 16px rgba(0, 31, 97, 0.08)',
+    paddingVertical: 6,
+    zIndex: 20,
+  },
+  tripDropdownRow: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
+  tripDropdownText: {
+    fontFamily: FontFamily.regular,
+    fontSize: 15,
     color: Colors.primary,
   },
   summaryCard: {
@@ -230,6 +302,16 @@ const styles = {
     fontFamily: FontFamily.regular,
     fontSize: 12,
     color: MUTED_GRAY,
+  },
+  addItemInput: {
+    fontFamily: FontFamily.regular,
+    fontSize: 12,
+    color: Colors.primary,
+    borderBottomWidth: 1,
+    borderBottomColor: MUTED_GRAY,
+    padding: 0,
+    width: 140,
+    outlineStyle: 'none' as any,
   },
   sectionTitle: {
     fontFamily: FontFamily.semiBold,

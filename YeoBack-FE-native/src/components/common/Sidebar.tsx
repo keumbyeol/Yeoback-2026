@@ -45,7 +45,7 @@ export function Sidebar({ activeRoute }: { activeRoute?: string }) {
   const router = useRouter();
 
   return (
-    <View style={[abs(0, 96, 313, 954), { pointerEvents: 'box-none' }]}>
+    <View style={[abs(0, 0, 313, 954), { pointerEvents: 'box-none' }]}>
       <View style={[abs(313, 0, 1, 954), { backgroundColor: Colors.primaryMuted }]} />
       {dividers.map(([x, y]) => (
         <View key={`${x}-${y}`} style={[abs(x, y - 96, 275.12, 1), { backgroundColor: Colors.primaryMuted }]} />

@@ -1,9 +1,7 @@
 import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { AppShell } from '@/components/common/AppShell';
 import { AvatarPicker } from '@/components/common/AvatarPicker';
-import { Header } from '@/components/common/Header';
-import { ScreenCanvas } from '@/components/common/ScreenCanvas';
-import { Sidebar } from '@/components/common/Sidebar';
 import { LabeledInput } from '@/components/settings/LabeledInput';
 import { SettingsCard } from '@/components/settings/SettingsCard';
 import { Colors, FontFamily } from '@/constants/theme';
@@ -22,12 +20,8 @@ const PALE_BLUE = '#ACCEFE';
 
 export default function SettingsScreen() {
   return (
-    <ScreenCanvas width={1655} height={1050}>
-      <Header frameWidth={1655} />
-      {/* Settings isn't a direct sidebar item — no activeRoute highlight */}
-      <Sidebar />
-
-      <View style={abs(313, 96, 1343, 954)}>
+    <AppShell contentWidth={1343} contentHeight={954}>
+      <View style={abs(0, 0, 1343, 954)}>
         <Text style={[abs(165, 98, 200, 40), styles.title]}>설정</Text>
         <Text style={[abs(165, 146, 400, 24), styles.subtitle]}>내 계정과 여행 설정을 관리하세요</Text>
 
@@ -52,7 +46,7 @@ export default function SettingsScreen() {
           </Pressable>
         </SettingsCard>
       </View>
-    </ScreenCanvas>
+    </AppShell>
   );
 }
 

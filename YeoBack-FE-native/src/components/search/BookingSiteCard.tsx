@@ -1,4 +1,4 @@
-import { Pressable, Text, View, type ViewStyle } from 'react-native';
+import { Linking, Pressable, Text, View, type ViewStyle } from 'react-native';
 
 import { Colors, FontFamily } from '@/constants/theme';
 
@@ -7,6 +7,7 @@ import { ArrowUpRightIcon } from './icons';
 type Props = {
   brand: string;
   color: string;
+  url: string;
   width?: number;
   height?: number;
   fontSize?: number;
@@ -15,8 +16,9 @@ type Props = {
 
 /** Flight screen's "예약 사이트 모아보기" grid tile: brand name (styled as a
  * lightweight text approximation of each site's real logo, since no image
- * asset is available) + a "사이트 방문" link button. */
-export function BookingSiteCard({ brand, color, width = 210, height = 100, fontSize = 21, style }: Props) {
+ * asset is available) + a "사이트 방문" link button that opens the site's
+ * real homepage in a new tab. */
+export function BookingSiteCard({ brand, color, url, width = 210, height = 100, fontSize = 21, style }: Props) {
   return (
     <View
       style={[
@@ -36,6 +38,7 @@ export function BookingSiteCard({ brand, color, width = 210, height = 100, fontS
     >
       <Text style={{ fontFamily: FontFamily.bold, fontSize, color }}>{brand}</Text>
       <Pressable
+        onPress={() => Linking.openURL(url)}
         style={{
           flexDirection: 'row',
           alignItems: 'center',

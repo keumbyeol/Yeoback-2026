@@ -1,9 +1,12 @@
-import { Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 
-import { Header } from '@/components/common/Header';
-import { ScreenCanvas } from '@/components/common/ScreenCanvas';
-import { Sidebar } from '@/components/common/Sidebar';
+import { AppShell } from '@/components/common/AppShell';
 import { Colors, FontFamily } from '@/constants/theme';
+
+const ZOOM_MIN = 0.7;
+const ZOOM_MAX = 1.6;
+const ZOOM_STEP = 0.15;
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
   position: 'absolute' as const,
@@ -39,15 +42,30 @@ const pins: { order: number; left: number; top: number; size?: number }[] = [
   { order: 6, left: 876, top: 700 },
 ];
 
-function MapPin({ order, left, top, size = 26 }: { order: number; left: number; top: number; size?: number }) {
+function MapPin({
+  order,
+  left,
+  top,
+  size = 26,
+  selected,
+  onPress,
+}: {
+  order: number;
+  left: number;
+  top: number;
+  size?: number;
+  selected?: boolean;
+  onPress?: () => void;
+}) {
   return (
-    <View
+    <Pressable
+      onPress={onPress}
       style={[
         abs(left, top, size, size),
         {
           borderRadius: size / 2,
-          backgroundColor: Colors.primary,
-          borderWidth: 2,
+          backgroundColor: selected ? '#C0392B' : Colors.primary,
+          borderWidth: selected ? 3 : 2,
           borderColor: Colors.white,
           alignItems: 'center',
           justifyContent: 'center',
@@ -57,17 +75,18 @@ function MapPin({ order, left, top, size = 26 }: { order: number; left: number; 
       <Text style={{ fontFamily: FontFamily.semiBold, fontSize: size >= 34 ? 15 : 12, color: Colors.white }}>
         {order}
       </Text>
-    </View>
+    </Pressable>
   );
 }
 
 export default function MapScreen() {
-  return (
-    <ScreenCanvas width={1655} height={1050}>
-      <Header frameWidth={1655} />
-      <Sidebar activeRoute="/map" />
+  const [zoom, setZoom] = useState(1);
+  const [selectedStop, setSelectedStop] = useState<number | null>(null);
+  const [routeOpen, setRouteOpen] = useState(false);
 
-      <View style={[abs(313, 96, 1343, 954), { pointerEvents: 'box-none' } as const]}>
+  return (
+    <AppShell activeRoute="/map" contentWidth={1343} contentHeight={954}>
+      <View style={[abs(0, 0, 1343, 954), { pointerEvents: 'box-none' } as const]}>
         <Text style={[abs(168, 96), styles.pageTitle]}>지도</Text>
         <Text style={[abs(168, 146, 500, 24), styles.pageSubtitle]}>여행의 발자취를 따라 장소를 확인해 보세요</Text>
 
@@ -76,24 +95,36 @@ export default function MapScreen() {
 
         {/* Left itinerary panel */}
         <View style={[abs(163, 222, 270, 575), styles.panel]}>
-          <View style={styles.routePill}>
-            <Text style={styles.routePillLabel}>전체 경로 ⌄</Text>
-          </View>
-
-          {stops.map((stop, index) => (
-            <View key={stop.order} style={[abs(20, 68 + index * 80, 232, 68)]}>
-              <View style={styles.stopBadge}>
-                <Text style={styles.stopBadgeLabel}>{stop.order}</Text>
-              </View>
-              <View style={[abs(52, 0, 68, 58), { backgroundColor: Colors.placeholder, borderRadius: 4 }]} />
-              <Text style={[abs(132, 6, 100, 20), styles.stopTitle]} numberOfLines={1}>
-                {stop.title}
-              </Text>
-              <Text style={[abs(132, 28, 100, 18), styles.stopAddress]} numberOfLines={1}>
-                {stop.address}
-              </Text>
+          <Pressable onPress={() => setRouteOpen((v) => !v)} style={styles.routePill}>
+            <Text style={styles.routePillLabel}>전체 경로 {routeOpen ? '▲' : '⌄'}</Text>
+          </Pressable>
+          {routeOpen && (
+            <View style={[abs(20, 50, 150, 34), styles.routeDropdown]}>
+              <Text style={styles.routePillLabel}>전체 경로</Text>
             </View>
-          ))}
+          )}
+
+          {stops.map((stop, index) => {
+            const isSelected = selectedStop === stop.order;
+            return (
+              <Pressable
+                key={stop.order}
+                onPress={() => setSelectedStop(isSelected ? null : stop.order)}
+                style={[abs(20, 68 + index * 80, 232, 68), isSelected && styles.stopRowSelected]}
+              >
+                <View style={[styles.stopBadge, isSelected && { backgroundColor: '#C0392B' }]}>
+                  <Text style={styles.stopBadgeLabel}>{stop.order}</Text>
+                </View>
+                <View style={[abs(52, 0, 68, 58), { backgroundColor: Colors.placeholder, borderRadius: 4 }]} />
+                <Text style={[abs(132, 6, 100, 20), styles.stopTitle]} numberOfLines={1}>
+                  {stop.title}
+                </Text>
+                <Text style={[abs(132, 28, 100, 18), styles.stopAddress]} numberOfLines={1}>
+                  {stop.address}
+                </Text>
+              </Pressable>
+            );
+          })}
 
           <View style={styles.panelFooter}>
             <Text style={styles.panelFooterLabel}>3개 명소</Text>
@@ -107,21 +138,37 @@ export default function MapScreen() {
         {/* Static map placeholder (no map SDK wired up yet) */}
         <View style={[abs(456, 272, 793, 525), styles.mapArea]}>
           <View style={styles.zoomControls}>
-            <View style={styles.zoomButton}>
+            <Pressable
+              onPress={() => setZoom((z) => Math.min(ZOOM_MAX, +(z + ZOOM_STEP).toFixed(2)))}
+              style={styles.zoomButton}
+            >
               <Text style={styles.zoomButtonLabel}>+</Text>
-            </View>
-            <View style={[styles.zoomButton, { borderTopWidth: 1, borderTopColor: Colors.border }]}>
+            </Pressable>
+            <Pressable
+              onPress={() => setZoom((z) => Math.max(ZOOM_MIN, +(z - ZOOM_STEP).toFixed(2)))}
+              style={[styles.zoomButton, { borderTopWidth: 1, borderTopColor: Colors.border }]}
+            >
               <Text style={styles.zoomButtonLabel}>−</Text>
-            </View>
+            </Pressable>
           </View>
 
-          {pins.map((pin) => (
-            <MapPin key={pin.order} order={pin.order} left={pin.left - 456} top={pin.top - 272} size={pin.size} />
-          ))}
-          <Text style={[abs(872 - 456 + 40, 412 - 272 + 8), styles.pinLabel]}>도쿄</Text>
+          <View style={{ width: '100%', height: '100%', transform: [{ scale: zoom }] }}>
+            {pins.map((pin) => (
+              <MapPin
+                key={pin.order}
+                order={pin.order}
+                left={pin.left - 456}
+                top={pin.top - 272}
+                size={pin.size}
+                selected={selectedStop === pin.order}
+                onPress={() => setSelectedStop(selectedStop === pin.order ? null : pin.order)}
+              />
+            ))}
+            <Text style={[abs(872 - 456 + 40, 412 - 272 + 8), styles.pinLabel]}>도쿄</Text>
+          </View>
         </View>
       </View>
-    </ScreenCanvas>
+    </AppShell>
   );
 }
 
@@ -165,6 +212,21 @@ const styles = {
     borderColor: Colors.border,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
+  },
+  routeDropdown: {
+    position: 'absolute' as const,
+    backgroundColor: Colors.white,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    boxShadow: '0px 4px 12px rgba(0, 31, 97, 0.12)',
+    zIndex: 10,
+  },
+  stopRowSelected: {
+    backgroundColor: '#EAF2FF',
+    borderRadius: 8,
   },
   routePillLabel: {
     fontFamily: FontFamily.regular,

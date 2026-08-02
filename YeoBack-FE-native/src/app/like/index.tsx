@@ -1,14 +1,12 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { CategoryTab } from '@/components/like/CategoryTab';
 import { ChevronRightIcon } from '@/components/like/icons';
 import { LikePlaceCard } from '@/components/like/LikePlaceCard';
-import { Header } from '@/components/common/Header';
-import { ScreenCanvas } from '@/components/common/ScreenCanvas';
+import { AppShell } from '@/components/common/AppShell';
 import { SlidersIcon } from '@/components/common/SharedIcons';
-import { Sidebar } from '@/components/common/Sidebar';
 import { Colors, FontFamily } from '@/constants/theme';
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
@@ -37,18 +35,34 @@ const PLACES = [
 export default function LikeScreen() {
   const router = useRouter();
   const [activeCategory, setActiveCategory] = useState(0);
+  const [keyword, setKeyword] = useState('');
+  // 하트를 눌러 찜 해제하면 목록에서 바로 사라짐 (로컬 상태만 — 실제 찜 API는 아직 없음)
+  const [unlikedTitles, setUnlikedTitles] = useState<Set<string>>(new Set());
+
+  const visible = useMemo(() => {
+    const q = keyword.trim();
+    return PLACES.filter((p) => {
+      if (unlikedTitles.has(p.title)) return false;
+      const matchesCategory = activeCategory === 0 || p.category === CATEGORIES[activeCategory];
+      const matchesKeyword = q === '' || p.title.includes(q) || p.location.includes(q);
+      return matchesCategory && matchesKeyword;
+    });
+  }, [activeCategory, keyword, unlikedTitles]);
 
   return (
-    <ScreenCanvas width={1655} height={1050}>
-      <Header frameWidth={1655} />
-      <Sidebar activeRoute="/like" />
-
-      <View style={abs(313, 96, 1343, 954)}>
+    <AppShell activeRoute="/like" contentWidth={1343} contentHeight={954}>
+      <View style={abs(0, 0, 1343, 954)}>
         <Text style={[abs(164, 96, 60, 46), styles.logo]}>찜</Text>
         <Text style={[abs(164, 144, 340, 26), styles.subtitle]}>마음에 드는 장소를 저장해 보세요</Text>
 
         <View style={[abs(760, 195, 370, 59), styles.searchBox]}>
-          <Text style={styles.searchPlaceholder}>찜한 장소를 검색해 보세요</Text>
+          <TextInput
+            value={keyword}
+            onChangeText={setKeyword}
+            placeholder="찜한 장소를 검색해 보세요"
+            placeholderTextColor={Colors.primaryMuted}
+            style={styles.searchInput}
+          />
         </View>
         <Pressable style={abs(1085, 208, 34, 34)} onPress={() => router.push('/like/filter')}>
           <SlidersIcon size={30} color={Colors.primary} />
@@ -71,18 +85,23 @@ export default function LikeScreen() {
           <ChevronRightIcon size={22} color="rgba(0,31,97,0.35)" />
         </View>
 
-        {PLACES.map((place, i) => (
-          <LikePlaceCard
-            key={place.title}
-            category={place.category}
-            title={place.title}
-            location={place.location}
-            placeholderColor={place.color}
-            style={abs(154 + i * 246, 409, 200, 217)}
-          />
-        ))}
+        {visible.length === 0 ? (
+          <Text style={[abs(164, 409, 400, 24), styles.subtitle]}>표시할 장소가 없어요</Text>
+        ) : (
+          visible.map((place, i) => (
+            <LikePlaceCard
+              key={place.title}
+              category={place.category}
+              title={place.title}
+              location={place.location}
+              placeholderColor={place.color}
+              onToggleLike={() => setUnlikedTitles((prev) => new Set(prev).add(place.title))}
+              style={abs(154 + i * 246, 409, 200, 217)}
+            />
+          ))
+        )}
       </View>
-    </ScreenCanvas>
+    </AppShell>
   );
 }
 
@@ -105,6 +124,12 @@ const styles = {
     justifyContent: 'center' as const,
     paddingLeft: 22,
     paddingRight: 50,
+  },
+  searchInput: {
+    fontFamily: FontFamily.regular,
+    fontSize: 16,
+    color: Colors.primary,
+    outlineStyle: 'none' as any,
   },
   searchPlaceholder: {
     fontFamily: FontFamily.regular,

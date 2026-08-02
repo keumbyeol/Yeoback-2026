@@ -1,9 +1,8 @@
 import { useRouter } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
-import { Header } from '@/components/common/Header';
-import { ScreenCanvas } from '@/components/common/ScreenCanvas';
-import { Sidebar } from '@/components/common/Sidebar';
+import { AppShell } from '@/components/common/AppShell';
 import { TemplateCard } from '@/components/trip/TemplateCard';
 import { Colors, FontFamily } from '@/constants/theme';
 
@@ -33,18 +32,27 @@ const templates = [
 
 export default function TripTemplateScreen() {
   const router = useRouter();
+  const [keyword, setKeyword] = useState('');
+
+  const visible = useMemo(() => {
+    const q = keyword.trim();
+    return q === '' ? templates : templates.filter((t) => t.title.includes(q) || t.location.includes(q));
+  }, [keyword]);
 
   return (
-    <ScreenCanvas width={1655} height={1050}>
-      <Header frameWidth={1655} />
-      <Sidebar activeRoute="/trip-template" />
-
-      <View style={[abs(313, 96, 1343, 954), { pointerEvents: 'box-none' } as const]}>
+    <AppShell activeRoute="/trip-template" contentWidth={1343} contentHeight={954}>
+      <View style={[abs(0, 0, 1343, 954), { pointerEvents: 'box-none' } as const]}>
         <Text style={[abs(168, 96), styles.pageTitle]}>여행 도안</Text>
         <Text style={[abs(168, 146, 400, 24), styles.pageSubtitle]}>다른 사람들의 여행 기록을 참고해보세요</Text>
 
         <View style={[abs(800, 237, 328, 34), styles.searchBox]}>
-          <Text style={styles.searchPlaceholder}>제목으로 여행을 검색해 보세요</Text>
+          <TextInput
+            value={keyword}
+            onChangeText={setKeyword}
+            placeholder="제목으로 여행을 검색해 보세요"
+            placeholderTextColor={Colors.primaryMuted}
+            style={styles.searchInput}
+          />
           <Pressable
             onPress={() => router.push('/trip-template/filter')}
             style={styles.filterButton}
@@ -59,19 +67,23 @@ export default function TripTemplateScreen() {
           <Text style={styles.searchButtonLabel}>검색</Text>
         </Pressable>
 
-        {templates.map((tpl, index) => (
-          <TemplateCard
-            key={tpl.title}
-            left={CARD_LEFTS[index % 5]}
-            top={ROW_TOPS[Math.floor(index / 5)]}
-            title={tpl.title}
-            location={tpl.location}
-            duration={tpl.duration}
-            onEditPress={() => router.push('/trip-template/edit')}
-          />
-        ))}
+        {visible.length === 0 ? (
+          <Text style={[abs(168, 352, 400, 24), styles.pageSubtitle]}>검색 결과가 없어요</Text>
+        ) : (
+          visible.map((tpl, index) => (
+            <TemplateCard
+              key={tpl.title}
+              left={CARD_LEFTS[index % 5]}
+              top={ROW_TOPS[Math.floor(index / 5)]}
+              title={tpl.title}
+              location={tpl.location}
+              duration={tpl.duration}
+              onEditPress={() => router.push('/trip-template/edit')}
+            />
+          ))
+        )}
       </View>
-    </ScreenCanvas>
+    </AppShell>
   );
 }
 
@@ -85,6 +97,12 @@ const styles = {
     fontFamily: FontFamily.regular,
     fontSize: 17,
     color: Colors.textBody,
+  },
+  searchInput: {
+    fontFamily: FontFamily.regular,
+    fontSize: 15,
+    color: Colors.primary,
+    outlineStyle: 'none' as any,
   },
   searchBox: {
     borderWidth: 1.5,

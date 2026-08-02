@@ -1,14 +1,15 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { AuthButton } from '@/components/common/AuthButton';
-import { FilterCategoryChip } from '@/components/search/FilterCategoryChip';
-import { FilterSortOption } from '@/components/search/FilterSortOption';
 import { ModalCard } from '@/components/common/ModalCard';
 import { ModalCloseButton } from '@/components/search/ModalCloseButton';
 import { ChevronRightIcon, PinIcon, RefreshIcon } from '@/components/common/SharedIcons';
 import { DocumentIcon, StarIcon } from '@/components/search/icons';
 import { Colors, FontFamily } from '@/constants/theme';
+
+type IconComponent = (props: { size?: number; color?: string }) => React.ReactElement;
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
   position: 'absolute' as const,
@@ -19,20 +20,124 @@ const abs = (left: number, top: number, width?: number, height?: number) => ({
 });
 
 const sortOptions = [
-  { icon: StarIcon, label: '별점순', caption: '별점 높은 순', active: true },
+  { icon: StarIcon, label: '별점순', caption: '별점 높은 순' },
   { icon: DocumentIcon, label: '리뷰순', caption: '리뷰 많은 순' },
   { icon: PinIcon, label: '거리순', caption: '내 위치 기준' },
 ];
 
 const categories = [
-  { label: '양식', caption: 'Nature', active: true },
+  { label: '양식', caption: 'Nature' },
   { label: '일식', caption: 'Culture' },
   { label: '카페', caption: 'History' },
   { label: '베이커리', caption: 'Shopping' },
 ];
 
+const DEFAULT_SORT = 0;
+const DEFAULT_CATEGORIES: readonly number[] = [0];
+
+/** Sort option tile — mirrors src/components/search/FilterSortOption.tsx visuals, with local onPress wiring. */
+function SortOptionTile({
+  icon: Icon,
+  label,
+  caption,
+  active,
+  onPress,
+  style,
+}: {
+  icon: IconComponent;
+  label: string;
+  caption: string;
+  active: boolean;
+  onPress: () => void;
+  style: object;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={[
+        {
+          width: 72,
+          height: 64,
+          borderRadius: 10,
+          borderWidth: 1,
+          borderColor: active ? Colors.primary : '#D8E0EC',
+          backgroundColor: active ? '#EAF2FF' : Colors.white,
+          alignItems: 'center' as const,
+          justifyContent: 'center' as const,
+          gap: 4,
+        },
+        style,
+      ]}
+    >
+      <View
+        style={{
+          width: 22,
+          height: 22,
+          borderRadius: 11,
+          backgroundColor: active ? Colors.primary : 'transparent',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Icon size={14} color={active ? Colors.white : Colors.primary} />
+      </View>
+      <Text style={{ fontFamily: FontFamily.medium, fontSize: 12, color: Colors.primary }}>{label}</Text>
+      <Text style={{ fontFamily: FontFamily.regular, fontSize: 8, color: '#8A8A8A' }}>{caption}</Text>
+    </Pressable>
+  );
+}
+
+/** Category chip — mirrors src/components/search/FilterCategoryChip.tsx visuals, with local onPress wiring. */
+function CategoryChip({
+  label,
+  caption,
+  active,
+  onPress,
+  style,
+}: {
+  label: string;
+  caption: string;
+  active: boolean;
+  onPress: () => void;
+  style: object;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={[
+        {
+          width: 68,
+          height: 50,
+          borderRadius: 10,
+          borderWidth: 1,
+          borderColor: active ? Colors.primary : '#D8E0EC',
+          backgroundColor: active ? '#EAF2FF' : Colors.white,
+          alignItems: 'center' as const,
+          justifyContent: 'center' as const,
+          gap: 2,
+        },
+        style,
+      ]}
+    >
+      <Text style={{ fontFamily: FontFamily.medium, fontSize: 13, color: Colors.primary }}>{label}</Text>
+      <Text style={{ fontFamily: FontFamily.regular, fontSize: 9, color: '#8A8A8A' }}>{caption}</Text>
+    </Pressable>
+  );
+}
+
 export default function RestaurantFilterScreen() {
   const router = useRouter();
+  const [sortIndex, setSortIndex] = useState(DEFAULT_SORT);
+  const [selectedCategories, setSelectedCategories] = useState<number[]>([...DEFAULT_CATEGORIES]);
+
+  const toggleCategory = (i: number) => {
+    setSelectedCategories((prev) => (prev.includes(i) ? prev.filter((v) => v !== i) : [...prev, i]));
+  };
+
+  const handleReset = () => {
+    setSortIndex(DEFAULT_SORT);
+    setSelectedCategories([...DEFAULT_CATEGORIES]);
+  };
 
   return (
     <ModalCard width={558} height={489} onRequestClose={() => router.back()}>
@@ -46,12 +151,13 @@ export default function RestaurantFilterScreen() {
       <Text style={[abs(32, 160, 90, 34), styles.sectionDesc]}>정렬할 기준을{'\n'}선택하세요.</Text>
 
       {sortOptions.map((opt, i) => (
-        <FilterSortOption
+        <SortOptionTile
           key={opt.label}
           icon={opt.icon}
           label={opt.label}
           caption={opt.caption}
-          active={opt.active}
+          active={i === sortIndex}
+          onPress={() => setSortIndex(i)}
           style={abs(192 + i * 80, 118)}
         />
       ))}
@@ -63,11 +169,12 @@ export default function RestaurantFilterScreen() {
       <Text style={[abs(32, 256, 90, 46), styles.sectionDesc]}>관심 있는 테마를{'\n'}선택해 보세요{'\n'}(다중 선택 가능)</Text>
 
       {categories.map((cat, i) => (
-        <FilterCategoryChip
+        <CategoryChip
           key={cat.label}
           label={cat.label}
           caption={cat.caption}
-          active={cat.active}
+          active={selectedCategories.includes(i)}
+          onPress={() => toggleCategory(i)}
           style={abs(192 + i * 78, 220)}
         />
       ))}
@@ -77,7 +184,10 @@ export default function RestaurantFilterScreen() {
 
       <View style={[abs(32, 300, 494, 1), { backgroundColor: '#E5E9EF' }]} />
 
-      <Pressable style={[abs(32, 326, 90, 22), { flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
+      <Pressable
+        style={[abs(32, 326, 90, 22), { flexDirection: 'row', alignItems: 'center', gap: 4 }]}
+        onPress={handleReset}
+      >
         <RefreshIcon size={13} color={Colors.primary} />
         <Text style={styles.resetLabel}>초기화</Text>
       </Pressable>

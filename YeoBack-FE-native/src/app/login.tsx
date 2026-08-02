@@ -5,6 +5,7 @@ import axios from 'axios';
 
 import { AuthButton } from '@/components/common/AuthButton';
 import { ModalCard } from '@/components/common/ModalCard';
+import { Toast, useToast } from '@/components/common/Toast';
 import { LabeledInput } from '@/components/settings/LabeledInput';
 import { Colors, FontFamily } from '@/constants/theme';
 import { useAuth } from '@/lib/auth/AuthContext';
@@ -12,17 +13,15 @@ import { useAuth } from '@/lib/auth/AuthContext';
 export default function LoginScreen() {
   const router = useRouter();
   const { login } = useAuth();
+  const { toast, showToast } = useToast();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
-    setError('');
-
     if (!email || !password) {
-      setError('이메일과 비밀번호를 입력해주세요.');
+      showToast('이메일과 비밀번호를 입력해주세요.');
       return;
     }
 
@@ -34,7 +33,7 @@ export default function LoginScreen() {
       const message = axios.isAxiosError(e)
         ? e.response?.data?.message ?? '로그인에 실패했습니다.'
         : '로그인에 실패했습니다.';
-      setError(message);
+      showToast(message);
     } finally {
       setLoading(false);
     }
@@ -81,22 +80,6 @@ export default function LoginScreen() {
         onChangeText={setPassword}
       />
 
-      {error ? (
-        <Text
-          style={{
-            position: 'absolute',
-            left: 32,
-            top: 202,
-            width: 296,
-            fontFamily: FontFamily.regular,
-            fontSize: 12,
-            color: '#e53935',
-          }}
-        >
-          {error}
-        </Text>
-      ) : null}
-
       <AuthButton
         label={loading ? '로그인 중...' : '로그인'}
         variant="filled"
@@ -113,6 +96,8 @@ export default function LoginScreen() {
           </Text>
         </Pressable>
       </View>
+
+      {toast ? <Toast key={toast.key} message={toast.message} /> : null}
     </ModalCard>
   );
 }

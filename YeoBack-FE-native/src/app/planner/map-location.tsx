@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { ModalCard } from '@/components/common/ModalCard';
 import { Colors, FontFamily } from '@/constants/theme';
@@ -24,19 +25,46 @@ const places: Place[] = [
 
 export default function MapLocationScreen() {
   const router = useRouter();
+  const [showLocation, setShowLocation] = useState(false);
+  const [keyword, setKeyword] = useState('');
+  const [favorited, setFavorited] = useState<Set<string>>(() => new Set(places.map((p) => p.title)));
+
+  const visiblePlaces = useMemo(() => {
+    const q = keyword.trim();
+    if (q === '') return places;
+    return places.filter((p) => p.title.includes(q) || p.address.includes(q));
+  }, [keyword]);
+
+  const toggleFavorited = (title: string) => {
+    setFavorited((prev) => {
+      const next = new Set(prev);
+      if (next.has(title)) {
+        next.delete(title);
+      } else {
+        next.add(title);
+      }
+      return next;
+    });
+  };
 
   return (
     <ModalCard width={765} height={689} onRequestClose={() => router.back()}>
       <Text style={[abs(32, 28, 200, 26), styles.title]}>🗺️ 지도&장소</Text>
 
-      <Pressable style={[abs(32, 84, 110, 18)]}>
+      <Pressable style={[abs(32, 84, 110, 18)]} onPress={() => setShowLocation((v) => !v)}>
         <Text style={styles.checkboxRow}>
-          <Text style={styles.checkboxBox}>{'☐'}</Text> 위치 보기
+          <Text style={styles.checkboxBox}>{showLocation ? '☑' : '☐'}</Text> 위치 보기
         </Text>
       </Pressable>
 
       <View style={[abs(270, 78, 325, 38), styles.searchBox]}>
-        <Text style={styles.searchPlaceholder}>찜한 장소를 검색해 보세요</Text>
+        <TextInput
+          value={keyword}
+          onChangeText={setKeyword}
+          placeholder="찜한 장소를 검색해 보세요"
+          placeholderTextColor={Colors.primaryMuted}
+          style={[styles.searchInput, { outlineStyle: 'none' as any }]}
+        />
       </View>
       <Pressable style={[abs(605, 78, 65, 38), styles.searchButton]}>
         <Text style={styles.searchButtonLabel}>검색</Text>
@@ -45,19 +73,25 @@ export default function MapLocationScreen() {
       {/* Static placeholder standing in for the Tokyo-ward boundary map graphic (no map SDK wired up) */}
       <View style={[abs(32, 140, 430, 430), styles.mapArea]} />
 
-      {places.map((place, index) => (
-        <View key={place.title} style={[abs(510, 178 + index * 67, 220, 50)]}>
-          <View style={styles.placeRow}>
-            <Text style={styles.placeTitle} numberOfLines={1}>
-              {place.title}
+      {visiblePlaces.length === 0 ? (
+        <Text style={[abs(510, 178, 220, 22), styles.placeAddress]}>표시할 장소가 없어요</Text>
+      ) : (
+        visiblePlaces.map((place, index) => (
+          <View key={place.title} style={[abs(510, 178 + index * 67, 220, 50)]}>
+            <View style={styles.placeRow}>
+              <Text style={styles.placeTitle} numberOfLines={1}>
+                {place.title}
+              </Text>
+              <Pressable onPress={() => toggleFavorited(place.title)} hitSlop={6}>
+                <Text style={styles.heartIcon}>{favorited.has(place.title) ? '♥' : '♡'}</Text>
+              </Pressable>
+            </View>
+            <Text style={styles.placeAddress} numberOfLines={1}>
+              {'◎'} {place.address}
             </Text>
-            <Text style={styles.heartIcon}>♡</Text>
           </View>
-          <Text style={styles.placeAddress} numberOfLines={1}>
-            {'◎'} {place.address}
-          </Text>
-        </View>
-      ))}
+        ))
+      )}
 
       <View style={[abs(750, 170, 3, 40), styles.scrollbar]} />
     </ModalCard>
@@ -90,6 +124,12 @@ const styles = {
     fontFamily: FontFamily.regular,
     fontSize: 14,
     color: Colors.primaryMuted,
+  },
+  searchInput: {
+    fontFamily: FontFamily.regular,
+    fontSize: 14,
+    color: Colors.primary,
+    width: '100%' as const,
   },
   searchButton: {
     backgroundColor: '#8EADDB',

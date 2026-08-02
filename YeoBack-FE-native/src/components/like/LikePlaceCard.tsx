@@ -14,6 +14,10 @@ type Props = {
   height?: number;
   imageHeight?: number;
   style?: ViewStyle;
+  /** Whether the heart badge renders filled. Defaults to true — this card only
+   * ever appears inside "이미 찜한 장소" lists. */
+  liked?: boolean;
+  onToggleLike?: () => void;
 };
 
 /** Liked-place card used on the main 찜 page grid: photo + category badge +
@@ -27,6 +31,8 @@ export function LikePlaceCard({
   height = 217,
   imageHeight = 142,
   style,
+  liked = true,
+  onToggleLike,
 }: Props) {
   return (
     <View
@@ -58,7 +64,8 @@ export function LikePlaceCard({
         <Text style={{ fontFamily: FontFamily.medium, fontSize: 13, color: Colors.white }}>{category}</Text>
       </View>
 
-      <View
+      <Pressable
+        onPress={onToggleLike}
         style={{
           position: 'absolute',
           right: 8,
@@ -71,8 +78,8 @@ export function LikePlaceCard({
           justifyContent: 'center',
         }}
       >
-        <HeartIcon size={14} color={Colors.primary} />
-      </View>
+        <HeartIcon size={14} color={Colors.primary} filled={liked} />
+      </Pressable>
 
       <Text
         numberOfLines={1}

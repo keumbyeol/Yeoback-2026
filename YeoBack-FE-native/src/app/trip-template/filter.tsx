@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { ModalCard } from '@/components/common/ModalCard';
@@ -26,13 +27,30 @@ const sortOptions: SortOption[] = [
   { icon: '☆', label: '중요순', caption: '제작된 도안부터' },
 ];
 
-function SortChip({ left, option }: { left: number; option: SortOption }) {
+function SortChip({
+  left,
+  option,
+  selected,
+  onPress,
+}: {
+  left: number;
+  option: SortOption;
+  selected?: boolean;
+  onPress?: () => void;
+}) {
   return (
-    <View style={[abs(left, 105, 70, 70), styles.sortChip]}>
+    <Pressable
+      style={[
+        abs(left, 105, 70, 70),
+        styles.sortChip,
+        selected ? { backgroundColor: CHIP_SELECTED_BG, borderColor: CHIP_SELECTED_BORDER } : null,
+      ]}
+      onPress={onPress}
+    >
       <Text style={styles.sortChipIcon}>{option.icon}</Text>
       <Text style={styles.sortChipLabel}>{option.label}</Text>
       <Text style={styles.sortChipCaption}>{option.caption}</Text>
-    </View>
+    </Pressable>
   );
 }
 
@@ -42,28 +60,58 @@ function OptionChip({
   width,
   label,
   selected,
+  onPress,
 }: {
   left: number;
   top: number;
   width: number;
   label: string;
   selected?: boolean;
+  onPress?: () => void;
 }) {
   return (
-    <View
+    <Pressable
       style={[
         abs(left, top, width, 34),
         styles.optionChip,
         selected ? { backgroundColor: CHIP_SELECTED_BG, borderColor: CHIP_SELECTED_BORDER } : null,
       ]}
+      onPress={onPress}
     >
       <Text style={styles.optionChipLabel}>{label}</Text>
-    </View>
+    </Pressable>
   );
 }
 
+const places = [
+  { left: 175, width: 58, label: '도쿄' },
+  { left: 241, width: 76, label: '후쿠오카' },
+  { left: 325, width: 58, label: '교토' },
+  { left: 391, width: 68, label: '오사카' },
+];
+
+const durations = [
+  { left: 175, width: 68, label: '당일치기' },
+  { left: 251, width: 58, label: '1박 2일' },
+  { left: 317, width: 58, label: '2박 3일' },
+  { left: 383, width: 58, label: '3박 4일' },
+];
+
+const DEFAULT_SORT = 0;
+const DEFAULT_PLACE = 0;
+const DEFAULT_DURATION = 0;
+
 export default function TripTemplateFilterScreen() {
   const router = useRouter();
+  const [sortIndex, setSortIndex] = useState(DEFAULT_SORT);
+  const [placeIndex, setPlaceIndex] = useState(DEFAULT_PLACE);
+  const [durationIndex, setDurationIndex] = useState(DEFAULT_DURATION);
+
+  const handleReset = () => {
+    setSortIndex(DEFAULT_SORT);
+    setPlaceIndex(DEFAULT_PLACE);
+    setDurationIndex(DEFAULT_DURATION);
+  };
 
   return (
     <ModalCard width={558} height={489} onRequestClose={() => router.back()}>
@@ -74,9 +122,15 @@ export default function TripTemplateFilterScreen() {
       <Text style={[abs(40, 108, 40, 16), styles.sectionNumber]}>01</Text>
       <Text style={[abs(40, 124, 130, 22), styles.sectionHeading]}>정렬 기준</Text>
       <Text style={[abs(40, 149, 115, 36), styles.sectionCaption]}>정렬할 기준을 선택하세요.</Text>
-      <SortChip left={175} option={sortOptions[0]} />
-      <SortChip left={251} option={sortOptions[1]} />
-      <SortChip left={327} option={sortOptions[2]} />
+      {sortOptions.map((opt, i) => (
+        <SortChip
+          key={opt.label}
+          left={175 + i * 76}
+          option={opt}
+          selected={i === sortIndex}
+          onPress={() => setSortIndex(i)}
+        />
+      ))}
 
       <View style={[abs(40, 199, 478, 1), styles.divider]} />
 
@@ -84,10 +138,17 @@ export default function TripTemplateFilterScreen() {
       <Text style={[abs(40, 218, 40, 16), styles.sectionNumber]}>02</Text>
       <Text style={[abs(40, 234, 130, 22), styles.sectionHeading]}>장소</Text>
       <Text style={[abs(40, 259, 115, 54), styles.sectionCaption]}>해당하는 장소의 도안을 찾아보세요</Text>
-      <OptionChip left={175} top={222} width={58} label="도쿄" selected />
-      <OptionChip left={241} top={222} width={76} label="후쿠오카" />
-      <OptionChip left={325} top={222} width={58} label="교토" />
-      <OptionChip left={391} top={222} width={68} label="오사카" />
+      {places.map((place, i) => (
+        <OptionChip
+          key={place.label}
+          left={place.left}
+          top={222}
+          width={place.width}
+          label={place.label}
+          selected={i === placeIndex}
+          onPress={() => setPlaceIndex(i)}
+        />
+      ))}
       <View style={[abs(505, 230, 20, 20), styles.chevronButton]}>
         <Text style={styles.chevronLabel}>›</Text>
       </View>
@@ -98,15 +159,22 @@ export default function TripTemplateFilterScreen() {
       <Text style={[abs(40, 308, 40, 16), styles.sectionNumber]}>03</Text>
       <Text style={[abs(40, 324, 130, 22), styles.sectionHeading]}>일정</Text>
       <Text style={[abs(40, 349, 115, 54), styles.sectionCaption]}>계획하는 일정과 맞는 도안을 찾아보세요</Text>
-      <OptionChip left={175} top={332} width={68} label="당일치기" selected />
-      <OptionChip left={251} top={332} width={58} label="1박 2일" />
-      <OptionChip left={317} top={332} width={58} label="2박 3일" />
-      <OptionChip left={383} top={332} width={58} label="3박 4일" />
+      {durations.map((duration, i) => (
+        <OptionChip
+          key={duration.label}
+          left={duration.left}
+          top={332}
+          width={duration.width}
+          label={duration.label}
+          selected={i === durationIndex}
+          onPress={() => setDurationIndex(i)}
+        />
+      ))}
       <View style={[abs(505, 340, 20, 20), styles.chevronButton]}>
         <Text style={styles.chevronLabel}>›</Text>
       </View>
 
-      <Pressable style={[abs(40, 428, 100, 20)]}>
+      <Pressable style={[abs(40, 428, 100, 20)]} onPress={handleReset}>
         <Text style={styles.resetLabel}>↺ 초기화</Text>
       </Pressable>
       <Pressable style={[abs(340, 412, 178, 36), styles.applyButton]} onPress={() => router.back()}>

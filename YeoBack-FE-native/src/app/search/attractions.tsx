@@ -2,10 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 
-import { Header } from '@/components/common/Header';
+import { AppShell } from '@/components/common/AppShell';
 import { LazyMount } from '@/components/common/LazyMount';
-import { ScreenCanvas } from '@/components/common/ScreenCanvas';
-import { Sidebar } from '@/components/common/Sidebar';
 import { CategoryTabs } from '@/components/search/CategoryTabs';
 import { PlaceCard } from '@/components/search/PlaceCard';
 import { SearchBar } from '@/components/search/SearchBar';
@@ -13,13 +11,10 @@ import { Colors, FontFamily } from '@/constants/theme';
 import { searchPlaces, type SearchResult } from '@/lib/api/search';
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
 
-const CONTENT_LEFT = 313;
-const CONTENT_TOP = 96;
-
 const abs = (left: number, top: number, width?: number, height?: number) => ({
   position: 'absolute' as const,
-  left: CONTENT_LEFT + left,
-  top: CONTENT_TOP + top,
+  left,
+  top,
   ...(width !== undefined ? { width } : {}),
   ...(height !== undefined ? { height } : {}),
 });
@@ -66,16 +61,13 @@ export default function AttractionsScreen() {
   const visible = all.slice(0, visibleCount);
   const rows = Math.ceil(visible.length / COLS) || 1;
   const moreLinkTop = GRID_TOP + rows * (CARD_H + V_GAP);
-  const canvasHeight = useMemo(() => CONTENT_TOP + moreLinkTop + 60, [moreLinkTop]);
+  const canvasHeight = useMemo(() => moreLinkTop + 60, [moreLinkTop]);
   const hasMore = visibleCount < all.length;
 
   const sentinelRef = useInfiniteScroll(hasMore, () => setVisibleCount((c) => c + PAGE_SIZE));
 
   return (
-    <ScreenCanvas width={1655} height={canvasHeight}>
-      <Header frameWidth={1655} />
-      <Sidebar activeRoute="/search/attractions" />
-
+    <AppShell activeRoute="/search/attractions" contentWidth={1343} contentHeight={canvasHeight}>
       <Text style={[abs(165, 96, 320, 40), styles.title]}>관광지 탐색</Text>
       <Text style={[abs(165, 146, 420, 24), styles.subtitle]}>당신의 여백을 채울 장소를 찾아보세요</Text>
 
@@ -125,7 +117,7 @@ export default function AttractionsScreen() {
           <Text style={styles.loadingMore}>더 불러오는 중...</Text>
         </View>
       )}
-    </ScreenCanvas>
+    </AppShell>
   );
 }
 

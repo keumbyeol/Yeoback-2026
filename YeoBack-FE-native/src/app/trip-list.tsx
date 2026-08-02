@@ -1,10 +1,10 @@
-import { Pressable, Text, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
-import { Header } from '@/components/common/Header';
-import { ScreenCanvas } from '@/components/common/ScreenCanvas';
-import { Sidebar } from '@/components/common/Sidebar';
+import { AppShell } from '@/components/common/AppShell';
 import { TripCard } from '@/components/trip/TripCard';
 import { Colors, FontFamily } from '@/constants/theme';
+import { getMyPlanners, type Planner } from '@/lib/api/planner';
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
   position: 'absolute' as const,
@@ -14,19 +14,63 @@ const abs = (left: number, top: number, width?: number, height?: number) => ({
   ...(height !== undefined ? { height } : {}),
 });
 
-export default function TripListScreen() {
-  return (
-    <ScreenCanvas width={1655} height={1050}>
-      <Header frameWidth={1655} />
-      <Sidebar activeRoute="/trip-list" />
+/** "2026-07-11" -> "2026.07.11" */
+const formatDate = (iso: string) => iso.replaceAll('-', '.');
 
-      {/* Content pane: 1343x954 inset to the right of the sidebar / below the header */}
-      <View style={[abs(313, 96, 1343, 954), { pointerEvents: 'box-none' } as const]}>
+const toCard = (p: Planner) => ({
+  title: p.title,
+  dateRange: `${formatDate(p.startDate)} - ${formatDate(p.endDate).slice(5)}`,
+  description: p.shared ? '함께하는 여행' : '',
+});
+
+export default function TripListScreen() {
+  const [keyword, setKeyword] = useState('');
+  const [planners, setPlanners] = useState<Planner[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        setLoading(true);
+        const data = await getMyPlanners();
+        setPlanners(Array.isArray(data) ? data : []);
+      } catch (e) {
+        console.error('여행 기록 조회 실패:', e);
+        setPlanners([]);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
+  const byYear = useMemo(() => {
+    const q = keyword.trim();
+    const filtered = planners.filter((p) => p.title.includes(q));
+    const groups = new Map<string, Planner[]>();
+    for (const p of filtered) {
+      const year = p.startDate.slice(0, 4);
+      if (!groups.has(year)) groups.set(year, []);
+      groups.get(year)!.push(p);
+    }
+    return [...groups.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+  }, [planners, keyword]);
+
+  const hasAny = byYear.length > 0;
+
+  return (
+    <AppShell activeRoute="/trip-list" contentWidth={1343} contentHeight={954}>
+      <View style={[abs(0, 0, 1343, 954), { pointerEvents: 'box-none' } as const]}>
         <Text style={[abs(168, 96), styles.pageTitle]}>여행 기록</Text>
         <Text style={[abs(168, 146, 400, 24), styles.pageSubtitle]}>지금까지의 여행을 모아보세요</Text>
 
         <View style={[abs(800, 237, 350, 34), styles.searchBox]}>
-          <Text style={styles.searchPlaceholder}>제목으로 여행을 검색해 보세요</Text>
+          <TextInput
+            value={keyword}
+            onChangeText={setKeyword}
+            placeholder="제목으로 여행을 검색해 보세요"
+            placeholderTextColor={Colors.primaryMuted}
+            style={styles.searchInput}
+          />
         </View>
         <Pressable style={[abs(1163, 237, 65, 34), styles.searchButton]}>
           <Text style={styles.searchButtonLabel}>검색</Text>
@@ -37,27 +81,35 @@ export default function TripListScreen() {
           <View style={styles.statsDivider} />
           <View style={styles.statsRow}>
             <Text style={styles.statsLabel}>Trips</Text>
-            <Text style={styles.statsValue}>5</Text>
-          </View>
-          <View style={styles.statsDivider} />
-          <View style={styles.statsRow}>
-            <Text style={styles.statsLabel}>Cities</Text>
-            <Text style={styles.statsValue}>3</Text>
+            <Text style={styles.statsValue}>{planners.length}</Text>
           </View>
         </View>
 
-        <Text style={[abs(442, 313), styles.yearLabel]}>2026</Text>
-        <Text style={[abs(1128, 313), styles.sortLabel]}>최신 순 ▼</Text>
+        {loading && <Text style={[abs(442, 313, 400, 24), styles.pageSubtitle]}>불러오는 중...</Text>}
+        {!loading && !hasAny && (
+          <Text style={[abs(442, 313, 400, 24), styles.pageSubtitle]}>
+            {keyword ? '검색 결과가 없어요' : '아직 등록된 여행이 없어요'}
+          </Text>
+        )}
 
-        <TripCard left={442} top={345} title="도쿄 여행" dateRange="2026.07.11 - 07.15" description="친구들이랑 도쿄 여행~" />
-        <TripCard left={442} top={488} title="싱가포르 연수" dateRange="2026.01.11 - 01.30" description="영어 공부...." />
-
-        <View style={[abs(442, 650, 788, 1), { backgroundColor: Colors.primaryMuted }]} />
-
-        <Text style={[abs(442, 685), styles.yearLabel]}>2025</Text>
-        <TripCard left={442} top={710} title="부산 여행" dateRange="2025.02.3 - 02.5" description="바다 보러!" />
+        {(() => {
+          let y = 313;
+          return byYear.map(([year, items], groupIndex) => {
+            const groupTop = y;
+            y += 32 + items.length * 143 + 20;
+            return (
+              <View key={year}>
+                <Text style={[abs(442, groupTop), styles.yearLabel]}>{year}</Text>
+                {groupIndex === 0 && <Text style={[abs(1128, groupTop), styles.sortLabel]}>최신 순 ▼</Text>}
+                {items.map((p, i) => (
+                  <TripCard key={p.plannerId} left={442} top={groupTop + 32 + i * 143} {...toCard(p)} />
+                ))}
+              </View>
+            );
+          });
+        })()}
       </View>
-    </ScreenCanvas>
+    </AppShell>
   );
 }
 
@@ -78,6 +130,12 @@ const styles = {
     borderRadius: 8,
     justifyContent: 'center' as const,
     paddingHorizontal: 18,
+  },
+  searchInput: {
+    fontFamily: FontFamily.regular,
+    fontSize: 15,
+    color: Colors.primary,
+    outlineStyle: 'none' as any,
   },
   searchPlaceholder: {
     fontFamily: FontFamily.regular,

@@ -5,29 +5,28 @@ import axios from 'axios';
 
 import { AuthButton } from '@/components/common/AuthButton';
 import { ModalCard } from '@/components/common/ModalCard';
+import { Toast, useToast } from '@/components/common/Toast';
 import { LabeledInput } from '@/components/settings/LabeledInput';
 import { Colors, FontFamily } from '@/constants/theme';
 import { signup } from '@/lib/api/auth';
 
 export default function SignupScreen() {
   const router = useRouter();
+  const { toast, showToast } = useToast();
 
   const [email, setEmail] = useState('');
   const [nickname, setNickname] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSignup = async () => {
-    setError('');
-
     if (!email || !password || !nickname) {
-      setError('모든 항목을 입력해주세요.');
+      showToast('모든 항목을 입력해주세요.');
       return;
     }
     if (password !== confirmPassword) {
-      setError('비밀번호가 일치하지 않습니다.');
+      showToast('비밀번호가 일치하지 않습니다.');
       return;
     }
 
@@ -39,7 +38,7 @@ export default function SignupScreen() {
       const message = axios.isAxiosError(e)
         ? e.response?.data?.message ?? '회원가입에 실패했습니다.'
         : '회원가입에 실패했습니다.';
-      setError(message);
+      showToast(message);
     } finally {
       setLoading(false);
     }
@@ -105,22 +104,6 @@ export default function SignupScreen() {
         onChangeText={setConfirmPassword}
       />
 
-      {error ? (
-        <Text
-          style={{
-            position: 'absolute',
-            left: 32,
-            top: 358,
-            width: 296,
-            fontFamily: FontFamily.regular,
-            fontSize: 12,
-            color: '#e53935',
-          }}
-        >
-          {error}
-        </Text>
-      ) : null}
-
       <AuthButton
         label={loading ? '가입 중...' : '회원가입'}
         variant="filled"
@@ -137,6 +120,8 @@ export default function SignupScreen() {
           </Text>
         </Pressable>
       </View>
+
+      {toast ? <Toast key={toast.key} message={toast.message} /> : null}
     </ModalCard>
   );
 }

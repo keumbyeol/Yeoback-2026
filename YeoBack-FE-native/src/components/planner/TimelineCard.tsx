@@ -33,10 +33,23 @@ type Props = {
   duration?: string;
   price?: string;
   currency?: string;
+  onMorePress?: () => void;
 };
 
 /** A single scheduled-item card in the Planner Timeline, e.g. a flight, meal, or stay. */
-export function TimelineCard({ style, height, photoColor, tag, reserved, title, location, duration, price, currency }: Props) {
+export function TimelineCard({
+  style,
+  height,
+  photoColor,
+  tag,
+  reserved,
+  title,
+  location,
+  duration,
+  price,
+  currency,
+  onMorePress,
+}: Props) {
   const showPhoto = height >= 90;
 
   return (
@@ -85,7 +98,7 @@ export function TimelineCard({ style, height, photoColor, tag, reserved, title, 
         </View>
       )}
 
-      <Pressable style={{ position: 'absolute', right: 14, top: 14, width: 20, height: 20 }}>
+      <Pressable style={{ position: 'absolute', right: 14, top: 14, width: 20, height: 20 }} onPress={onMorePress}>
         <MoreIcon size={16} color={Colors.primaryMuted} />
       </Pressable>
     </View>

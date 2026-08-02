@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { ModalCard } from '@/components/common/ModalCard';
 import { CopyIcon, EnvelopeIcon, LinkIcon, PersonPlusIcon } from '@/components/like/icons';
@@ -63,6 +64,20 @@ function FakeQrCode({ size = 60 }: { size?: number }) {
 /** Add Friends modal — invite trip companions. Modal, 503x646 (re:Add Friends, node 216:511). */
 export default function AddFriendsScreen() {
   const router = useRouter();
+  const [emailInput, setEmailInput] = useState('');
+  const [invited, setInvited] = useState<Set<string>>(new Set());
+
+  const toggleInvited = (email: string) => {
+    setInvited((prev) => {
+      const next = new Set(prev);
+      if (next.has(email)) {
+        next.delete(email);
+      } else {
+        next.add(email);
+      }
+      return next;
+    });
+  };
 
   return (
     <ModalCard width={503} height={646} onRequestClose={() => router.back()}>
@@ -74,9 +89,15 @@ export default function AddFriendsScreen() {
 
       <View style={[abs(32, 108, 340, 46), styles.inputBox]}>
         <EnvelopeIcon size={16} color={Colors.primaryMuted} />
-        <Text style={styles.inputPlaceholder}>이메일로 일행을 추가해 보세요</Text>
+        <TextInput
+          value={emailInput}
+          onChangeText={setEmailInput}
+          placeholder="이메일로 일행을 추가해 보세요"
+          placeholderTextColor={Colors.primaryMuted}
+          style={[styles.inputField, { outlineStyle: 'none' as any }]}
+        />
       </View>
-      <Pressable style={[abs(384, 108, 87, 46), styles.addButton]}>
+      <Pressable style={[abs(384, 108, 87, 46), styles.addButton]} onPress={() => setEmailInput('')}>
         <Text style={styles.addButtonLabel}>추가</Text>
       </Pressable>
 
@@ -100,14 +121,20 @@ export default function AddFriendsScreen() {
         <Text style={styles.moreLabel}>더보기 +</Text>
       </Pressable>
       {recentFriends.map((f, i) => (
-        <FriendSuggestionCard
-          key={f.email}
-          name={f.name}
-          email={f.email}
-          avatarColor={f.color}
-          width={141}
-          style={abs(32 + i * 149, 324)}
-        />
+        <View key={f.email} style={abs(32 + i * 149, 324, 141)}>
+          <FriendSuggestionCard
+            name={f.name}
+            email={f.email}
+            avatarColor={f.color}
+            width={141}
+            onPress={() => toggleInvited(f.email)}
+          />
+          {invited.has(f.email) && (
+            <View style={styles.invitedBadge}>
+              <Text style={styles.invitedBadgeLabel}>✓</Text>
+            </View>
+          )}
+        </View>
       ))}
 
       <Text style={[abs(32, 432, 220, 26), styles.sectionTitle]}>현재 함께하는 일행</Text>
@@ -140,6 +167,7 @@ const styles = {
     backgroundColor: Colors.white,
   },
   inputPlaceholder: { fontFamily: FontFamily.regular, fontSize: 14, color: Colors.primaryMuted },
+  inputField: { flex: 1, fontFamily: FontFamily.regular, fontSize: 14, color: Colors.primary },
   addButton: {
     borderRadius: 10,
     backgroundColor: Colors.primary,
@@ -169,4 +197,16 @@ const styles = {
     backgroundColor: '#E5E9EF',
     marginHorizontal: 14,
   },
+  invitedBadge: {
+    position: 'absolute' as const,
+    top: 6,
+    right: 6,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: Colors.primary,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  invitedBadgeLabel: { fontFamily: FontFamily.semiBold, fontSize: 10, color: Colors.white },
 };

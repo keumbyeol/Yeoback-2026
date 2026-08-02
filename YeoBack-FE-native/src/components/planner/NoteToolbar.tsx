@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 
 import { Colors, FontFamily } from '@/constants/theme';
 
@@ -19,6 +20,8 @@ type Props = {
   left: number;
   /** Top inset of the content pane inside the full canvas. */
   top: number;
+  /** Character count shown in the bottom-right of the toolbar. */
+  charCount?: number;
 };
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
@@ -29,9 +32,32 @@ const abs = (left: number, top: number, width?: number, height?: number) => ({
   ...(height !== undefined ? { height } : {}),
 });
 
-/** Rich-text editor toolbar shown at the top of the Planner Note screen. */
-export function NoteToolbar({ left, top }: Props) {
+type Mark = 'bold' | 'italic' | 'underline' | 'strike';
+
+const iconTools = [
+  { icon: BulletListIcon, x: 397 },
+  { icon: NumberedListIcon, x: 437 },
+  { icon: ChecklistIcon, x: 477 },
+  { icon: AlignIcon, x: 517 },
+  { icon: LinkIcon, x: 557 },
+  { icon: TableIcon, x: 597 },
+  { icon: ImageGlyphIcon, x: 637 },
+];
+
+/** Rich-text editor toolbar shown at the top of the Planner Note screen. Mark
+ * toggles are local visual state only (no rich-text engine is wired up), so
+ * clicking a tool responds and highlights, but doesn't reformat the note body. */
+export function NoteToolbar({ left, top, charCount = 0 }: Props) {
   const c = (x: number, y: number, w?: number, h?: number) => abs(left + x, top + y, w, h);
+  const [marks, setMarks] = useState<Record<Mark, boolean>>({
+    bold: false,
+    italic: false,
+    underline: false,
+    strike: false,
+  });
+  const [activeTool, setActiveTool] = useState<number | null>(null);
+
+  const toggleMark = (mark: Mark) => setMarks((prev) => ({ ...prev, [mark]: !prev[mark] }));
 
   return (
     <View style={[c(163, 195, 1095, 42), { pointerEvents: 'box-none' }]}>
@@ -42,41 +68,37 @@ export function NoteToolbar({ left, top }: Props) {
 
       <View style={[c(170, 191, 1, 26), styles.divider]} />
 
-      <Text style={[c(202, 190, 20, 22), styles.glyph, { fontFamily: FontFamily.bold }]}>B</Text>
-      <Text style={[c(242, 190, 20, 22), styles.glyph, { fontStyle: 'italic' }]}>I</Text>
-      <Text style={[c(282, 190, 20, 22), styles.glyph, { textDecorationLine: 'underline' }]}>U</Text>
-      <Text style={[c(322, 190, 20, 22), styles.glyph, { textDecorationLine: 'line-through' }]}>S</Text>
+      <Pressable onPress={() => toggleMark('bold')} style={[c(202, 190, 20, 22), marks.bold && styles.glyphActive]}>
+        <Text style={[styles.glyph, { fontFamily: FontFamily.bold }]}>B</Text>
+      </Pressable>
+      <Pressable onPress={() => toggleMark('italic')} style={[c(242, 190, 20, 22), marks.italic && styles.glyphActive]}>
+        <Text style={[styles.glyph, { fontStyle: 'italic' }]}>I</Text>
+      </Pressable>
+      <Pressable onPress={() => toggleMark('underline')} style={[c(282, 190, 20, 22), marks.underline && styles.glyphActive]}>
+        <Text style={[styles.glyph, { textDecorationLine: 'underline' }]}>U</Text>
+      </Pressable>
+      <Pressable onPress={() => toggleMark('strike')} style={[c(322, 190, 20, 22), marks.strike && styles.glyphActive]}>
+        <Text style={[styles.glyph, { textDecorationLine: 'line-through' }]}>S</Text>
+      </Pressable>
 
       <View style={[c(362, 191, 1, 26), styles.divider]} />
 
-      <View style={c(397, 193, 18, 18)}>
-        <BulletListIcon size={18} />
-      </View>
-      <View style={c(437, 193, 18, 18)}>
-        <NumberedListIcon size={18} />
-      </View>
-      <View style={c(477, 193, 18, 18)}>
-        <ChecklistIcon size={18} />
-      </View>
-      <View style={c(517, 193, 18, 18)}>
-        <AlignIcon size={18} />
-      </View>
-      <View style={c(557, 193, 18, 18)}>
-        <LinkIcon size={18} />
-      </View>
-      <View style={c(597, 193, 18, 18)}>
-        <TableIcon size={18} />
-      </View>
-      <View style={c(637, 193, 18, 18)}>
-        <ImageGlyphIcon size={18} />
-      </View>
+      {iconTools.map(({ icon: Icon, x }) => (
+        <Pressable
+          key={x}
+          onPress={() => setActiveTool((prev) => (prev === x ? null : x))}
+          style={[c(x, 193, 18, 18), activeTool === x && styles.iconActive]}
+        >
+          <Icon size={18} />
+        </Pressable>
+      ))}
 
       <View style={[c(682, 191, 1, 26), styles.divider]} />
 
       <View style={c(715, 193, 18, 18)}>
         <MinusIcon size={18} />
       </View>
-      <Text style={[c(745, 196, 30, 20), styles.counter]}>99</Text>
+      <Text style={[c(745, 196, 30, 20), styles.counter]}>{charCount}</Text>
     </View>
   );
 }
@@ -95,6 +117,14 @@ const styles = {
     fontSize: 15,
     color: Colors.primary,
     textAlign: 'center' as const,
+  },
+  glyphActive: {
+    backgroundColor: '#EAF2FF',
+    borderRadius: 4,
+  },
+  iconActive: {
+    backgroundColor: '#EAF2FF',
+    borderRadius: 4,
   },
   counter: {
     fontFamily: FontFamily.light,
