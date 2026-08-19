@@ -1,8 +1,8 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 
 import { AiRecommendModal } from '@/components/planner/AiRecommendModal';
 import { OptionButton } from '@/components/planner/OptionButton';
+import { useAiRecommendDraft } from '@/lib/planner/aiRecommendDraft';
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
   position: 'absolute' as const,
@@ -28,7 +28,8 @@ const ROWS: [string, string][] = [
 /** Step 2/6 — "기간": pick a trip duration. */
 export default function AiRecommendPlan2() {
   const router = useRouter();
-  const [selected, setSelected] = useState<string | null>(null);
+  const [draft, setDraft] = useAiRecommendDraft();
+  const selected = draft.duration;
 
   return (
     <AiRecommendModal
@@ -42,7 +43,7 @@ export default function AiRecommendPlan2() {
             key={item}
             label={item}
             selected={selected === item}
-            onPress={() => setSelected(item)}
+            onPress={() => setDraft((d) => ({ ...d, duration: item }))}
             style={abs(COL_X[colIndex], y, COL_W, ROW_H)}
           />
         ));

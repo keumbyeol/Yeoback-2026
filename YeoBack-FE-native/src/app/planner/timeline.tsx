@@ -1,12 +1,25 @@
-import { useState } from 'react';
+import { usePathname, useRouter } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { AppShell } from '@/components/common/AppShell';
+import { PlaceSearchModal } from '@/components/planner/PlaceSearchModal';
 import { PlannerTripHeader } from '@/components/planner/PlannerTripHeader';
-import { RadioSelectedIcon } from '@/components/planner/icons';
 import { TimelineCard, type TimelineTag } from '@/components/planner/TimelineCard';
+import { TripSwitcher } from '@/components/planner/TripSwitcher';
 import { Colors, FontFamily } from '@/constants/theme';
-import { usePersistedState } from '@/hooks/usePersistedState';
+import {
+  addDetail,
+  deleteDetail,
+  getMyPlanners,
+  getPlanner,
+  updateDetail,
+  type Planner,
+  type PlannerDetail,
+  type PlannerWithDetails,
+} from '@/lib/api/planner';
+import { setActivePlannerIdImmediate, useActivePlannerId } from '@/lib/planner/activePlanner';
+import type { SearchResult } from '@/lib/api/search';
 
 const TAGS: TimelineTag[] = ['교통', '식당', '숙소'];
 
@@ -19,90 +32,141 @@ const c = (left: number, top: number, width?: number, height?: number) => ({
   ...(height !== undefined ? { height } : {}),
 });
 
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+function parseIsoDate(iso: string) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, (m ?? 1) - 1, d ?? 1);
+}
+
+/** "2026-07-11" -> "2026.07.11" — 날짜가 없는 플래너도 있어서 방어적으로 처리 */
+const dot = (iso?: string | null) => (iso ? iso.replaceAll('-', '.') : '');
+
 type DayEntry = { date: string; label: string };
 
-const initialDays: DayEntry[] = [
-  { date: '07.11(토)', label: '인천 → 도쿄' },
-  { date: '07.12(일)', label: '신주쿠 투어' },
-  { date: '07.13(월)', label: '아키하바라 & 이케부쿠로' },
-  { date: '07.14(화)', label: '시부야' },
-  { date: '07.15(수)', label: '서울 귀국' },
-];
+/** 여행 시작일~종료일을 하루 단위로 펼쳐서 "n일차" 탭을 만든다. 날짜가 없으면 최소 1일차만. */
+function buildDays(startDate: string | null, endDate: string | null): DayEntry[] {
+  if (!startDate || !endDate) return [{ date: '', label: '1일차' }];
+  const start = parseIsoDate(startDate);
+  const end = parseIsoDate(endDate);
+  const days: DayEntry[] = [];
+  for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    days.push({ date: `${mm}.${dd}(${WEEKDAYS[d.getDay()]})`, label: `${days.length + 1}일차` });
+  }
+  return days.length > 0 ? days : [{ date: '', label: '1일차' }];
+}
 
-/** Rows 0 and 1..N use different vertical rhythm in the Figma design (the
- * selected/boxed first row is taller) — this reproduces that for the
- * original 5 days and keeps extending it consistently for any added later. */
-const dayTop = (i: number) => (i === 0 ? 282 : 420 + (i - 1) * 103);
-
-type ScheduleItem = {
-  tag?: TimelineTag;
-  reserved?: boolean;
-  title: string;
-  location?: string;
-  duration?: string;
-  price?: string;
-  currency?: string;
-  height: number;
-};
-
-const initialSchedule: Record<number, ScheduleItem[]> = {
-  0: [
-    {
-      height: 104,
-      tag: '교통',
-      reserved: true,
-      title: '인천 공항 → 나리타 공항',
-      location: '인천 공항 1터미널',
-      duration: '2시간 30분',
-      price: '463,000',
-    },
-    {
-      height: 104,
-      tag: '교통',
-      reserved: true,
-      title: '나리타 공항 스카이라이너 → 도쿄역',
-      location: '나리타 공항',
-      duration: '45분',
-      price: '23,000',
-    },
-    {
-      height: 104,
-      tag: '식당',
-      title: '로쿠린샤 도쿄역점',
-      location: '도쿄역',
-      duration: '1시간',
-      price: '1,000',
-      currency: '¥',
-    },
-    {
-      height: 90,
-      tag: '숙소',
-      title: '호텔 몬토레 라 스루 긴자',
-      location: '도쿄도 주오구 긴자',
-      price: '103,000',
-    },
-    { height: 68, title: '도쿄역 긴자 투어', location: '도쿄역' },
-  ],
+const TAG_BY_PLACE_TYPE: Record<string, TimelineTag | undefined> = {
+  RESTAURANT: '식당',
+  ACCOMMODATION: '숙소',
 };
 
 const CARD_GAP = 26;
+const ITEM_HEIGHT = 90;
 
 export default function TimelineScreen() {
-  // 실제 저장 API가 생기기 전까지는 브라우저 로컬에 저장 — 새로고침/다른 페이지 이동해도 유지됨
-  const [days, setDays] = usePersistedState<DayEntry[]>('planner-timeline-days-도쿄여행', initialDays);
-  const [selectedDay, setSelectedDay] = useState(0);
-  const [summaryOpen, setSummaryOpen] = useState(false);
-  const [scheduleByDay, setScheduleByDay] = usePersistedState<Record<number, ScheduleItem[]>>(
-    'planner-timeline-schedule-도쿄여행',
-    initialSchedule
-  );
+  const router = useRouter();
+  const pathname = usePathname();
+  const [plannerId, , plannerIdReady] = useActivePlannerId();
+  const [planner, setPlanner] = useState<PlannerWithDetails | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [myPlanners, setMyPlanners] = useState<Planner[]>([]);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
 
-  const addDay = () => {
-    const nextIndex = days.length;
-    setDays((prev) => [...prev, { date: `여행 ${nextIndex + 1}일차`, label: '새로운 일정' }]);
-    setScheduleByDay((prev) => ({ ...prev, [nextIndex]: [] }));
-    setSelectedDay(nextIndex);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await getMyPlanners();
+        if (!cancelled) setMyPlanners(Array.isArray(data) ? data : []);
+      } catch (e) {
+        if (!cancelled) setMyPlanners([]);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const switchTrip = async (id: number) => {
+    setSwitcherOpen(false);
+    await setActivePlannerIdImmediate(id);
+    router.replace('/planner/timeline');
   };
+
+  const loadPlanner = async () => {
+    if (!plannerId) return;
+    try {
+      const data = await getPlanner(plannerId);
+      setPlanner(data);
+      setLoadError('');
+    } catch (e) {
+      setLoadError('여행 정보를 불러오지 못했어요.');
+    }
+  };
+
+  // 선택된 여행이 아예 없으면 "여행 추가하기" 모달을 바로 띄움 — 여행기록에서 또 눌러야 하는
+  // 번거로움 없이 바로 만들 수 있게. 단, /planner/new(AI추천/직접계획/불러오기 흐름)가 이미
+  // 이 화면 위에 모달로 떠 있는 동안엔 절대 다시 밀어넣지 않음 — 그 흐름 도중엔 plannerId가
+  // 당연히 아직 null이라, 여기서 계속 끼어들면 진행 중이던 모달(AI 생성 로딩 등)이 뒤로 밀려남
+  useEffect(() => {
+    if (plannerIdReady && !plannerId && pathname === '/planner/timeline') {
+      router.push('/planner/new');
+    }
+  }, [plannerIdReady, plannerId, pathname, router]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (!plannerId) {
+        setPlanner(null);
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
+      try {
+        const data = await getPlanner(plannerId);
+        if (!cancelled) {
+          setPlanner(data);
+          setLoadError('');
+        }
+      } catch (e) {
+        if (!cancelled) setLoadError('여행 정보를 불러오지 못했어요.');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [plannerId]);
+
+  const days = useMemo(() => (planner ? buildDays(planner.startDate, planner.endDate) : []), [planner]);
+  const [selectedDay, setSelectedDay] = useState(0);
+
+  useEffect(() => {
+    (() => {
+      if (selectedDay > days.length - 1) setSelectedDay(Math.max(0, days.length - 1));
+    })();
+  }, [days.length, selectedDay]);
+
+  const scheduleByDay = useMemo(() => {
+    const map: Record<number, PlannerDetail[]> = {};
+    for (const d of planner?.details ?? []) {
+      const dayIndex = d.dayNumber - 1;
+      if (!map[dayIndex]) map[dayIndex] = [];
+      map[dayIndex].push(d);
+    }
+    for (const key of Object.keys(map)) {
+      map[Number(key)].sort((a, b) => a.travelOrder - b.travelOrder);
+    }
+    return map;
+  }, [planner]);
+
+  const currentSchedule = scheduleByDay[selectedDay] ?? [];
 
   // 일정 추가/수정 패널
   const [editingIndex, setEditingIndex] = useState<number | null>(null); // null=닫힘, -1=새 일정, 0+=기존 항목 인덱스
@@ -113,6 +177,7 @@ export default function TimelineScreen() {
     price: '',
     tag: undefined,
   });
+  const [saving, setSaving] = useState(false);
 
   const openNewItemForm = () => {
     setForm({ title: '', location: '', duration: '', price: '', tag: undefined });
@@ -120,118 +185,126 @@ export default function TimelineScreen() {
   };
 
   const openEditItemForm = (index: number) => {
-    const item = (scheduleByDay[selectedDay] ?? [])[index];
+    const item = currentSchedule[index];
+    if (!item) return;
     setForm({
-      title: item.title,
-      location: item.location ?? '',
+      title: item.placeName ?? '',
+      location: item.placeAddress ?? '',
       duration: item.duration ?? '',
       price: item.price ?? '',
-      tag: item.tag,
+      tag: (item.customTag as TimelineTag | undefined) ?? TAG_BY_PLACE_TYPE[item.placeType ?? ''],
     });
     setEditingIndex(index);
   };
 
-  const saveForm = () => {
-    if (!form.title.trim()) return;
-    const newItem: ScheduleItem = {
-      height: 90,
-      tag: form.tag,
-      title: form.title.trim(),
-      location: form.location.trim() || undefined,
-      duration: form.duration.trim() || undefined,
-      price: form.price.trim() || undefined,
-    };
-    setScheduleByDay((prev) => {
-      const list = [...(prev[selectedDay] ?? [])];
+  const saveForm = async () => {
+    if (!form.title.trim() || !plannerId) return;
+    try {
+      setSaving(true);
+      const payload = {
+        customTitle: form.title.trim(),
+        customLocation: form.location.trim() || undefined,
+        customTag: form.tag,
+        duration: form.duration.trim() || undefined,
+        price: form.price.trim() || undefined,
+        dayNumber: selectedDay + 1,
+        travelOrder: (currentSchedule.length ?? 0) + 1,
+      };
       if (editingIndex === -1) {
-        list.push(newItem);
+        await addDetail(plannerId, payload);
       } else if (editingIndex !== null) {
-        list[editingIndex] = { ...list[editingIndex], ...newItem };
+        const target = currentSchedule[editingIndex];
+        if (target) {
+          await updateDetail(target.detailId, { ...payload, travelOrder: editingIndex + 1 });
+        }
       }
-      return { ...prev, [selectedDay]: list };
-    });
-    setEditingIndex(null);
+      await loadPlanner();
+      setEditingIndex(null);
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const deleteItem = () => {
+  // DB 장소 검색해서 추가하는 모달 (자유입력 폼과 별개)
+  const [pickerOpen, setPickerOpen] = useState(false);
+
+  const pickPlace = async (item: SearchResult) => {
+    if (!plannerId) return;
+    await addDetail(plannerId, {
+      placeType: item.type,
+      placeId: item.id,
+      dayNumber: selectedDay + 1,
+      travelOrder: (currentSchedule.length ?? 0) + 1,
+    });
+    await loadPlanner();
+    setPickerOpen(false);
+  };
+
+  const deleteItem = async () => {
     if (editingIndex === null || editingIndex === -1) return;
-    setScheduleByDay((prev) => {
-      const list = [...(prev[selectedDay] ?? [])];
-      list.splice(editingIndex, 1);
-      return { ...prev, [selectedDay]: list };
-    });
-    setEditingIndex(null);
+    const target = currentSchedule[editingIndex];
+    if (!target) return;
+    try {
+      setSaving(true);
+      await deleteDetail(target.detailId);
+      await loadPlanner();
+      setEditingIndex(null);
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const currentSchedule = scheduleByDay[selectedDay] ?? [];
   let scheduleTop = 250;
   const positionedSchedule = currentSchedule.map((item) => {
     const top = scheduleTop;
-    scheduleTop += item.height + CARD_GAP;
+    scheduleTop += ITEM_HEIGHT + CARD_GAP;
     return { ...item, top };
   });
   const addScheduleButtonTop = Math.max(scheduleTop, 878);
 
+  if (!plannerId) {
+    // "여행 추가하기" 모달로 자동 이동 중 — 그동안은 빈 화면만
+    return <AppShell activeRoute="/planner/timeline" contentWidth={1343} contentHeight={954}>{null}</AppShell>;
+  }
+
+  if (loading) {
+    return (
+      <AppShell activeRoute="/planner/timeline" contentWidth={1343} contentHeight={954}>
+        <Text style={[c(163, 120, 400, 28), styles.emptyLabel]}>불러오는 중...</Text>
+      </AppShell>
+    );
+  }
+
+  if (loadError || !planner) {
+    return (
+      <AppShell activeRoute="/planner/timeline" contentWidth={1343} contentHeight={954}>
+        <Text style={[c(163, 120, 500, 28), styles.emptyLabel]}>{loadError || '여행 정보를 찾을 수 없어요.'}</Text>
+      </AppShell>
+    );
+  }
+
   return (
     <AppShell activeRoute="/planner/timeline" contentWidth={1343} contentHeight={Math.max(1027, addScheduleButtonTop + 150)}>
-      <PlannerTripHeader left={0} top={0} title="도쿄 여행" dateRange="2026.07.11 - 2026.07.15" />
+      <PlannerTripHeader left={0} top={0} title={planner.title} dateRange={`${dot(planner.startDate)} - ${dot(planner.endDate)}`} />
+      <TripSwitcher
+        open={switcherOpen}
+        onToggle={() => setSwitcherOpen((v) => !v)}
+        planners={myPlanners}
+        onSelect={switchTrip}
+        onCreateNew={() => router.push('/planner/new')}
+        style={c(460, 168, 24, 24)}
+      />
 
-      {/* 여행 요약 toggle — 숨겨두면 타임라인이랑 겹쳐 복잡해 보이던 문제 해결 */}
-      <Pressable onPress={() => setSummaryOpen((v) => !v)} style={[c(163, 199, 100, 28), styles.summaryToggle]}>
-        <Text style={styles.summaryToggleText}>{summaryOpen ? '요약 닫기 ▲' : '요약 보기 ▼'}</Text>
-      </Pressable>
-
-      {/* 여행 요약 panel */}
-      {summaryOpen && (
-        <View style={[c(163, 235, 215, days.length * 90 + 260), styles.summaryPanel]}>
-          <Text style={[c(200, 17, 140, 24), styles.summaryTitle]}>여행 요약</Text>
-          <View style={[c(163 - 163, 50, 215, 1), { backgroundColor: Colors.primaryMuted }]} />
-
-          {days.map((d, i) => {
-            const isSelected = i === selectedDay;
-            const localTop = 63 + i * 90;
-            return (
-              <Pressable
-                key={`${d.date}-${i}`}
-                onPress={() => setSelectedDay(i)}
-                style={isSelected ? [c(40, localTop, 134, 70), styles.selectedDayCard] : undefined}
-              >
-                <Text style={isSelected ? [c(52, localTop + 11, 100, 20), styles.dayDate] : [c(40, localTop, 160, 20), styles.dayDate]}>
-                  {d.date}
-                </Text>
-                <Text
-                  style={
-                    isSelected
-                      ? [c(52, localTop + 36, 110, 20), styles.dayLabel]
-                      : [c(40, localTop + 29, 180, 20), styles.dayLabel]
-                  }
-                >
-                  {d.label}
-                </Text>
-                {isSelected && (
-                  <View style={c(152, localTop + 18, 16, 16)}>
-                    <RadioSelectedIcon size={16} />
-                  </View>
-                )}
-              </Pressable>
-            );
-          })}
-
-          <Pressable style={[c(40, 63 + days.length * 90 + 10, 132, 33), styles.addDayButton]} onPress={addDay}>
-            <Text style={styles.addDayLabel}>+ 일정 추가</Text>
-          </Pressable>
-
-          <Text style={[c(0, 63 + days.length * 90 + 60, 215, 20), styles.budgetLabel]}>총 여행 예산 :</Text>
-          <Text style={[c(0, 63 + days.length * 90 + 82, 215, 26), styles.budgetValue]}>₩ 1,586,000</Text>
-        </View>
-      )}
-
-      {/* Day pill */}
-      <View style={[c(545, 192, 180, 24), styles.dayPill]}>
-        <Text style={styles.dayPillText}>
-          {days[selectedDay].date}   {days[selectedDay].label}
-        </Text>
-      </View>
+      {/* Day tabs — 몇박몇일로 만든 여행이면 그만큼 나눠서 탭으로 뜸, 눌러서 날짜 이동 */}
+      {days.map((d, i) => (
+        <Pressable
+          key={`${d.date}-${i}`}
+          onPress={() => setSelectedDay(i)}
+          style={[c(545 + i * 78, 192, 70, 24), styles.dayTab, i === selectedDay && styles.dayTabActive]}
+        >
+          <Text style={[styles.dayTabText, i === selectedDay && styles.dayTabTextActive]}>{d.label}</Text>
+        </Pressable>
+      ))}
 
       {/* Vertical timeline rail */}
       <View style={[c(495, 245, 1, Math.max(635, scheduleTop - 245)), { backgroundColor: Colors.primaryMuted }]} />
@@ -241,19 +314,19 @@ export default function TimelineScreen() {
       )}
 
       {positionedSchedule.map((item, i) => (
-        <View key={i}>
+        <View key={item.detailId}>
           <View style={[c(490, item.top + 4, 10, 10), styles.timeDot]} />
           <TimelineCard
             style={c(558, item.top, 695)}
-            height={item.height}
+            height={ITEM_HEIGHT}
             photoColor={Colors.placeholder}
-            tag={item.tag}
-            reserved={item.reserved}
-            title={item.title}
-            location={item.location}
-            duration={item.duration}
-            price={item.price}
-            currency={item.currency}
+            imageUrl={item.imageUrl}
+            tag={(item.customTag as TimelineTag | undefined) ?? TAG_BY_PLACE_TYPE[item.placeType ?? '']}
+            title={item.placeName ?? ''}
+            location={item.placeAddress ?? undefined}
+            duration={item.duration ?? undefined}
+            price={item.price ?? undefined}
+            currency={item.currency ?? undefined}
             onMorePress={() => openEditItemForm(i)}
           />
         </View>
@@ -262,9 +335,14 @@ export default function TimelineScreen() {
       <Pressable style={[c(545, addScheduleButtonTop, 135, 33), styles.addDayButton]} onPress={openNewItemForm}>
         <Text style={styles.addDayLabel}>+ 일정 추가</Text>
       </Pressable>
+      <Pressable
+        style={[c(545 + 135 + 10, addScheduleButtonTop, 180, 33), styles.addDayButton]}
+        onPress={() => setPickerOpen(true)}
+      >
+        <Text style={styles.addDayLabel}>+ 장소 검색해서 추가</Text>
+      </Pressable>
 
-      <Text style={[c(900, addScheduleButtonTop + 25, 350, 24), styles.expenseText]}>예상 지출 금액 : ₩ 586,000</Text>
-      <Text style={[c(1150, addScheduleButtonTop + 50, 103, 20), styles.expenseText]}>¥ 1,000</Text>
+      {pickerOpen && <PlaceSearchModal onClose={() => setPickerOpen(false)} onPick={pickPlace} />}
 
       {editingIndex !== null && (
         <>
@@ -276,7 +354,7 @@ export default function TimelineScreen() {
             <TextInput
               value={form.title}
               onChangeText={(v) => setForm((f) => ({ ...f, title: v }))}
-              placeholder="예: 도쿄역 라멘 맛집"
+              placeholder="예: 해운대 라멘 맛집"
               placeholderTextColor={Colors.primaryMuted}
               style={styles.editInput}
             />
@@ -285,7 +363,7 @@ export default function TimelineScreen() {
             <TextInput
               value={form.location}
               onChangeText={(v) => setForm((f) => ({ ...f, location: v }))}
-              placeholder="예: 도쿄역"
+              placeholder="예: 부산 해운대구"
               placeholderTextColor={Colors.primaryMuted}
               style={styles.editInput}
             />
@@ -306,7 +384,7 @@ export default function TimelineScreen() {
                 <TextInput
                   value={form.price}
                   onChangeText={(v) => setForm((f) => ({ ...f, price: v }))}
-                  placeholder="예: 1,000"
+                  placeholder="예: 10,000"
                   placeholderTextColor={Colors.primaryMuted}
                   style={styles.editInput}
                 />
@@ -328,15 +406,15 @@ export default function TimelineScreen() {
 
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>
               {editingIndex !== -1 && (
-                <Pressable style={styles.deleteButton} onPress={deleteItem}>
+                <Pressable style={styles.deleteButton} onPress={deleteItem} disabled={saving}>
                   <Text style={styles.deleteButtonText}>삭제</Text>
                 </Pressable>
               )}
               <Pressable style={styles.cancelButton} onPress={() => setEditingIndex(null)}>
                 <Text style={styles.cancelButtonText}>취소</Text>
               </Pressable>
-              <Pressable style={styles.saveButton} onPress={saveForm}>
-                <Text style={styles.saveButtonText}>저장</Text>
+              <Pressable style={styles.saveButton} onPress={saveForm} disabled={saving}>
+                <Text style={styles.saveButtonText}>{saving ? '저장 중...' : '저장'}</Text>
               </Pressable>
             </View>
           </View>
@@ -347,46 +425,6 @@ export default function TimelineScreen() {
 }
 
 const styles = {
-  summaryToggle: {
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Colors.primaryMuted,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-    backgroundColor: '#EAF2FF',
-  },
-  summaryToggleText: {
-    fontFamily: FontFamily.medium,
-    fontSize: 12,
-    color: Colors.primary,
-  },
-  summaryPanel: {
-    backgroundColor: Colors.white,
-    borderRadius: 16,
-    boxShadow: '0px 2px 12px rgba(0, 31, 97, 0.08)',
-    zIndex: 5,
-  },
-  summaryTitle: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 17,
-    color: Colors.primary,
-  },
-  selectedDayCard: {
-    borderRadius: 8,
-    borderWidth: 1.5,
-    borderColor: Colors.primary,
-    backgroundColor: '#EAF2FF',
-  },
-  dayDate: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 15,
-    color: Colors.primary,
-  },
-  dayLabel: {
-    fontFamily: FontFamily.light,
-    fontSize: 14,
-    color: Colors.primary,
-  },
   addDayButton: {
     borderRadius: 16,
     borderWidth: 1,
@@ -399,34 +437,26 @@ const styles = {
     fontSize: 13,
     color: Colors.primary,
   },
-  budgetLabel: {
-    fontFamily: FontFamily.light,
-    fontSize: 14,
-    color: Colors.primary,
-    textAlign: 'center' as const,
-  },
-  budgetValue: {
-    fontFamily: FontFamily.bold,
-    fontSize: 18,
-    color: Colors.primary,
-    textAlign: 'center' as const,
-  },
-  dayPill: {
-    backgroundColor: '#EAF2FF',
+  dayTab: {
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.primaryMuted,
+    backgroundColor: Colors.white,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
   },
-  dayPillText: {
-    fontFamily: FontFamily.medium,
-    fontSize: 13,
-    color: Colors.primary,
+  dayTabActive: {
+    backgroundColor: '#EAF2FF',
+    borderColor: Colors.primary,
   },
-  timeLabel: {
-    fontFamily: FontFamily.light,
+  dayTabText: {
+    fontFamily: FontFamily.regular,
     fontSize: 13,
     color: Colors.primaryMuted,
-    textAlign: 'right' as const,
+  },
+  dayTabTextActive: {
+    fontFamily: FontFamily.semiBold,
+    color: Colors.primary,
   },
   timeDot: {
     borderRadius: 5,
@@ -439,12 +469,6 @@ const styles = {
     fontSize: 15,
     color: Colors.primaryMuted,
   },
-  expenseText: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 16,
-    color: Colors.primary,
-    textAlign: 'right' as const,
-  },
   editBackdrop: {
     position: 'absolute' as const,
     top: 0,
@@ -452,18 +476,18 @@ const styles = {
     right: 0,
     bottom: 0,
     backgroundColor: 'rgba(0, 31, 97, 0.3)',
-    zIndex: 40,
+    zIndex: 900,
   },
   editPanel: {
     position: 'absolute' as const,
     top: 200,
     left: 471,
     width: 400,
+    zIndex: 901,
     backgroundColor: Colors.white,
     borderRadius: 16,
     padding: 20,
     boxShadow: '0px 12px 30px rgba(0, 31, 97, 0.25)',
-    zIndex: 41,
   },
   editTitle: {
     fontFamily: FontFamily.semiBold,

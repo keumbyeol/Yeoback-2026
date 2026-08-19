@@ -21,6 +21,9 @@ type Props = {
   addLabel?: string;
   style?: ViewStyle;
   onPress?: () => void;
+  liked?: boolean;
+  onToggleLike?: () => void;
+  onAddPress?: () => void;
 };
 
 export function PlaceCard({
@@ -36,6 +39,9 @@ export function PlaceCard({
   addLabel = '플래너에 추가',
   style,
   onPress,
+  liked,
+  onToggleLike,
+  onAddPress,
 }: Props) {
   return (
     <Pressable
@@ -81,7 +87,12 @@ export function PlaceCard({
         </View>
       )}
 
-      <View
+      <Pressable
+        onPress={(e) => {
+          e.stopPropagation?.();
+          onToggleLike?.();
+        }}
+        hitSlop={6}
         style={{
           position: 'absolute',
           right: 10,
@@ -94,8 +105,8 @@ export function PlaceCard({
           justifyContent: 'center',
         }}
       >
-        <HeartIcon size={15} color={Colors.primary} />
-      </View>
+        <HeartIcon size={15} color={Colors.primary} filled={liked} />
+      </Pressable>
 
       <View style={{ paddingHorizontal: 12, paddingTop: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -120,7 +131,13 @@ export function PlaceCard({
             {location}
           </Text>
         </View>
-        <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 6 }}>
+        <Pressable
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 6 }}
+          onPress={(e) => {
+            e.stopPropagation?.();
+            onAddPress?.();
+          }}
+        >
           <PlusIcon size={10} color={Colors.primary} />
           <Text style={{ fontFamily: FontFamily.medium, fontSize: 12, color: Colors.primary }}>{addLabel}</Text>
         </Pressable>

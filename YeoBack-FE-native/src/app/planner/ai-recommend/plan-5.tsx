@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import { Text } from 'react-native';
 
 import { AiRecommendModal } from '@/components/planner/AiRecommendModal';
 import { OptionButton } from '@/components/planner/OptionButton';
 import { Colors, FontFamily } from '@/constants/theme';
+import { useAiRecommendDraft } from '@/lib/planner/aiRecommendDraft';
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
   position: 'absolute' as const,
@@ -31,7 +32,8 @@ const ITEMS: { label: string; sublabel: string; badge?: string }[] = [
 /** Step 5/6 — "여행 강도": how packed/active the itinerary pace should be. */
 export default function AiRecommendPlan5() {
   const router = useRouter();
-  const [selected, setSelected] = useState<string | null>(null);
+  const [draft, setDraft] = useAiRecommendDraft();
+  const selected = draft.travelIntensity;
 
   return (
     <AiRecommendModal
@@ -49,7 +51,7 @@ export default function AiRecommendPlan5() {
               label={item.label}
               sublabel={item.sublabel}
               selected={selected === item.label}
-              onPress={() => setSelected(item.label)}
+              onPress={() => setDraft((d) => ({ ...d, travelIntensity: item.label }))}
               style={abs(ROW_X, y, ROW_W, ROW_H)}
             />
           </Fragment>

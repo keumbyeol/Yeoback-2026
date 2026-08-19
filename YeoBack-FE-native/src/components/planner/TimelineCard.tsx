@@ -26,6 +26,8 @@ type Props = {
   style: ViewStyle;
   height: number;
   photoColor: string;
+  /** 실제 장소 사진 URL. 있으면 이미지, 없으면 photoColor로 대체 */
+  imageUrl?: string | null;
   tag?: TimelineTag;
   reserved?: boolean;
   title: string;
@@ -41,6 +43,7 @@ export function TimelineCard({
   style,
   height,
   photoColor,
+  imageUrl,
   tag,
   reserved,
   title,
@@ -54,7 +57,17 @@ export function TimelineCard({
 
   return (
     <View style={[style, styles.card, { height }]}>
-      {showPhoto && <View style={[abs(14, 14, 120, height - 28), { backgroundColor: photoColor, borderRadius: 8 }]} />}
+      {showPhoto && (
+        imageUrl ? (
+          <Image
+            source={{ uri: imageUrl }}
+            style={[abs(14, 14, 120, height - 28), { borderRadius: 8 }]}
+            resizeMode="cover"
+          />
+        ) : (
+          <View style={[abs(14, 14, 120, height - 28), { backgroundColor: photoColor, borderRadius: 8 }]} />
+        )
+      )}
       <View style={abs(showPhoto ? 150 : 20, 16, 400, 22)}>
         {tag && (
           <View style={[styles.tag, { backgroundColor: TAG_COLORS[tag].bg }]}>

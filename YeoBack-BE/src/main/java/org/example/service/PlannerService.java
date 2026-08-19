@@ -23,6 +23,7 @@ public class PlannerService {
     private final PlaceRepository placeRepository;
     private final RestaurantRepository restaurantRepository;
     private final AccommodationRepository accommodationRepository;
+    private final PlannerExpenseRepository plannerExpenseRepository;
     private final SimpMessagingTemplate messagingTemplate;
 
     private void broadcast(Long plannerId, String type, Object payload) {
@@ -43,6 +44,7 @@ public class PlannerService {
                 .startDate(request.getStartDate())
                 .endDate(request.getEndDate())
                 .shared(request.isShared())
+                .totalBudget(request.getTotalBudget())
                 .inviteCode(Planner.generateInviteCode())
                 .build();
 
@@ -114,6 +116,12 @@ public class PlannerService {
                     .planner(newPlanner)
                     .placeType(sourceDetail.getPlaceType())
                     .placeId(sourceDetail.getPlaceId())
+                    .customTitle(sourceDetail.getCustomTitle())
+                    .customLocation(sourceDetail.getCustomLocation())
+                    .customTag(sourceDetail.getCustomTag())
+                    .duration(sourceDetail.getDuration())
+                    .price(sourceDetail.getPrice())
+                    .currency(sourceDetail.getCurrency())
                     .dayNumber(sourceDetail.getDayNumber())
                     .travelOrder(sourceDetail.getTravelOrder())
                     .memo(sourceDetail.getMemo())
@@ -145,6 +153,12 @@ public class PlannerService {
                 ))
                 .collect(Collectors.toList());
 
+        List<PlannerDto.ExpenseResponse> expenses = plannerExpenseRepository
+                .findByPlanner_PlannerIdOrderByItemOrderAsc(plannerId)
+                .stream()
+                .map(this::toExpenseResponse)
+                .collect(Collectors.toList());
+
         return new PlannerDto.PlannerDetailResponse(
                 planner.getPlannerId(),
                 planner.getTitle(),
@@ -153,8 +167,10 @@ public class PlannerService {
                 planner.isShared(),
                 planner.getInviteCode(),
                 planner.getOwner().getNickname(),
+                planner.getTotalBudget(),
                 details,
-                members
+                members,
+                expenses
         );
     }
 
@@ -167,7 +183,7 @@ public class PlannerService {
             throw new RuntimeException("수정 권한이 없습니다.");
         }
 
-        planner.update(request.getTitle(), request.getStartDate(), request.getEndDate(), request.isShared());
+        planner.update(request.getTitle(), request.getStartDate(), request.getEndDate(), request.isShared(), request.getTotalBudget());
         PlannerDto.PlannerResponse response = toPlannerResponse(planner);
 
         broadcast(plannerId, "PLANNER_UPDATED", response);
@@ -257,13 +273,25 @@ public class PlannerService {
         Planner planner = plannerRepository.findById(plannerId)
                 .orElseThrow(() -> new RuntimeException("플래너를 찾을 수 없습니다."));
 
-        // 넘어온 타입에 해당하는 테이블에 실제로 존재하는지 확인
-        validatePlaceExists(request.getPlaceType(), request.getPlaceId());
+        // placeId가 없으면 실제 DB 장소가 아니라 사용자가 직접 입력한 자유입력 항목
+        boolean isCustom = request.getPlaceId() == null;
+        if (!isCustom) {
+            // 넘어온 타입에 해당하는 테이블에 실제로 존재하는지 확인
+            validatePlaceExists(request.getPlaceType(), request.getPlaceId());
+        } else if (request.getCustomTitle() == null || request.getCustomTitle().isBlank()) {
+            throw new RuntimeException("장소를 선택하거나 제목을 입력해주세요.");
+        }
 
         TravelDetail detail = TravelDetail.builder()
                 .planner(planner)
-                .placeType(request.getPlaceType())
-                .placeId(request.getPlaceId())
+                .placeType(isCustom ? null : request.getPlaceType())
+                .placeId(isCustom ? null : request.getPlaceId())
+                .customTitle(isCustom ? request.getCustomTitle() : null)
+                .customLocation(isCustom ? request.getCustomLocation() : null)
+                .customTag(isCustom ? request.getCustomTag() : null)
+                .duration(request.getDuration())
+                .price(request.getPrice())
+                .currency(request.getCurrency())
                 .dayNumber(request.getDayNumber())
                 .travelOrder(request.getTravelOrder())
                 .memo(request.getMemo())
@@ -281,7 +309,11 @@ public class PlannerService {
         TravelDetail detail = travelDetailRepository.findById(detailId)
                 .orElseThrow(() -> new RuntimeException("일정을 찾을 수 없습니다."));
 
-        detail.update(request.getDayNumber(), request.getTravelOrder(), request.getMemo());
+        detail.updateCustom(
+                request.getDayNumber(), request.getTravelOrder(), request.getMemo(),
+                request.getCustomTitle(), request.getCustomLocation(), request.getCustomTag(),
+                request.getDuration(), request.getPrice(), request.getCurrency()
+        );
         PlannerDto.DetailResponse response = toDetailResponse(detail);
 
         broadcast(detail.getPlanner().getPlannerId(), "DETAIL_UPDATED", response);
@@ -319,43 +351,113 @@ public class PlannerService {
                 planner.getEndDate(),
                 planner.isShared(),
                 planner.getInviteCode(),
-                planner.getOwner().getNickname()
+                planner.getOwner().getNickname(),
+                planner.getTotalBudget()
         );
     }
 
-    // placeType에 따라 알맞은 테이블에서 이름/주소/좌표를 가져와서 채움
+    private PlannerDto.ExpenseResponse toExpenseResponse(PlannerExpense expense) {
+        return new PlannerDto.ExpenseResponse(
+                expense.getExpenseId(),
+                expense.getDate(),
+                expense.getTime(),
+                expense.getPlace(),
+                expense.getAmount(),
+                expense.getCategory(),
+                expense.getMemo(),
+                expense.getItemOrder()
+        );
+    }
+
+    @Transactional
+    public PlannerDto.ExpenseResponse addExpense(Long plannerId, PlannerDto.AddExpenseRequest request) {
+        Planner planner = plannerRepository.findById(plannerId)
+                .orElseThrow(() -> new RuntimeException("플래너를 찾을 수 없습니다."));
+
+        PlannerExpense expense = PlannerExpense.builder()
+                .planner(planner)
+                .date(request.getDate())
+                .time(request.getTime())
+                .place(request.getPlace())
+                .amount(request.getAmount())
+                .category(request.getCategory())
+                .memo(request.getMemo())
+                .itemOrder(request.getItemOrder())
+                .build();
+
+        plannerExpenseRepository.save(expense);
+        PlannerDto.ExpenseResponse response = toExpenseResponse(expense);
+
+        broadcast(plannerId, "EXPENSE_ADDED", response);
+        return response;
+    }
+
+    @Transactional
+    public PlannerDto.ExpenseResponse updateExpense(Long expenseId, PlannerDto.UpdateExpenseRequest request) {
+        PlannerExpense expense = plannerExpenseRepository.findById(expenseId)
+                .orElseThrow(() -> new RuntimeException("지출 항목을 찾을 수 없습니다."));
+
+        expense.update(request.getDate(), request.getTime(), request.getPlace(), request.getAmount(), request.getCategory(), request.getMemo(), request.getItemOrder());
+        PlannerDto.ExpenseResponse response = toExpenseResponse(expense);
+
+        broadcast(expense.getPlanner().getPlannerId(), "EXPENSE_UPDATED", response);
+        return response;
+    }
+
+    @Transactional
+    public void deleteExpense(Long expenseId) {
+        PlannerExpense expense = plannerExpenseRepository.findById(expenseId)
+                .orElseThrow(() -> new RuntimeException("지출 항목을 찾을 수 없습니다."));
+
+        Long plannerId = expense.getPlanner().getPlannerId();
+        plannerExpenseRepository.delete(expense);
+
+        broadcast(plannerId, "EXPENSE_DELETED", expenseId);
+    }
+
+    // placeType에 따라 알맞은 테이블에서 이름/주소/좌표를 가져와서 채움.
+    // placeId가 null이면 자유입력 항목이라 customTitle/customLocation을 그대로 씀.
     private PlannerDto.DetailResponse toDetailResponse(TravelDetail detail) {
         String name = null;
         String address = null;
         Double lat = null;
         Double lng = null;
+        String imageUrl = null;
 
-        switch (detail.getPlaceType()) {
-            case "PLACE" -> {
-                Place p = placeRepository.findById(detail.getPlaceId()).orElse(null);
-                if (p != null) {
-                    name = p.getPlaceName();
-                    address = p.getAddress();
-                    lat = p.getLatitude();
-                    lng = p.getLongitude();
+        if (detail.getPlaceId() == null) {
+            name = detail.getCustomTitle();
+            address = detail.getCustomLocation();
+        } else {
+            switch (detail.getPlaceType()) {
+                case "PLACE" -> {
+                    Place p = placeRepository.findById(detail.getPlaceId()).orElse(null);
+                    if (p != null) {
+                        name = p.getPlaceName();
+                        address = p.getAddress();
+                        lat = p.getLatitude();
+                        lng = p.getLongitude();
+                        imageUrl = p.getPlaceImageUrl();
+                    }
                 }
-            }
-            case "RESTAURANT" -> {
-                Restaurant r = restaurantRepository.findById(detail.getPlaceId()).orElse(null);
-                if (r != null) {
-                    name = r.getResName();
-                    address = r.getAddress();
-                    lat = r.getLatitude();
-                    lng = r.getLongitude();
+                case "RESTAURANT" -> {
+                    Restaurant r = restaurantRepository.findById(detail.getPlaceId()).orElse(null);
+                    if (r != null) {
+                        name = r.getResName();
+                        address = r.getAddress();
+                        lat = r.getLatitude();
+                        lng = r.getLongitude();
+                        imageUrl = r.getPlaceImageUrl();
+                    }
                 }
-            }
-            case "ACCOMMODATION" -> {
-                Accommodation a = accommodationRepository.findById(detail.getPlaceId()).orElse(null);
-                if (a != null) {
-                    name = a.getAccName();
-                    address = a.getAddress();
-                    lat = a.getLatitude();
-                    lng = a.getLongitude();
+                case "ACCOMMODATION" -> {
+                    Accommodation a = accommodationRepository.findById(detail.getPlaceId()).orElse(null);
+                    if (a != null) {
+                        name = a.getAccName();
+                        address = a.getAddress();
+                        lat = a.getLatitude();
+                        lng = a.getLongitude();
+                        imageUrl = a.getPlaceImageUrl();
+                    }
                 }
             }
         }
@@ -368,6 +470,11 @@ public class PlannerService {
                 address,
                 lat,
                 lng,
+                imageUrl,
+                detail.getCustomTag(),
+                detail.getDuration(),
+                detail.getPrice(),
+                detail.getCurrency(),
                 detail.getDayNumber(),
                 detail.getTravelOrder(),
                 detail.getMemo()

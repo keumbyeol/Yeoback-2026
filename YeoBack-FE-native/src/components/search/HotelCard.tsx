@@ -25,6 +25,8 @@ type Props = {
   imageUrl?: string;
   style?: ViewStyle;
   onPress?: () => void;
+  liked?: boolean;
+  onToggleLike?: () => void;
 };
 
 const amenityIcon = { wifi: WifiIcon, parking: ParkingIcon, restaurant: RestaurantIcon };
@@ -43,6 +45,8 @@ export function HotelCard({
   imageUrl,
   style,
   onPress,
+  liked,
+  onToggleLike,
 }: Props) {
   return (
     <View
@@ -64,7 +68,9 @@ export function HotelCard({
       ) : (
         <View style={{ width: 228, height: '100%', backgroundColor: placeholderColor }} />
       )}
-      <View
+      <Pressable
+        onPress={onToggleLike}
+        hitSlop={6}
         style={{
           position: 'absolute',
           left: 10,
@@ -77,8 +83,8 @@ export function HotelCard({
           justifyContent: 'center',
         }}
       >
-        <HeartIcon size={14} color={Colors.primary} />
-      </View>
+        <HeartIcon size={14} color={Colors.primary} filled={liked} />
+      </Pressable>
 
       <View style={{ flex: 1, paddingHorizontal: 20, justifyContent: 'center' }}>
         {badge && (
@@ -130,7 +136,7 @@ export function HotelCard({
 
       <Pressable onPress={onPress} style={{ width: 76, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
         <Text style={{ fontFamily: FontFamily.regular, fontSize: 13, color: Colors.primary, textAlign: 'center' }}>
-          사이트{'\n'}이동
+          플래너{'\n'}추가
         </Text>
         <ChevronRightIcon size={14} color={Colors.primary} />
       </Pressable>

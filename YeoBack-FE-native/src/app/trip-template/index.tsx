@@ -1,10 +1,12 @@
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { AppShell } from '@/components/common/AppShell';
 import { TemplateCard } from '@/components/trip/TemplateCard';
 import { Colors, FontFamily } from '@/constants/theme';
+import { copyPlanner, getSharedPlanners, type Planner } from '@/lib/api/planner';
+import { setActivePlannerIdImmediate } from '@/lib/planner/activePlanner';
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
   position: 'absolute' as const,
@@ -17,27 +19,48 @@ const abs = (left: number, top: number, width?: number, height?: number) => ({
 const CARD_LEFTS = [163, 375, 588, 800, 1013];
 const ROW_TOPS = [352, 580];
 
-const templates = [
-  { title: '친구랑 여행', location: '도쿄', duration: '4박 5일' },
-  { title: '나 홀로', location: '도쿄', duration: '당일치기' },
-  { title: '겨울 여행', location: '삿포로', duration: '2박 3일' },
-  { title: '기요미즈데라', location: '교토', duration: '1박 2일' },
-  { title: '소도시 탐방', location: '구라시키', duration: '2박 3일' },
-  { title: '도쿄 정복', location: '도쿄', duration: '7박 8일' },
-  { title: '오타쿠 투어', location: '도쿄', duration: '3박 4일' },
-  { title: '오사카 맛집 탐방', location: '오사카', duration: '2박 3일' },
-  { title: '쇼핑~', location: '후쿠오카', duration: '1박 2일' },
-  { title: '후지산!', location: '가와구치코', duration: '2박 3일' },
-];
+/** "2026-09-01" ~ "2026-09-03" -> "2박 3일" (같은 날이면 "당일치기") */
+function toDuration(startDate: string, endDate: string) {
+  const nights = Math.round((new Date(endDate).getTime() - new Date(startDate).getTime()) / 86400000);
+  return nights <= 0 ? '당일치기' : `${nights}박 ${nights + 1}일`;
+}
 
 export default function TripTemplateScreen() {
   const router = useRouter();
   const [keyword, setKeyword] = useState('');
+  const [templates, setTemplates] = useState<Planner[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await getSharedPlanners();
+        if (!cancelled) setTemplates(Array.isArray(data) ? data : []);
+      } catch (e) {
+        if (!cancelled) setTemplates([]);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const visible = useMemo(() => {
     const q = keyword.trim();
-    return q === '' ? templates : templates.filter((t) => t.title.includes(q) || t.location.includes(q));
-  }, [keyword]);
+    return q === ''
+      ? templates
+      : templates.filter((t) => t.title.includes(q) || t.ownerNickname.includes(q));
+  }, [templates, keyword]);
+
+  const copyTemplate = async (planner: Planner) => {
+    try {
+      const copied = await copyPlanner(planner.plannerId);
+      await setActivePlannerIdImmediate(copied.plannerId);
+      router.push('/planner/timeline');
+    } catch (e) {
+      // 조용히 실패
+    }
+  };
 
   return (
     <AppShell activeRoute="/trip-template" contentWidth={1343} contentHeight={954}>
@@ -68,17 +91,19 @@ export default function TripTemplateScreen() {
         </Pressable>
 
         {visible.length === 0 ? (
-          <Text style={[abs(168, 352, 400, 24), styles.pageSubtitle]}>검색 결과가 없어요</Text>
+          <Text style={[abs(168, 352, 400, 24), styles.pageSubtitle]}>
+            {templates.length === 0 ? '아직 공유된 여행 도안이 없어요' : '검색 결과가 없어요'}
+          </Text>
         ) : (
           visible.map((tpl, index) => (
             <TemplateCard
-              key={tpl.title}
+              key={tpl.plannerId}
               left={CARD_LEFTS[index % 5]}
               top={ROW_TOPS[Math.floor(index / 5)]}
               title={tpl.title}
-              location={tpl.location}
-              duration={tpl.duration}
-              onEditPress={() => router.push('/trip-template/edit')}
+              location={`${tpl.ownerNickname}님`}
+              duration={toDuration(tpl.startDate, tpl.endDate)}
+              onEditPress={() => copyTemplate(tpl)}
             />
           ))
         )}

@@ -118,4 +118,24 @@ public class PlannerController {
         plannerService.deleteDetail(detailId);
         return ResponseEntity.ok("일정이 삭제되었습니다.");
     }
+
+    @PostMapping("/{plannerId}/expenses")
+    public ResponseEntity<PlannerDto.ExpenseResponse> addExpense(
+            @PathVariable Long plannerId,
+            @RequestBody PlannerDto.AddExpenseRequest request) {
+        return ResponseEntity.ok(plannerService.addExpense(plannerId, request));
+    }
+
+    @PutMapping("/expenses/{expenseId}")
+    public ResponseEntity<PlannerDto.ExpenseResponse> updateExpense(
+            @PathVariable Long expenseId,
+            @RequestBody PlannerDto.UpdateExpenseRequest request) {
+        return ResponseEntity.ok(plannerService.updateExpense(expenseId, request));
+    }
+
+    @DeleteMapping("/expenses/{expenseId}")
+    public ResponseEntity<String> deleteExpense(@PathVariable Long expenseId) {
+        plannerService.deleteExpense(expenseId);
+        return ResponseEntity.ok("지출 항목이 삭제되었습니다.");
+    }
 }

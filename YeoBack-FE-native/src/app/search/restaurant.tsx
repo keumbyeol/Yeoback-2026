@@ -4,13 +4,15 @@ import { Text, View } from 'react-native';
 
 import { AppShell } from '@/components/common/AppShell';
 import { LazyMount } from '@/components/common/LazyMount';
-import { CategoryTabs } from '@/components/search/CategoryTabs';
+import { Toast, useToast } from '@/components/common/Toast';
 import { PlaceCard } from '@/components/search/PlaceCard';
 import { SearchBar } from '@/components/search/SearchBar';
 import { ChevronDownIcon } from '@/components/common/SharedIcons';
 import { Colors, FontFamily } from '@/constants/theme';
 import { searchPlaces, type SearchResult } from '@/lib/api/search';
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
+import { useAddToPlanner } from '@/lib/planner/useAddToPlanner';
+import { useWishlist } from '@/lib/api/wishlist';
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
   position: 'absolute' as const,
@@ -22,9 +24,9 @@ const abs = (left: number, top: number, width?: number, height?: number) => ({
 
 const PALETTE = ['#4A3226', '#6B5A3A', '#7A5C4E', '#B7A88E', '#3E4A55', '#5A6B4A'];
 
-const GRID_TOP = 778;
+const GRID_TOP = 670;
 const CARD_W = 200;
-const CARD_H = 216;
+const CARD_H = 250; // "+ 플래너에 추가" 링크까지 잘리지 않고 다 보이게(원래 216은 텍스트 3줄이 넘쳐서 잘렸음)
 const H_GAP = 29;
 const V_GAP = 40;
 const COLS = 4;
@@ -33,7 +35,17 @@ const DEBOUNCE_MS = 400;
 
 export default function RestaurantScreen() {
   const router = useRouter();
+  const { isLiked, toggle } = useWishlist();
+  const addToPlanner = useAddToPlanner();
+  const { toast, showToast } = useToast();
   const [keyword, setKeyword] = useState('');
+
+  const handleAddToPlanner = async (item: SearchResult) => {
+    const result = await addToPlanner(item);
+    if (result.ok) showToast('플래너에 추가했어요');
+    else if (result.reason === 'no-planner') showToast('먼저 여행을 선택해주세요');
+    else showToast('추가에 실패했어요');
+  };
 
   // "인기 맛집"은 검색어와 무관하게 한 번만 불러와서 고정 (검색해도 안 바뀜)
   const [popular, setPopular] = useState<SearchResult[]>([]);
@@ -104,17 +116,19 @@ export default function RestaurantScreen() {
         <Text style={[abs(165, 272, 400, 24), styles.subtitle]}>불러오는 중...</Text>
       ) : (
         popular.map((item, i) => (
-          <LazyMount key={item.id} width={322} height={218} style={abs(157 + i * 393, 272)}>
+          <LazyMount key={item.id} width={322} height={230} style={abs(157 + i * 393, 272)}>
             <PlaceCard
               width={322}
-              height={218}
+              height={230}
               imageHeight={130}
               rank={i + 1}
               placeholderColor={PALETTE[i % PALETTE.length]}
               imageUrl={item.imageUrl}
               title={item.name}
               location={item.address}
-              onPress={() => router.push(`/search/place/${item.id}?type=${item.type}` as any)}
+              liked={isLiked(item.type, item.id)}
+              onToggleLike={() => toggle(item.type, item.id)}
+              onAddPress={() => handleAddToPlanner(item)}
             />
           </LazyMount>
         ))
@@ -127,11 +141,6 @@ export default function RestaurantScreen() {
         value={keyword}
         onChangeText={setKeyword}
         onFilterPress={() => router.push('/search/restaurant-filter')}
-      />
-
-      <CategoryTabs
-        items={['전체', '양식', '일식', '중식', '베이커리', '카페', '로컬']}
-        style={abs(165, 698, 860)}
       />
 
       {loading ? (
@@ -157,7 +166,9 @@ export default function RestaurantScreen() {
                 imageUrl={item.imageUrl}
                 title={item.name}
                 location={item.address}
-                onPress={() => router.push(`/search/place/${item.id}?type=${item.type}` as any)}
+                liked={isLiked(item.type, item.id)}
+                onToggleLike={() => toggle(item.type, item.id)}
+                onAddPress={() => handleAddToPlanner(item)}
               />
             </LazyMount>
           );
@@ -169,6 +180,8 @@ export default function RestaurantScreen() {
           <Text style={styles.loadingMore}>더 불러오는 중...</Text>
         </View>
       )}
+
+      {toast ? <Toast key={toast.key} message={toast.message} /> : null}
     </AppShell>
   );
 }

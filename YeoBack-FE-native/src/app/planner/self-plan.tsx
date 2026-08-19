@@ -2,14 +2,26 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { DatePickerField } from '@/components/common/DatePickerField';
 import { ModalCard } from '@/components/common/ModalCard';
 import { CalendarIcon, ChevronDownIcon } from '@/components/common/SharedIcons';
 import { WalletIcon } from '@/components/planner/icons';
 import { EditPlanIcon } from '@/components/planner/modalIcons';
 import { Colors, FontFamily } from '@/constants/theme';
 import { createPlanner } from '@/lib/api/planner';
+import { setActivePlannerIdImmediate } from '@/lib/planner/activePlanner';
 
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+/** Date -> "2026-08-10" (백엔드가 받는 형식) */
+function toIsoDate(d: Date) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+/** "2026.08.10" — 트리거가 좁아서 요일까지 넣으면 안 잘리게 요일은 뺌 */
+const shortFormat = (d: Date) =>
+  `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
   position: 'absolute' as const,
@@ -22,8 +34,8 @@ const abs = (left: number, top: number, width?: number, height?: number) => ({
 export default function SelfPlanScreen() {
   const router = useRouter();
   const [title, setTitle] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState<Date | null>(null);
+  const [endDate, setEndDate] = useState<Date | null>(null);
   const [budget, setBudget] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -33,16 +45,22 @@ export default function SelfPlanScreen() {
       setError('일정 제목을 입력해 주세요');
       return;
     }
-    if (!DATE_RE.test(startDate) || !DATE_RE.test(endDate)) {
-      setError('여행 기간을 YYYY-MM-DD 형식으로 입력해 주세요');
+    if (!startDate || !endDate) {
+      setError('여행 기간을 선택해 주세요');
       return;
     }
     setError('');
 
     try {
       setSubmitting(true);
-      await createPlanner({ title: title.trim(), startDate, endDate, shared: false });
-      router.replace('/trip-list');
+      const planner = await createPlanner({
+        title: title.trim(),
+        startDate: toIsoDate(startDate),
+        endDate: toIsoDate(endDate),
+        shared: false,
+      });
+      await setActivePlannerIdImmediate(planner.plannerId);
+      router.replace('/planner/timeline');
     } catch (e) {
       setError('일정을 만들지 못했어요. 다시 시도해 주세요.');
     } finally {
@@ -62,7 +80,7 @@ export default function SelfPlanScreen() {
       <TextInput
         value={title}
         onChangeText={setTitle}
-        placeholder="예: 도쿄 여행"
+        placeholder="예: 부산 여행"
         placeholderTextColor={Colors.primaryMuted}
         style={[abs(110, 99, 212, 22), styles.rowInput]}
       />
@@ -72,20 +90,21 @@ export default function SelfPlanScreen() {
         <CalendarIcon size={16} />
       </View>
       <Text style={[abs(46, 148, 90, 20), styles.rowLabel]}>여행 기간</Text>
-      <TextInput
+      <DatePickerField
         value={startDate}
-        onChangeText={setStartDate}
-        placeholder="2026-08-10"
-        placeholderTextColor={Colors.primaryMuted}
-        style={[abs(140, 147, 85, 22), styles.rowInput]}
+        onChange={setStartDate}
+        formatLabel={shortFormat}
+        placeholder="시작일"
+        style={abs(140, 147, 85, 22)}
       />
       <Text style={[abs(228, 147, 12, 22), styles.rowLabel]}>~</Text>
-      <TextInput
+      <DatePickerField
         value={endDate}
-        onChangeText={setEndDate}
-        placeholder="2026-08-15"
-        placeholderTextColor={Colors.primaryMuted}
-        style={[abs(240, 147, 85, 22), styles.rowInput]}
+        onChange={setEndDate}
+        formatLabel={shortFormat}
+        placeholder="종료일"
+        align="right"
+        style={abs(240, 147, 85, 22)}
       />
       <View style={[abs(20, 180, 302, 1), styles.divider]} />
 

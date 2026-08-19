@@ -18,6 +18,7 @@ type Props = {
    * ever appears inside "이미 찜한 장소" lists. */
   liked?: boolean;
   onToggleLike?: () => void;
+  onAddToPlanner?: () => void;
 };
 
 /** Liked-place card used on the main 찜 page grid: photo + category badge +
@@ -33,6 +34,7 @@ export function LikePlaceCard({
   style,
   liked = true,
   onToggleLike,
+  onAddToPlanner,
 }: Props) {
   return (
     <View
@@ -103,7 +105,7 @@ export function LikePlaceCard({
         </Text>
       </View>
 
-      <Pressable style={{ position: 'absolute', left: 12, top: 195 }}>
+      <Pressable style={{ position: 'absolute', left: 12, top: 195 }} onPress={onAddToPlanner}>
         <Text style={{ fontFamily: FontFamily.regular, fontSize: 13, color: Colors.primaryMuted }}>+ 플래너에 추가</Text>
       </Pressable>
     </View>

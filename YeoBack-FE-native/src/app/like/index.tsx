@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { CategoryTab } from '@/components/like/CategoryTab';
@@ -8,6 +8,9 @@ import { LikePlaceCard } from '@/components/like/LikePlaceCard';
 import { AppShell } from '@/components/common/AppShell';
 import { SlidersIcon } from '@/components/common/SharedIcons';
 import { Colors, FontFamily } from '@/constants/theme';
+import { addDetail } from '@/lib/api/planner';
+import { useActivePlannerId } from '@/lib/planner/activePlanner';
+import { getMyWishlist, removeWish, type WishItem } from '@/lib/api/wishlist';
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
   position: 'absolute' as const,
@@ -18,13 +21,12 @@ const abs = (left: number, top: number, width?: number, height?: number) => ({
 });
 
 const CATEGORIES = ['전체', '관광지', '숙소', '식당'];
-
-const PLACES = [
-  { category: '관광지', title: '도쿄 타워', location: '도쿄도 미나토구', color: '#1C2B49' },
-  { category: '식당', title: '쿠로부타 돈가츠 호리이치', location: '도쿄도 미나토구', color: '#C97B3D' },
-  { category: '숙소', title: '미츠시 가든 호텔 고탄다', location: '도쿄도 시나가와 구', color: '#7C8B74' },
-  { category: '관광지', title: '디즈니랜드', location: '치바현 우라바스시', color: '#6FA8DC' },
-];
+const CATEGORY_LABEL: Record<WishItem['placeType'], string> = {
+  PLACE: '관광지',
+  RESTAURANT: '식당',
+  ACCOMMODATION: '숙소',
+};
+const CARD_COLORS = ['#1C2B49', '#C97B3D', '#7C8B74', '#6FA8DC', '#8C2A25', '#5B7A5B'];
 
 /**
  * Main 찜(liked places) page — full page frame, content pane is 1343x954
@@ -34,20 +36,63 @@ const PLACES = [
  */
 export default function LikeScreen() {
   const router = useRouter();
+  const [plannerId] = useActivePlannerId();
   const [activeCategory, setActiveCategory] = useState(0);
   const [keyword, setKeyword] = useState('');
-  // 하트를 눌러 찜 해제하면 목록에서 바로 사라짐 (로컬 상태만 — 실제 찜 API는 아직 없음)
-  const [unlikedTitles, setUnlikedTitles] = useState<Set<string>>(new Set());
+  const [wishes, setWishes] = useState<WishItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await getMyWishlist();
+        if (!cancelled) setWishes(Array.isArray(data) ? data : []);
+      } catch (e) {
+        if (!cancelled) setWishes([]);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const visible = useMemo(() => {
     const q = keyword.trim();
-    return PLACES.filter((p) => {
-      if (unlikedTitles.has(p.title)) return false;
-      const matchesCategory = activeCategory === 0 || p.category === CATEGORIES[activeCategory];
-      const matchesKeyword = q === '' || p.title.includes(q) || p.location.includes(q);
+    return wishes.filter((w) => {
+      const matchesCategory = activeCategory === 0 || CATEGORY_LABEL[w.placeType] === CATEGORIES[activeCategory];
+      const matchesKeyword = q === '' || w.placeName.includes(q) || w.placeAddress.includes(q);
       return matchesCategory && matchesKeyword;
     });
-  }, [activeCategory, keyword, unlikedTitles]);
+  }, [wishes, activeCategory, keyword]);
+
+  const unlike = async (wishId: number) => {
+    setWishes((prev) => prev.filter((w) => w.wishId !== wishId));
+    try {
+      await removeWish(wishId);
+    } catch (e) {
+      // 조용히 실패 — 다음 새로고침 때 다시 보일 수 있음
+    }
+  };
+
+  const addToPlanner = async (wish: WishItem) => {
+    if (!plannerId) {
+      router.push('/trip-list');
+      return;
+    }
+    try {
+      await addDetail(plannerId, {
+        placeType: wish.placeType,
+        placeId: wish.placeId,
+        dayNumber: 1,
+        travelOrder: 1,
+      });
+    } catch (e) {
+      // 조용히 실패
+    }
+  };
 
   return (
     <AppShell activeRoute="/like" contentWidth={1343} contentHeight={954}>
@@ -85,18 +130,21 @@ export default function LikeScreen() {
           <ChevronRightIcon size={22} color="rgba(0,31,97,0.35)" />
         </View>
 
-        {visible.length === 0 ? (
-          <Text style={[abs(164, 409, 400, 24), styles.subtitle]}>표시할 장소가 없어요</Text>
+        {!loading && visible.length === 0 ? (
+          <Text style={[abs(164, 409, 400, 24), styles.subtitle]}>
+            {wishes.length === 0 ? '아직 찜한 장소가 없어요' : '표시할 장소가 없어요'}
+          </Text>
         ) : (
-          visible.map((place, i) => (
+          visible.map((wish, i) => (
             <LikePlaceCard
-              key={place.title}
-              category={place.category}
-              title={place.title}
-              location={place.location}
-              placeholderColor={place.color}
-              onToggleLike={() => setUnlikedTitles((prev) => new Set(prev).add(place.title))}
-              style={abs(154 + i * 246, 409, 200, 217)}
+              key={wish.wishId}
+              category={CATEGORY_LABEL[wish.placeType]}
+              title={wish.placeName}
+              location={wish.placeAddress}
+              placeholderColor={CARD_COLORS[i % CARD_COLORS.length]}
+              onToggleLike={() => unlike(wish.wishId)}
+              onAddToPlanner={() => addToPlanner(wish)}
+              style={abs(154 + (i % 5) * 246, 409 + Math.floor(i / 5) * 237, 200, 217)}
             />
           ))
         )}

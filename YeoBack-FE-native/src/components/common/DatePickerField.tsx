@@ -12,6 +12,9 @@ type Props = {
   style?: ViewStyle;
   formatLabel?: (date: Date) => string;
   placeholder?: string;
+  /** 'right'면 팝오버가 트리거 오른쪽 끝에 맞춰 왼쪽으로 펼쳐짐 — 좁은 공간(모달 안 등)에서
+   * 팝오버가 화면/모달 밖으로 잘려나가는 걸 막을 때 씀. 기본은 기존 그대로 오른쪽으로 펼쳐짐. */
+  align?: 'left' | 'right';
 };
 
 const defaultFormat = (d: Date) =>
@@ -23,7 +26,14 @@ function daysInMonth(year: number, month: number) {
 
 /** Small popover calendar. Tap the field to open a month grid; tap a day to
  * pick it and close. No external date-picker library — plain calendar math. */
-export function DatePickerField({ value, onChange, style, formatLabel = defaultFormat, placeholder = '날짜 선택' }: Props) {
+export function DatePickerField({
+  value,
+  onChange,
+  style,
+  formatLabel = defaultFormat,
+  placeholder = '날짜 선택',
+  align = 'left',
+}: Props) {
   const [open, setOpen] = useState(false);
   const base = value ?? new Date();
   const [viewYear, setViewYear] = useState(base.getFullYear());
@@ -69,7 +79,7 @@ export function DatePickerField({ value, onChange, style, formatLabel = defaultF
       </Pressable>
 
       {open && (
-        <View style={styles.popover}>
+        <View style={[styles.popover, align === 'right' ? { left: undefined, right: 0 } : { left: 0 }]}>
           <View style={styles.header}>
             <Pressable onPress={() => changeMonth(-1)} hitSlop={6}>
               <Text style={styles.navArrow}>‹</Text>

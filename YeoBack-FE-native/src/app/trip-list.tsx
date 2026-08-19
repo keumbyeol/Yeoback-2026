@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { useRouter } from 'expo-router';
+
 import { AppShell } from '@/components/common/AppShell';
 import { TripCard } from '@/components/trip/TripCard';
 import { Colors, FontFamily } from '@/constants/theme';
-import { getMyPlanners, type Planner } from '@/lib/api/planner';
+import { deletePlanner, getMyPlanners, type Planner } from '@/lib/api/planner';
+import { setActivePlannerIdImmediate } from '@/lib/planner/activePlanner';
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
   position: 'absolute' as const,
@@ -24,9 +27,30 @@ const toCard = (p: Planner) => ({
 });
 
 export default function TripListScreen() {
+  const router = useRouter();
   const [keyword, setKeyword] = useState('');
   const [planners, setPlanners] = useState<Planner[]>([]);
   const [loading, setLoading] = useState(true);
+  const [menuOpenId, setMenuOpenId] = useState<number | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+
+  const openPlanner = async (plannerId: number) => {
+    await setActivePlannerIdImmediate(plannerId);
+    router.push('/planner/timeline');
+  };
+
+  const removePlanner = async (plannerId: number) => {
+    setMenuOpenId(null);
+    setDeletingId(plannerId);
+    try {
+      await deletePlanner(plannerId);
+      setPlanners((prev) => prev.filter((p) => p.plannerId !== plannerId));
+    } catch (e) {
+      console.error('여행 삭제 실패:', e);
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   useEffect(() => {
     (async () => {
@@ -60,6 +84,9 @@ export default function TripListScreen() {
   return (
     <AppShell activeRoute="/trip-list" contentWidth={1343} contentHeight={954}>
       <View style={[abs(0, 0, 1343, 954), { pointerEvents: 'box-none' } as const]}>
+        {menuOpenId !== null && (
+          <Pressable style={abs(0, 0, 1343, 954)} onPress={() => setMenuOpenId(null)} />
+        )}
         <Text style={[abs(168, 96), styles.pageTitle]}>여행 기록</Text>
         <Text style={[abs(168, 146, 400, 24), styles.pageSubtitle]}>지금까지의 여행을 모아보세요</Text>
 
@@ -102,7 +129,30 @@ export default function TripListScreen() {
                 <Text style={[abs(442, groupTop), styles.yearLabel]}>{year}</Text>
                 {groupIndex === 0 && <Text style={[abs(1128, groupTop), styles.sortLabel]}>최신 순 ▼</Text>}
                 {items.map((p, i) => (
-                  <TripCard key={p.plannerId} left={442} top={groupTop + 32 + i * 143} {...toCard(p)} />
+                  <TripCard
+                    key={p.plannerId}
+                    left={442}
+                    top={groupTop + 32 + i * 143}
+                    {...toCard(p)}
+                    onPress={() => openPlanner(p.plannerId)}
+                    onMenuPress={() => setMenuOpenId((cur) => (cur === p.plannerId ? null : p.plannerId))}
+                    menuContent={
+                      menuOpenId === p.plannerId ? (
+                        <Pressable
+                          onPress={(e) => {
+                            e.stopPropagation?.();
+                            removePlanner(p.plannerId);
+                          }}
+                          disabled={deletingId === p.plannerId}
+                          style={{ paddingVertical: 10, paddingHorizontal: 16 }}
+                        >
+                          <Text style={styles.deleteMenuText}>
+                            {deletingId === p.plannerId ? '삭제 중...' : '삭제'}
+                          </Text>
+                        </Pressable>
+                      ) : undefined
+                    }
+                  />
                 ))}
               </View>
             );
@@ -198,5 +248,10 @@ const styles = {
     fontFamily: FontFamily.regular,
     fontSize: 16,
     color: Colors.primary,
+  },
+  deleteMenuText: {
+    fontFamily: FontFamily.medium,
+    fontSize: 14,
+    color: '#C0392B',
   },
 };

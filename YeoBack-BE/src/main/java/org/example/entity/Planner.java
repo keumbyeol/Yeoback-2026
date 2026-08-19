@@ -38,17 +38,25 @@ public class Planner {
     @Column(name = "invite_code", unique = true, length = 50)
     private String inviteCode;
 
+    // 총 여행 예산 (원) — 아직 안 정했으면 null
+    @Column(name = "total_budget")
+    private Long totalBudget;
+
     @OneToMany(mappedBy = "planner", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TravelGroup> travelGroups;
 
     @OneToMany(mappedBy = "planner", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TravelDetail> travelDetails;
 
-    public void update(String title, LocalDate startDate, LocalDate endDate, boolean shared) {
+    @OneToMany(mappedBy = "planner", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PlannerExpense> plannerExpenses;
+
+    public void update(String title, LocalDate startDate, LocalDate endDate, boolean shared, Long totalBudget) {
         this.title = title;
         this.startDate = startDate;
         this.endDate = endDate;
         this.shared = shared;
+        this.totalBudget = totalBudget;
     }
 
     public static String generateInviteCode() {

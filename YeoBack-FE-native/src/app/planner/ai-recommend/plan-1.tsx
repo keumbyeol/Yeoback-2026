@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { Text } from 'react-native';
 
 import { AiRecommendModal } from '@/components/planner/AiRecommendModal';
 import { OptionButton } from '@/components/planner/OptionButton';
 import { Colors, FontFamily } from '@/constants/theme';
+import { useAiRecommendDraft } from '@/lib/planner/aiRecommendDraft';
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
   position: 'absolute' as const,
@@ -23,15 +23,16 @@ const LABEL_GAP = 8;
 const SECTION_GAP = 16;
 
 const SECTIONS: { label: string; rows: string[][] }[] = [
-  { label: '동부 / 북부', rows: [['도쿄', '삿포로', '센다이'], ['하코다테', '아오모리', '가마쿠라']] },
-  { label: '간사이 / 중부', rows: [['오사카', '교토', '나고야']] },
-  { label: '큐슈', rows: [['후쿠오카', '유후인', '벳푸'], ['나가사키', '가고시마', '기타큐슈']] },
+  { label: '수도권 / 강원', rows: [['서울', '인천', '수원'], ['강릉', '속초', '평창']] },
+  { label: '충청 / 경상', rows: [['대전', '부산', '경주']] },
+  { label: '전라 / 제주', rows: [['전주', '여수', '순천'], ['제주', '서귀포', '통영']] },
 ];
 
-/** Step 1/6 — "장소": pick a Japan destination region/city. */
+/** Step 1/6 — "장소": pick a Korea destination region/city. */
 export default function AiRecommendPlan1() {
   const router = useRouter();
-  const [selected, setSelected] = useState<string | null>(null);
+  const [draft, setDraft] = useAiRecommendDraft();
+  const selected = draft.place;
 
   const nodes: React.ReactNode[] = [];
   let cursorY = 148;
@@ -49,7 +50,7 @@ export default function AiRecommendPlan1() {
             key={item}
             label={item}
             selected={selected === item}
-            onPress={() => setSelected(item)}
+            onPress={() => setDraft((d) => ({ ...d, place: item }))}
             style={abs(COL_X[colIndex], cursorY, COL_W, ROW_H)}
           />,
         );

@@ -83,20 +83,28 @@ public class AreaCollectorService {
                 continue;
             }
 
-            if (PlaceApiService.ATTRACTION_TYPE_IDS.contains(typeId)) {
-                if (placeApiService.saveIfNew(item) != null) {
-                    result.placeCount++;
+            try {
+                if (PlaceApiService.ATTRACTION_TYPE_IDS.contains(typeId)) {
+                    if (placeApiService.saveIfNew(item) != null) {
+                        result.placeCount++;
+                    }
+                } else if (typeId.equals(RestaurantApiService.CONTENT_TYPE_ID)) {
+                    if (restaurantApiService.saveIfNew(item) != null) {
+                        result.restaurantCount++;
+                    }
+                } else if (typeId.equals(AccommodationApiService.CONTENT_TYPE_ID)) {
+                    if (accommodationApiService.saveIfNew(item) != null) {
+                        result.accommodationCount++;
+                    }
+                } else {
+                    result.skippedCount++; // 쇼핑 등 관심 없는 타입
                 }
-            } else if (typeId.equals(RestaurantApiService.CONTENT_TYPE_ID)) {
-                if (restaurantApiService.saveIfNew(item) != null) {
-                    result.restaurantCount++;
-                }
-            } else if (typeId.equals(AccommodationApiService.CONTENT_TYPE_ID)) {
-                if (accommodationApiService.saveIfNew(item) != null) {
-                    result.accommodationCount++;
-                }
-            } else {
-                result.skippedCount++; // 쇼핑 등 관심 없는 타입
+            } catch (Exception e) {
+                // 한 항목 저장이 실패해도(예: TourAPI가 같은 페이지 안에서 contentId를 중복 반환하는
+                // 경우처럼 뜬금없는 unique 제약 위반) 전체 수집이 죽지 않고 계속 진행되게 함
+                System.out.println("[항목 저장 실패, 건너뜀] contentId=" + textOrNull(item, "contentid")
+                        + " typeId=" + typeId + " 이유=" + e.getMessage());
+                result.skippedCount++;
             }
         }
     }

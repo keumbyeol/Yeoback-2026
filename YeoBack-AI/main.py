@@ -1,4 +1,10 @@
-from fastapi import FastAPI 
+import sys
+
+# Windows 콘솔이 cp949라서 한글/이모지 print()가 그대로 죽는 문제 방지 (UTF-8 강제)
+sys.stdout.reconfigure(encoding="utf-8")
+sys.stderr.reconfigure(encoding="utf-8")
+
+from fastapi import FastAPI
 from dotenv import load_dotenv
 import uvicorn
 
@@ -6,7 +12,7 @@ load_dotenv()
 
 from router_ai import router as ai_router
 
-app = FastAPI(tite="여백(YeoBack) AI 추천 서버)")
+app = FastAPI(title="여백(YeoBack) AI 추천 서버")
 
 app.include_router(ai_router)
 
