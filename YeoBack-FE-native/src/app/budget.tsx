@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { CategoryCard } from '@/components/budget/CategoryCard';
 import { DonutChart, type DonutSegment } from '@/components/budget/DonutChart';
@@ -9,14 +9,6 @@ import { IconBed, IconCamera, IconCar, IconChevronDown, IconChevronRight, IconMo
 import { Colors, FontFamily } from '@/constants/theme';
 import { getMyPlanners, getPlanner, type ExpenseCategory, type Planner, type PlannerExpense } from '@/lib/api/planner';
 import { setActivePlannerIdImmediate, useActivePlannerId } from '@/lib/planner/activePlanner';
-
-const abs = (left: number, top: number, width?: number, height?: number) => ({
-  position: 'absolute' as const,
-  left,
-  top,
-  ...(width !== undefined ? { width } : {}),
-  ...(height !== undefined ? { height } : {}),
-});
 
 const MUTED_GRAY = '#9C9C9C';
 const ACCENT_BLUE = '#6C93D6';
@@ -40,7 +32,6 @@ const CATEGORY_ICON: Record<ExpenseCategory, (size: number) => React.ReactNode> 
 const CATEGORIES: ExpenseCategory[] = ['숙소', '식비', '교통', '관광', '기타'];
 
 const CARD_GAP = 12;
-const CARD_WIDTH = 176;
 
 const formatWon = (v: number) => `₩ ${v.toLocaleString('ko-KR')}`;
 
@@ -142,150 +133,176 @@ export default function BudgetScreen() {
   const visibleExpenses = showAllExpenses ? sortedExpenses : sortedExpenses.slice(0, 4);
 
   return (
-    <AppShell activeRoute="/budget" contentWidth={1343} contentHeight={1500}>
-      <View style={abs(0, 0, 1343, 1500)}>
-        <Text style={[abs(165, 98, 250, 40), styles.title]}>여행 예산</Text>
-        <Text style={[abs(165, 146, 400, 24), styles.subtitle]}>여행의 예산을 쉽게 관리해 보세요</Text>
-
-        <Pressable style={abs(1075, 148, 130, 24)} onPress={() => setTripPickerOpen((v) => !v)}>
-          <View style={styles.tripSelector}>
-            <Text style={styles.tripSelectorText} numberOfLines={1}>
-              {planner?.title ?? '여행 선택'}
-            </Text>
-            <IconChevronDown size={16} color={Colors.primary} />
-          </View>
-        </Pressable>
-
-        {tripPickerOpen && (
-          <View style={[abs(1075, 176, 160), styles.tripDropdown]}>
-            {planners.length === 0 ? (
-              <Text style={[styles.tripDropdownText, { paddingHorizontal: 16, paddingVertical: 8 }]}>
-                여행이 없어요
-              </Text>
-            ) : (
-              planners.map((p) => (
-                <Pressable key={p.plannerId} style={styles.tripDropdownRow} onPress={() => selectTrip(p.plannerId)}>
-                  <Text style={styles.tripDropdownText} numberOfLines={1}>
-                    {p.title}
-                  </Text>
-                </Pressable>
-              ))
-            )}
-          </View>
-        )}
-
-        {loading ? (
-          <Text style={[abs(228, 240, 400, 24), styles.subtitle]}>불러오는 중...</Text>
-        ) : !planner ? (
-          <Text style={[abs(228, 240, 400, 24), styles.subtitle]}>여행을 먼저 만들어 보세요</Text>
-        ) : (
-          <>
-            {/* Summary card */}
-            <View style={[abs(228, 213, 880, 277), styles.summaryCard]}>
-              <Text style={[abs(95, 45, 150, 24), styles.summaryLabel]}>총 예산</Text>
-              <Text style={[abs(95, 75, 320, 40), styles.summaryAmount]}>
-                {planner.totalBudget != null ? formatWon(planner.totalBudget) : '미설정'}
-              </Text>
-              <Text style={[abs(95, 155, 150, 24), styles.summaryLabel]}>지출 금액</Text>
-              <Text style={[abs(95, 192, 320, 40), styles.spentAmount]}>
-                {formatWon(totalSpent)} {totalBudget > 0 && <Text style={styles.spentPercent}>({spentPercent}%)</Text>}
-              </Text>
-
-              <View style={abs(435, 44, 200, 200)}>
-                <DonutChart data={donutData} size={200} strokeWidth={34} centerLabel="지출 비율" centerLabelColor={Colors.primary} />
-              </View>
-
-              <View style={abs(715, 85, 200, 130 + customCategories.length * 21)}>
-                {donutData.map((seg, i) => (
-                  <View key={seg.label} style={[styles.legendRow, { top: i * 21 }]}>
-                    <View style={[styles.legendDot, { backgroundColor: seg.color }]} />
-                    <Text style={styles.legendLabel}>{seg.label}</Text>
-                    <Text style={styles.legendAmount}>{formatWon(seg.value)}</Text>
-                  </View>
-                ))}
-                {customCategories.map((name, i) => (
-                  <View key={`${name}-${i}`} style={[styles.legendRow, { top: (5 + i) * 21 }]}>
-                    <View style={[styles.legendDot, { backgroundColor: MUTED_GRAY }]} />
-                    <Text style={styles.legendLabel}>{name}</Text>
-                    <Text style={styles.legendAmount}>₩ 0</Text>
-                  </View>
-                ))}
-                {addingCategory ? (
-                  <View style={[styles.legendRow, { top: (5 + customCategories.length) * 21 }]}>
-                    <TextInput
-                      autoFocus
-                      value={newCategoryName}
-                      onChangeText={setNewCategoryName}
-                      onSubmitEditing={submitNewCategory}
-                      onBlur={submitNewCategory}
-                      placeholder="항목 이름"
-                      placeholderTextColor={MUTED_GRAY}
-                      style={styles.addItemInput}
-                    />
-                  </View>
-                ) : (
-                  <Pressable
-                    style={[styles.legendRow, { top: (5 + customCategories.length) * 21 + 8 }]}
-                    onPress={() => setAddingCategory(true)}
-                  >
-                    <IconPlus size={11} color={MUTED_GRAY} />
-                    <Text style={styles.addItemText}> 항목 추가</Text>
-                  </Pressable>
-                )}
-              </View>
+    <AppShell activeRoute="/budget" flexContent>
+      <ScrollView style={styles.fill} contentContainerStyle={styles.scrollContent}>
+        <View style={styles.page}>
+          <View style={styles.headerRow}>
+            <View>
+              <Text style={styles.title}>여행 예산</Text>
+              <Text style={styles.subtitle}>여행의 예산을 쉽게 관리해 보세요</Text>
             </View>
 
-            <Text style={[abs(228, 558, 300, 32), styles.sectionTitle]}>항목별 예산</Text>
-
-            {CATEGORIES.map((label, i) => (
-              <CategoryCard
-                key={label}
-                icon={CATEGORY_ICON[label](44)}
-                label={label}
-                amount={formatWon(spentByCategory[label])}
-                sub={totalSpent > 0 ? `전체의 ${Math.round((spentByCategory[label] / totalSpent) * 100)}%` : ''}
-                percent={totalSpent > 0 ? Math.round((spentByCategory[label] / totalSpent) * 100) : 0}
-                style={abs(223 + i * (CARD_WIDTH + CARD_GAP), 623)}
-              />
-            ))}
-
-            <Text style={[abs(228, 990, 300, 32), styles.sectionTitle]}>최근 지출 내역</Text>
-            <Pressable style={abs(955, 994, 130, 26)} onPress={() => setShowAllExpenses((v) => !v)}>
-              <View style={styles.viewAllRow}>
-                <Text style={styles.viewAllText}>{showAllExpenses ? '간략히 보기' : '전체 보기'}</Text>
-                <View style={{ transform: [{ rotate: showAllExpenses ? '90deg' : '0deg' }] }}>
-                  <IconChevronRight size={16} color={Colors.primary} />
+            <View>
+              <Pressable onPress={() => setTripPickerOpen((v) => !v)}>
+                <View style={styles.tripSelector}>
+                  <Text style={styles.tripSelectorText} numberOfLines={1}>
+                    {planner?.title ?? '여행 선택'}
+                  </Text>
+                  <IconChevronDown size={16} color={Colors.primary} />
                 </View>
-              </View>
-            </Pressable>
+              </Pressable>
 
-            <View style={[abs(228, 1032, 880, Math.max(100, visibleExpenses.length * 100)), styles.listCard]}>
-              {visibleExpenses.length === 0 ? (
-                <Text style={[abs(0, 38, 880, 24), styles.subtitle, { textAlign: 'center' }]}>
-                  아직 지출 내역이 없어요
-                </Text>
-              ) : (
-                visibleExpenses.map((row, i) => (
-                  <ExpenseRow
-                    key={row.expenseId}
-                    icon={CATEGORY_ICON[(row.category ?? '기타') as ExpenseCategory](30)}
-                    title={row.place || row.memo || '지출 항목'}
-                    category={row.category ?? '기타'}
-                    amount={row.amount != null ? formatWon(row.amount) : '-'}
-                    date={row.date ?? ''}
-                    showDivider={i < visibleExpenses.length - 1}
-                  />
-                ))
+              {tripPickerOpen && (
+                <View style={styles.tripDropdown}>
+                  {planners.length === 0 ? (
+                    <Text style={[styles.tripDropdownText, { paddingHorizontal: 16, paddingVertical: 8 }]}>
+                      여행이 없어요
+                    </Text>
+                  ) : (
+                    planners.map((p) => (
+                      <Pressable key={p.plannerId} style={styles.tripDropdownRow} onPress={() => selectTrip(p.plannerId)}>
+                        <Text style={styles.tripDropdownText} numberOfLines={1}>
+                          {p.title}
+                        </Text>
+                      </Pressable>
+                    ))
+                  )}
+                </View>
               )}
             </View>
-          </>
-        )}
-      </View>
+          </View>
+
+          {loading ? (
+            <Text style={styles.subtitle}>불러오는 중...</Text>
+          ) : !planner ? (
+            <Text style={styles.subtitle}>여행을 먼저 만들어 보세요</Text>
+          ) : (
+            <>
+              {/* Summary card */}
+              <View style={styles.summaryCard}>
+                <View style={styles.summaryLeftCol}>
+                  <View style={styles.summaryGroup}>
+                    <Text style={styles.summaryLabel}>총 예산</Text>
+                    <Text style={styles.summaryAmount}>
+                      {planner.totalBudget != null ? formatWon(planner.totalBudget) : '미설정'}
+                    </Text>
+                  </View>
+                  <View style={styles.summaryGroup}>
+                    <Text style={styles.summaryLabel}>지출 금액</Text>
+                    <Text style={styles.spentAmount}>
+                      {formatWon(totalSpent)} {totalBudget > 0 && <Text style={styles.spentPercent}>({spentPercent}%)</Text>}
+                    </Text>
+                  </View>
+                </View>
+
+                <DonutChart data={donutData} size={200} strokeWidth={34} centerLabel="지출 비율" centerLabelColor={Colors.primary} />
+
+                <View style={styles.legendCol}>
+                  {donutData.map((seg) => (
+                    <View key={seg.label} style={styles.legendRow}>
+                      <View style={[styles.legendDot, { backgroundColor: seg.color }]} />
+                      <Text style={styles.legendLabel}>{seg.label}</Text>
+                      <Text style={styles.legendAmount}>{formatWon(seg.value)}</Text>
+                    </View>
+                  ))}
+                  {customCategories.map((name, i) => (
+                    <View key={`${name}-${i}`} style={styles.legendRow}>
+                      <View style={[styles.legendDot, { backgroundColor: MUTED_GRAY }]} />
+                      <Text style={styles.legendLabel}>{name}</Text>
+                      <Text style={styles.legendAmount}>₩ 0</Text>
+                    </View>
+                  ))}
+                  {addingCategory ? (
+                    <View style={styles.legendRow}>
+                      <TextInput
+                        autoFocus
+                        value={newCategoryName}
+                        onChangeText={setNewCategoryName}
+                        onSubmitEditing={submitNewCategory}
+                        onBlur={submitNewCategory}
+                        placeholder="항목 이름"
+                        placeholderTextColor={MUTED_GRAY}
+                        style={styles.addItemInput}
+                      />
+                    </View>
+                  ) : (
+                    <Pressable style={[styles.legendRow, { marginTop: 8 }]} onPress={() => setAddingCategory(true)}>
+                      <IconPlus size={11} color={MUTED_GRAY} />
+                      <Text style={styles.addItemText}> 항목 추가</Text>
+                    </Pressable>
+                  )}
+                </View>
+              </View>
+
+              <Text style={styles.sectionTitle}>항목별 예산</Text>
+
+              <View style={styles.categoryRow}>
+                {CATEGORIES.map((label) => (
+                  <CategoryCard
+                    key={label}
+                    icon={CATEGORY_ICON[label](44)}
+                    label={label}
+                    amount={formatWon(spentByCategory[label])}
+                    sub={totalSpent > 0 ? `전체의 ${Math.round((spentByCategory[label] / totalSpent) * 100)}%` : ''}
+                    percent={totalSpent > 0 ? Math.round((spentByCategory[label] / totalSpent) * 100) : 0}
+                  />
+                ))}
+              </View>
+
+              <View style={styles.recentHeaderRow}>
+                <Text style={styles.sectionTitle}>최근 지출 내역</Text>
+                <Pressable onPress={() => setShowAllExpenses((v) => !v)}>
+                  <View style={styles.viewAllRow}>
+                    <Text style={styles.viewAllText}>{showAllExpenses ? '간략히 보기' : '전체 보기'}</Text>
+                    <View style={{ transform: [{ rotate: showAllExpenses ? '90deg' : '0deg' }] }}>
+                      <IconChevronRight size={16} color={Colors.primary} />
+                    </View>
+                  </View>
+                </Pressable>
+              </View>
+
+              <View style={styles.listCard}>
+                {visibleExpenses.length === 0 ? (
+                  <Text style={[styles.subtitle, styles.emptyExpenseText]}>아직 지출 내역이 없어요</Text>
+                ) : (
+                  visibleExpenses.map((row, i) => (
+                    <ExpenseRow
+                      key={row.expenseId}
+                      icon={CATEGORY_ICON[(row.category ?? '기타') as ExpenseCategory](30)}
+                      title={row.place || row.memo || '지출 항목'}
+                      category={row.category ?? '기타'}
+                      amount={row.amount != null ? formatWon(row.amount) : '-'}
+                      date={row.date ?? ''}
+                      showDivider={i < visibleExpenses.length - 1}
+                    />
+                  ))
+                )}
+              </View>
+            </>
+          )}
+        </View>
+      </ScrollView>
     </AppShell>
   );
 }
 
 const styles = {
+  fill: {
+    flex: 1,
+  },
+  scrollContent: {
+    minHeight: '100%' as const,
+  },
+  page: {
+    padding: 32,
+    gap: 24,
+  },
+  headerRow: {
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    alignItems: 'flex-start' as const,
+    gap: 20,
+  },
   title: {
     fontFamily: FontFamily.logo,
     fontSize: 28,
@@ -295,6 +312,7 @@ const styles = {
     fontFamily: FontFamily.regular,
     fontSize: 18,
     color: Colors.textBody,
+    marginTop: 8,
   },
   tripSelector: {
     flexDirection: 'row' as const,
@@ -308,6 +326,10 @@ const styles = {
     color: Colors.primary,
   },
   tripDropdown: {
+    position: 'absolute' as const,
+    top: 28,
+    right: 0,
+    width: 160,
     backgroundColor: Colors.white,
     borderRadius: 14,
     boxShadow: '0px 4px 16px rgba(0, 31, 97, 0.08)',
@@ -324,9 +346,22 @@ const styles = {
     color: Colors.primary,
   },
   summaryCard: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
+    flexWrap: 'wrap' as const,
+    gap: 40,
     backgroundColor: 'rgba(255, 255, 255, 0.6)',
     borderRadius: 14,
     boxShadow: '0px 4px 16px rgba(0, 31, 97, 0.08)',
+    paddingHorizontal: 60,
+    paddingVertical: 45,
+  },
+  summaryLeftCol: {
+    gap: 40,
+  },
+  summaryGroup: {
+    gap: 6,
   },
   summaryLabel: {
     fontFamily: FontFamily.regular,
@@ -348,10 +383,11 @@ const styles = {
     fontSize: 20,
     color: MUTED_GRAY,
   },
+  legendCol: {
+    width: 200,
+    gap: 7,
+  },
   legendRow: {
-    position: 'absolute' as const,
-    left: 0,
-    right: 0,
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
   },
@@ -392,6 +428,16 @@ const styles = {
     fontSize: 24,
     color: Colors.primary,
   },
+  categoryRow: {
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
+    gap: CARD_GAP,
+  },
+  recentHeaderRow: {
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    alignItems: 'center' as const,
+  },
   viewAllRow: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
@@ -408,5 +454,9 @@ const styles = {
     borderRadius: 14,
     boxShadow: '0px 4px 16px rgba(0, 31, 97, 0.08)',
     overflow: 'hidden' as const,
+  },
+  emptyExpenseText: {
+    textAlign: 'center' as const,
+    paddingVertical: 38,
   },
 };

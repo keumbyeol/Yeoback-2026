@@ -9,14 +9,6 @@ import { Colors, FontFamily } from '@/constants/theme';
 import { deletePlanner, getMyPlanners, type Planner } from '@/lib/api/planner';
 import { setActivePlannerIdImmediate } from '@/lib/planner/activePlanner';
 
-const abs = (left: number, top: number, width?: number, height?: number) => ({
-  position: 'absolute' as const,
-  left,
-  top,
-  ...(width !== undefined ? { width } : {}),
-  ...(height !== undefined ? { height } : {}),
-});
-
 /** "2026-07-11" -> "2026.07.11" */
 const formatDate = (iso: string) => iso.replaceAll('-', '.');
 
@@ -82,57 +74,58 @@ export default function TripListScreen() {
   const hasAny = byYear.length > 0;
 
   return (
-    <AppShell activeRoute="/trip-list" contentWidth={1343} contentHeight={954}>
-      <View style={[abs(0, 0, 1343, 954), { pointerEvents: 'box-none' } as const]}>
+    <AppShell activeRoute="/trip-list" flexContent>
+      <View style={[styles.page, { pointerEvents: 'box-none' } as const]}>
         {menuOpenId !== null && (
-          <Pressable style={abs(0, 0, 1343, 954)} onPress={() => setMenuOpenId(null)} />
+          <Pressable style={styles.dismissOverlay} onPress={() => setMenuOpenId(null)} />
         )}
-        <Text style={[abs(168, 96), styles.pageTitle]}>여행 기록</Text>
-        <Text style={[abs(168, 146, 400, 24), styles.pageSubtitle]}>지금까지의 여행을 모아보세요</Text>
 
-        <View style={[abs(800, 237, 350, 34), styles.searchBox]}>
-          <TextInput
-            value={keyword}
-            onChangeText={setKeyword}
-            placeholder="제목으로 여행을 검색해 보세요"
-            placeholderTextColor={Colors.primaryMuted}
-            style={styles.searchInput}
-          />
-        </View>
-        <Pressable style={[abs(1163, 237, 65, 34), styles.searchButton]}>
-          <Text style={styles.searchButtonLabel}>검색</Text>
-        </Pressable>
-
-        <View style={[abs(110, 325, 270, 255), styles.statsBox]}>
-          <Text style={styles.statsTitle}>현재까지의 기록</Text>
-          <View style={styles.statsDivider} />
-          <View style={styles.statsRow}>
-            <Text style={styles.statsLabel}>Trips</Text>
-            <Text style={styles.statsValue}>{planners.length}</Text>
+        <View style={styles.headerRow}>
+          <View>
+            <Text style={styles.pageTitle}>여행 기록</Text>
+            <Text style={styles.pageSubtitle}>지금까지의 여행을 모아보세요</Text>
+          </View>
+          <View style={styles.searchRow}>
+            <View style={styles.searchBox}>
+              <TextInput
+                value={keyword}
+                onChangeText={setKeyword}
+                placeholder="제목으로 여행을 검색해 보세요"
+                placeholderTextColor={Colors.primaryMuted}
+                style={styles.searchInput}
+              />
+            </View>
+            <Pressable style={styles.searchButton}>
+              <Text style={styles.searchButtonLabel}>검색</Text>
+            </Pressable>
           </View>
         </View>
 
-        {loading && <Text style={[abs(442, 313, 400, 24), styles.pageSubtitle]}>불러오는 중...</Text>}
-        {!loading && !hasAny && (
-          <Text style={[abs(442, 313, 400, 24), styles.pageSubtitle]}>
-            {keyword ? '검색 결과가 없어요' : '아직 등록된 여행이 없어요'}
-          </Text>
-        )}
+        <View style={styles.body}>
+          <View style={styles.statsBox}>
+            <Text style={styles.statsTitle}>현재까지의 기록</Text>
+            <View style={styles.statsDivider} />
+            <View style={styles.statsRow}>
+              <Text style={styles.statsLabel}>Trips</Text>
+              <Text style={styles.statsValue}>{planners.length}</Text>
+            </View>
+          </View>
 
-        {(() => {
-          let y = 313;
-          return byYear.map(([year, items], groupIndex) => {
-            const groupTop = y;
-            y += 32 + items.length * 143 + 20;
-            return (
-              <View key={year}>
-                <Text style={[abs(442, groupTop), styles.yearLabel]}>{year}</Text>
-                {groupIndex === 0 && <Text style={[abs(1128, groupTop), styles.sortLabel]}>최신 순 ▼</Text>}
-                {items.map((p, i) => (
+          <View style={styles.listCol}>
+            {loading && <Text style={styles.pageSubtitle}>불러오는 중...</Text>}
+            {!loading && !hasAny && (
+              <Text style={styles.pageSubtitle}>{keyword ? '검색 결과가 없어요' : '아직 등록된 여행이 없어요'}</Text>
+            )}
+
+            {byYear.map(([year, items], groupIndex) => (
+              <View key={year} style={styles.yearGroup}>
+                <View style={styles.yearHeaderRow}>
+                  <Text style={styles.yearLabel}>{year}</Text>
+                  {groupIndex === 0 && <Text style={styles.sortLabel}>최신 순 ▼</Text>}
+                </View>
+                {items.map((p) => (
                   <TripCard
                     key={p.plannerId}
-                    left={442}
-                    top={groupTop + 32 + i * 143}
                     {...toCard(p)}
                     onPress={() => openPlanner(p.plannerId)}
                     onMenuPress={() => setMenuOpenId((cur) => (cur === p.plannerId ? null : p.plannerId))}
@@ -155,15 +148,33 @@ export default function TripListScreen() {
                   />
                 ))}
               </View>
-            );
-          });
-        })()}
+            ))}
+          </View>
+        </View>
       </View>
     </AppShell>
   );
 }
 
 const styles = {
+  page: {
+    flex: 1,
+    padding: 32,
+    gap: 40,
+  },
+  dismissOverlay: {
+    position: 'absolute' as const,
+    left: 0,
+    top: 0,
+    right: 0,
+    bottom: 0,
+  },
+  headerRow: {
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    alignItems: 'flex-end' as const,
+    gap: 20,
+  },
   pageTitle: {
     fontFamily: FontFamily.logo,
     fontSize: 34,
@@ -173,8 +184,15 @@ const styles = {
     fontFamily: FontFamily.regular,
     fontSize: 17,
     color: Colors.textBody,
+    marginTop: 8,
+  },
+  searchRow: {
+    flexDirection: 'row' as const,
+    gap: 8,
   },
   searchBox: {
+    width: 350,
+    height: 34,
     borderWidth: 1.5,
     borderColor: Colors.border,
     borderRadius: 8,
@@ -193,6 +211,8 @@ const styles = {
     color: Colors.primaryMuted,
   },
   searchButton: {
+    width: 65,
+    height: 34,
     backgroundColor: Colors.primary,
     borderRadius: 8,
     alignItems: 'center' as const,
@@ -203,7 +223,14 @@ const styles = {
     fontSize: 16,
     color: Colors.white,
   },
+  body: {
+    flex: 1,
+    flexDirection: 'row' as const,
+    gap: 62,
+  },
   statsBox: {
+    width: 270,
+    height: 255,
     borderWidth: 1.5,
     borderColor: Colors.primaryMuted,
     borderStyle: 'dashed' as const,
@@ -238,6 +265,18 @@ const styles = {
     fontFamily: FontFamily.bold,
     fontSize: 40,
     color: Colors.primary,
+  },
+  listCol: {
+    flex: 1,
+    gap: 38,
+  },
+  yearGroup: {
+    gap: 18,
+  },
+  yearHeaderRow: {
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    alignItems: 'center' as const,
   },
   yearLabel: {
     fontFamily: FontFamily.semiBold,

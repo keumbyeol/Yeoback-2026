@@ -1,15 +1,14 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View, type ViewStyle } from 'react-native';
 
 import { Colors, FontFamily } from '@/constants/theme';
 
 type Props = {
-  left: number;
-  top: number;
   title: string;
   location: string;
   duration: string;
   onPress?: () => void;
   onEditPress?: () => void;
+  style?: ViewStyle;
 };
 
 const CARD_WIDTH = 172;
@@ -20,21 +19,21 @@ const PHOTO_HEIGHT = 120;
  * photo on top, title + favorite star, location + duration below.
  * A small edit (kebab) button overlays the photo's top-right corner.
  */
-export function TemplateCard({ left, top, title, location, duration, onPress, onEditPress }: Props) {
+export function TemplateCard({ title, location, duration, onPress, onEditPress, style }: Props) {
   return (
     <Pressable
       onPress={onPress}
-      style={{
-        position: 'absolute',
-        left,
-        top,
-        width: CARD_WIDTH,
-        borderWidth: 1,
-        borderColor: Colors.border,
-        borderRadius: 6,
-        backgroundColor: Colors.white,
-        overflow: 'hidden',
-      }}
+      style={[
+        {
+          width: CARD_WIDTH,
+          borderWidth: 1,
+          borderColor: Colors.border,
+          borderRadius: 6,
+          backgroundColor: Colors.white,
+          overflow: 'hidden',
+        },
+        style,
+      ]}
     >
       <View style={{ width: '100%', height: PHOTO_HEIGHT, backgroundColor: Colors.placeholder }} />
 

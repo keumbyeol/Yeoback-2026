@@ -3,11 +3,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { AppShell } from '@/components/common/AppShell';
+import { FilterIcon, PlusCircleIcon } from '@/components/planner/icons';
 import { PlaceSearchModal } from '@/components/planner/PlaceSearchModal';
-import { PlannerTripHeader } from '@/components/planner/PlannerTripHeader';
 import { TimelineCard, type TimelineTag } from '@/components/planner/TimelineCard';
 import { TripSwitcher } from '@/components/planner/TripSwitcher';
-import { PlusCircleIcon } from '@/components/planner/icons';
 import { Colors, FontFamily } from '@/constants/theme';
 import {
   addDetail,
@@ -23,21 +22,7 @@ import { setActivePlannerIdImmediate, useActivePlannerId } from '@/lib/planner/a
 import type { SearchResult } from '@/lib/api/search';
 
 const TAGS: TimelineTag[] = ['교통', '식당', '숙소'];
-
-// 날짜 탭이 너무 많아지면(예: 12일차+) 화면 오른쪽 위 필터 아이콘이랑 겹치던 문제로,
-// 고정폭 스크롤 영역 안에서 화살표로 넘겨보게 함
-const DAY_TABS_WIDTH = 600;
-const DAY_TABS_VISIBLE = 7;
-
-/** Positions a child using coordinates local to the content pane (as read off the Figma screenshot). */
-const c = (left: number, top: number, width?: number, height?: number) => ({
-  position: 'absolute' as const,
-  left,
-  top,
-  ...(width !== undefined ? { width } : {}),
-  ...(height !== undefined ? { height } : {}),
-});
-
+const DAY_TAB_W = 70;
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 function parseIsoDate(iso: string) {
@@ -69,9 +54,10 @@ const TAG_BY_PLACE_TYPE: Record<string, TimelineTag | undefined> = {
   ACCOMMODATION: '숙소',
 };
 
-const CARD_GAP = 26;
 const ITEM_HEIGHT = 90;
 
+/** 타임라인 화면 — 절대좌표+scale 캔버스 대신 진짜 flex로 짜여진 첫 화면(2번 작업 시범).
+ * 디자인(색/글자크기/간격)은 원래 화면 그대로 두고, 배치 방식만 flex로 바꿈. */
 export default function TimelineScreen() {
   const router = useRouter();
   const pathname = usePathname();
@@ -262,126 +248,137 @@ export default function TimelineScreen() {
     }
   };
 
-  let scheduleTop = 250;
-  const positionedSchedule = currentSchedule.map((item) => {
-    const top = scheduleTop;
-    scheduleTop += ITEM_HEIGHT + CARD_GAP;
-    return { ...item, top };
-  });
-  const addScheduleButtonTop = Math.max(scheduleTop, 878);
+  const hasMoreDayTabs = days.length > 7;
 
   if (!plannerId) {
     // "여행 추가하기" 모달로 자동 이동 중 — 그동안은 빈 화면만
-    return <AppShell activeRoute="/planner/timeline" contentWidth={1343} contentHeight={954}>{null}</AppShell>;
+    return <AppShell activeRoute="/planner/timeline" flexContent>{null}</AppShell>;
   }
 
   if (loading) {
     return (
-      <AppShell activeRoute="/planner/timeline" contentWidth={1343} contentHeight={954}>
-        <Text style={[c(163, 120, 400, 28), styles.emptyLabel]}>불러오는 중...</Text>
+      <AppShell activeRoute="/planner/timeline" flexContent>
+        <Text style={styles.emptyLabel}>불러오는 중...</Text>
       </AppShell>
     );
   }
 
   if (loadError || !planner) {
     return (
-      <AppShell activeRoute="/planner/timeline" contentWidth={1343} contentHeight={954}>
-        <Text style={[c(163, 120, 500, 28), styles.emptyLabel]}>{loadError || '여행 정보를 찾을 수 없어요.'}</Text>
+      <AppShell activeRoute="/planner/timeline" flexContent>
+        <Text style={styles.emptyLabel}>{loadError || '여행 정보를 찾을 수 없어요.'}</Text>
       </AppShell>
     );
   }
 
   return (
-    <AppShell activeRoute="/planner/timeline" contentWidth={1343} contentHeight={Math.max(1027, addScheduleButtonTop + 150)}>
-      <PlannerTripHeader left={0} top={0} title={planner.title} dateRange={`${dot(planner.startDate)} - ${dot(planner.endDate)}`} />
-      {/* 노트/데이터 화면과 똑같은 위치·모양의 버튼으로 통일 — 작은 "⌄" 글자만 있던 트리거는
-          눈에 잘 안 띈다는 피드백으로 원형 + 아이콘으로 바꿈 */}
-      <Pressable style={c(163, 199, 32, 32)} onPress={() => setSwitcherOpen((v) => !v)}>
-        <PlusCircleIcon size={32} />
-      </Pressable>
-      <TripSwitcher
-        open={switcherOpen}
-        onToggle={() => setSwitcherOpen((v) => !v)}
-        planners={myPlanners}
-        onSelect={switchTrip}
-        onCreateNew={() => router.push('/planner/new')}
-        style={c(163, 231, 0, 0)}
-        hideTrigger
-      />
-
-      {/* Day tabs — 몇박몇일로 만든 여행이면 그만큼 나눠서 탭으로 뜸. 날이 많으면(예: 12일차+)
-          화면 밖 필터 아이콘이랑 겹치던 문제로, 고정폭 안에서 좌우로 넘겨보는 방식으로 바꿈 */}
-      {days.length > DAY_TABS_VISIBLE && (
-        <Pressable
-          style={[c(545 - 28, 192, 24, 24), styles.dayTabArrow]}
-          onPress={() => dayTabsScrollRef.current?.scrollTo({ x: Math.max(0, dayTabsScrollX - 240), animated: true })}
-        >
-          <Text style={styles.dayTabArrowText}>‹</Text>
-        </Pressable>
-      )}
-      <ScrollView
-        ref={dayTabsScrollRef}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        onScroll={(e) => setDayTabsScrollX(e.nativeEvent.contentOffset.x)}
-        scrollEventThrottle={16}
-        style={c(545, 192, DAY_TABS_WIDTH, 24)}
-        contentContainerStyle={{ gap: 8 }}
-      >
-        {days.map((d, i) => (
-          <Pressable
-            key={`${d.date}-${i}`}
-            onPress={() => setSelectedDay(i)}
-            style={[{ width: 70, height: 24 }, styles.dayTab, i === selectedDay && styles.dayTabActive]}
-          >
-            <Text style={[styles.dayTabText, i === selectedDay && styles.dayTabTextActive]}>{d.label}</Text>
-          </Pressable>
-        ))}
-      </ScrollView>
-      {days.length > DAY_TABS_VISIBLE && (
-        <Pressable
-          style={[c(545 + DAY_TABS_WIDTH + 4, 192, 24, 24), styles.dayTabArrow]}
-          onPress={() => dayTabsScrollRef.current?.scrollTo({ x: dayTabsScrollX + 240, animated: true })}
-        >
-          <Text style={styles.dayTabArrowText}>›</Text>
-        </Pressable>
-      )}
-
-      {/* Vertical timeline rail */}
-      <View style={[c(495, 245, 1, Math.max(635, scheduleTop - 245)), { backgroundColor: Colors.primaryMuted }]} />
-
-      {positionedSchedule.length === 0 && (
-        <Text style={[c(558, 260, 400, 24), styles.emptyLabel]}>이 날의 일정이 아직 없어요</Text>
-      )}
-
-      {positionedSchedule.map((item, i) => (
-        <View key={item.detailId}>
-          <View style={[c(490, item.top + 4, 10, 10), styles.timeDot]} />
-          <TimelineCard
-            style={c(558, item.top, 695)}
-            height={ITEM_HEIGHT}
-            photoColor={Colors.placeholder}
-            imageUrl={item.imageUrl}
-            tag={(item.customTag as TimelineTag | undefined) ?? TAG_BY_PLACE_TYPE[item.placeType ?? '']}
-            title={item.placeName ?? ''}
-            location={item.placeAddress ?? undefined}
-            duration={item.duration ?? undefined}
-            price={item.price ?? undefined}
-            currency={item.currency ?? undefined}
-            onMorePress={() => openEditItemForm(i)}
-          />
+    <AppShell activeRoute="/planner/timeline" flexContent>
+      <ScrollView style={styles.fill} contentContainerStyle={styles.page}>
+        <View style={styles.headerBlock}>
+          <Text style={styles.tripTitle} numberOfLines={1}>
+            {planner.title}
+          </Text>
+          <Text style={styles.tripDate}>
+            {dot(planner.startDate)} - {dot(planner.endDate)}
+          </Text>
         </View>
-      ))}
 
-      <Pressable style={[c(545, addScheduleButtonTop, 135, 33), styles.addDayButton]} onPress={openNewItemForm}>
-        <Text style={styles.addDayLabel}>+ 일정 추가</Text>
-      </Pressable>
-      <Pressable
-        style={[c(545 + 135 + 10, addScheduleButtonTop, 180, 33), styles.addDayButton]}
-        onPress={() => setPickerOpen(true)}
-      >
-        <Text style={styles.addDayLabel}>+ 장소 검색해서 추가</Text>
-      </Pressable>
+        <View style={styles.controlRow}>
+          <View style={styles.switcherWrap}>
+            <Pressable onPress={() => setSwitcherOpen((v) => !v)}>
+              <PlusCircleIcon size={32} />
+            </Pressable>
+            <TripSwitcher
+              open={switcherOpen}
+              onToggle={() => setSwitcherOpen((v) => !v)}
+              planners={myPlanners}
+              onSelect={switchTrip}
+              onCreateNew={() => router.push('/planner/new')}
+              style={styles.switcherAnchor}
+              hideTrigger
+            />
+          </View>
+
+          <View style={styles.dayTabsRow}>
+            {hasMoreDayTabs && (
+              <Pressable
+                style={styles.dayTabArrow}
+                onPress={() =>
+                  dayTabsScrollRef.current?.scrollTo({ x: Math.max(0, dayTabsScrollX - 240), animated: true })
+                }
+              >
+                <Text style={styles.dayTabArrowText}>‹</Text>
+              </Pressable>
+            )}
+            <ScrollView
+              ref={dayTabsScrollRef}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              onScroll={(e) => setDayTabsScrollX(e.nativeEvent.contentOffset.x)}
+              scrollEventThrottle={16}
+              style={styles.dayTabsScroll}
+              contentContainerStyle={styles.dayTabsContent}
+            >
+              {days.map((d, i) => (
+                <Pressable
+                  key={`${d.date}-${i}`}
+                  onPress={() => setSelectedDay(i)}
+                  style={[styles.dayTab, i === selectedDay && styles.dayTabActive]}
+                >
+                  <Text style={[styles.dayTabText, i === selectedDay && styles.dayTabTextActive]}>{d.label}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+            {hasMoreDayTabs && (
+              <Pressable
+                style={styles.dayTabArrow}
+                onPress={() => dayTabsScrollRef.current?.scrollTo({ x: dayTabsScrollX + 240, animated: true })}
+              >
+                <Text style={styles.dayTabArrowText}>›</Text>
+              </Pressable>
+            )}
+          </View>
+
+          <Pressable style={styles.filterButton}>
+            <FilterIcon size={32} />
+          </Pressable>
+        </View>
+
+        <View style={styles.timelineBody}>
+          {currentSchedule.length === 0 && <Text style={styles.emptyLabel}>이 날의 일정이 아직 없어요</Text>}
+
+          {currentSchedule.map((item, i) => (
+            <View key={item.detailId} style={styles.timelineRow}>
+              <View style={styles.railColumn}>
+                <View style={styles.railDot} />
+                {i < currentSchedule.length - 1 && <View style={styles.railLine} />}
+              </View>
+              <TimelineCard
+                style={styles.timelineCard}
+                height={ITEM_HEIGHT}
+                photoColor={Colors.placeholder}
+                imageUrl={item.imageUrl}
+                tag={(item.customTag as TimelineTag | undefined) ?? TAG_BY_PLACE_TYPE[item.placeType ?? '']}
+                title={item.placeName ?? ''}
+                location={item.placeAddress ?? undefined}
+                duration={item.duration ?? undefined}
+                price={item.price ?? undefined}
+                currency={item.currency ?? undefined}
+                onMorePress={() => openEditItemForm(i)}
+              />
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.actionsRow}>
+          <Pressable style={styles.addDayButton} onPress={openNewItemForm}>
+            <Text style={styles.addDayLabel}>+ 일정 추가</Text>
+          </Pressable>
+          <Pressable style={styles.addDayButton} onPress={() => setPickerOpen(true)}>
+            <Text style={styles.addDayLabel}>+ 장소 검색해서 추가</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
 
       {pickerOpen && <PlaceSearchModal onClose={() => setPickerOpen(false)} onPick={pickPlace} />}
 
@@ -466,19 +463,56 @@ export default function TimelineScreen() {
 }
 
 const styles = {
-  addDayButton: {
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: Colors.primaryMuted,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
+  fill: { flex: 1 },
+  page: {
+    padding: 32,
+    gap: 24,
+    minHeight: '100%' as const,
   },
-  addDayLabel: {
-    fontFamily: FontFamily.light,
-    fontSize: 13,
+  headerBlock: {
+    gap: 8,
+  },
+  tripTitle: {
+    fontFamily: FontFamily.logo,
+    fontSize: 30,
     color: Colors.primary,
   },
+  tripDate: {
+    fontFamily: FontFamily.regular,
+    fontSize: 17,
+    color: Colors.primary,
+  },
+  controlRow: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 16,
+  },
+  switcherWrap: {
+    position: 'relative' as const,
+  },
+  switcherAnchor: {
+    position: 'absolute' as const,
+    top: 32,
+    left: 0,
+    width: 0,
+    height: 0,
+  },
+  dayTabsRow: {
+    flex: 1,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 8,
+    minWidth: 0,
+  },
+  dayTabsScroll: {
+    flex: 1,
+  },
+  dayTabsContent: {
+    gap: 8,
+  },
   dayTab: {
+    width: DAY_TAB_W,
+    height: 24,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: Colors.primaryMuted,
@@ -500,6 +534,8 @@ const styles = {
     color: Colors.primary,
   },
   dayTabArrow: {
+    width: 24,
+    height: 24,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: Colors.primaryMuted,
@@ -512,16 +548,63 @@ const styles = {
     fontSize: 14,
     color: Colors.primary,
   },
-  timeDot: {
+  filterButton: {
+    width: 32,
+    height: 32,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  timelineBody: {
+    gap: 26,
+  },
+  timelineRow: {
+    flexDirection: 'row' as const,
+    minHeight: ITEM_HEIGHT,
+  },
+  railColumn: {
+    width: 40,
+    alignItems: 'center' as const,
+  },
+  railDot: {
+    width: 10,
+    height: 10,
+    marginTop: 4,
     borderRadius: 5,
     backgroundColor: Colors.primary,
     borderWidth: 2,
     borderColor: Colors.white,
   },
+  railLine: {
+    width: 1,
+    flex: 1,
+    backgroundColor: Colors.primaryMuted,
+  },
+  timelineCard: {
+    flex: 1,
+  },
+  actionsRow: {
+    flexDirection: 'row' as const,
+    gap: 10,
+  },
+  addDayButton: {
+    height: 33,
+    paddingHorizontal: 18,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: Colors.primaryMuted,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  addDayLabel: {
+    fontFamily: FontFamily.light,
+    fontSize: 13,
+    color: Colors.primary,
+  },
   emptyLabel: {
     fontFamily: FontFamily.regular,
     fontSize: 15,
     color: Colors.primaryMuted,
+    padding: 32,
   },
   editBackdrop: {
     position: 'absolute' as const,
@@ -534,8 +617,9 @@ const styles = {
   },
   editPanel: {
     position: 'absolute' as const,
-    top: 200,
-    left: 471,
+    top: '15%' as const,
+    left: '50%' as const,
+    transform: [{ translateX: -200 }],
     width: 400,
     zIndex: 901,
     backgroundColor: Colors.white,

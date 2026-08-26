@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View, type ViewStyle } from 'react-native';
 
 import { Colors, FontFamily } from '@/constants/theme';
 
 type Props = {
-  left: number;
-  top: number;
   title: string;
   dateRange: string;
   description: string;
@@ -13,6 +11,7 @@ type Props = {
   onMenuPress?: () => void;
   /** 케밥 메뉴 눌렀을 때 카드 위에 띄울 내용(삭제 확인 등) — 넘기면 메뉴가 열린 것으로 간주 */
   menuContent?: ReactNode;
+  style?: ViewStyle;
 };
 
 const CARD_WIDTH = 788;
@@ -23,23 +22,23 @@ const PHOTO_WIDTH = 285;
  * Horizontal trip-record card used on the "여행 기록" (trip-list) screen:
  * photo left, title/date/description right, kebab menu top-right.
  */
-export function TripCard({ left, top, title, dateRange, description, onPress, onMenuPress, menuContent }: Props) {
+export function TripCard({ title, dateRange, description, onPress, onMenuPress, menuContent, style }: Props) {
   return (
     <Pressable
       onPress={onPress}
-      style={{
-        position: 'absolute',
-        left,
-        top,
-        width: CARD_WIDTH,
-        height: CARD_HEIGHT,
-        flexDirection: 'row',
-        borderWidth: 1,
-        borderColor: Colors.border,
-        borderRadius: 6,
-        backgroundColor: Colors.white,
-        overflow: 'hidden',
-      }}
+      style={[
+        {
+          width: CARD_WIDTH,
+          height: CARD_HEIGHT,
+          flexDirection: 'row',
+          borderWidth: 1,
+          borderColor: Colors.border,
+          borderRadius: 6,
+          backgroundColor: Colors.white,
+          overflow: 'hidden',
+        },
+        style,
+      ]}
     >
       <View style={{ width: PHOTO_WIDTH, height: '100%', backgroundColor: Colors.placeholder }} />
 

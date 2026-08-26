@@ -30,7 +30,6 @@ export function CategoryCard({ icon, label, amount, sub, percent, style }: Props
 
 const styles = StyleSheet.create({
   card: {
-    position: 'absolute',
     width: 176,
     height: 277,
     borderWidth: 1,

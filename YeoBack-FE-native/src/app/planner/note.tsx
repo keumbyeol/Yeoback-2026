@@ -5,7 +5,6 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { AppShell } from '@/components/common/AppShell';
 import { Toast, useToast } from '@/components/common/Toast';
 import { NoteToolbar } from '@/components/planner/NoteToolbar';
-import { PlannerTripHeader } from '@/components/planner/PlannerTripHeader';
 import { PlannerViewToggle } from '@/components/planner/PlannerViewToggle';
 import { TripSwitcher } from '@/components/planner/TripSwitcher';
 import { PlusCircleIcon } from '@/components/planner/icons';
@@ -13,14 +12,6 @@ import { Colors, FontFamily } from '@/constants/theme';
 import { usePersistedState } from '@/hooks/usePersistedState';
 import { getMyPlanners, getPlanner, type Planner, type PlannerWithDetails } from '@/lib/api/planner';
 import { setActivePlannerIdImmediate, useActivePlannerId } from '@/lib/planner/activePlanner';
-
-const c = (left: number, top: number, width?: number, height?: number) => ({
-  position: 'absolute' as const,
-  left,
-  top,
-  ...(width !== undefined ? { width } : {}),
-  ...(height !== undefined ? { height } : {}),
-});
 
 /** "2026-07-11" -> "2026.07.11" */
 const dot = (iso?: string | null) => (iso ? iso.replaceAll('-', '.') : '');
@@ -96,60 +87,76 @@ export default function NoteScreen() {
 
   if (!plannerId) {
     // "여행 추가하기" 모달로 자동 이동 중 — 그동안은 빈 화면만
-    return <AppShell activeRoute="/planner/note" contentWidth={1343} contentHeight={1027}>{null}</AppShell>;
+    return <AppShell activeRoute="/planner/note" flexContent>{null}</AppShell>;
   }
 
   if (loading) {
     return (
-      <AppShell activeRoute="/planner/note" contentWidth={1343} contentHeight={1027}>
-        <Text style={[c(163, 120, 400, 28), styles.emptyLabel]}>불러오는 중...</Text>
+      <AppShell activeRoute="/planner/note" flexContent>
+        <Text style={styles.emptyLabel}>불러오는 중...</Text>
       </AppShell>
     );
   }
 
   if (loadError || !planner) {
     return (
-      <AppShell activeRoute="/planner/note" contentWidth={1343} contentHeight={1027}>
-        <Text style={[c(163, 120, 500, 28), styles.emptyLabel]}>{loadError || '여행 정보를 찾을 수 없어요.'}</Text>
+      <AppShell activeRoute="/planner/note" flexContent>
+        <Text style={styles.emptyLabel}>{loadError || '여행 정보를 찾을 수 없어요.'}</Text>
       </AppShell>
     );
   }
 
   return (
-    <AppShell activeRoute="/planner/note" contentWidth={1343} contentHeight={1027}>
-      <PlannerTripHeader left={0} top={0} title={planner.title} dateRange={`${dot(planner.startDate)} - ${dot(planner.endDate)}`} />
-      <NoteToolbar left={0} top={0} charCount={noteText.length} />
-      {/* 예전엔 router.back()으로 눌러서 노트/데이터 사이를 오가던 버튼 — 타임라인처럼
-          지금 여행 목록 + "새 여행 만들기"가 뜨는 스위처를 열도록 바꿈 (바로 모달로 안 넘어감).
-          드롭다운이 이 버튼 바로 옆에서 뜨도록 TripSwitcher를 여기로 옮겨 겹쳐 배치함.
-          NoteToolbar 다음에 둬서(= 나중에 그려져서) box-none 영역 판정 이슈 없이 항상 눌리게 함 */}
-      <Pressable style={c(163, 199, 32, 32)} onPress={() => setSwitcherOpen((v) => !v)}>
-        <PlusCircleIcon size={32} />
-      </Pressable>
-      <TripSwitcher
-        open={switcherOpen}
-        onToggle={() => setSwitcherOpen((v) => !v)}
-        planners={myPlanners}
-        onSelect={switchTrip}
-        onCreateNew={() => router.push('/planner/new')}
-        style={c(163, 231, 0, 0)}
-        hideTrigger
-      />
-      <Pressable style={[c(1258, 199, 80, 32), styles.saveButton]} onPress={() => showToast('저장되었습니다')}>
-        <Text style={styles.saveButtonText}>저장</Text>
-      </Pressable>
-      <View style={[c(163, 236, 1095, 1), { backgroundColor: Colors.primaryMuted }]} />
+    <AppShell activeRoute="/planner/note" flexContent>
+      <View style={styles.page}>
+        <View style={styles.headerBlock}>
+          <Text style={styles.tripTitle} numberOfLines={1}>
+            {planner.title}
+          </Text>
+          <Text style={styles.tripDate}>
+            {dot(planner.startDate)} - {dot(planner.endDate)}
+          </Text>
+        </View>
 
-      <PlannerViewToggle left={0} top={0} localTop={271} />
+        <View style={styles.toolbarRow}>
+          {/* 예전엔 router.back()으로 눌러서 노트/데이터 사이를 오가던 버튼 — 타임라인처럼
+              지금 여행 목록 + "새 여행 만들기"가 뜨는 스위처를 열도록 바꿈 */}
+          <View style={styles.switcherWrap}>
+            <Pressable onPress={() => setSwitcherOpen((v) => !v)}>
+              <PlusCircleIcon size={32} />
+            </Pressable>
+            <TripSwitcher
+              open={switcherOpen}
+              onToggle={() => setSwitcherOpen((v) => !v)}
+              planners={myPlanners}
+              onSelect={switchTrip}
+              onCreateNew={() => router.push('/planner/new')}
+              style={styles.switcherAnchor}
+              hideTrigger
+            />
+          </View>
 
-      <TextInput
-        value={noteText}
-        onChangeText={setNoteText}
-        placeholder="자유롭게 여행을 계획하세요"
-        placeholderTextColor={Colors.primaryMuted}
-        multiline
-        style={[c(163, 320, 1095, 500), styles.noteInput]}
-      />
+          <View style={styles.toolbarFlex}>
+            <NoteToolbar charCount={noteText.length} />
+          </View>
+
+          <Pressable style={styles.saveButton} onPress={() => showToast('저장되었습니다')}>
+            <Text style={styles.saveButtonText}>저장</Text>
+          </Pressable>
+        </View>
+        <View style={styles.divider} />
+
+        <PlannerViewToggle />
+
+        <TextInput
+          value={noteText}
+          onChangeText={setNoteText}
+          placeholder="자유롭게 여행을 계획하세요"
+          placeholderTextColor={Colors.primaryMuted}
+          multiline
+          style={styles.noteInput}
+        />
+      </View>
 
       {toast ? <Toast key={toast.key} message={toast.message} /> : null}
     </AppShell>
@@ -157,12 +164,46 @@ export default function NoteScreen() {
 }
 
 const styles = {
-  emptyLabel: {
+  page: {
+    flex: 1,
+    padding: 32,
+    gap: 20,
+  },
+  headerBlock: {
+    gap: 8,
+  },
+  tripTitle: {
+    fontFamily: FontFamily.logo,
+    fontSize: 30,
+    color: Colors.primary,
+  },
+  tripDate: {
     fontFamily: FontFamily.regular,
-    fontSize: 15,
-    color: Colors.primaryMuted,
+    fontSize: 17,
+    color: Colors.primary,
+  },
+  toolbarRow: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 16,
+  },
+  switcherWrap: {
+    position: 'relative' as const,
+  },
+  switcherAnchor: {
+    position: 'absolute' as const,
+    top: 32,
+    left: 0,
+    width: 0,
+    height: 0,
+  },
+  toolbarFlex: {
+    flex: 1,
+    minWidth: 0,
   },
   saveButton: {
+    height: 32,
+    paddingHorizontal: 20,
     backgroundColor: Colors.primary,
     borderRadius: 8,
     alignItems: 'center' as const,
@@ -173,12 +214,24 @@ const styles = {
     fontSize: 14,
     color: Colors.white,
   },
+  divider: {
+    height: 1,
+    backgroundColor: Colors.primaryMuted,
+  },
   noteInput: {
+    flex: 1,
     fontFamily: FontFamily.regular,
     fontSize: 15,
     color: Colors.primary,
     padding: 0,
     textAlignVertical: 'top' as const,
     outlineStyle: 'none' as any,
+    minHeight: 400,
+  },
+  emptyLabel: {
+    fontFamily: FontFamily.regular,
+    fontSize: 15,
+    color: Colors.primaryMuted,
+    padding: 32,
   },
 };

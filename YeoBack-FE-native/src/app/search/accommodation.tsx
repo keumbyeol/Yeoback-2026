@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { AppShell } from '@/components/common/AppShell';
@@ -12,14 +12,6 @@ import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
 import { useAddToPlanner } from '@/lib/planner/useAddToPlanner';
 import { useWishlist } from '@/lib/api/wishlist';
 
-const abs = (left: number, top: number, width?: number, height?: number) => ({
-  position: 'absolute' as const,
-  left,
-  top,
-  ...(width !== undefined ? { width } : {}),
-  ...(height !== undefined ? { height } : {}),
-});
-
 const amenities = [
   { icon: 'wifi' as const, label: '무료 와이파이' },
   { icon: 'parking' as const, label: '유료 주차' },
@@ -28,11 +20,9 @@ const amenities = [
 
 const PALETTE = ['#4A5A6E', '#7A5A52', '#5A6E4A', '#6E4A5A'];
 
-const LIST_TOP = 320;
 const CARD_W = 685;
 const CARD_H = 150;
-const V_GAP = 10;
-const PAGE_SIZE = 4;
+const PAGE_SIZE = 6;
 const DEBOUNCE_MS = 400;
 
 /** 숙소 이름이나 위치로만 검색 — 예전엔 체크인/체크아웃/인원/예산/편의시설 등 필터가 잔뜩
@@ -78,62 +68,53 @@ export default function AccommodationScreen() {
 
   const visible = all.slice(0, visibleCount);
   const hasMore = visibleCount < all.length;
-  const moreLinkTop = LIST_TOP + visible.length * (CARD_H + V_GAP) + 10;
-  const canvasHeight = useMemo(
-    () => (hasMore ? moreLinkTop + 40 : LIST_TOP + visible.length * (CARD_H + V_GAP) + 60),
-    [moreLinkTop, hasMore, visible.length]
-  );
 
   const sentinelRef = useInfiniteScroll(hasMore, () => setVisibleCount((c) => c + PAGE_SIZE));
 
   return (
-    <AppShell activeRoute="/search/accommodation" contentWidth={1343} contentHeight={Math.max(canvasHeight, 954)}>
-      <Text style={[abs(165, 96, 320, 40), styles.title]}>숙소 탐색</Text>
-      <Text style={[abs(165, 146, 420, 24), styles.subtitle]}>당신의 여백을 채울 장소를 찾아보세요</Text>
+    <AppShell activeRoute="/search/accommodation" flexContent>
+      <View style={styles.page}>
+        <Text style={styles.title}>숙소 탐색</Text>
+        <Text style={styles.subtitle}>당신의 여백을 채울 장소를 찾아보세요</Text>
 
-      <SearchBar
-        placeholder="숙소 이름이나 위치를 검색해주세요"
-        width={841}
-        style={abs(165, 210)}
-        value={keyword}
-        onChangeText={setKeyword}
-      />
+        <SearchBar placeholder="숙소 이름이나 위치를 검색해주세요" width={841} value={keyword} onChangeText={setKeyword} />
 
-      <Text style={[abs(165, 292, 300, 24)]}>
-        <Text style={styles.resultLabel}>검색 결과 </Text>
-        <Text style={styles.resultCount}>{loading ? '...' : `${all.length}개`}</Text>
-      </Text>
+        <Text>
+          <Text style={styles.resultLabel}>검색 결과 </Text>
+          <Text style={styles.resultCount}>{loading ? '...' : `${all.length}개`}</Text>
+        </Text>
 
-      {!loading && visible.length === 0 && (
-        <Text style={[abs(165, LIST_TOP, 400, 24), styles.subtitle]}>표시할 숙소가 없어요</Text>
-      )}
+        {!loading && visible.length === 0 && <Text style={styles.subtitle}>표시할 숙소가 없어요</Text>}
 
-      {visible.map((hotel, i) => (
-        <LazyMount key={hotel.id} width={CARD_W} height={CARD_H} style={abs(165, LIST_TOP + i * (CARD_H + V_GAP))}>
-          <HotelCard
-            width={CARD_W}
-            height={CARD_H}
-            badge="위치 좋음"
-            title={hotel.name}
-            rating="4.5"
-            reviewCount="-"
-            location={hotel.address}
-            price="-"
-            amenities={amenities}
-            placeholderColor={PALETTE[i % PALETTE.length]}
-            imageUrl={hotel.imageUrl}
-            liked={isLiked(hotel.type, hotel.id)}
-            onToggleLike={() => toggle(hotel.type, hotel.id)}
-            onPress={() => handleAddToPlanner(hotel)}
-          />
-        </LazyMount>
-      ))}
-
-      {hasMore && (
-        <View ref={sentinelRef} style={abs(165, moreLinkTop, 220, 24)}>
-          <Text style={styles.loadingMore}>더 불러오는 중...</Text>
+        <View style={styles.list}>
+          {visible.map((hotel, i) => (
+            <LazyMount key={hotel.id} width={CARD_W} height={CARD_H}>
+              <HotelCard
+                width={CARD_W}
+                height={CARD_H}
+                badge="위치 좋음"
+                title={hotel.name}
+                rating="4.5"
+                reviewCount="-"
+                location={hotel.address}
+                price="-"
+                amenities={amenities}
+                placeholderColor={PALETTE[i % PALETTE.length]}
+                imageUrl={hotel.imageUrl}
+                liked={isLiked(hotel.type, hotel.id)}
+                onToggleLike={() => toggle(hotel.type, hotel.id)}
+                onPress={() => handleAddToPlanner(hotel)}
+              />
+            </LazyMount>
+          ))}
         </View>
-      )}
+
+        {hasMore && (
+          <View ref={sentinelRef}>
+            <Text style={styles.loadingMore}>더 불러오는 중...</Text>
+          </View>
+        )}
+      </View>
 
       {toast ? <Toast key={toast.key} message={toast.message} /> : null}
     </AppShell>
@@ -141,9 +122,17 @@ export default function AccommodationScreen() {
 }
 
 const styles = {
+  page: {
+    flex: 1,
+    padding: 32,
+    gap: 16,
+  },
   title: { fontFamily: FontFamily.logo, fontSize: 32, color: Colors.primary },
   subtitle: { fontFamily: FontFamily.regular, fontSize: 18, color: Colors.textBody },
   resultLabel: { fontFamily: FontFamily.regular, fontSize: 18, color: Colors.textBody },
   resultCount: { fontFamily: FontFamily.semiBold, fontSize: 18, color: Colors.primary },
+  list: {
+    gap: 10,
+  },
   loadingMore: { fontFamily: FontFamily.regular, fontSize: 14, color: '#8A8A8A' },
 };

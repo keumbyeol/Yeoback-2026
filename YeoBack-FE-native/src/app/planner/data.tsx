@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { AppShell } from '@/components/common/AppShell';
-import { PlannerTripHeader } from '@/components/planner/PlannerTripHeader';
 import { PlannerViewToggle } from '@/components/planner/PlannerViewToggle';
 import { TripSwitcher } from '@/components/planner/TripSwitcher';
 import { CardWalletIcon, PlusCircleIcon } from '@/components/planner/icons';
@@ -19,28 +18,17 @@ import {
 } from '@/lib/api/planner';
 import { setActivePlannerIdImmediate, useActivePlannerId } from '@/lib/planner/activePlanner';
 
-const c = (left: number, top: number, width?: number, height?: number) => ({
-  position: 'absolute' as const,
-  left,
-  top,
-  ...(width !== undefined ? { width } : {}),
-  ...(height !== undefined ? { height } : {}),
-});
-
 /** "2026-07-11" -> "2026.07.11" — 날짜가 아직 안 정해진(null) 플래너도 있어서 방어적으로 처리 */
 const dot = (iso?: string | null) => (iso ? iso.replaceAll('-', '.') : '');
 
-// 원래 있던 idx/date/time/place/amount/memo 칼럼은 그대로 두고, "카테고리" 칼럼 하나만
-// amount와 memo 사이에 새로 끼워 넣음 (가계부 화면에서 항목별로 묶어 보여주려면 필요)
+// 칼럼 폭은 고정 픽셀 대신 원래 비율에 맞춘 flex 비중으로 — 표 전체 폭이 화면에 맞게 늘어남
 const COLS = [
-  { key: 'idx', label: '', left: 163, width: 57 },
-  { key: 'date', label: '날짜', left: 220, width: 180 },
-  { key: 'time', label: '시간', left: 400, width: 133 },
-  { key: 'place', label: '장소', left: 533, width: 179 },
-  { key: 'amount', label: '금액', left: 712, width: 178 },
-  { key: 'category', label: '카테고리', left: 890, width: 110 },
-  { key: 'memo', label: '메모', left: 1000, width: 205 },
-  { key: 'add', label: '+', left: 1205, width: 90 },
+  { key: 'date', label: '날짜', flex: 1.6 },
+  { key: 'time', label: '시간', flex: 1.2 },
+  { key: 'place', label: '장소', flex: 1.6 },
+  { key: 'amount', label: '금액', flex: 1.6 },
+  { key: 'category', label: '카테고리', flex: 1 },
+  { key: 'memo', label: '메모', flex: 1.9 },
 ];
 
 const CATEGORIES: ExpenseCategory[] = ['숙소', '식비', '교통', '관광', '기타'];
@@ -55,12 +43,6 @@ type DataRow = {
   category: ExpenseCategory;
   memo: string;
 };
-
-const TABLE_TOP = 262;
-const HEADER_ROW_H = 30;
-const ROW_H = 51;
-const TABLE_LEFT = 163;
-const TABLE_WIDTH = 1132;
 
 function toRow(e: PlannerWithDetails['expenses'][number], i: number): DataRow {
   return {
@@ -200,158 +182,203 @@ export default function DataScreen() {
 
   if (!plannerId) {
     // "여행 추가하기" 모달로 자동 이동 중 — 그동안은 빈 화면만
-    return <AppShell activeRoute="/planner/data" contentWidth={1343} contentHeight={954}>{null}</AppShell>;
+    return <AppShell activeRoute="/planner/data" flexContent>{null}</AppShell>;
   }
 
   if (loading) {
     return (
-      <AppShell activeRoute="/planner/data" contentWidth={1343} contentHeight={954}>
-        <Text style={[c(163, 120, 400, 28), styles.emptyLabel]}>불러오는 중...</Text>
+      <AppShell activeRoute="/planner/data" flexContent>
+        <Text style={styles.emptyLabel}>불러오는 중...</Text>
       </AppShell>
     );
   }
 
   if (loadError || !planner) {
     return (
-      <AppShell activeRoute="/planner/data" contentWidth={1343} contentHeight={954}>
-        <Text style={[c(163, 120, 500, 28), styles.emptyLabel]}>{loadError || '여행 정보를 찾을 수 없어요.'}</Text>
+      <AppShell activeRoute="/planner/data" flexContent>
+        <Text style={styles.emptyLabel}>{loadError || '여행 정보를 찾을 수 없어요.'}</Text>
       </AppShell>
     );
   }
 
   return (
-    <AppShell activeRoute="/planner/data" contentWidth={1343} contentHeight={1027}>
-      <PlannerTripHeader left={0} top={0} title={planner.title} dateRange={`${dot(planner.startDate)} - ${dot(planner.endDate)}`} />
-      {/* 예전엔 router.back()으로 눌러서 노트/데이터 사이를 오가던 버튼 — 타임라인처럼
-          지금 여행 목록 + "새 여행 만들기"가 뜨는 스위처를 열도록 바꿈 (바로 모달로 안 넘어감) */}
-      <Pressable style={c(163, 199, 32, 32)} onPress={() => setSwitcherOpen((v) => !v)}>
-        <PlusCircleIcon size={32} />
-      </Pressable>
-      <TripSwitcher
-        open={switcherOpen}
-        onToggle={() => setSwitcherOpen((v) => !v)}
-        planners={myPlanners}
-        onSelect={switchTrip}
-        onCreateNew={() => router.push('/planner/new')}
-        style={c(163, 231, 0, 0)}
-        hideTrigger
-      />
-
-      <PlannerViewToggle left={0} top={0} localTop={222} />
-
-      {/* Table */}
-      <View style={[c(TABLE_LEFT, TABLE_TOP, TABLE_WIDTH, HEADER_ROW_H), styles.headerRow]}>
-        {COLS.map((col) => (
-          <Text key={col.key} style={[c(col.left - TABLE_LEFT, 6, col.width, 20), styles.headerLabel]}>
-            {col.label}
+    <AppShell activeRoute="/planner/data" flexContent>
+      <View style={styles.page}>
+        <View style={styles.headerBlock}>
+          <Text style={styles.tripTitle} numberOfLines={1}>
+            {planner.title}
           </Text>
-        ))}
-      </View>
+          <Text style={styles.tripDate}>
+            {dot(planner.startDate)} - {dot(planner.endDate)}
+          </Text>
+        </View>
 
-      {rows.map((row, i) => {
-        const rowTop = TABLE_TOP + HEADER_ROW_H + i * ROW_H;
-        return (
-          <View key={row.idx}>
-            <View style={[c(TABLE_LEFT, rowTop, TABLE_WIDTH, ROW_H), styles.dataRow]} />
-            <Text style={[c(163, rowTop + 16, 57, 20), styles.cellIndex]}>{row.idx}</Text>
-            <TextInput
-              value={row.date ?? ''}
-              onChangeText={(v) => updateCell(row.idx, 'date', v)}
-              onBlur={() => persistRow(row.idx)}
-              placeholder="날짜"
-              placeholderTextColor={Colors.primaryMuted}
-              autoComplete="off"
-              style={[c(240, rowTop + 15, 160, 22), styles.cellInput]}
-            />
-            <TextInput
-              value={row.time ?? ''}
-              onChangeText={(v) => updateCell(row.idx, 'time', v)}
-              onBlur={() => persistRow(row.idx)}
-              placeholder="시간"
-              placeholderTextColor={Colors.primaryMuted}
-              autoComplete="off"
-              style={[c(420, rowTop + 15, 133, 22), styles.cellInput]}
-            />
-            <TextInput
-              value={row.place}
-              onChangeText={(v) => updateCell(row.idx, 'place', v)}
-              onBlur={() => persistRow(row.idx)}
-              placeholder="장소"
-              placeholderTextColor={Colors.primaryMuted}
-              autoComplete="off"
-              style={[c(543, rowTop + 15, 159, 22), styles.cellInput]}
-            />
-            <TextInput
-              value={row.amount}
-              onChangeText={(v) => updateCell(row.idx, 'amount', v)}
-              onBlur={() => persistRow(row.idx)}
-              placeholder="금액"
-              placeholderTextColor={Colors.primaryMuted}
-              autoComplete="off"
-              style={[c(722, rowTop + 15, 158, 22), styles.cellInput]}
-            />
-            <Pressable style={[c(900, rowTop + 12, 90, 26), styles.categoryChip]} onPress={() => cycleCategory(row)}>
-              <Text style={styles.categoryChipText}>{row.category}</Text>
+        <View style={styles.toolbarRow}>
+          {/* 예전엔 router.back()으로 눌러서 노트/데이터 사이를 오가던 버튼 — 타임라인처럼
+              지금 여행 목록 + "새 여행 만들기"가 뜨는 스위처를 열도록 바꿈 */}
+          <View style={styles.switcherWrap}>
+            <Pressable onPress={() => setSwitcherOpen((v) => !v)}>
+              <PlusCircleIcon size={32} />
             </Pressable>
-            <TextInput
-              value={row.memo}
-              onChangeText={(v) => updateCell(row.idx, 'memo', v)}
-              onBlur={() => persistRow(row.idx)}
-              placeholder="메모"
-              placeholderTextColor={Colors.primaryMuted}
-              autoComplete="off"
-              style={[c(1010, rowTop + 15, 185, 22), styles.cellInput]}
+            <TripSwitcher
+              open={switcherOpen}
+              onToggle={() => setSwitcherOpen((v) => !v)}
+              planners={myPlanners}
+              onSelect={switchTrip}
+              onCreateNew={() => router.push('/planner/new')}
+              style={styles.switcherAnchor}
+              hideTrigger
             />
           </View>
-        );
-      })}
+          <PlannerViewToggle />
+        </View>
 
-      <Pressable
-        style={[c(TABLE_LEFT, TABLE_TOP + HEADER_ROW_H + rows.length * ROW_H, TABLE_WIDTH, 42), styles.addRow]}
-        onPress={addRow}
-      >
-        <Text style={[c(180, TABLE_TOP + HEADER_ROW_H + rows.length * ROW_H + 11, 30, 20), styles.plus]}>+</Text>
-      </Pressable>
+        {/* Table */}
+        <View style={styles.table}>
+          <View style={styles.headerRow}>
+            <Text style={styles.headerLabelIdx} />
+            {COLS.map((col) => (
+              <Text key={col.key} style={[styles.headerLabel, { flex: col.flex }]}>
+                {col.label}
+              </Text>
+            ))}
+            <View style={styles.addColSpacer} />
+          </View>
 
-      {/* Column dividers */}
-      {COLS.slice(1).map((col) => (
-        <View
-          key={`div-${col.key}`}
-          style={[
-            c(col.left, TABLE_TOP, 1, HEADER_ROW_H + rows.length * ROW_H),
-            { backgroundColor: Colors.primaryMuted },
-          ]}
-        />
-      ))}
+          {rows.map((row) => (
+            <View key={row.idx} style={styles.dataRow}>
+              <Text style={styles.cellIndex}>{row.idx}</Text>
+              <TextInput
+                value={row.date ?? ''}
+                onChangeText={(v) => updateCell(row.idx, 'date', v)}
+                onBlur={() => persistRow(row.idx)}
+                placeholder="날짜"
+                placeholderTextColor={Colors.primaryMuted}
+                autoComplete="off"
+                style={[styles.cellInput, { flex: 1.6 }]}
+              />
+              <TextInput
+                value={row.time ?? ''}
+                onChangeText={(v) => updateCell(row.idx, 'time', v)}
+                onBlur={() => persistRow(row.idx)}
+                placeholder="시간"
+                placeholderTextColor={Colors.primaryMuted}
+                autoComplete="off"
+                style={[styles.cellInput, { flex: 1.2 }]}
+              />
+              <TextInput
+                value={row.place}
+                onChangeText={(v) => updateCell(row.idx, 'place', v)}
+                onBlur={() => persistRow(row.idx)}
+                placeholder="장소"
+                placeholderTextColor={Colors.primaryMuted}
+                autoComplete="off"
+                style={[styles.cellInput, { flex: 1.6 }]}
+              />
+              <TextInput
+                value={row.amount}
+                onChangeText={(v) => updateCell(row.idx, 'amount', v)}
+                onBlur={() => persistRow(row.idx)}
+                placeholder="금액"
+                placeholderTextColor={Colors.primaryMuted}
+                autoComplete="off"
+                style={[styles.cellInput, { flex: 1.6 }]}
+              />
+              <View style={{ flex: 1, alignItems: 'center' as const }}>
+                <Pressable style={styles.categoryChip} onPress={() => cycleCategory(row)}>
+                  <Text style={styles.categoryChipText}>{row.category}</Text>
+                </Pressable>
+              </View>
+              <TextInput
+                value={row.memo}
+                onChangeText={(v) => updateCell(row.idx, 'memo', v)}
+                onBlur={() => persistRow(row.idx)}
+                placeholder="메모"
+                placeholderTextColor={Colors.primaryMuted}
+                autoComplete="off"
+                style={[styles.cellInput, { flex: 1.9 }]}
+              />
+              <View style={styles.addColSpacer} />
+            </View>
+          ))}
 
-      {/* Budget summary box — 총 여행 예산은 아직 입력 화면이 없어서 설정 전엔 비어 보일 수 있음 */}
-      <View style={[c(163, TABLE_TOP + HEADER_ROW_H + rows.length * ROW_H + 60, TABLE_WIDTH, 105), styles.budgetBox]}>
-        <View style={c(200, 15, 40, 34)}>
+          <Pressable style={styles.addRow} onPress={addRow}>
+            <Text style={styles.plus}>+</Text>
+          </Pressable>
+        </View>
+
+        {/* Budget summary box — 총 여행 예산은 아직 입력 화면이 없어서 설정 전엔 비어 보일 수 있음 */}
+        <View style={styles.budgetBox}>
           <CardWalletIcon size={36} />
+          <View style={styles.budgetLeft}>
+            <Text style={styles.budgetTitle}>
+              총 여행 예산 : {totalBudget != null ? `₩ ${totalBudget.toLocaleString()}` : '미설정'}
+            </Text>
+            <View style={styles.progressTrack}>
+              <View style={[styles.progressFill, { width: `${Math.round(spentRatio * 100)}%` }]} />
+              <Text style={styles.progressLabel}>{Math.round(spentRatio * 100)}%</Text>
+            </View>
+            <Text style={styles.balanceText}>
+              잔액 : {totalBudget != null ? `₩ ${(totalBudget - totalSpent).toLocaleString()}` : '-'}
+            </Text>
+          </View>
+          <Text style={styles.budgetTitle}>지출 합계 : ₩ {totalSpent.toLocaleString()}</Text>
         </View>
-        <Text style={[c(258, 22, 350, 24), styles.budgetTitle]}>
-          총 여행 예산 : {totalBudget != null ? `₩ ${totalBudget.toLocaleString()}` : '미설정'}
-        </Text>
-
-        <View style={[c(258, 61, 320, 10), styles.progressTrack]}>
-          <View style={[styles.progressFill, { width: `${Math.round(spentRatio * 100)}%` }]} />
-          <Text style={styles.progressLabel}>{Math.round(spentRatio * 100)}%</Text>
-        </View>
-        <Text style={[c(258, 83, 250, 20), styles.balanceText]}>
-          잔액 : {totalBudget != null ? `₩ ${(totalBudget - totalSpent).toLocaleString()}` : '-'}
-        </Text>
-
-        <Text style={[c(632, 22, 400, 24), styles.budgetTitle]}>지출 합계 : ₩ {totalSpent.toLocaleString()}</Text>
       </View>
     </AppShell>
   );
 }
 
 const styles = {
+  page: {
+    flex: 1,
+    padding: 32,
+    gap: 20,
+  },
+  headerBlock: {
+    gap: 8,
+  },
+  tripTitle: {
+    fontFamily: FontFamily.logo,
+    fontSize: 30,
+    color: Colors.primary,
+  },
+  tripDate: {
+    fontFamily: FontFamily.regular,
+    fontSize: 17,
+    color: Colors.primary,
+  },
+  toolbarRow: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 16,
+  },
+  switcherWrap: {
+    position: 'relative' as const,
+  },
+  switcherAnchor: {
+    position: 'absolute' as const,
+    top: 32,
+    left: 0,
+    width: 0,
+    height: 0,
+  },
+  table: {
+    borderWidth: 1,
+    borderColor: Colors.primaryMuted,
+    borderRadius: 8,
+    overflow: 'hidden' as const,
+  },
   headerRow: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    height: 30,
+    paddingHorizontal: 16,
+    gap: 12,
     backgroundColor: '#EAF2FF',
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
+  },
+  headerLabelIdx: {
+    width: 30,
   },
   headerLabel: {
     fontFamily: FontFamily.medium,
@@ -359,17 +386,24 @@ const styles = {
     color: Colors.primary,
     textAlign: 'center' as const,
   },
+  addColSpacer: {
+    width: 40,
+  },
   dataRow: {
-    borderBottomWidth: 1,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    height: 51,
+    paddingHorizontal: 16,
+    gap: 12,
+    borderTopWidth: 1,
     borderColor: Colors.primaryMuted,
   },
   addRow: {
-    borderBottomLeftRadius: 8,
-    borderBottomRightRadius: 8,
-    borderWidth: 1,
-    borderColor: Colors.primaryMuted,
+    height: 42,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
+    borderTopWidth: 1,
+    borderColor: Colors.primaryMuted,
   },
   plus: {
     fontFamily: FontFamily.light,
@@ -378,6 +412,7 @@ const styles = {
     textAlign: 'center' as const,
   },
   cellIndex: {
+    width: 30,
     fontFamily: FontFamily.light,
     fontSize: 14,
     color: Colors.primaryMuted,
@@ -391,6 +426,8 @@ const styles = {
     outlineStyle: 'none' as any,
   },
   categoryChip: {
+    height: 26,
+    paddingHorizontal: 12,
     borderRadius: 13,
     borderWidth: 1,
     borderColor: Colors.primaryMuted,
@@ -402,32 +439,24 @@ const styles = {
     fontSize: 12,
     color: Colors.primary,
   },
-  cellText: {
-    fontFamily: FontFamily.regular,
-    fontSize: 14,
-    color: Colors.primary,
-  },
   emptyLabel: {
     fontFamily: FontFamily.regular,
     fontSize: 15,
     color: Colors.primaryMuted,
-  },
-  linkButton: {
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: Colors.primaryMuted,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
-  linkButtonText: {
-    fontFamily: FontFamily.light,
-    fontSize: 13,
-    color: Colors.primary,
+    padding: 32,
   },
   budgetBox: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 20,
+    padding: 20,
     borderRadius: 12,
     borderWidth: 1.5,
     borderColor: Colors.primary,
+  },
+  budgetLeft: {
+    flex: 1,
+    gap: 8,
   },
   budgetTitle: {
     fontFamily: FontFamily.semiBold,
@@ -435,6 +464,7 @@ const styles = {
     color: Colors.primary,
   },
   progressTrack: {
+    height: 10,
     borderRadius: 5,
     backgroundColor: '#E1E9F5',
     overflow: 'hidden' as const,
