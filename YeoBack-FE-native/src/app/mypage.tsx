@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { AppShell } from '@/components/common/AppShell';
 import { AvatarPicker } from '@/components/common/AvatarPicker';
@@ -8,7 +8,7 @@ import { IconBriefcase, IconFileText, IconGear, IconMoreHorizontal } from '@/com
 import { GuideCard } from '@/components/mypage/GuideCard';
 import { Colors, FontFamily } from '@/constants/theme';
 import { getMyPlanners, type Planner } from '@/lib/api/planner';
-import { setActivePlannerIdImmediate } from '@/lib/planner/activePlanner';
+import { setActivePlannerIdImmediate, useActivePlannerId } from '@/lib/planner/activePlanner';
 import { useAuth } from '@/lib/auth/AuthContext';
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
@@ -20,6 +20,10 @@ const abs = (left: number, top: number, width?: number, height?: number) => ({
 });
 
 const MUTED_GRAY = '#9C9C9C';
+const TRIP_CARD_W = 300;
+const TRIP_CARD_GAP = 16;
+const TRIP_CARDS_VISIBLE = 3;
+const TRIP_SCROLL_W = TRIP_CARDS_VISIBLE * TRIP_CARD_W + (TRIP_CARDS_VISIBLE - 1) * TRIP_CARD_GAP;
 
 /** "2026-07-11" -> "2026.07.11" */
 const dot = (iso?: string | null) => (iso ? iso.replaceAll('-', '.') : '');
@@ -27,8 +31,11 @@ const dot = (iso?: string | null) => (iso ? iso.replaceAll('-', '.') : '');
 export default function MyPageScreen() {
   const router = useRouter();
   const { user } = useAuth();
-  const [tripMenuOpen, setTripMenuOpen] = useState(false);
+  const [activePlannerId] = useActivePlannerId();
+  const [menuOpenId, setMenuOpenId] = useState<number | null>(null);
   const [planners, setPlanners] = useState<Planner[]>([]);
+  const tripScrollRef = useRef<ScrollView>(null);
+  const [tripScrollX, setTripScrollX] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -46,15 +53,20 @@ export default function MyPageScreen() {
   }, []);
 
   const todayStr = new Date().toISOString().slice(0, 10);
-  const ongoingTrip =
-    planners.find((p) => p.startDate <= todayStr && todayStr <= p.endDate) ??
-    [...planners].sort((a, b) => b.startDate.localeCompare(a.startDate))[0] ??
-    null;
+  // 타임라인/노트/데이터에서 지금 선택해서 보고 있는 여행이 맨 앞에 오게 하고, 나머지는 최신순
+  // — 날짜가 실제로 오늘을 포함하는지와는 무관하게, "지금 편집 중인 여행" 기준
+  const sortedPlanners = [...planners].sort((a, b) => {
+    const aSelected = a.plannerId === activePlannerId;
+    const bSelected = b.plannerId === activePlannerId;
+    if (aSelected !== bSelected) return aSelected ? -1 : 1;
+    return b.startDate.localeCompare(a.startDate);
+  });
   const completedCount = planners.filter((p) => p.endDate < todayStr).length;
+  const hasMoreTrips = sortedPlanners.length > TRIP_CARDS_VISIBLE;
 
-  const openTrip = async () => {
-    if (ongoingTrip) {
-      await setActivePlannerIdImmediate(ongoingTrip.plannerId);
+  const openTrip = async (plannerId?: number) => {
+    if (plannerId != null) {
+      await setActivePlannerIdImmediate(plannerId);
       router.push('/planner/timeline');
     } else {
       router.push('/planner/new');
@@ -84,62 +96,110 @@ export default function MyPageScreen() {
         <View style={[abs(165, 338, 1005, 1), { backgroundColor: Colors.primaryMuted }]} />
 
         <IconBriefcase size={22} color={Colors.primary} style={abs(165, 407, 22, 22)} />
-        <Text style={[abs(200, 406, 300, 26), styles.sectionTitle]}>현재 진행 중인 여행</Text>
+        <Text style={[abs(200, 406, 300, 26), styles.sectionTitle]}>내 여행</Text>
 
-        <Pressable style={[abs(165, 450, 330, 120), styles.tripCard]} onPress={openTrip}>
-          {/* 여행지 사진을 저장하는 기능이 아직 없어서 실제 사진 대신 회색 플레이스홀더 */}
-          <View style={[abs(0, 0, 113, 120), { backgroundColor: Colors.placeholder }]} />
-          <Text style={[abs(132, 13, 160, 22), styles.tripTitle]} numberOfLines={1}>
-            {ongoingTrip ? ongoingTrip.title : '여행을 만들어보세요'}
-          </Text>
-          {ongoingTrip && (
-            <Pressable
-              style={abs(300, 10, 24, 24)}
-              onPress={(e) => {
-                e.stopPropagation();
-                setTripMenuOpen((v) => !v);
-              }}
-            >
-              <IconMoreHorizontal size={20} color={Colors.primaryMuted} />
-            </Pressable>
-          )}
-          {tripMenuOpen && ongoingTrip && (
-            <View style={[abs(240, 34, 84, 66), styles.tripMenu]}>
-              <Pressable
-                style={styles.tripMenuRow}
-                onPress={async (e) => {
-                  e.stopPropagation();
-                  await setActivePlannerIdImmediate(ongoingTrip.plannerId);
-                  router.push('/planner/timeline');
-                }}
-              >
-                <Text style={styles.tripMenuText}>일정 보기</Text>
-              </Pressable>
-              <Pressable
-                style={styles.tripMenuRow}
-                onPress={async (e) => {
-                  e.stopPropagation();
-                  await setActivePlannerIdImmediate(ongoingTrip.plannerId);
-                  router.push('/map');
-                }}
-              >
-                <Text style={styles.tripMenuText}>지도 보기</Text>
-              </Pressable>
-            </View>
-          )}
-          {ongoingTrip && (
-            <Text style={[abs(132, 37, 200, 18), styles.tripDate]}>
-              {dot(ongoingTrip.startDate)}-{dot(ongoingTrip.endDate).slice(5)}
+        {sortedPlanners.length === 0 ? (
+          <Pressable style={[abs(165, 450, 330, 120), styles.tripCard]} onPress={() => openTrip()}>
+            <View style={[abs(0, 0, 113, 120), { backgroundColor: Colors.placeholder }]} />
+            <Text style={[abs(132, 13, 160, 22), styles.tripTitle]} numberOfLines={1}>
+              여행을 만들어보세요
             </Text>
-          )}
-        </Pressable>
+          </Pressable>
+        ) : (
+          <>
+            {/* 3개 넘으면 화면 밖으로 넘치는 대신 좌우 화살표로 넘겨보게 함 */}
+            {hasMoreTrips && (
+              <Pressable
+                style={[abs(165 - 28, 450 + 48, 24, 24), styles.tripScrollArrow]}
+                onPress={() => tripScrollRef.current?.scrollTo({ x: Math.max(0, tripScrollX - (TRIP_CARD_W + TRIP_CARD_GAP)), animated: true })}
+              >
+                <Text style={styles.tripScrollArrowText}>‹</Text>
+              </Pressable>
+            )}
+            <ScrollView
+              ref={tripScrollRef}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              onScroll={(e) => setTripScrollX(e.nativeEvent.contentOffset.x)}
+              scrollEventThrottle={16}
+              style={abs(165, 450, TRIP_SCROLL_W, 120)}
+              contentContainerStyle={{ gap: TRIP_CARD_GAP }}
+            >
+              {sortedPlanners.map((trip) => {
+                const isSelected = trip.plannerId === activePlannerId;
+                return (
+                  <Pressable
+                    key={trip.plannerId}
+                    style={[{ width: TRIP_CARD_W, height: 120 }, styles.tripCard]}
+                    onPress={() => openTrip(trip.plannerId)}
+                  >
+                    {/* 여행지 사진을 저장하는 기능이 아직 없어서 실제 사진 대신 회색 플레이스홀더 */}
+                    <View style={[abs(0, 0, 113, 120), { backgroundColor: Colors.placeholder }]} />
+                    {isSelected && (
+                      <View style={[abs(132, -1, 60, 18), styles.ongoingBadge]}>
+                        <Text style={styles.ongoingBadgeText}>보는 중</Text>
+                      </View>
+                    )}
+                    <Text style={[abs(132, 15, 130, 22), styles.tripTitle]} numberOfLines={1}>
+                      {trip.title}
+                    </Text>
+                    <Pressable
+                      style={abs(266, 10, 24, 24)}
+                      onPress={(e) => {
+                        e.stopPropagation();
+                        setMenuOpenId((v) => (v === trip.plannerId ? null : trip.plannerId));
+                      }}
+                    >
+                      <IconMoreHorizontal size={20} color={Colors.primaryMuted} />
+                    </Pressable>
+                    {menuOpenId === trip.plannerId && (
+                      <View style={[abs(206, 34, 84, 66), styles.tripMenu]}>
+                        <Pressable
+                          style={styles.tripMenuRow}
+                          onPress={async (e) => {
+                            e.stopPropagation();
+                            await setActivePlannerIdImmediate(trip.plannerId);
+                            router.push('/planner/timeline');
+                          }}
+                        >
+                          <Text style={styles.tripMenuText}>일정 보기</Text>
+                        </Pressable>
+                        <Pressable
+                          style={styles.tripMenuRow}
+                          onPress={async (e) => {
+                            e.stopPropagation();
+                            await setActivePlannerIdImmediate(trip.plannerId);
+                            router.push('/map');
+                          }}
+                        >
+                          <Text style={styles.tripMenuText}>지도 보기</Text>
+                        </Pressable>
+                      </View>
+                    )}
+                    <Text style={[abs(132, 39, 160, 18), styles.tripDate]}>
+                      {dot(trip.startDate)}-{dot(trip.endDate).slice(5)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+            {hasMoreTrips && (
+              <Pressable
+                style={[abs(165 + TRIP_SCROLL_W + 4, 450 + 48, 24, 24), styles.tripScrollArrow]}
+                onPress={() => tripScrollRef.current?.scrollTo({ x: tripScrollX + (TRIP_CARD_W + TRIP_CARD_GAP), animated: true })}
+              >
+                <Text style={styles.tripScrollArrowText}>›</Text>
+              </Pressable>
+            )}
+          </>
+        )}
 
         <IconFileText size={22} color={Colors.primary} style={abs(165, 619, 22, 22)} />
         <Text style={[abs(200, 618, 300, 26), styles.sectionTitle]}>여행 가이드북</Text>
 
         <GuideCard
-          image={require('../../assets/images/mypage/guide-flight.png')}
-          label="비행기 이용 수칙"
+          image={require('../../assets/images/mypage/guide-bus.jpeg')}
+          label="버스·기차 이용 수칙"
           style={abs(178, 671, 169, 207)}
         />
         <GuideCard
@@ -223,5 +283,30 @@ const styles = {
     fontFamily: FontFamily.regular,
     fontSize: 14,
     color: MUTED_GRAY,
+  },
+  tripScrollArrow: {
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.primaryMuted,
+    backgroundColor: Colors.white,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    boxShadow: '0px 2px 8px rgba(0, 31, 97, 0.12)',
+  },
+  tripScrollArrowText: {
+    fontFamily: FontFamily.semiBold,
+    fontSize: 14,
+    color: Colors.primary,
+  },
+  ongoingBadge: {
+    backgroundColor: Colors.primary,
+    borderRadius: 6,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  ongoingBadgeText: {
+    fontFamily: FontFamily.medium,
+    fontSize: 11,
+    color: Colors.white,
   },
 };

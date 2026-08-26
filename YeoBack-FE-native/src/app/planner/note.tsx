@@ -8,7 +8,7 @@ import { NoteToolbar } from '@/components/planner/NoteToolbar';
 import { PlannerTripHeader } from '@/components/planner/PlannerTripHeader';
 import { PlannerViewToggle } from '@/components/planner/PlannerViewToggle';
 import { TripSwitcher } from '@/components/planner/TripSwitcher';
-import { ArrowCircleIcon } from '@/components/planner/icons';
+import { PlusCircleIcon } from '@/components/planner/icons';
 import { Colors, FontFamily } from '@/constants/theme';
 import { usePersistedState } from '@/hooks/usePersistedState';
 import { getMyPlanners, getPlanner, type Planner, type PlannerWithDetails } from '@/lib/api/planner';
@@ -118,11 +118,13 @@ export default function NoteScreen() {
   return (
     <AppShell activeRoute="/planner/note" contentWidth={1343} contentHeight={1027}>
       <PlannerTripHeader left={0} top={0} title={planner.title} dateRange={`${dot(planner.startDate)} - ${dot(planner.endDate)}`} />
+      <NoteToolbar left={0} top={0} charCount={noteText.length} />
       {/* 예전엔 router.back()으로 눌러서 노트/데이터 사이를 오가던 버튼 — 타임라인처럼
           지금 여행 목록 + "새 여행 만들기"가 뜨는 스위처를 열도록 바꿈 (바로 모달로 안 넘어감).
-          드롭다운이 이 버튼 바로 옆에서 뜨도록 TripSwitcher를 여기로 옮겨 겹쳐 배치함 */}
+          드롭다운이 이 버튼 바로 옆에서 뜨도록 TripSwitcher를 여기로 옮겨 겹쳐 배치함.
+          NoteToolbar 다음에 둬서(= 나중에 그려져서) box-none 영역 판정 이슈 없이 항상 눌리게 함 */}
       <Pressable style={c(163, 199, 32, 32)} onPress={() => setSwitcherOpen((v) => !v)}>
-        <ArrowCircleIcon size={32} />
+        <PlusCircleIcon size={32} />
       </Pressable>
       <TripSwitcher
         open={switcherOpen}
@@ -133,8 +135,6 @@ export default function NoteScreen() {
         style={c(163, 231, 0, 0)}
         hideTrigger
       />
-
-      <NoteToolbar left={0} top={0} charCount={noteText.length} />
       <Pressable style={[c(1258, 199, 80, 32), styles.saveButton]} onPress={() => showToast('저장되었습니다')}>
         <Text style={styles.saveButtonText}>저장</Text>
       </Pressable>

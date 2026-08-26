@@ -23,7 +23,7 @@ const items: NavItem[] = [
   { label: '관광지', route: '/search/attractions', icon: require('../../../assets/images/nav/nav-attractions.png'), iconBox: [55, 121, 32, 32], labelBox: [119, 123, 64, 26] },
   { label: '식당', route: '/search/restaurant', icon: require('../../../assets/images/nav/nav-restaurant.png'), iconBox: [56, 179, 31, 31], labelBox: [119, 181, 41, 26] },
   { label: '숙소', route: '/search/accommodation', icon: require('../../../assets/images/nav/nav-accommodation.png'), iconBox: [56, 236, 35, 35], labelBox: [119, 237, 41, 26] },
-  { label: '항공권', route: '/search/flight', icon: require('../../../assets/images/nav/nav-flight.png'), iconBox: [58, 293, 32, 32], labelBox: [119, 293, 62, 26] },
+  { label: '버스·기차', route: '/search/flight', icon: require('../../../assets/images/nav/nav-flight.png'), iconBox: [58, 293, 32, 32], labelBox: [119, 293, 90, 26] },
   { label: '타임라인', route: '/planner/timeline', icon: require('../../../assets/images/nav/nav-timeline.png'), iconBox: [51, 379, 35, 35], labelBox: [112, 382, 83, 26] },
   { label: '노트', route: '/planner/note', icon: require('../../../assets/images/nav/nav-note.png'), iconBox: [51, 435, 35, 35], labelBox: [112, 438, 41, 26] },
   { label: '데이터', route: '/planner/data', icon: require('../../../assets/images/nav/nav-data.png'), iconBox: [53, 491, 32, 32], labelBox: [112, 494, 62, 26] },

@@ -9,6 +9,8 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -300,6 +302,20 @@ public class PlannerService {
         travelDetailRepository.save(detail);
         PlannerDto.DetailResponse response = toDetailResponse(detail);
 
+        // 일정 추가하면 가계부(데이터 화면)에도 같은 항목이 바로 보이도록 연동된 지출 행을 하나 만들어둠
+        // (금액은 아직 모르니 비워둠 — 가계부 화면에서 직접 채워 넣으면 됨). 날짜는 여행 시작일 +
+        // (dayNumber-1)일로 계산 — 몇일차인지만 있고 실제 달력 날짜는 없는 일정 데이터를 보완해줌
+        PlannerExpense linkedExpense = PlannerExpense.builder()
+                .planner(planner)
+                .date(dateForDayNumber(planner.getStartDate(), detail.getDayNumber()))
+                .place(response.getPlaceName())
+                .category(expenseCategoryFor(detail.getPlaceType()))
+                .memo(detail.getMemo())
+                .detailId(detail.getDetailId())
+                .build();
+        plannerExpenseRepository.save(linkedExpense);
+        broadcast(plannerId, "EXPENSE_ADDED", toExpenseResponse(linkedExpense));
+
         broadcast(plannerId, "DETAIL_ADDED", response);
         return response;
     }
@@ -328,7 +344,32 @@ public class PlannerService {
         Long plannerId = detail.getPlanner().getPlannerId();
         travelDetailRepository.delete(detail);
 
+        // 이 일정 추가할 때 같이 만들어둔 가계부 항목도 같이 지워서 둘이 계속 맞물려 있게 함
+        plannerExpenseRepository.findByDetailId(detailId).ifPresent(expense -> {
+            Long expenseId = expense.getExpenseId();
+            plannerExpenseRepository.delete(expense);
+            broadcast(plannerId, "EXPENSE_DELETED", expenseId);
+        });
+
         broadcast(plannerId, "DETAIL_DELETED", detailId);
+    }
+
+    // 여행 시작일 + (dayNumber-1)일 = 그 일차의 실제 날짜. 시작일이나 dayNumber가 없으면 null
+    private String dateForDayNumber(LocalDate startDate, Integer dayNumber) {
+        if (startDate == null || dayNumber == null) return null;
+        LocalDate date = startDate.plusDays(dayNumber - 1);
+        return date.format(DateTimeFormatter.ofPattern("yyyy.MM.dd"));
+    }
+
+    // 일정의 장소 타입을 가계부 카테고리로 대략 매핑 — 자유 입력(타입 없음)이면 "기타"
+    private String expenseCategoryFor(String placeType) {
+        if (placeType == null) return "기타";
+        return switch (placeType) {
+            case "RESTAURANT" -> "식비";
+            case "ACCOMMODATION" -> "숙소";
+            case "PLACE" -> "관광";
+            default -> "기타";
+        };
     }
 
     private void validatePlaceExists(String placeType, Long placeId) {
@@ -398,9 +439,48 @@ public class PlannerService {
                 .orElseThrow(() -> new RuntimeException("지출 항목을 찾을 수 없습니다."));
 
         expense.update(request.getDate(), request.getTime(), request.getPlace(), request.getAmount(), request.getCategory(), request.getMemo(), request.getItemOrder());
-        PlannerDto.ExpenseResponse response = toExpenseResponse(expense);
 
-        broadcast(expense.getPlanner().getPlannerId(), "EXPENSE_UPDATED", response);
+        Long plannerId = expense.getPlanner().getPlannerId();
+
+        if (expense.getDetailId() == null && expense.getPlace() != null && !expense.getPlace().isBlank()) {
+            // 데이터 화면에서 직접 만든 항목에 장소 이름을 처음 채운 경우 — 타임라인에도 일정을
+            // 하나 만들어서 반대 방향(데이터 -> 타임라인)으로도 연동되게 함
+            Planner planner = expense.getPlanner();
+            int dayNumber = 1;
+            long sameDayCount = travelDetailRepository.findByPlanner_PlannerIdOrderByDayNumberAscTravelOrderAsc(plannerId)
+                    .stream()
+                    .filter(d -> dayNumber == (d.getDayNumber() == null ? 1 : d.getDayNumber()))
+                    .count();
+
+            TravelDetail detail = TravelDetail.builder()
+                    .planner(planner)
+                    .customTitle(expense.getPlace())
+                    .memo(expense.getMemo())
+                    .dayNumber(dayNumber)
+                    .travelOrder((int) sameDayCount + 1)
+                    .build();
+            travelDetailRepository.save(detail);
+            expense.linkDetail(detail.getDetailId());
+
+            broadcast(plannerId, "DETAIL_ADDED", toDetailResponse(detail));
+        } else if (expense.getDetailId() != null) {
+            // 이미 연동된 일정이 있으면 장소/메모 수정 내용을 그쪽에도 그대로 반영
+            travelDetailRepository.findById(expense.getDetailId()).ifPresent(detail -> {
+                if (detail.getPlaceId() == null) { // 실제 DB 장소가 아니라 자유입력 항목일 때만 이름 갱신
+                    detail.updateCustom(
+                            detail.getDayNumber(), detail.getTravelOrder(), expense.getMemo(),
+                            expense.getPlace(), detail.getCustomLocation(), detail.getCustomTag(),
+                            detail.getDuration(), detail.getPrice(), detail.getCurrency()
+                    );
+                } else {
+                    detail.update(detail.getDayNumber(), detail.getTravelOrder(), expense.getMemo());
+                }
+                broadcast(plannerId, "DETAIL_UPDATED", toDetailResponse(detail));
+            });
+        }
+
+        PlannerDto.ExpenseResponse response = toExpenseResponse(expense);
+        broadcast(plannerId, "EXPENSE_UPDATED", response);
         return response;
     }
 
@@ -410,7 +490,16 @@ public class PlannerService {
                 .orElseThrow(() -> new RuntimeException("지출 항목을 찾을 수 없습니다."));
 
         Long plannerId = expense.getPlanner().getPlannerId();
+        Long linkedDetailId = expense.getDetailId();
         plannerExpenseRepository.delete(expense);
+
+        // 연동된 일정도 같이 지워서 타임라인 쪽에 빈 껍데기가 안 남게 함
+        if (linkedDetailId != null) {
+            travelDetailRepository.findById(linkedDetailId).ifPresent(detail -> {
+                travelDetailRepository.delete(detail);
+                broadcast(plannerId, "DETAIL_DELETED", linkedDetailId);
+            });
+        }
 
         broadcast(plannerId, "EXPENSE_DELETED", expenseId);
     }

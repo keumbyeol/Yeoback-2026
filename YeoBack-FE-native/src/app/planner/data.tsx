@@ -6,7 +6,7 @@ import { AppShell } from '@/components/common/AppShell';
 import { PlannerTripHeader } from '@/components/planner/PlannerTripHeader';
 import { PlannerViewToggle } from '@/components/planner/PlannerViewToggle';
 import { TripSwitcher } from '@/components/planner/TripSwitcher';
-import { ArrowCircleIcon, CardWalletIcon } from '@/components/planner/icons';
+import { CardWalletIcon, PlusCircleIcon } from '@/components/planner/icons';
 import { Colors, FontFamily } from '@/constants/theme';
 import {
   addExpense,
@@ -225,7 +225,7 @@ export default function DataScreen() {
       {/* 예전엔 router.back()으로 눌러서 노트/데이터 사이를 오가던 버튼 — 타임라인처럼
           지금 여행 목록 + "새 여행 만들기"가 뜨는 스위처를 열도록 바꿈 (바로 모달로 안 넘어감) */}
       <Pressable style={c(163, 199, 32, 32)} onPress={() => setSwitcherOpen((v) => !v)}>
-        <ArrowCircleIcon size={32} />
+        <PlusCircleIcon size={32} />
       </Pressable>
       <TripSwitcher
         open={switcherOpen}

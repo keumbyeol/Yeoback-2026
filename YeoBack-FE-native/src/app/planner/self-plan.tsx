@@ -19,9 +19,10 @@ function toIsoDate(d: Date) {
   return `${y}-${m}-${day}`;
 }
 
-/** "2026.08.10" — 트리거가 좁아서 요일까지 넣으면 안 잘리게 요일은 뺌 */
+/** "26.08.10" — 트리거 폭이 85px밖에 안 돼서 연도 4자리+요일까지 넣으면 줄바꿈되던 문제로
+ * 연도를 2자리로 줄임 */
 const shortFormat = (d: Date) =>
-  `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+  `${String(d.getFullYear()).slice(2)}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
   position: 'absolute' as const,
@@ -31,12 +32,26 @@ const abs = (left: number, top: number, width?: number, height?: number) => ({
   ...(height !== undefined ? { height } : {}),
 });
 
+const formatWon = (v: number) => `₩ ${v.toLocaleString('ko-KR')}`;
+
+// 자유 입력 대신 달력처럼 눌러서 고르는 프리셋 — ai 추천 마법사 예산 단계와 같은 금액대 사용
+const BUDGET_OPTIONS: { label: string; value: number | null }[] = [
+  { label: '상관없음', value: null },
+  { label: formatWon(500000), value: 500000 },
+  { label: formatWon(1000000), value: 1000000 },
+  { label: formatWon(1500000), value: 1500000 },
+  { label: formatWon(2000000), value: 2000000 },
+  { label: formatWon(3000000), value: 3000000 },
+  { label: formatWon(5000000), value: 5000000 },
+];
+
 export default function SelfPlanScreen() {
   const router = useRouter();
   const [title, setTitle] = useState('');
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
-  const [budget, setBudget] = useState('');
+  const [budget, setBudget] = useState<number | null>(null);
+  const [budgetOpen, setBudgetOpen] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -58,6 +73,7 @@ export default function SelfPlanScreen() {
         startDate: toIsoDate(startDate),
         endDate: toIsoDate(endDate),
         shared: false,
+        totalBudget: budget ?? undefined,
       });
       await setActivePlannerIdImmediate(planner.plannerId);
       router.replace('/planner/timeline');
@@ -69,7 +85,7 @@ export default function SelfPlanScreen() {
   };
 
   return (
-    <ModalCard width={342} height={320} onRequestClose={() => router.back()}>
+    <ModalCard width={342} height={320} onRequestClose={() => router.back()} allowOverflow>
       <View style={abs(20, 18, 20, 20)}>
         <EditPlanIcon size={20} />
       </View>
@@ -94,6 +110,7 @@ export default function SelfPlanScreen() {
         value={startDate}
         onChange={setStartDate}
         formatLabel={shortFormat}
+        textStyle={styles.dateValue}
         placeholder="시작일"
         style={abs(140, 147, 85, 22)}
       />
@@ -102,6 +119,7 @@ export default function SelfPlanScreen() {
         value={endDate}
         onChange={setEndDate}
         formatLabel={shortFormat}
+        textStyle={styles.dateValue}
         placeholder="종료일"
         align="right"
         style={abs(240, 147, 85, 22)}
@@ -116,14 +134,32 @@ export default function SelfPlanScreen() {
         <ChevronDownIcon size={10} />
         <Text style={[styles.rowLabel, { marginLeft: 6 }]}>총 여행 예산</Text>
       </View>
-      <TextInput
-        value={budget}
-        onChangeText={setBudget}
-        placeholder="0"
-        placeholderTextColor={Colors.primaryMuted}
-        keyboardType="numeric"
-        style={[abs(190, 200, 132, 22), styles.rowInput]}
-      />
+      <Pressable onPress={() => setBudgetOpen((v) => !v)} style={abs(190, 200, 132, 22)}>
+        <Text style={budget != null ? styles.rowInput : styles.rowInputPlaceholder}>
+          {budget != null ? formatWon(budget) : '예산 선택'}
+        </Text>
+      </Pressable>
+      {budgetOpen && (
+        <>
+          <Pressable style={styles.budgetBackdrop} onPress={() => setBudgetOpen(false)} />
+          <View style={[abs(190, 226, 152), styles.budgetPopover]}>
+            {BUDGET_OPTIONS.map((opt) => (
+              <Pressable
+                key={opt.label}
+                style={[styles.budgetRow, budget === opt.value && styles.budgetRowSelected]}
+                onPress={() => {
+                  setBudget(opt.value);
+                  setBudgetOpen(false);
+                }}
+              >
+                <Text style={[styles.budgetRowText, budget === opt.value && styles.budgetRowTextSelected]}>
+                  {opt.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </>
+      )}
       <View style={[abs(20, 232, 302, 1), styles.divider]} />
 
       <Pressable
@@ -161,6 +197,10 @@ const styles = {
     padding: 0,
     outlineStyle: 'none' as any,
   },
+  dateValue: {
+    fontFamily: FontFamily.regular,
+    fontSize: 13,
+  },
   divider: {
     backgroundColor: Colors.primaryMuted,
   },
@@ -179,5 +219,43 @@ const styles = {
     fontFamily: FontFamily.regular,
     fontSize: 12,
     color: '#e53935',
+  },
+  rowInputPlaceholder: {
+    fontFamily: FontFamily.regular,
+    fontSize: 13,
+    color: Colors.primaryMuted,
+  },
+  budgetBackdrop: {
+    position: 'absolute' as const,
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 899,
+  },
+  budgetPopover: {
+    position: 'absolute' as const,
+    backgroundColor: Colors.white,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: Colors.primaryMuted,
+    boxShadow: '0px 6px 18px rgba(0, 31, 97, 0.18)',
+    paddingVertical: 6,
+    zIndex: 900,
+  },
+  budgetRow: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  budgetRowSelected: {
+    backgroundColor: '#EAF2FF',
+  },
+  budgetRowText: {
+    fontFamily: FontFamily.regular,
+    fontSize: 13,
+    color: Colors.primary,
+  },
+  budgetRowTextSelected: {
+    fontFamily: FontFamily.semiBold,
   },
 };

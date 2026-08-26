@@ -68,17 +68,18 @@ export function TimelineCard({
           <View style={[abs(14, 14, 120, height - 28), { backgroundColor: photoColor, borderRadius: 8 }]} />
         )
       )}
-      <View style={abs(showPhoto ? 150 : 20, 16, 400, 22)}>
+      <View style={abs(showPhoto ? 150 : 20, 10, 400, 22)}>
         {tag && (
           <View style={[styles.tag, { backgroundColor: TAG_COLORS[tag].bg }]}>
             <Text style={[styles.tagText, { color: TAG_COLORS[tag].text }]}>{tag}</Text>
           </View>
         )}
       </View>
-      <Text style={[abs(showPhoto ? 150 : 20, tag ? 42 : 18, 420, 24), styles.title]}>{title}</Text>
+      {/* 태그가 있으면 그만큼 자리를 차지해서 제목을 더 아래로 내려야 겹치지 않음 */}
+      <Text style={[abs(showPhoto ? 150 : 20, tag ? 34 : 18, 420, 24), styles.title]}>{title}</Text>
 
       {(location || duration) && (
-        <View style={abs(showPhoto ? 150 : 20, height - 34, 400, 20)}>
+        <View style={abs(showPhoto ? 150 : 20, height - 30, 400, 20)}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>
             {location && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -103,7 +104,7 @@ export function TimelineCard({
       )}
 
       {price && (
-        <View style={{ position: 'absolute', right: 20, top: height - 34, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        <View style={{ position: 'absolute', right: 20, top: height - 30, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <WalletIcon size={12} color={Colors.primary} />
           <Text style={styles.price}>
             {currency ?? '₩'} {price}
@@ -147,7 +148,7 @@ const styles = {
   reservedTag: {
     position: 'absolute' as const,
     right: 40,
-    top: 16,
+    top: 10,
     borderRadius: 6,
     paddingHorizontal: 8,
     paddingVertical: 2,

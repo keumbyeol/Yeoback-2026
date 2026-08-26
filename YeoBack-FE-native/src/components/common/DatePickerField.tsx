@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Text, View, type ViewStyle } from 'react-native';
+import { Pressable, Text, View, type TextStyle, type ViewStyle } from 'react-native';
 
 import { Colors, FontFamily } from '@/constants/theme';
 
@@ -15,6 +15,9 @@ type Props = {
   /** 'right'면 팝오버가 트리거 오른쪽 끝에 맞춰 왼쪽으로 펼쳐짐 — 좁은 공간(모달 안 등)에서
    * 팝오버가 화면/모달 밖으로 잘려나가는 걸 막을 때 씀. 기본은 기존 그대로 오른쪽으로 펼쳐짐. */
   align?: 'left' | 'right';
+  /** 트리거에 찍히는 날짜 글자 스타일 오버라이드 — 폭이 좁은 곳(모달 안 등)에서 기본 글자
+   * 크기로는 두 줄로 줄바꿈되면서 지저분해 보일 때 더 작은 크기로 줄이는 용도. */
+  textStyle?: TextStyle;
 };
 
 const defaultFormat = (d: Date) =>
@@ -33,6 +36,7 @@ export function DatePickerField({
   formatLabel = defaultFormat,
   placeholder = '날짜 선택',
   align = 'left',
+  textStyle,
 }: Props) {
   const [open, setOpen] = useState(false);
   const base = value ?? new Date();
@@ -75,7 +79,12 @@ export function DatePickerField({
   return (
     <View style={[style, open && styles.wrapperOpen]}>
       <Pressable onPress={openPicker}>
-        <Text style={value ? styles.valueText : styles.placeholderText}>{value ? formatLabel(value) : placeholder}</Text>
+        <Text
+          numberOfLines={1}
+          style={[value ? styles.valueText : styles.placeholderText, textStyle]}
+        >
+          {value ? formatLabel(value) : placeholder}
+        </Text>
       </Pressable>
 
       {open && (

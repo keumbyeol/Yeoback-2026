@@ -85,6 +85,19 @@ export function PlaneIcon({ size = 18, color = '#001F61' }: IconProps) {
   );
 }
 
+/** 기차 아이콘 — 항공권 화면을 버스/기차 화면으로 바꾸면서 비행기 아이콘 대신 씀 */
+export function TrainIcon({ size = 18, color = '#001F61' }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x="5" y="3" width="14" height="13" rx="4" stroke={color} strokeWidth={1.6} fill="none" />
+      <Line x1="5" y1="10" x2="19" y2="10" stroke={color} strokeWidth={1.6} />
+      <Circle cx="8.5" cy="13" r="1.1" fill={color} />
+      <Circle cx="15.5" cy="13" r="1.1" fill={color} />
+      <Path d="M8 16.5l-2.5 4M16 16.5l2.5 4" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
 export function PersonIcon({ size = 14, color = '#001F61' }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">

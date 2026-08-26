@@ -1,10 +1,13 @@
-import { Fragment, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 
 import { AppShell } from '@/components/common/AppShell';
 import { BookingSiteCard } from '@/components/search/BookingSiteCard';
-import { CalendarIcon, ClockIcon, PinIcon } from '@/components/common/SharedIcons';
-import { CheckboxIcon, PersonIcon, PlaneIcon, SearchIcon } from '@/components/search/icons';
+import { DatePickerField } from '@/components/common/DatePickerField';
+import { GuestPickerField, type GuestCounts } from '@/components/common/GuestPickerField';
+import { SelectPickerField } from '@/components/common/SelectPickerField';
+import { CalendarIcon, PinIcon } from '@/components/common/SharedIcons';
+import { CheckboxIcon, PersonIcon, SearchIcon } from '@/components/search/icons';
 import { Colors, FontFamily } from '@/constants/theme';
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
@@ -15,44 +18,41 @@ const abs = (left: number, top: number, width?: number, height?: number) => ({
   ...(height !== undefined ? { height } : {}),
 });
 
-const searchRows = [
-  { label: '출발지', icon: PinIcon },
-  { label: '도착지', icon: PinIcon },
-  { label: '가는 날', icon: CalendarIcon },
-  { label: '오는 날', icon: CalendarIcon },
-  { label: '탑승객', icon: PersonIcon },
-];
+// 직접 입력하던 출발지/도착지를 주요 도시 중에서 고르는 방식으로 바꿈
+const CITIES = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '수원', '강릉', '춘천', '전주', '여수', '경주', '목포'];
 
+const shortDate = (d: Date) =>
+  `${String(d.getFullYear()).slice(2)}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+
+// 일본 여행 기준일 때 쓰던 항공사/해외 항공권 사이트 목록 — 국내 여행으로 바뀌면서
+// 버스/기차 예매처로 교체함
 const bookingSites: { brand: string; color: string; url: string; fontSize?: number }[] = [
+  { brand: '레츠코레일', color: '#003876', fontSize: 16, url: 'https://www.letskorail.com' },
+  { brand: 'SRT', color: '#7A2E8C', url: 'https://etk.srail.kr' },
+  { brand: '버스타고', color: '#1A73C7', url: 'https://www.bustago.or.kr' },
+  { brand: 'KOBUS', color: '#E4002B', url: 'https://www.kobus.co.kr' },
+  { brand: '티머니GO', color: '#2E8B57', url: 'https://www.tmoney.co.kr' },
+  { brand: '카카오 T', color: '#3A1D1D', fontSize: 18, url: 'https://www.kakaocorp.com/page/service/service/KakaoTmap' },
   { brand: 'Trip.com', color: '#1A73C7', url: 'https://www.trip.com' },
-  { brand: 'ASIANA AIRLINES', color: '#3A3A3A', fontSize: 13, url: 'https://flyasiana.com' },
-  { brand: 'KOREAN AIR', color: '#003876', fontSize: 16, url: 'https://www.koreanair.com' },
   { brand: 'klook', color: '#1A1A1A', url: 'https://www.klook.com' },
-  { brand: 'Skyscanner', color: '#0770E3', fontSize: 18, url: 'https://www.skyscanner.co.kr' },
-  { brand: 'yanolja', color: '#E6007E', url: 'https://www.yanolja.com' },
-  { brand: 'Expedia', color: '#2B2B2B', fontSize: 18, url: 'https://www.expedia.co.kr' },
-  { brand: "t'way", color: '#E4002B', url: 'https://www.twayair.com' },
 ];
 
-export default function FlightScreen() {
-  const [fieldValues, setFieldValues] = useState(['', '', '', '', '']);
+export default function TransitScreen() {
+  const [from, setFrom] = useState('서울');
+  const [to, setTo] = useState('부산');
+  const [goDate, setGoDate] = useState<Date | null>(null);
+  const [returnDate, setReturnDate] = useState<Date | null>(null);
+  const [guests, setGuests] = useState<GuestCounts>({ adults: 1, children: 0 });
   const [tripType, setTripType] = useState<'round' | 'oneway'>('round');
 
-  const updateField = (index: number, value: string) => {
-    setFieldValues((prev) => prev.map((v, i) => (i === index ? value : v)));
-  };
-
-  const isSearchDisabled = !fieldValues[0].trim() || !fieldValues[1].trim();
-
+  // 실제 요금 조회는 담당자가 API 붙일 예정이라 여기서는 아직 자리만 잡아둠
   const handleSearch = () => {
-    if (isSearchDisabled) return;
-    // 실제 검색/API 연동은 추후 담당자가 구현합니다.
-    console.log('flight search', { ...fieldValues, tripType });
+    console.log('bus/train search', { from, to, goDate, returnDate, guests, tripType });
   };
 
   return (
     <AppShell activeRoute="/search/flight" contentWidth={1343} contentHeight={954}>
-      <Text style={[abs(165, 96, 320, 40), styles.title]}>항공권 탐색</Text>
+      <Text style={[abs(165, 96, 320, 40), styles.title]}>버스·기차 탐색</Text>
       <Text style={[abs(165, 146, 420, 24), styles.subtitle]}>당신의 여백을 시작할 방법을 찾아보세요</Text>
 
       <Text style={[abs(165, 203, 100, 22), styles.panelHeading]}>검색</Text>
@@ -64,21 +64,41 @@ export default function FlightScreen() {
           { backgroundColor: Colors.white, borderRadius: 8, borderWidth: 1, borderColor: Colors.primaryMuted },
         ]}
       />
-      {searchRows.map((row, i) => (
-        <Fragment key={row.label}>
-          <View style={[abs(179, 230 + i * 45 + 16, 155, 20), styles.searchRow]}>
-            <row.icon size={13} color={Colors.primary} />
-            <TextInput
-              value={fieldValues[i]}
-              onChangeText={(text) => updateField(i, text)}
-              placeholder={row.label}
-              placeholderTextColor={Colors.primaryMuted}
-              style={styles.searchRowInput}
-            />
-          </View>
-          {i > 0 && <View style={[abs(165, 230 + i * 45, 183, 1), { backgroundColor: Colors.primaryMuted }]} />}
-        </Fragment>
-      ))}
+      {/* 출발지/도착지 — 직접 입력 대신 주요 도시 중에서 고르게 함 */}
+      <View style={[abs(179, 246, 155, 20), styles.searchRow]}>
+        <PinIcon size={13} color={Colors.primary} />
+        <SelectPickerField value={from} options={CITIES} onChange={setFrom} style={{ flex: 1 }} />
+      </View>
+      <View style={[abs(165, 275, 183, 1), { backgroundColor: Colors.primaryMuted }]} />
+
+      <View style={[abs(179, 291, 155, 20), styles.searchRow]}>
+        <PinIcon size={13} color={Colors.primary} />
+        <SelectPickerField value={to} options={CITIES} onChange={setTo} style={{ flex: 1 }} />
+      </View>
+      <View style={[abs(165, 320, 183, 1), { backgroundColor: Colors.primaryMuted }]} />
+
+      <View style={[abs(179, 336, 155, 20), styles.searchRow]}>
+        <CalendarIcon size={13} color={Colors.primary} />
+        <DatePickerField value={goDate} onChange={setGoDate} formatLabel={shortDate} placeholder="가는 날" style={{ flex: 1 }} />
+      </View>
+      <View style={[abs(165, 365, 183, 1), { backgroundColor: Colors.primaryMuted }]} />
+
+      <View style={[abs(179, 381, 155, 20), styles.searchRow]}>
+        <CalendarIcon size={13} color={Colors.primary} />
+        <DatePickerField
+          value={returnDate}
+          onChange={setReturnDate}
+          formatLabel={shortDate}
+          placeholder="오는 날"
+          style={{ flex: 1 }}
+        />
+      </View>
+      <View style={[abs(165, 410, 183, 1), { backgroundColor: Colors.primaryMuted }]} />
+
+      <View style={[abs(179, 426, 155, 20), styles.searchRow]}>
+        <PersonIcon size={13} color={Colors.primary} />
+        <GuestPickerField value={guests} onChange={setGuests} style={{ flex: 1 }} />
+      </View>
 
       <Pressable style={abs(179, 468, 16, 16)} onPress={() => setTripType('round')}>
         <CheckboxIcon size={16} color={Colors.primary} checked={tripType === 'round'} />
@@ -90,7 +110,6 @@ export default function FlightScreen() {
       <Text style={[abs(296, 468, 40, 18), styles.searchRowLabel]}>편도</Text>
 
       <Pressable
-        disabled={isSearchDisabled}
         onPress={handleSearch}
         style={[
           abs(165, 503, 183, 37),
@@ -102,29 +121,11 @@ export default function FlightScreen() {
             justifyContent: 'center',
             gap: 6,
           },
-          isSearchDisabled && { opacity: 0.5 },
         ]}
       >
         <SearchIcon size={15} color={Colors.primary} />
         <Text style={styles.searchButtonLabel}>검색</Text>
       </Pressable>
-
-      {/* Today's lowest fare card */}
-      <View
-        style={[
-          abs(378, 222, 705, 150),
-          { borderWidth: 2, borderColor: Colors.primary, borderRadius: 12, backgroundColor: Colors.white },
-        ]}
-      />
-      <View style={[abs(403, 248, 200, 24), styles.searchRow]}>
-        <PlaneIcon size={18} color={Colors.primary} />
-        <Text style={styles.fareLabel}>오늘의 최저가</Text>
-      </View>
-      <Text style={[abs(403, 278, 300, 40), styles.farePrice]}>₩ 237,400</Text>
-      <View style={[abs(403, 340, 380, 20), styles.searchRow]}>
-        <ClockIcon size={14} color="#8A8A8A" />
-        <Text style={styles.fareNote}>업데이트는 하루 한 번 이루어집니다.</Text>
-      </View>
 
       <Text style={[abs(165, 565, 320, 28), styles.sectionHeading]}>예약 사이트 모아보기</Text>
       <Text style={[abs(165, 597, 400, 22), styles.sectionSubtitle]}>사이트를 통해 금액을 비교하고 예약하세요.</Text>
@@ -155,18 +156,7 @@ const styles = {
   panelHeading: { fontFamily: FontFamily.semiBold, fontSize: 17, color: Colors.primary },
   searchRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8 },
   searchRowLabel: { fontFamily: FontFamily.regular, fontSize: 14, color: Colors.primary },
-  searchRowInput: {
-    flex: 1,
-    fontFamily: FontFamily.regular,
-    fontSize: 14,
-    color: Colors.primary,
-    padding: 0,
-    outlineStyle: 'none' as any,
-  },
   searchButtonLabel: { fontFamily: FontFamily.medium, fontSize: 15, color: Colors.primary },
-  fareLabel: { fontFamily: FontFamily.medium, fontSize: 16, color: Colors.primary },
-  farePrice: { fontFamily: FontFamily.bold, fontSize: 32, color: Colors.primary },
-  fareNote: { fontFamily: FontFamily.regular, fontSize: 13, color: '#8A8A8A' },
   sectionHeading: { fontFamily: FontFamily.semiBold, fontSize: 20, color: Colors.primary },
   sectionSubtitle: { fontFamily: FontFamily.regular, fontSize: 14, color: '#8A8A8A' },
 };

@@ -29,6 +29,18 @@ export function ArrowCircleIcon({ size = 32, color = Colors.primary }: IconProps
   );
 }
 
+/** Circular "+" icon — 여행 전환/추가 스위처를 여는 버튼. 화살표(ArrowCircleIcon)는 이동
+ * 아이콘처럼 보여서 헷갈린다는 피드백으로, 더 명확한 + 아이콘으로 새로 만듦. */
+export function PlusCircleIcon({ size = 32, color = Colors.primary }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 32 32">
+      <Circle cx={16} cy={16} r={15} fill="none" stroke={color} strokeWidth={1} />
+      <Line x1={16} y1={10} x2={16} y2={22} stroke={color} strokeWidth={1.6} strokeLinecap="round" />
+      <Line x1={10} y1={16} x2={22} y2={16} stroke={color} strokeWidth={1.6} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
 export function PinIcon({ size = 12, color = Colors.primary }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 16 16">

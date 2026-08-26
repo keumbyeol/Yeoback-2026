@@ -1,12 +1,13 @@
 import { usePathname, useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { AppShell } from '@/components/common/AppShell';
 import { PlaceSearchModal } from '@/components/planner/PlaceSearchModal';
 import { PlannerTripHeader } from '@/components/planner/PlannerTripHeader';
 import { TimelineCard, type TimelineTag } from '@/components/planner/TimelineCard';
 import { TripSwitcher } from '@/components/planner/TripSwitcher';
+import { PlusCircleIcon } from '@/components/planner/icons';
 import { Colors, FontFamily } from '@/constants/theme';
 import {
   addDetail,
@@ -22,6 +23,11 @@ import { setActivePlannerIdImmediate, useActivePlannerId } from '@/lib/planner/a
 import type { SearchResult } from '@/lib/api/search';
 
 const TAGS: TimelineTag[] = ['교통', '식당', '숙소'];
+
+// 날짜 탭이 너무 많아지면(예: 12일차+) 화면 오른쪽 위 필터 아이콘이랑 겹치던 문제로,
+// 고정폭 스크롤 영역 안에서 화살표로 넘겨보게 함
+const DAY_TABS_WIDTH = 600;
+const DAY_TABS_VISIBLE = 7;
 
 /** Positions a child using coordinates local to the content pane (as read off the Figma screenshot). */
 const c = (left: number, top: number, width?: number, height?: number) => ({
@@ -146,6 +152,8 @@ export default function TimelineScreen() {
 
   const days = useMemo(() => (planner ? buildDays(planner.startDate, planner.endDate) : []), [planner]);
   const [selectedDay, setSelectedDay] = useState(0);
+  const dayTabsScrollRef = useRef<ScrollView>(null);
+  const [dayTabsScrollX, setDayTabsScrollX] = useState(0);
 
   useEffect(() => {
     (() => {
@@ -286,25 +294,58 @@ export default function TimelineScreen() {
   return (
     <AppShell activeRoute="/planner/timeline" contentWidth={1343} contentHeight={Math.max(1027, addScheduleButtonTop + 150)}>
       <PlannerTripHeader left={0} top={0} title={planner.title} dateRange={`${dot(planner.startDate)} - ${dot(planner.endDate)}`} />
+      {/* 노트/데이터 화면과 똑같은 위치·모양의 버튼으로 통일 — 작은 "⌄" 글자만 있던 트리거는
+          눈에 잘 안 띈다는 피드백으로 원형 + 아이콘으로 바꿈 */}
+      <Pressable style={c(163, 199, 32, 32)} onPress={() => setSwitcherOpen((v) => !v)}>
+        <PlusCircleIcon size={32} />
+      </Pressable>
       <TripSwitcher
         open={switcherOpen}
         onToggle={() => setSwitcherOpen((v) => !v)}
         planners={myPlanners}
         onSelect={switchTrip}
         onCreateNew={() => router.push('/planner/new')}
-        style={c(460, 168, 24, 24)}
+        style={c(163, 231, 0, 0)}
+        hideTrigger
       />
 
-      {/* Day tabs — 몇박몇일로 만든 여행이면 그만큼 나눠서 탭으로 뜸, 눌러서 날짜 이동 */}
-      {days.map((d, i) => (
+      {/* Day tabs — 몇박몇일로 만든 여행이면 그만큼 나눠서 탭으로 뜸. 날이 많으면(예: 12일차+)
+          화면 밖 필터 아이콘이랑 겹치던 문제로, 고정폭 안에서 좌우로 넘겨보는 방식으로 바꿈 */}
+      {days.length > DAY_TABS_VISIBLE && (
         <Pressable
-          key={`${d.date}-${i}`}
-          onPress={() => setSelectedDay(i)}
-          style={[c(545 + i * 78, 192, 70, 24), styles.dayTab, i === selectedDay && styles.dayTabActive]}
+          style={[c(545 - 28, 192, 24, 24), styles.dayTabArrow]}
+          onPress={() => dayTabsScrollRef.current?.scrollTo({ x: Math.max(0, dayTabsScrollX - 240), animated: true })}
         >
-          <Text style={[styles.dayTabText, i === selectedDay && styles.dayTabTextActive]}>{d.label}</Text>
+          <Text style={styles.dayTabArrowText}>‹</Text>
         </Pressable>
-      ))}
+      )}
+      <ScrollView
+        ref={dayTabsScrollRef}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        onScroll={(e) => setDayTabsScrollX(e.nativeEvent.contentOffset.x)}
+        scrollEventThrottle={16}
+        style={c(545, 192, DAY_TABS_WIDTH, 24)}
+        contentContainerStyle={{ gap: 8 }}
+      >
+        {days.map((d, i) => (
+          <Pressable
+            key={`${d.date}-${i}`}
+            onPress={() => setSelectedDay(i)}
+            style={[{ width: 70, height: 24 }, styles.dayTab, i === selectedDay && styles.dayTabActive]}
+          >
+            <Text style={[styles.dayTabText, i === selectedDay && styles.dayTabTextActive]}>{d.label}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+      {days.length > DAY_TABS_VISIBLE && (
+        <Pressable
+          style={[c(545 + DAY_TABS_WIDTH + 4, 192, 24, 24), styles.dayTabArrow]}
+          onPress={() => dayTabsScrollRef.current?.scrollTo({ x: dayTabsScrollX + 240, animated: true })}
+        >
+          <Text style={styles.dayTabArrowText}>›</Text>
+        </Pressable>
+      )}
 
       {/* Vertical timeline rail */}
       <View style={[c(495, 245, 1, Math.max(635, scheduleTop - 245)), { backgroundColor: Colors.primaryMuted }]} />
@@ -456,6 +497,19 @@ const styles = {
   },
   dayTabTextActive: {
     fontFamily: FontFamily.semiBold,
+    color: Colors.primary,
+  },
+  dayTabArrow: {
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.primaryMuted,
+    backgroundColor: Colors.white,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  dayTabArrowText: {
+    fontFamily: FontFamily.semiBold,
+    fontSize: 14,
     color: Colors.primary,
   },
   timeDot: {

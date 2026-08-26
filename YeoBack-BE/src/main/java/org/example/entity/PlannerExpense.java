@@ -42,6 +42,11 @@ public class PlannerExpense {
     @Column(name = "item_order")
     private Integer itemOrder;
 
+    // 타임라인/노트에서 "장소 검색해서 추가"로 만들어진 항목이면 그 TravelDetail의 id를 들고 있음
+    // (자유 입력으로 직접 만든 지출 항목이면 null) — 일정 쪽에서 지워지면 이 항목도 같이 지움
+    @Column(name = "detail_id")
+    private Long detailId;
+
     public void update(String date, String time, String place, Long amount, String category, String memo, Integer itemOrder) {
         this.date = date;
         this.time = time;
@@ -50,5 +55,11 @@ public class PlannerExpense {
         this.category = category;
         this.memo = memo;
         this.itemOrder = itemOrder;
+    }
+
+    // 데이터 화면에서 직접 만든 항목에 장소명을 처음 채웠을 때, 그때 새로 만든 연결 일정의
+    // id를 붙여줌 (그 이후부턴 이 항목이 그 일정이랑 계속 맞물려 있다는 표시)
+    public void linkDetail(Long detailId) {
+        this.detailId = detailId;
     }
 }
