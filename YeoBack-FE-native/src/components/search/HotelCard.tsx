@@ -140,45 +140,75 @@ export function HotelCard({
         )}
 
 
+        {/* ============================================================= */}
         {/* 찜 */}
+        {/* ============================================================= */}
 
         <Pressable
-          onPress={
-            onToggleLike
-          }
+          onPress={(
+            event,
+          ) => {
+
+            event.stopPropagation?.();
+
+
+            onToggleLike?.();
+          }}
 
           hitSlop={
-            6
+            8
           }
 
-          style={{
-            position:
-              'absolute',
+          style={({
+            pressed,
+          }) => [
+            {
+              position:
+                'absolute',
 
-            left:
-              10,
+              left:
+                10,
 
-            top:
-              10,
+              top:
+                10,
 
-            width:
-              30,
+              width:
+                30,
 
-            height:
-              30,
+              height:
+                30,
 
-            borderRadius:
-              15,
+              borderRadius:
+                15,
 
-            backgroundColor:
-              'rgba(255, 255, 255, 0.92)',
+              backgroundColor:
+                'rgba(255, 255, 255, 0.94)',
 
-            alignItems:
-              'center',
+              alignItems:
+                'center',
 
-            justifyContent:
-              'center',
-          }}
+              justifyContent:
+                'center',
+
+              zIndex:
+                20,
+
+              elevation:
+                20,
+            },
+
+            pressed && {
+              backgroundColor:
+                '#EAF2FF',
+
+              transform: [
+                {
+                  scale:
+                    0.96,
+                },
+              ],
+            },
+          ]}
         >
           <HeartIcon
             size={
@@ -252,7 +282,6 @@ export function HotelCard({
               10,
           }}
         >
-
           <PinIcon
             size={
               14
@@ -291,14 +320,20 @@ export function HotelCard({
         </View>
 
 
-        {/* ------------------------------------------------------------- */}
+        {/* ============================================================= */}
         {/* 네이버 지도 */}
-        {/* ------------------------------------------------------------- */}
+        {/* ============================================================= */}
 
         <Pressable
-          onPress={
-            onNaverMapPress
-          }
+          onPress={(
+            event,
+          ) => {
+
+            event.stopPropagation?.();
+
+
+            onNaverMapPress?.();
+          }}
 
           style={({
             pressed,
@@ -350,7 +385,6 @@ export function HotelCard({
             },
           ]}
         >
-
           <PinIcon
             size={
               13
@@ -410,9 +444,15 @@ export function HotelCard({
       {/* =============================================================== */}
 
       <Pressable
-        onPress={
-          onPress
-        }
+        onPress={(
+          event,
+        ) => {
+
+          event.stopPropagation?.();
+
+
+          onPress?.();
+        }}
 
         style={({
           pressed,

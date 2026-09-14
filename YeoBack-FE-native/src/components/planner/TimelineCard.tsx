@@ -32,8 +32,8 @@ const TAG_COLORS: Record<
   }
 > = {
   교통: {
-    bg: '#DCF4E3',
-    text: '#1F8A45',
+      bg: '#E7F1FF',
+  text: '#2C67A8',
   },
 
   식당: {

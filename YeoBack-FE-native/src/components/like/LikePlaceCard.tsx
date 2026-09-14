@@ -1,113 +1,475 @@
-import { Pressable, Text, View, type ViewStyle } from 'react-native';
+import {
+  Image,
+  Pressable,
+  Text,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
-import { Colors, FontFamily } from '@/constants/theme';
+import {
+  useEffect,
+  useState,
+} from 'react';
 
-import { HeartIcon, PinIcon } from '@/components/common/SharedIcons';
+import {
+  Colors,
+  FontFamily,
+} from '@/constants/theme';
+
+import {
+  HeartIcon,
+  PinIcon,
+} from '@/components/common/SharedIcons';
+
 
 type Props = {
   category: string;
+
   title: string;
+
   location: string;
-  /** Stand-in fill color for the (unavailable) place photo. */
-  placeholderColor?: string;
-  width?: number;
-  height?: number;
-  imageHeight?: number;
-  style?: ViewStyle;
-  /** Whether the heart badge renders filled. Defaults to true — this card only
-   * ever appears inside "이미 찜한 장소" lists. */
-  liked?: boolean;
-  onToggleLike?: () => void;
-  onAddToPlanner?: () => void;
+
+  imageUrl?:
+    string | null;
+
+  placeholderColor?:
+    string;
+
+  width?:
+    number;
+
+  height?:
+    number;
+
+  imageHeight?:
+    number;
+
+  style?:
+    ViewStyle;
+
+  liked?:
+    boolean;
+
+  onToggleLike?:
+    () => void;
+
+  onAddToPlanner?:
+    () => void;
 };
 
-/** Liked-place card used on the main 찜 page grid: photo + category badge +
- * favorite heart toggle + title + location + "add to planner" link. */
+
 export function LikePlaceCard({
   category,
   title,
   location,
-  placeholderColor = '#9FB2CC',
-  width = 200,
-  height = 217,
-  imageHeight = 142,
+
+  imageUrl,
+
+  placeholderColor =
+    '#9FB2CC',
+
+  width =
+    200,
+
+  height =
+    217,
+
+  imageHeight =
+    142,
+
   style,
-  liked = true,
+
+  liked =
+    true,
+
   onToggleLike,
   onAddToPlanner,
 }: Props) {
+
+  const [
+    imageError,
+    setImageError,
+  ] =
+    useState(
+      false,
+    );
+
+
+  /*
+   * 카드가 다른 장소로 재사용됐을 때
+   * 이전 이미지 에러 상태가 남지 않도록 초기화
+   */
+  useEffect(() => {
+
+    setImageError(
+      false,
+    );
+
+  }, [
+    imageUrl,
+  ]);
+
+
+  const normalizedImageUrl =
+    imageUrl?.trim() ??
+    '';
+
+
+  const hasImage =
+    normalizedImageUrl !==
+      '' &&
+    !imageError;
+
+
   return (
     <View
       style={[
         {
           width,
           height,
-          borderRadius: 12,
-          backgroundColor: Colors.white,
-          overflow: 'hidden',
-          boxShadow: '0px 4px 14px rgba(0, 31, 97, 0.12)',
+
+          borderRadius:
+            12,
+
+          backgroundColor:
+            Colors.white,
+
+          overflow:
+            'hidden',
+
+          boxShadow:
+            '0px 4px 14px rgba(0, 31, 97, 0.12)',
         },
+
         style,
       ]}
     >
-      <View style={{ width: '100%', height: imageHeight, backgroundColor: placeholderColor }} />
+
+      {/* ============================================================= */}
+      {/* Image */}
+      {/* ============================================================= */}
+
+      {hasImage ? (
+
+        <Image
+          source={{
+            uri:
+              normalizedImageUrl,
+          }}
+
+          style={{
+            width:
+              '100%',
+
+            height:
+              imageHeight,
+
+            backgroundColor:
+              placeholderColor,
+          }}
+
+          resizeMode="cover"
+
+          onError={(
+            event,
+          ) => {
+
+            console.error(
+              '찜 카드 이미지 로드 실패:',
+              normalizedImageUrl,
+              event.nativeEvent,
+            );
+
+
+            setImageError(
+              true,
+            );
+          }}
+        />
+
+      ) : (
+
+        <View
+          style={{
+            width:
+              '100%',
+
+            height:
+              imageHeight,
+
+            backgroundColor:
+              placeholderColor,
+          }}
+        />
+
+      )}
+
+
+      {/* ============================================================= */}
+      {/* Category */}
+      {/* ============================================================= */}
 
       <View
         style={{
-          position: 'absolute',
-          left: 8,
-          top: 17,
-          paddingHorizontal: 10,
-          paddingVertical: 4,
-          borderRadius: 6,
-          backgroundColor: 'rgba(0, 31, 97, 0.7)',
+          position:
+            'absolute',
+
+          left:
+            8,
+
+          top:
+            17,
+
+          paddingHorizontal:
+            10,
+
+          paddingVertical:
+            4,
+
+          borderRadius:
+            6,
+
+          backgroundColor:
+            'rgba(0, 31, 97, 0.7)',
+
+          zIndex:
+            5,
         }}
       >
-        <Text style={{ fontFamily: FontFamily.medium, fontSize: 13, color: Colors.white }}>{category}</Text>
+
+        <Text
+          style={{
+            fontFamily:
+              FontFamily.medium,
+
+            fontSize:
+              13,
+
+            color:
+              Colors.white,
+          }}
+        >
+          {category}
+        </Text>
+
       </View>
 
+
+      {/* ============================================================= */}
+      {/* Heart */}
+      {/* ============================================================= */}
+
       <Pressable
-        onPress={onToggleLike}
+        onPress={(
+          event,
+        ) => {
+
+          event.stopPropagation?.();
+
+
+          onToggleLike?.();
+        }}
+
+        hitSlop={
+          6
+        }
+
         style={{
-          position: 'absolute',
-          right: 8,
-          top: 10,
-          width: 28,
-          height: 28,
-          borderRadius: 14,
-          backgroundColor: 'rgba(255, 255, 255, 0.9)',
-          alignItems: 'center',
-          justifyContent: 'center',
+          position:
+            'absolute',
+
+          right:
+            8,
+
+          top:
+            10,
+
+          width:
+            28,
+
+          height:
+            28,
+
+          borderRadius:
+            14,
+
+          backgroundColor:
+            'rgba(255, 255, 255, 0.9)',
+
+          alignItems:
+            'center',
+
+          justifyContent:
+            'center',
+
+          zIndex:
+            10,
+
+          elevation:
+            10,
         }}
       >
-        <HeartIcon size={14} color={Colors.primary} filled={liked} />
+
+        <HeartIcon
+          size={
+            14
+          }
+
+          color={
+            Colors.primary
+          }
+
+          filled={
+            liked
+          }
+        />
+
       </Pressable>
 
+
+      {/* ============================================================= */}
+      {/* Title */}
+      {/* ============================================================= */}
+
       <Text
-        numberOfLines={1}
+        numberOfLines={
+          1
+        }
+
         style={{
-          position: 'absolute',
-          left: 12,
-          top: 148,
-          right: 12,
-          fontFamily: FontFamily.semiBold,
-          fontSize: 18,
-          color: Colors.textBody,
+          position:
+            'absolute',
+
+          left:
+            12,
+
+          top:
+            148,
+
+          right:
+            12,
+
+          fontFamily:
+            FontFamily.semiBold,
+
+          fontSize:
+            18,
+
+          color:
+            Colors.textBody,
         }}
       >
         {title}
       </Text>
 
-      <View style={{ position: 'absolute', left: 12, top: 174, right: 12, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-        <PinIcon size={11} color="#7D8BB0" />
-        <Text numberOfLines={1} style={{ fontFamily: FontFamily.regular, fontSize: 13, color: Colors.primaryMuted }}>
+
+      {/* ============================================================= */}
+      {/* Address */}
+      {/* ============================================================= */}
+
+      <View
+        style={{
+          position:
+            'absolute',
+
+          left:
+            12,
+
+          top:
+            174,
+
+          right:
+            12,
+
+          flexDirection:
+            'row',
+
+          alignItems:
+            'center',
+
+          gap:
+            4,
+        }}
+      >
+
+        <PinIcon
+          size={
+            11
+          }
+
+          color="#7D8BB0"
+        />
+
+
+        <Text
+          numberOfLines={
+            1
+          }
+
+          style={{
+            flex:
+              1,
+
+            fontFamily:
+              FontFamily.regular,
+
+            fontSize:
+              13,
+
+            color:
+              Colors.primaryMuted,
+          }}
+        >
           {location}
         </Text>
+
       </View>
 
-      <Pressable style={{ position: 'absolute', left: 12, top: 195 }} onPress={onAddToPlanner}>
-        <Text style={{ fontFamily: FontFamily.regular, fontSize: 13, color: Colors.primaryMuted }}>+ 플래너에 추가</Text>
+
+      {/* ============================================================= */}
+      {/* Add planner */}
+      {/* ============================================================= */}
+
+      <Pressable
+        style={{
+          position:
+            'absolute',
+
+          left:
+            12,
+
+          top:
+            195,
+        }}
+
+        onPress={(
+          event,
+        ) => {
+
+          event.stopPropagation?.();
+
+
+          onAddToPlanner?.();
+        }}
+      >
+
+        <Text
+          style={{
+            fontFamily:
+              FontFamily.regular,
+
+            fontSize:
+              13,
+
+            color:
+              Colors.primaryMuted,
+          }}
+        >
+          + 플래너에 추가
+        </Text>
+
       </Pressable>
+
     </View>
   );
 }

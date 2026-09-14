@@ -14,11 +14,22 @@ public interface WishlistRepository
             String email
     );
 
+
     boolean existsByUser_EmailAndPlaceTypeAndPlaceId(
             String email,
             String placeType,
             Long placeId
     );
+
+
+    /**
+     * 특정 장소의 전체 찜 수
+     */
+    long countByPlaceTypeAndPlaceId(
+            String placeType,
+            Long placeId
+    );
+
 
     /**
      * 장소 타입별 찜 개수 집계

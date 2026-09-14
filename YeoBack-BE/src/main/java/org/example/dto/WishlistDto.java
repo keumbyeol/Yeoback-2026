@@ -15,6 +15,7 @@ public class WishlistDto {
         private Long placeId;
     }
 
+
     @Getter
     @AllArgsConstructor
     public static class WishResponse {
@@ -32,7 +33,14 @@ public class WishlistDto {
         private Double latitude;
 
         private Double longitude;
+
+        // 장소 이미지
+        private String imageUrl;
+
+        // 해당 장소 전체 찜 수
+        private Long likeCount;
     }
+
 
     /**
      * 장소별 찜 개수 응답
