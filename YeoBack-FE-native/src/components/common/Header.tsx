@@ -1,4 +1,12 @@
-import { useRouter } from 'expo-router';
+import {
+  useFocusEffect,
+  useRouter,
+} from 'expo-router';
+
+import {
+  useCallback,
+  useState,
+} from 'react';
 
 import {
   Image,
@@ -6,6 +14,10 @@ import {
   Text,
   View,
 } from 'react-native';
+
+import {
+  getMyPage,
+} from '@/api/auth';
 
 import {
   Colors,
@@ -20,17 +32,21 @@ import {
   IconBell,
 } from '@/components/common/Icons';
 
+
 type Props = {
   onToggleSidebar?: () => void;
   sidebarOpen?: boolean;
 };
 
+
 export function Header({
   onToggleSidebar,
   sidebarOpen = true,
 }: Props) {
+
   const router =
     useRouter();
+
 
   const {
     user,
@@ -38,19 +54,130 @@ export function Header({
   } =
     useAuth();
 
+
+  const [
+    nickname,
+    setNickname,
+  ] =
+    useState(
+      user?.nickname ??
+      'user',
+    );
+
+
+  /* =========================================================
+   * 최신 사용자 닉네임 동기화
+   * ======================================================= */
+
+  useFocusEffect(
+    useCallback(
+      () => {
+
+        let cancelled =
+          false;
+
+
+        const loadUser =
+          async () => {
+
+            if (
+              !user
+            ) {
+
+              setNickname(
+                'user',
+              );
+
+              return;
+            }
+
+
+            try {
+
+              const data =
+                await getMyPage();
+
+
+              if (
+                cancelled
+              ) {
+                return;
+              }
+
+
+              setNickname(
+                data.nickname ??
+                user.nickname ??
+                'user',
+              );
+
+            } catch (
+              error
+            ) {
+
+              console.warn(
+                '헤더 사용자 정보 조회 실패:',
+                error,
+              );
+
+
+              if (
+                !cancelled
+              ) {
+
+                setNickname(
+                  user.nickname ??
+                  'user',
+                );
+              }
+            }
+          };
+
+
+        void loadUser();
+
+
+        return () => {
+
+          cancelled =
+            true;
+        };
+      },
+      [
+        user,
+      ],
+    ),
+  );
+
+
+  /* =========================================================
+   * Logout
+   * ======================================================= */
+
   const handleLogout =
     async () => {
+
       await logout();
 
-      router.replace('/');
+
+      router.replace(
+        '/',
+      );
     };
+
+
+  /* =========================================================
+   * Notification
+   * ======================================================= */
 
   const handleNotification =
     () => {
+
       router.push(
         '/notifications' as never,
       );
     };
+
 
   return (
     <View
@@ -58,13 +185,17 @@ export function Header({
         styles.root
       }
     >
-      {/* Left */}
+      {/* =====================================================
+          Left
+      ===================================================== */}
 
       <View
         style={
           styles.left
         }
       >
+        {/* Sidebar menu */}
+
         <Pressable
           onPress={
             onToggleSidebar
@@ -90,9 +221,14 @@ export function Header({
           />
         </Pressable>
 
+
+        {/* Brand */}
+
         <Pressable
           onPress={() =>
-            router.push('/main')
+            router.push(
+              '/main',
+            )
           }
           style={
             styles.brand
@@ -108,6 +244,7 @@ export function Header({
             resizeMode="contain"
           />
 
+
           <Text
             style={
               styles.brandText
@@ -118,7 +255,10 @@ export function Header({
         </Pressable>
       </View>
 
-      {/* Right */}
+
+      {/* =====================================================
+          Right
+      ===================================================== */}
 
       <View
         style={
@@ -138,7 +278,9 @@ export function Header({
           accessibilityLabel="알림"
         >
           <IconBell
-            size={27}
+            size={
+              27
+            }
             color={
               Colors.primary
             }
@@ -155,12 +297,13 @@ export function Header({
           */}
         </Pressable>
 
+
         {/* User */}
 
         <Pressable
           onPress={() =>
             router.push(
-              '/mypage'
+              '/mypage',
             )
           }
           style={
@@ -172,9 +315,11 @@ export function Header({
               styles.userName
             }
           >
-            {user?.nickname ??
-              'user'}
+            {
+              nickname
+            }
           </Text>
+
 
           <Image
             source={require(
@@ -186,6 +331,7 @@ export function Header({
             resizeMode="contain"
           />
         </Pressable>
+
 
         {/* Login / Logout */}
 
@@ -210,7 +356,7 @@ export function Header({
           <Pressable
             onPress={() =>
               router.push(
-                '/login'
+                '/login',
               )
             }
             style={
@@ -228,7 +374,10 @@ export function Header({
         )}
       </View>
 
-      {/* Bottom line */}
+
+      {/* =====================================================
+          Bottom line
+      ===================================================== */}
 
       <View
         style={
@@ -239,7 +388,9 @@ export function Header({
   );
 }
 
+
 const styles = {
+
   root: {
     flex:
       1,
@@ -257,6 +408,7 @@ const styles = {
       28,
   },
 
+
   left: {
     flexDirection:
       'row' as const,
@@ -267,6 +419,7 @@ const styles = {
     gap:
       18,
   },
+
 
   menuButton: {
     width:
@@ -285,6 +438,7 @@ const styles = {
       8,
   },
 
+
   menuIcon: {
     width:
       31,
@@ -292,6 +446,7 @@ const styles = {
     height:
       31,
   },
+
 
   brand: {
     flexDirection:
@@ -304,6 +459,7 @@ const styles = {
       5,
   },
 
+
   brandIcon: {
     width:
       53,
@@ -311,6 +467,7 @@ const styles = {
     height:
       48,
   },
+
 
   brandText: {
     fontFamily:
@@ -323,6 +480,7 @@ const styles = {
       Colors.primary,
   },
 
+
   right: {
     flexDirection:
       'row' as const,
@@ -333,6 +491,7 @@ const styles = {
     gap:
       22,
   },
+
 
   notificationButton: {
     width:
@@ -351,21 +510,32 @@ const styles = {
       'relative' as const,
   },
 
+
   /*
   notificationBadge: {
-    position: 'absolute' as const,
+    position:
+      'absolute' as const,
 
-    right: 2,
-    top: 1,
+    right:
+      2,
 
-    width: 7,
-    height: 7,
+    top:
+      1,
 
-    borderRadius: 4,
+    width:
+      7,
 
-    backgroundColor: '#F06C6C',
+    height:
+      7,
+
+    borderRadius:
+      4,
+
+    backgroundColor:
+      '#F06C6C',
   },
   */
+
 
   userInfo: {
     flexDirection:
@@ -378,6 +548,7 @@ const styles = {
       9,
   },
 
+
   userName: {
     fontFamily:
       FontFamily.light,
@@ -389,6 +560,7 @@ const styles = {
       Colors.primary,
   },
 
+
   userIcon: {
     width:
       28,
@@ -397,6 +569,7 @@ const styles = {
       28,
   },
 
+
   authButton: {
     minHeight:
       34,
@@ -404,6 +577,7 @@ const styles = {
     justifyContent:
       'center' as const,
   },
+
 
   authLink: {
     fontFamily:
@@ -415,6 +589,7 @@ const styles = {
     color:
       Colors.primary,
   },
+
 
   bottomLine: {
     position:

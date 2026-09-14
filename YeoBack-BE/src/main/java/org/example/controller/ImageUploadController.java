@@ -16,7 +16,10 @@ public class ImageUploadController {
 
     private final ImageUploadService imageUploadService;
 
+
     /**
+     * 플래너 이미지 업로드
+     *
      * POST /api/uploads/images
      *
      * Content-Type:
@@ -37,7 +40,7 @@ public class ImageUploadController {
     ) {
 
         String fileName =
-                imageUploadService.saveImage(
+                imageUploadService.savePlannerImage(
                         file
                 );
 
@@ -47,7 +50,55 @@ public class ImageUploadController {
                         .path(
                                 "/uploads/planner-images/"
                         )
-                        .path(fileName)
+                        .path(
+                                fileName
+                        )
+                        .toUriString();
+
+        return ResponseEntity.ok(
+                new ImageUploadDto.ImageUploadResponse(
+                        imageUrl
+                )
+        );
+    }
+
+
+    /**
+     * 프로필 이미지 업로드
+     *
+     * POST /api/uploads/profile-images
+     *
+     * Content-Type:
+     * multipart/form-data
+     *
+     * field:
+     * file
+     */
+    @PostMapping(
+            value = "/profile-images",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public ResponseEntity<
+            ImageUploadDto.ImageUploadResponse
+            > uploadProfileImage(
+            @RequestParam("file")
+            MultipartFile file
+    ) {
+
+        String fileName =
+                imageUploadService.saveProfileImage(
+                        file
+                );
+
+        String imageUrl =
+                ServletUriComponentsBuilder
+                        .fromCurrentContextPath()
+                        .path(
+                                "/uploads/profile-images/"
+                        )
+                        .path(
+                                fileName
+                        )
                         .toUriString();
 
         return ResponseEntity.ok(

@@ -9,39 +9,66 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 @Configuration
-public class WebConfig
-        implements WebMvcConfigurer {
+public class WebConfig implements WebMvcConfigurer {
 
-    private final Path imageUploadDirectory;
+    private final Path plannerImageUploadDirectory;
+    private final Path profileImageUploadDirectory;
+
 
     public WebConfig(
             @Value(
                     "${app.upload.image-dir:uploads/planner-images}"
             )
-            String imageUploadDirectory
+            String plannerImageUploadDirectory,
+
+            @Value(
+                    "${app.upload.profile-image-dir:uploads/profile-images}"
+            )
+            String profileImageUploadDirectory
     ) {
-        this.imageUploadDirectory =
-                Paths.get(imageUploadDirectory)
+
+        this.plannerImageUploadDirectory =
+                Paths.get(plannerImageUploadDirectory)
+                        .toAbsolutePath()
+                        .normalize();
+
+        this.profileImageUploadDirectory =
+                Paths.get(profileImageUploadDirectory)
                         .toAbsolutePath()
                         .normalize();
     }
+
 
     @Override
     public void addResourceHandlers(
             ResourceHandlerRegistry registry
     ) {
 
-        String resourceLocation =
-                imageUploadDirectory
-                        .toUri()
-                        .toString();
-
+        /*
+         * 플래너 이미지
+         */
         registry
                 .addResourceHandler(
                         "/uploads/planner-images/**"
                 )
                 .addResourceLocations(
-                        resourceLocation
+                        plannerImageUploadDirectory
+                                .toUri()
+                                .toString()
+                );
+
+
+        /*
+         * 프로필 이미지
+         */
+        registry
+                .addResourceHandler(
+                        "/uploads/profile-images/**"
+                )
+                .addResourceLocations(
+                        profileImageUploadDirectory
+                                .toUri()
+                                .toString()
                 );
     }
 }
