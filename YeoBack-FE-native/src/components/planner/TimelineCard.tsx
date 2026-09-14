@@ -1,10 +1,20 @@
-import { Image, Pressable, Text, View, type ViewStyle } from 'react-native';
-
-import { Colors, FontFamily } from '@/constants/theme';
+import {
+  Image,
+  Pressable,
+  Text,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
 import { ClockIcon } from '@/components/common/SharedIcons';
+import { Colors, FontFamily } from '@/constants/theme';
 
-import { MoreIcon, PinIcon, WalletIcon } from './icons';
+import {
+  MoreIcon,
+  PinIcon,
+  WalletIcon,
+} from './icons';
+
 
 export type TimelineTag =
   | '교통'
@@ -13,38 +23,51 @@ export type TimelineTag =
   | '관광'
   | '기타';
 
-const TAG_COLORS: Record<TimelineTag, { bg: string; text: string }> = {
+
+const TAG_COLORS: Record<
+  TimelineTag,
+  {
+    bg: string;
+    text: string;
+  }
+> = {
   교통: {
     bg: '#DCF4E3',
     text: '#1F8A45',
   },
+
   식당: {
     bg: '#FBEBC7',
     text: '#9A6A0B',
   },
+
   숙소: {
     bg: '#EFE1F7',
     text: '#7A3FA8',
   },
+
   관광: {
     bg: '#E7F8EE',
     text: '#2F7D4D',
   },
+
   기타: {
     bg: '#F1F3F6',
     text: '#697386',
   },
 };
 
+
 type Props = {
   style?: ViewStyle;
 
-  /** 카드의 고정 높이가 아니라 최소 높이로만 사용됨 */
+  /** 카드의 고정 높이가 아니라 최소 높이로만 사용 */
   height?: number;
 
+  /** 이미지가 없을 때 보여줄 배경색 */
   photoColor: string;
 
-  /** 실제 장소 사진 URL. 있으면 이미지, 없으면 photoColor로 대체 */
+  /** 실제 장소 사진 URL */
   imageUrl?: string | null;
 
   tag?: TimelineTag;
@@ -53,9 +76,9 @@ type Props = {
 
   title: string;
 
-  location?: string;
+  location?: string | null;
 
-  duration?: string;
+  duration?: string | null;
 
   /** 일정 가격 */
   price?: string | null;
@@ -66,12 +89,13 @@ type Props = {
   onMorePress?: () => void;
 };
 
+
 /**
- * A single scheduled-item card in the Planner Timeline.
+ * 타임라인의 일정 카드
  *
- * 카드 안에 장소 정보 + 가격을 모두 포함한다.
- * 가격을 카드 바깥에 두지 않아 일정 카드의 너비가
- * 가격 길이에 따라 달라지지 않도록 한다.
+ * AI 일정에서 null / undefined / 빈 문자열이 들어와도
+ * React Native Web의 View 안에 잘못된 text node가
+ * 생성되지 않도록 렌더링 조건을 boolean으로 정규화한다.
  */
 export function TimelineCard({
   style,
@@ -79,7 +103,7 @@ export function TimelineCard({
   photoColor,
   imageUrl,
   tag,
-  reserved,
+  reserved = false,
   title,
   location,
   duration,
@@ -87,24 +111,65 @@ export function TimelineCard({
   currency,
   onMorePress,
 }: Props) {
-  // 혹시 DB에 예전/예상 밖의 태그가 들어와도 카드 전체가 죽지 않도록 방어.
   const tagColor = tag
     ? TAG_COLORS[tag] ?? TAG_COLORS['기타']
     : null;
 
+
+  /*
+   * AI 일정에서는 값이
+   * null / undefined / '' 형태로 들어올 수 있으므로
+   * JSX에서 문자열 자체를 조건으로 사용하지 않고
+   * 명확한 boolean 값으로 변환한다.
+   */
+  const hasImage = Boolean(
+    imageUrl && imageUrl.trim(),
+  );
+
+  const hasTag = Boolean(
+    tag && tagColor,
+  );
+
+  const hasReserved = Boolean(
+    reserved,
+  );
+
+  const hasLocation = Boolean(
+    location && location.trim(),
+  );
+
+  const hasDuration = Boolean(
+    duration && duration.trim(),
+  );
+
+  const hasPrice = Boolean(
+    price && price.trim(),
+  );
+
+  const hasMeta =
+    hasLocation || hasDuration;
+
+
   return (
     <View
       style={[
-        style,
         styles.card,
-        height ? { minHeight: height } : null,
+        style,
+        height !== undefined
+          ? { minHeight: height }
+          : null,
       ]}
     >
-      {/* 장소 사진 */}
+      {/* =================================================
+          장소 사진
+      ================================================= */}
+
       <View style={styles.photoWrap}>
-        {imageUrl ? (
+        {hasImage ? (
           <Image
-            source={{ uri: imageUrl }}
+            source={{
+              uri: imageUrl as string,
+            }}
             style={styles.photo}
             resizeMode="cover"
           />
@@ -112,22 +177,31 @@ export function TimelineCard({
           <View
             style={[
               styles.photo,
-              { backgroundColor: photoColor },
+              {
+                backgroundColor: photoColor,
+              },
             ]}
           />
         )}
       </View>
 
-      {/* 장소 정보 */}
+
+      {/* =================================================
+          장소 정보
+      ================================================= */}
+
       <View style={styles.body}>
-        {(tagColor || reserved) && (
+        {/* 태그 / 예약완료 */}
+
+        {(hasTag || hasReserved) && (
           <View style={styles.badgeRow}>
-            {tag && tagColor && (
+            {hasTag && (
               <View
                 style={[
                   styles.tag,
                   {
-                    backgroundColor: tagColor.bg,
+                    backgroundColor:
+                      tagColor!.bg,
                   },
                 ]}
               >
@@ -135,7 +209,8 @@ export function TimelineCard({
                   style={[
                     styles.tagText,
                     {
-                      color: tagColor.text,
+                      color:
+                        tagColor!.text,
                     },
                   ]}
                 >
@@ -144,7 +219,8 @@ export function TimelineCard({
               </View>
             )}
 
-            {reserved && (
+
+            {hasReserved && (
               <View style={styles.reservedTag}>
                 <Text style={styles.reservedText}>
                   예약완료
@@ -154,18 +230,22 @@ export function TimelineCard({
           </View>
         )}
 
+
         {/* 장소 이름 */}
+
         <Text
           style={styles.title}
           numberOfLines={1}
         >
-          {title}
+          {title ?? ''}
         </Text>
 
-        {/* 장소 / 소요시간 */}
-        {(location || duration) && (
+
+        {/* 장소 주소 / 소요시간 */}
+
+        {hasMeta && (
           <View style={styles.metaRow}>
-            {location && (
+            {hasLocation && (
               <View style={styles.metaItem}>
                 <PinIcon
                   size={12}
@@ -181,14 +261,18 @@ export function TimelineCard({
               </View>
             )}
 
-            {duration && (
+
+            {hasDuration && (
               <View style={styles.metaItem}>
                 <ClockIcon
                   size={12}
                   color={Colors.primaryMuted}
                 />
 
-                <Text style={styles.meta}>
+                <Text
+                  style={styles.meta}
+                  numberOfLines={1}
+                >
                   {duration}
                 </Text>
               </View>
@@ -197,8 +281,12 @@ export function TimelineCard({
         )}
       </View>
 
-      {/* 가격 */}
-      {price && (
+
+      {/* =================================================
+          가격
+      ================================================= */}
+
+      {hasPrice && (
         <View style={styles.priceBlock}>
           <WalletIcon
             size={12}
@@ -209,15 +297,20 @@ export function TimelineCard({
             style={styles.priceText}
             numberOfLines={1}
           >
-            {currency ?? '₩'} {price}
+            {`${currency ?? '₩'} ${price}`}
           </Text>
         </View>
       )}
 
-      {/* 더보기 버튼 */}
+
+      {/* =================================================
+          더보기
+      ================================================= */}
+
       <Pressable
         style={styles.moreButton}
         onPress={onMorePress}
+        hitSlop={6}
       >
         <MoreIcon
           size={16}
@@ -227,6 +320,7 @@ export function TimelineCard({
     </View>
   );
 }
+
 
 const styles = {
   card: {
@@ -248,11 +342,11 @@ const styles = {
     paddingHorizontal: 14,
 
     /*
-     * 오른쪽에 가격과 더보기 버튼이 들어가기 때문에
-     * 장소 정보가 그 영역까지 침범하지 않도록 공간을 확보한다.
+     * 오른쪽 가격 / 더보기 버튼 영역 확보
      */
     paddingRight: 105,
   },
+
 
   photoWrap: {
     width: 64,
@@ -265,10 +359,12 @@ const styles = {
     flexShrink: 0,
   },
 
+
   photo: {
     width: '100%' as const,
     height: '100%' as const,
   },
+
 
   body: {
     flex: 1,
@@ -278,12 +374,14 @@ const styles = {
     gap: 4,
   },
 
+
   badgeRow: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
 
     gap: 6,
   },
+
 
   tag: {
     alignSelf: 'flex-start' as const,
@@ -294,10 +392,13 @@ const styles = {
     paddingVertical: 2,
   },
 
+
   tagText: {
     fontFamily: FontFamily.medium,
+
     fontSize: 11,
   },
+
 
   reservedTag: {
     borderRadius: 6,
@@ -308,19 +409,24 @@ const styles = {
     backgroundColor: '#DCF4E3',
   },
 
+
   reservedText: {
     fontFamily: FontFamily.medium,
+
     fontSize: 11,
 
     color: '#1F8A45',
   },
 
+
   title: {
     fontFamily: FontFamily.medium,
+
     fontSize: 15,
 
     color: Colors.primary,
   },
+
 
   metaRow: {
     flexDirection: 'row' as const,
@@ -328,6 +434,7 @@ const styles = {
 
     gap: 14,
   },
+
 
   metaItem: {
     flexDirection: 'row' as const,
@@ -338,12 +445,15 @@ const styles = {
     minWidth: 0,
   },
 
+
   meta: {
     fontFamily: FontFamily.light,
+
     fontSize: 12,
 
     color: Colors.primaryMuted,
   },
+
 
   /*
    * 가격은 카드 오른쪽에 고정
@@ -369,12 +479,15 @@ const styles = {
     maxWidth: 80,
   },
 
+
   priceText: {
     fontFamily: FontFamily.medium,
+
     fontSize: 13,
 
     color: Colors.primary,
   },
+
 
   /*
    * 더보기 버튼

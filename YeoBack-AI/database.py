@@ -1,11 +1,45 @@
-from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
 import os
 
-DB_URL= "mysql+pymysql://root:dongyang@localhost:3306/yeoback_db?charset=utf8mb4"
+from dotenv import load_dotenv
+from sqlalchemy import create_engine
+from sqlalchemy.orm import (
+    declarative_base,
+    sessionmaker,
+)
 
-engine = create_engine(DB_URL, echo=True)
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+load_dotenv()
+
+
+# =========================================================
+# Database
+# =========================================================
+
+DB_URL = os.getenv("DB_URL")
+
+if not DB_URL:
+    raise RuntimeError(
+        "DB_URL 환경변수가 없습니다. "
+        ".env 파일에 DB_URL을 설정해 주세요."
+    )
+
+
+engine = create_engine(
+    DB_URL,
+
+    # 개발 중 SQL 로그가 너무 많으면 False 권장
+    echo=False,
+
+    # 오래된 MySQL 연결 자동 확인
+    pool_pre_ping=True,
+)
+
+
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine,
+)
+
 
 Base = declarative_base()

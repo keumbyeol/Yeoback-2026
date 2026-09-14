@@ -1,16 +1,21 @@
 package org.example.config;
 
 import lombok.RequiredArgsConstructor;
+
 import org.example.config.oauth.OAuth2SuccessHandler;
 import org.example.service.CustomOAuth2UserService;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -18,14 +23,18 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.Arrays;
 import java.util.List;
 
+
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
 
     private final JwtUtil jwtUtil;
+
     private final CustomOAuth2UserService customOAuth2UserService;
+
     private final OAuth2SuccessHandler oAuth2SuccessHandler;
+
 
     // 콤마로 구분된 여러 origin 허용
     // 예:
@@ -33,34 +42,51 @@ public class SecurityConfig {
     @Value("${cors.allowed-origin}")
     private String allowedOrigin;
 
+
     @Bean
     public SecurityFilterChain filterChain(
             HttpSecurity http
     ) throws Exception {
 
         http
+
+                // =================================================
+                // CORS
+                // =================================================
                 .cors(cors ->
                         cors.configurationSource(
                                 corsConfigurationSource()
                         )
                 )
 
+
+                // =================================================
+                // CSRF
+                // =================================================
                 .csrf(csrf ->
                         csrf.disable()
                 )
 
+
+                // =================================================
+                // JWT 기반 Stateless
+                // =================================================
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(
                                 SessionCreationPolicy.STATELESS
                         )
                 )
 
+
+                // =================================================
+                // API 권한 설정
+                // =================================================
                 .authorizeHttpRequests(auth ->
                         auth
 
-                                // -------------------------------------------------
-                                // Swagger 허용
-                                // -------------------------------------------------
+                                // ---------------------------------
+                                // Swagger
+                                // ---------------------------------
                                 .requestMatchers(
                                         "/apis",
                                         "/apis/**",
@@ -71,39 +97,41 @@ public class SecurityConfig {
                                 )
                                 .permitAll()
 
-                                // -------------------------------------------------
+
+                                // ---------------------------------
                                 // 업로드 이미지 공개
-                                //
-                                // React Native / Web의 Image 컴포넌트가
-                                // Authorization 헤더 없이 접근할 수 있도록 한다.
-                                //
-                                // 예:
-                                // /uploads/planner-images/abc.jpg
-                                // -------------------------------------------------
+                                // ---------------------------------
                                 .requestMatchers(
                                         "/uploads/**"
                                 )
                                 .permitAll()
 
-                                // -------------------------------------------------
-                                // 파이썬 연동 테스트 임시 허가
-                                // -------------------------------------------------
+
+                                // ---------------------------------
+                                // AI 일정 API
+                                //
+                                // 현재 개발 / 테스트 단계에서는
+                                // 로그인 없이 호출 가능
+                                // ---------------------------------
                                 .requestMatchers(
-                                        "/api/travel/ai-plan"
+                                        "/api/travel/ai-plan",
+                                        "/api/travel/ai-regions"
                                 )
                                 .permitAll()
 
-                                // -------------------------------------------------
+
+                                // ---------------------------------
                                 // 관리자 API 임시 허가
-                                // -------------------------------------------------
+                                // ---------------------------------
                                 .requestMatchers(
                                         "/api/admin/**"
                                 )
                                 .permitAll()
 
-                                // -------------------------------------------------
-                                // 일반 로그인 / OAuth 관련 공개 API
-                                // -------------------------------------------------
+
+                                // ---------------------------------
+                                // 로그인 / OAuth 관련 API
+                                // ---------------------------------
                                 .requestMatchers(
                                         "/api/auth/signup",
                                         "/api/auth/login",
@@ -116,25 +144,28 @@ public class SecurityConfig {
                                 )
                                 .permitAll()
 
-                                // -------------------------------------------------
-                                // 여행지 조회는 로그인 없이 허용
-                                // -------------------------------------------------
+
+                                // ---------------------------------
+                                // 여행지 검색 API
+                                // ---------------------------------
                                 .requestMatchers(
                                         "/api/search",
                                         "/api/search/**"
                                 )
                                 .permitAll()
 
-                                // -------------------------------------------------
+
+                                // ---------------------------------
                                 // 나머지는 로그인 필요
-                                // -------------------------------------------------
+                                // ---------------------------------
                                 .anyRequest()
                                 .authenticated()
                 )
 
-                // -------------------------------------------------
+
+                // =================================================
                 // OAuth2 로그인
-                // -------------------------------------------------
+                // =================================================
                 .oauth2Login(oauth2 ->
                         oauth2
                                 .userInfoEndpoint(
@@ -148,9 +179,10 @@ public class SecurityConfig {
                                 )
                 )
 
-                // -------------------------------------------------
-                // JWT 필터
-                // -------------------------------------------------
+
+                // =================================================
+                // JWT Filter
+                // =================================================
                 .addFilterBefore(
                         new JwtAuthenticationFilter(
                                 jwtUtil
@@ -158,14 +190,21 @@ public class SecurityConfig {
                         UsernamePasswordAuthenticationFilter.class
                 );
 
+
         return http.build();
     }
+
+
+    // =====================================================
+    // CORS 설정
+    // =====================================================
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
         CorsConfiguration configuration =
                 new CorsConfiguration();
+
 
         configuration.setAllowedOrigins(
                 Arrays.stream(
@@ -174,6 +213,7 @@ public class SecurityConfig {
                         .map(String::trim)
                         .toList()
         );
+
 
         configuration.setAllowedMethods(
                 List.of(
@@ -186,9 +226,11 @@ public class SecurityConfig {
                 )
         );
 
+
         configuration.setAllowedHeaders(
                 List.of("*")
         );
+
 
         configuration.setExposedHeaders(
                 List.of(
@@ -196,17 +238,21 @@ public class SecurityConfig {
                 )
         );
 
+
         configuration.setAllowCredentials(
                 true
         );
 
+
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();
+
 
         source.registerCorsConfiguration(
                 "/**",
                 configuration
         );
+
 
         return source;
     }

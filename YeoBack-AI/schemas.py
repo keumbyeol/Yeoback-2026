@@ -1,75 +1,108 @@
-from pydantic import BaseModel
 from typing import List, Optional
+
+from pydantic import (
+    BaseModel,
+    Field,
+)
 
 
 # =========================================================
-# Spring Boot → Python AI 서버
+# Spring Boot -> Python
 # =========================================================
 
 class TravelPlanRequest(BaseModel):
     place: str
     duration: int
+
     companions: str
-    themes: List[str]
+
+    themes: List[str] = Field(
+        default_factory=list
+    )
+
     travelIntensity: str
-    budget: str
+
+    budget: Optional[str] = "상관없음"
 
 
 # =========================================================
-# Gemini → Python
+# Gemini -> Python
 #
-# Gemini는 DB에 있는 장소를 선택하고
-# 일정에 필요한 AI 정보만 결정한다.
+# Gemini가 직접 생성하는 데이터.
+#
+# 실제 이름 / 주소 / 이미지 정보는 생성하지 않는다.
 # =========================================================
 
 class AIRecommendedPlace(BaseModel):
     dayNumber: int
+
     travelOrder: int
 
-    # 실제 DB 데이터 식별
+    # 실제 DB 장소
     placeType: str
     placeId: int
 
-    # AI가 결정하는 정보
+    # AI가 일정에 따라 판단
     duration: Optional[str] = None
+
     price: Optional[str] = None
+
     currency: Optional[str] = "₩"
 
-    # TravelDetail.memo에 저장할 내용
+    # 짧은 추천 이유
     memo: Optional[str] = None
 
 
 class AIPlanResponse(BaseModel):
-    recommendedDetails: List[AIRecommendedPlace]
+    recommendedDetails: List[
+        AIRecommendedPlace
+    ]
 
 
 # =========================================================
-# Python → Spring Boot → React Native
-#
-# DB에서 실제 장소 정보를 조회해서 붙인 최종 응답
+# Python -> Spring -> React Native
 # =========================================================
 
 class RecommendedPlace(BaseModel):
     dayNumber: int
+
     travelOrder: int
 
-    # 실제 DB 식별
     placeType: str
     placeId: int
 
-    # DB에서 가져오는 실제 정보
+    # DB 실제 데이터
     title: str
+
     location: Optional[str] = None
+
     imageUrl: Optional[str] = None
 
-    # Gemini가 결정
+    # Gemini 생성 데이터
     duration: Optional[str] = None
+
     price: Optional[str] = None
+
     currency: Optional[str] = "₩"
 
-    # TravelDetail.memo
     memo: Optional[str] = None
 
 
+# =========================================================
+# 최종 API 응답
+# =========================================================
+
 class FinalAIPlanResponse(BaseModel):
-    recommendedDetails: List[RecommendedPlace]
+    status: str
+
+    place: Optional[str] = None
+
+    duration: Optional[int] = None
+
+    recommendedDetails: List[
+        RecommendedPlace
+    ] = Field(
+        default_factory=list
+    )
+
+    message: Optional[str] = None
