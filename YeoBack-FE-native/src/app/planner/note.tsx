@@ -28,6 +28,7 @@ import {
 } from 'react-native';
 
 import {
+  addDetail,
   deleteDetail,
   getPlanner,
   updateDetail,
@@ -38,6 +39,8 @@ import {
 
 import { AppShell } from '@/components/common/AppShell';
 import { ListButton } from '@/components/planner/ListButton';
+import { MapPlacePanel } from '@/components/planner/panels/MapPlacePanel';
+import { WishlistPanel } from '@/components/planner/panels/WishlistPanel';
 import NoteCard from '@/components/planner/NoteCard';
 import { TripSwitcher } from '@/components/planner/TripSwitcher';
 
@@ -47,6 +50,20 @@ import {
 } from '@/constants/theme';
 
 import { useActivePlannerId } from '@/hooks/useActivePlanner';
+
+import type {
+  WishItem,
+} from '@/api/wishlist';
+
+
+const TAG_BY_PLACE_TYPE: Record<
+  string,
+  '숙소' | '식당' | '관광' | '기타' | undefined
+> = {
+  PLACE: '관광',
+  RESTAURANT: '식당',
+  ACCOMMODATION: '숙소',
+};
 
 
 /** "2026-07-11" -> "2026.07.11" */
@@ -878,6 +895,23 @@ export default function NoteScreen() {
     );
 
 
+  // ===========================================================================
+  // Side panel
+  // ===========================================================================
+
+  const [
+    sidePanel,
+    setSidePanel,
+  ] =
+    useState<
+      'wishlist' |
+      'map' |
+      null
+    >(
+      null,
+    );
+
+
   const [
     saveState,
     setSaveState,
@@ -953,6 +987,17 @@ export default function NoteScreen() {
     >(
       new Set(),
     );
+
+
+  useEffect(() => {
+
+    setSidePanel(
+      null,
+    );
+
+  }, [
+    plannerId,
+  ]);
 
 
   // ===========================================================================
@@ -2706,6 +2751,108 @@ export default function NoteScreen() {
 
 
   // ===========================================================================
+  // 찜 장소를 플래너에 추가
+  // Note에는 선택 날짜가 없으므로 1일차 마지막 순서에 추가
+  // ===========================================================================
+
+  const addWishlistItemToPlanner =
+    async (
+      wish:
+        WishItem,
+    ) => {
+
+      if (
+        !plannerId ||
+        !planner
+      ) {
+        return;
+      }
+
+
+      const targetDayNumber =
+        1;
+
+
+      const maxOrder =
+        planner.details
+          .filter(
+            (detail) =>
+              detail.dayNumber ===
+              targetDayNumber,
+          )
+          .reduce(
+            (
+              max,
+              detail,
+            ) =>
+              Math.max(
+                max,
+                detail.travelOrder ??
+                  0,
+              ),
+            0,
+          );
+
+
+      try {
+
+        await addDetail(
+          plannerId,
+          {
+            placeType:
+              wish.placeType,
+
+            placeId:
+              wish.placeId,
+
+            customTag:
+              TAG_BY_PLACE_TYPE[
+                wish.placeType
+              ] ??
+              '기타',
+
+            dayNumber:
+              targetDayNumber,
+
+            travelOrder:
+              maxOrder +
+              1,
+          },
+        );
+
+
+        const refreshed =
+          await getPlanner(
+            plannerId,
+          );
+
+
+        setPlanner(
+          refreshed,
+        );
+
+
+        setBlocks(
+          (current) =>
+            syncDetailBlocks(
+              current,
+              refreshed.details,
+            ),
+        );
+
+      } catch (
+        error
+      ) {
+
+        console.error(
+          '찜 장소 Note 추가 실패:',
+          error,
+        );
+      }
+    };
+
+
+  // ===========================================================================
   // 방어 화면
   // ===========================================================================
 
@@ -3074,19 +3221,27 @@ export default function NoteScreen() {
       flexContent
     >
 
-      <ScrollView
+      <View
         style={
-          styles.screenScroll
+          styles.workspace
         }
+      >
+
+        <ScrollView
+          style={
+            styles.screenScroll
+          }
 
         contentContainerStyle={
           styles.screenScrollContent
         }
 
-        showsVerticalScrollIndicator
+          showsVerticalScrollIndicator={
+            false
+          }
 
-        keyboardShouldPersistTaps="handled"
-      >
+          keyboardShouldPersistTaps="handled"
+        >
         <View
           style={
             styles.page
@@ -3252,14 +3407,26 @@ export default function NoteScreen() {
                     }
 
                     onWishlist={() =>
-                      console.log(
-                        '찜 목록',
+                      setSidePanel(
+                        (
+                          current,
+                        ) =>
+                          current ===
+                          'wishlist'
+                            ? null
+                            : 'wishlist',
                       )
                     }
 
                     onMapPlace={() =>
-                      console.log(
-                        '지도 & 장소',
+                      setSidePanel(
+                        (
+                          current,
+                        ) =>
+                          current ===
+                          'map'
+                            ? null
+                            : 'map',
                       )
                     }
 
@@ -3401,8 +3568,59 @@ export default function NoteScreen() {
               />
             }
           />
-        </View>
-      </ScrollView>
+          </View>
+        </ScrollView>
+
+
+        {sidePanel ===
+          'wishlist' && (
+
+          <View
+            style={[
+              styles.sidePanelWrap,
+              styles.wishlistSidePanelWrap,
+            ]}
+          >
+            <WishlistPanel
+              onClose={() =>
+                setSidePanel(
+                  null,
+                )
+              }
+
+              onAddToPlanner={
+                addWishlistItemToPlanner
+              }
+            />
+          </View>
+        )}
+
+
+        {sidePanel ===
+          'map' && (
+
+          <View
+            style={[
+              styles.sidePanelWrap,
+              styles.mapSidePanelWrap,
+            ]}
+          >
+            <MapPlacePanel
+              planner={
+                planner
+              }
+
+              onClose={() =>
+                setSidePanel(
+                  null,
+                )
+              }
+            />
+          </View>
+        )}
+
+      </View>
+
     </AppShell>
   );
 }
@@ -3411,8 +3629,31 @@ export default function NoteScreen() {
 const styles =
   StyleSheet.create({
 
+    workspace: {
+      flex: 1,
+      flexDirection: 'row',
+      minWidth: 0,
+      gap: 16,
+      paddingRight: 32,
+    },
+
     screenScroll: {
       flex: 1,
+      minWidth: 0,
+    },
+
+    sidePanelWrap: {
+      flexShrink: 0,
+      paddingTop: 32,
+      paddingBottom: 40,
+    },
+
+    wishlistSidePanelWrap: {
+      width: 320,
+    },
+
+    mapSidePanelWrap: {
+      width: 340,
     },
 
     screenScrollContent: {

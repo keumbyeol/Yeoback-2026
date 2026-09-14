@@ -54,45 +54,68 @@
    ========================================================= */
 
 /* 기본 버튼 */
+:root {
+  --font-display:
+    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji,
+    Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji;
+
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono,
+    Courier New, monospace;
+
+  --font-rounded:
+    'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic',
+    sans-serif;
+
+  --font-serif:
+    Georgia, 'Times New Roman', serif;
+}
+
+
+/* =========================================================
+   YEOBAEK GLOBAL SCROLLBAR
+   스크롤은 가능하지만 스크롤바는 보이지 않게
+   ========================================================= */
+
+
+/* Firefox */
+* {
+  scrollbar-width: none;
+}
+
+
+/* Chrome / Edge / Safari */
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+
+/* 혹시 남는 track 제거 */
+*::-webkit-scrollbar-track {
+  display: none;
+  background: transparent;
+}
+
+
+/* 혹시 남는 thumb 제거 */
+*::-webkit-scrollbar-thumb {
+  display: none;
+  background: transparent;
+}
+
+
+/* 위/아래, 좌/우 화살표 제거 */
 *::-webkit-scrollbar-button {
-  width: 0 !important;
-  height: 0 !important;
-
-  display: none !important;
-
-  background: transparent !important;
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 
-/* 세로 스크롤바 위/아래 버튼 */
-*::-webkit-scrollbar-button:vertical:start:decrement,
-*::-webkit-scrollbar-button:vertical:start:increment,
-*::-webkit-scrollbar-button:vertical:end:decrement,
-*::-webkit-scrollbar-button:vertical:end:increment {
-  width: 0 !important;
-  height: 0 !important;
-
-  display: none !important;
-
-  background: transparent !important;
-}
-
-
-/* 가로 스크롤바 좌/우 버튼 */
-*::-webkit-scrollbar-button:horizontal:start:decrement,
-*::-webkit-scrollbar-button:horizontal:start:increment,
-*::-webkit-scrollbar-button:horizontal:end:decrement,
-*::-webkit-scrollbar-button:horizontal:end:increment {
-  width: 0 !important;
-  height: 0 !important;
-
-  display: none !important;
-
-  background: transparent !important;
-}
-
-
-/* 모서리 */
+/* 모서리 제거 */
 *::-webkit-scrollbar-corner {
+  display: none;
   background: transparent;
 }

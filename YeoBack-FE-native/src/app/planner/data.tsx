@@ -5,6 +5,7 @@ import {
 
 import {
   useCallback,
+  useEffect,
   useMemo,
   useState,
 } from 'react';
@@ -19,6 +20,8 @@ import {
 
 import { AppShell } from '@/components/common/AppShell';
 import { ListButton } from '@/components/planner/ListButton';
+import { MapPlacePanel } from '@/components/planner/panels/MapPlacePanel';
+import { WishlistPanel } from '@/components/planner/panels/WishlistPanel';
 import { NoActivePlanner } from '@/components/planner/NoActivePlanner';
 import { TripSwitcher } from '@/components/planner/TripSwitcher';
 import { CardWalletIcon } from '@/components/planner/icons';
@@ -38,6 +41,20 @@ import {
 } from '@/api/planner';
 
 import { useActivePlannerId } from '@/hooks/useActivePlanner';
+
+import type {
+  WishItem,
+} from '@/api/wishlist';
+
+
+const TAG_BY_PLACE_TYPE: Record<
+  string,
+  PlannerCategory | undefined
+> = {
+  PLACE: '관광',
+  RESTAURANT: '식당',
+  ACCOMMODATION: '숙소',
+};
 
 
 const dot = (
@@ -713,6 +730,23 @@ export default function DataScreen() {
     );
 
 
+  // ===========================================================================
+  // Side panel
+  // ===========================================================================
+
+  const [
+    sidePanel,
+    setSidePanel,
+  ] =
+    useState<
+      'wishlist' |
+      'map' |
+      null
+    >(
+      null,
+    );
+
+
   const [
     rows,
     setRows,
@@ -735,6 +769,17 @@ export default function DataScreen() {
     >(
       null,
     );
+
+
+  useEffect(() => {
+
+    setSidePanel(
+      null,
+    );
+
+  }, [
+    plannerId,
+  ]);
 
 
   // ===========================================================================
@@ -1458,6 +1503,92 @@ export default function DataScreen() {
 
 
   // ===========================================================================
+  // 찜 장소 플래너에 추가
+  // 날짜 탭이 선택되어 있으면 해당 일차,
+  // 전체 보기 상태면 1일차에 추가
+  // ===========================================================================
+
+  const addWishlistItemToPlanner =
+    async (
+      wish:
+        WishItem,
+    ) => {
+
+      if (
+        !plannerId
+      ) {
+        return;
+      }
+
+
+      const targetDayNumber =
+        selectedDayNumber ??
+        1;
+
+
+      const maxOrder =
+        rows
+          .filter(
+            (row) =>
+              row.dayNumber ===
+              targetDayNumber,
+          )
+          .reduce(
+            (
+              max,
+              row,
+            ) =>
+              Math.max(
+                max,
+                row.travelOrder ??
+                  0,
+              ),
+            0,
+          );
+
+
+      try {
+
+        await addDetail(
+          plannerId,
+          {
+            placeType:
+              wish.placeType,
+
+            placeId:
+              wish.placeId,
+
+            customTag:
+              TAG_BY_PLACE_TYPE[
+                wish.placeType
+              ] ??
+              '기타',
+
+            dayNumber:
+              targetDayNumber,
+
+            travelOrder:
+              maxOrder +
+              1,
+          },
+        );
+
+
+        await loadPlanner();
+
+      } catch (
+        error
+      ) {
+
+        console.error(
+          '찜 장소 Data 추가 실패:',
+          error,
+        );
+      }
+    };
+
+
+  // ===========================================================================
   // 예산
   // ===========================================================================
 
@@ -1574,17 +1705,25 @@ export default function DataScreen() {
       flexContent
     >
 
-      <ScrollView
+      <View
         style={
-          styles.screenScroll
+          styles.workspace
         }
+      >
+
+        <ScrollView
+          style={
+            styles.screenScroll
+          }
 
         contentContainerStyle={
           styles.screenScrollContent
         }
 
-        showsVerticalScrollIndicator
-      >
+          showsVerticalScrollIndicator={
+            false
+          }
+        >
         <View
           style={
             styles.page
@@ -1750,17 +1889,29 @@ export default function DataScreen() {
                 );
               }}
 
-              onWishlist={() => {
-                console.log(
-                  '찜 목록',
-                );
-              }}
+              onWishlist={() =>
+                setSidePanel(
+                  (
+                    current,
+                  ) =>
+                    current ===
+                    'wishlist'
+                      ? null
+                      : 'wishlist',
+                )
+              }
 
-              onMapPlace={() => {
-                console.log(
-                  '지도 & 장소',
-                );
-              }}
+              onMapPlace={() =>
+                setSidePanel(
+                  (
+                    current,
+                  ) =>
+                    current ===
+                    'map'
+                      ? null
+                      : 'map',
+                )
+              }
 
               onShare={() => {
                 console.log(
@@ -2303,8 +2454,59 @@ export default function DataScreen() {
               {totalSpent.toLocaleString()}
             </Text>
           </View>
-        </View>
-      </ScrollView>
+          </View>
+        </ScrollView>
+
+
+        {sidePanel ===
+          'wishlist' && (
+
+          <View
+            style={[
+              styles.sidePanelWrap,
+              styles.wishlistSidePanelWrap,
+            ]}
+          >
+            <WishlistPanel
+              onClose={() =>
+                setSidePanel(
+                  null,
+                )
+              }
+
+              onAddToPlanner={
+                addWishlistItemToPlanner
+              }
+            />
+          </View>
+        )}
+
+
+        {sidePanel ===
+          'map' && (
+
+          <View
+            style={[
+              styles.sidePanelWrap,
+              styles.mapSidePanelWrap,
+            ]}
+          >
+            <MapPlacePanel
+              planner={
+                planner
+              }
+
+              onClose={() =>
+                setSidePanel(
+                  null,
+                )
+              }
+            />
+          </View>
+        )}
+
+      </View>
+
     </AppShell>
   );
 }
@@ -2312,8 +2514,39 @@ export default function DataScreen() {
 
 const styles = {
 
+  workspace: {
+    flex: 1,
+
+    flexDirection:
+      'row' as const,
+
+    minWidth: 0,
+
+    gap: 16,
+
+    paddingRight: 32,
+  },
+
   screenScroll: {
     flex: 1,
+
+    minWidth: 0,
+  },
+
+  sidePanelWrap: {
+    flexShrink: 0,
+
+    paddingTop: 32,
+
+    paddingBottom: 40,
+  },
+
+  wishlistSidePanelWrap: {
+    width: 320,
+  },
+
+  mapSidePanelWrap: {
+    width: 340,
   },
 
   screenScrollContent: {
