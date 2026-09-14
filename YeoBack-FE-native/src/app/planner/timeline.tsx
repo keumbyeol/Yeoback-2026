@@ -1,5 +1,12 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+
 import {
   Image,
   Platform,
@@ -8,6 +15,7 @@ import {
   Text,
   TextInput,
   View,
+  type NativeTouchEvent,
 } from 'react-native';
 
 import * as ImagePicker from 'expo-image-picker';
@@ -20,14 +28,23 @@ import { AppShell } from '@/components/common/AppShell';
 import { ListButton } from '@/components/planner/ListButton';
 import { NoActivePlanner } from '@/components/planner/NoActivePlanner';
 import { PlaceSearchModal } from '@/components/planner/PlaceSearchModal';
+
 import {
   TimelineCard,
   type TimelineTag,
 } from '@/components/planner/TimelineCard';
-import { TripSummarySidebar } from '@/components/planner/TripSummarySidebar';
+
+import {
+  TripSummarySidebar,
+  type DayDropLayout,
+} from '@/components/planner/TripSummarySidebar';
+
 import { TripSwitcher } from '@/components/planner/TripSwitcher';
 
-import { Colors, FontFamily } from '@/constants/theme';
+import {
+  Colors,
+  FontFamily,
+} from '@/constants/theme';
 
 import {
   addDetail,
@@ -41,15 +58,21 @@ import {
 } from '@/api/planner';
 
 import { useActivePlannerId } from '@/hooks/useActivePlanner';
-import type { SearchResult } from '@/api/search';
 
-const TAGS: TimelineTag[] = [
-  '교통',
-  '식당',
-  '숙소',
-  '관광',
-  '기타',
-];
+import type {
+  SearchResult,
+} from '@/api/search';
+
+
+const TAGS:
+  TimelineTag[] = [
+    '교통',
+    '식당',
+    '숙소',
+    '관광',
+    '기타',
+  ];
+
 
 const WEEKDAYS = [
   '일',
@@ -61,8 +84,50 @@ const WEEKDAYS = [
   '토',
 ];
 
-function parseIsoDate(iso: string) {
-  const [y, m, d] = iso.split('-').map(Number);
+
+const TAG_BY_PLACE_TYPE: Record<
+  string,
+  TimelineTag | undefined
+> = {
+  PLACE:
+    '관광',
+
+  RESTAURANT:
+    '식당',
+
+  ACCOMMODATION:
+    '숙소',
+};
+
+
+const ITEM_HEIGHT =
+  90;
+
+
+/**
+ * 모바일에서 날짜 row를 조금 더 쉽게 맞출 수 있게
+ * 실제 영역보다 몇 px 크게 판정한다.
+ */
+const MOBILE_DROP_PADDING =
+  12;
+
+
+// =============================================================================
+// Helper
+// =============================================================================
+
+function parseIsoDate(
+  iso: string,
+) {
+  const [
+    y,
+    m,
+    d,
+  ] =
+    iso
+      .split('-')
+      .map(Number);
+
 
   return new Date(
     y,
@@ -71,19 +136,37 @@ function parseIsoDate(iso: string) {
   );
 }
 
-const dot = (iso?: string | null) =>
-  iso ? iso.replaceAll('-', '.') : '';
+
+const dot = (
+  iso?:
+    string | null,
+) =>
+  iso
+    ? iso.replaceAll(
+        '-',
+        '.',
+      )
+    : '';
+
 
 type DayEntry = {
   date: string;
   label: string;
 };
 
+
 function buildDays(
-  startDate: string | null,
-  endDate: string | null,
+  startDate:
+    string | null,
+
+  endDate:
+    string | null,
 ): DayEntry[] {
-  if (!startDate || !endDate) {
+
+  if (
+    !startDate ||
+    !endDate
+  ) {
     return [
       {
         date: '',
@@ -92,31 +175,64 @@ function buildDays(
     ];
   }
 
-  const start = parseIsoDate(startDate);
-  const end = parseIsoDate(endDate);
 
-  const days: DayEntry[] = [];
+  const start =
+    parseIsoDate(
+      startDate,
+    );
+
+
+  const end =
+    parseIsoDate(
+      endDate,
+    );
+
+
+  const days:
+    DayEntry[] = [];
+
 
   for (
-    const d = new Date(start);
-    d <= end;
-    d.setDate(d.getDate() + 1)
-  ) {
-    const mm = String(
-      d.getMonth() + 1,
-    ).padStart(2, '0');
+    const d =
+      new Date(start);
 
-    const dd = String(
-      d.getDate(),
-    ).padStart(2, '0');
+    d <= end;
+
+    d.setDate(
+      d.getDate() + 1,
+    )
+  ) {
+
+    const mm =
+      String(
+        d.getMonth() + 1,
+      ).padStart(
+        2,
+        '0',
+      );
+
+
+    const dd =
+      String(
+        d.getDate(),
+      ).padStart(
+        2,
+        '0',
+      );
+
 
     days.push({
-      date: `${mm}.${dd}(${WEEKDAYS[d.getDay()]})`,
-      label: `${days.length + 1}일차`,
+      date:
+        `${mm}.${dd}(${WEEKDAYS[d.getDay()]})`,
+
+      label:
+        `${days.length + 1}일차`,
     });
   }
 
-  return days.length > 0
+
+  return days.length >
+    0
     ? days
     : [
         {
@@ -126,39 +242,51 @@ function buildDays(
       ];
 }
 
-const TAG_BY_PLACE_TYPE: Record<
-  string,
-  TimelineTag | undefined
-> = {
-  PLACE: '관광',
-  RESTAURANT: '식당',
-  ACCOMMODATION: '숙소',
-};
-
-const ITEM_HEIGHT = 90;
 
 function parseAmount(
-  price?: string | null,
+  price?:
+    string | null,
 ) {
-  if (!price) return 0;
 
-  const num = Number(
-    price.replace(/[^0-9.-]/g, ''),
-  );
+  if (!price) {
+    return 0;
+  }
 
-  return Number.isFinite(num)
+
+  const num =
+    Number(
+      price.replace(
+        /[^0-9.-]/g,
+        '',
+      ),
+    );
+
+
+  return Number.isFinite(
+    num,
+  )
     ? num
     : 0;
 }
 
+
+// =============================================================================
+// Screen
+// =============================================================================
+
 export default function TimelineScreen() {
-  const router = useRouter();
+
+  const router =
+    useRouter();
+
 
   const [
     plannerId,
     ,
     plannerIdReady,
-  ] = useActivePlannerId();
+  ] =
+    useActivePlannerId();
+
 
   const [
     planner,
@@ -168,123 +296,469 @@ export default function TimelineScreen() {
       null,
     );
 
+
   const [
     loading,
     setLoading,
-  ] = useState(true);
+  ] =
+    useState(
+      true,
+    );
+
 
   const [
     loadError,
     setLoadError,
-  ] = useState('');
+  ] =
+    useState(
+      '',
+    );
 
-  /* =========================================================
-   * Planner 조회
-   * ======================================================= */
 
-  const loadPlanner = async () => {
-    if (!plannerId) return;
+  // ===========================================================================
+  // Drag 상태
+  // ===========================================================================
 
-    try {
-      const data =
-        await getPlanner(plannerId);
+  const [
+    draggingDetailId,
+    setDraggingDetailId,
+  ] =
+    useState<number | null>(
+      null,
+    );
 
-      setPlanner(data);
-      setLoadError('');
-    } catch (error) {
-      console.error(
-        '🔥 getPlanner 실패:',
-        error,
+
+  const [
+    dropTargetDay,
+    setDropTargetDay,
+  ] =
+    useState<number | null>(
+      null,
+    );
+
+
+  /**
+   * 실제 drag end 순간에는 state보다 ref가 안전하다.
+   */
+  const dropTargetDayRef =
+    useRef<number | null>(
+      null,
+    );
+
+
+  /**
+   * 지금 잡고 있는 TravelDetail.
+   */
+  const draggedDetailRef =
+    useRef<PlannerDetail | null>(
+      null,
+    );
+
+
+  /**
+   * ============================================
+   * MOBILE DROP ZONES
+   * ============================================
+   *
+   * key = day index
+   *
+   * 각 값은 TripSummarySidebar가
+   * measureInWindow()로 측정한 화면 절대 좌표.
+   */
+  const dayDropLayoutsRef =
+    useRef<
+      Record<
+        number,
+        DayDropLayout
+      >
+    >({});
+
+
+  const handleDropTargetChange =
+    (
+      dayIndex:
+        number | null,
+    ) => {
+
+      dropTargetDayRef.current =
+        dayIndex;
+
+
+      setDropTargetDay(
+        dayIndex,
       );
+    };
 
-      setLoadError(
-        '여행 정보를 불러오지 못했어요.',
-      );
-    }
-  };
 
-  useEffect(() => {
-    if (!plannerIdReady) return;
+  /**
+   * Sidebar가 측정한 날짜 영역을 저장.
+   */
+  const handleDayMeasured =
+    (
+      index: number,
+      layout:
+        DayDropLayout,
+    ) => {
 
-    let cancelled = false;
+      dayDropLayoutsRef.current[
+        index
+      ] =
+        layout;
+    };
 
-    (async () => {
-      if (!plannerId) {
-        if (!cancelled) {
-          setPlanner(null);
-          setLoading(false);
-        }
 
+  /**
+   * ============================================
+   * MOBILE
+   * ============================================
+   *
+   * 현재 손가락의 window 기준 좌표가
+   * 어느 날짜 row 안에 들어와 있는지 확인.
+   */
+  const handleNativeDragMove =
+    (
+      pageX: number,
+      pageY: number,
+    ) => {
+
+      if (
+        Platform.OS ===
+          'web' ||
+        draggedDetailRef.current ==
+          null
+      ) {
         return;
       }
 
-      setLoading(true);
-      setLoadError('');
+
+      let nextTarget:
+        number | null =
+          null;
+
+
+      const entries =
+        Object.entries(
+          dayDropLayoutsRef.current,
+        );
+
+
+      for (
+        const [
+          indexString,
+          layout,
+        ] of entries
+      ) {
+
+        const index =
+          Number(
+            indexString,
+          );
+
+
+        const minX =
+          layout.x -
+          MOBILE_DROP_PADDING;
+
+
+        const maxX =
+          layout.x +
+          layout.width +
+          MOBILE_DROP_PADDING;
+
+
+        const minY =
+          layout.y -
+          MOBILE_DROP_PADDING;
+
+
+        const maxY =
+          layout.y +
+          layout.height +
+          MOBILE_DROP_PADDING;
+
+
+        const inside =
+          pageX >=
+            minX &&
+          pageX <=
+            maxX &&
+          pageY >=
+            minY &&
+          pageY <=
+            maxY;
+
+
+        if (
+          inside
+        ) {
+          nextTarget =
+            index;
+
+          break;
+        }
+      }
+
+
+      if (
+        dropTargetDayRef.current !==
+        nextTarget
+      ) {
+        handleDropTargetChange(
+          nextTarget,
+        );
+      }
+    };
+
+
+  /**
+   * RN touch event에서 좌표 추출.
+   */
+  const handleNativeTouchMove =
+    (
+      event:
+        NativeTouchEvent,
+    ) => {
+
+      if (
+        Platform.OS ===
+        'web'
+      ) {
+        return;
+      }
+
+
+      handleNativeDragMove(
+        event.pageX,
+        event.pageY,
+      );
+    };
+
+
+  const clearDragState =
+    () => {
+
+      draggedDetailRef.current =
+        null;
+
+
+      dropTargetDayRef.current =
+        null;
+
+
+      setDraggingDetailId(
+        null,
+      );
+
+
+      setDropTargetDay(
+        null,
+      );
+    };
+
+
+  // ===========================================================================
+  // Planner 조회
+  // ===========================================================================
+
+  const loadPlanner =
+    async () => {
+
+      if (
+        !plannerId
+      ) {
+        return;
+      }
+
 
       try {
-        const data =
-          await getPlanner(plannerId);
 
-        if (!cancelled) {
-          setPlanner(data);
-        }
-      } catch (error) {
+        const data =
+          await getPlanner(
+            plannerId,
+          );
+
+
+        setPlanner(
+          data,
+        );
+
+
+        setLoadError(
+          '',
+        );
+
+      } catch (
+        error
+      ) {
+
         console.error(
           '🔥 getPlanner 실패:',
           error,
         );
 
-        if (!cancelled) {
-          setPlanner(null);
 
-          setLoadError(
-            '여행 정보를 불러오지 못했어요.',
-          );
+        setLoadError(
+          '여행 정보를 불러오지 못했어요.',
+        );
+      }
+    };
+
+
+  useEffect(() => {
+
+    if (
+      !plannerIdReady
+    ) {
+      return;
+    }
+
+
+    let cancelled =
+      false;
+
+
+    (
+      async () => {
+
+        if (
+          !plannerId
+        ) {
+
+          if (
+            !cancelled
+          ) {
+            setPlanner(
+              null,
+            );
+
+            setLoading(
+              false,
+            );
+          }
+
+          return;
         }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
+
+
+        setLoading(
+          true,
+        );
+
+
+        setLoadError(
+          '',
+        );
+
+
+        try {
+
+          const data =
+            await getPlanner(
+              plannerId,
+            );
+
+
+          if (
+            !cancelled
+          ) {
+            setPlanner(
+              data,
+            );
+          }
+
+        } catch (
+          error
+        ) {
+
+          console.error(
+            '🔥 getPlanner 실패:',
+            error,
+          );
+
+
+          if (
+            !cancelled
+          ) {
+            setPlanner(
+              null,
+            );
+
+            setLoadError(
+              '여행 정보를 불러오지 못했어요.',
+            );
+          }
+
+        } finally {
+
+          if (
+            !cancelled
+          ) {
+            setLoading(
+              false,
+            );
+          }
         }
       }
-    })();
+    )();
+
 
     return () => {
-      cancelled = true;
+      cancelled =
+        true;
     };
+
   }, [
     plannerId,
     plannerIdReady,
   ]);
 
-  /* =========================================================
-   * 날짜
-   * ======================================================= */
 
-  const days = useMemo(
-    () =>
-      planner
-        ? buildDays(
-            planner.startDate,
-            planner.endDate,
-          )
-        : [],
-    [planner],
-  );
+  // ===========================================================================
+  // 날짜
+  // ===========================================================================
+
+  const days =
+    useMemo(
+      () =>
+        planner
+          ? buildDays(
+              planner.startDate,
+              planner.endDate,
+            )
+          : [],
+      [
+        planner,
+      ],
+    );
+
 
   const [
     selectedDay,
     setSelectedDay,
-  ] = useState(0);
+  ] =
+    useState(
+      0,
+    );
+
 
   useEffect(() => {
-    setSelectedDay(0);
-  }, [plannerId]);
+
+    setSelectedDay(
+      0,
+    );
+
+  }, [
+    plannerId,
+  ]);
+
 
   useEffect(() => {
+
     if (
       selectedDay >
       days.length - 1
     ) {
+
       setSelectedDay(
         Math.max(
           0,
@@ -292,106 +766,171 @@ export default function TimelineScreen() {
         ),
       );
     }
+
   }, [
     days.length,
     selectedDay,
   ]);
 
-  /* =========================================================
-   * 일정
-   * ======================================================= */
 
-  const scheduleByDay = useMemo(() => {
-    const map: Record<
-      number,
-      PlannerDetail[]
-    > = {};
+  // ===========================================================================
+  // 일정
+  // ===========================================================================
 
-    for (
-      const detail of
-        planner?.details ?? []
-    ) {
-      const dayIndex =
-        detail.dayNumber - 1;
+  const scheduleByDay =
+    useMemo(
+      () => {
 
-      if (!map[dayIndex]) {
-        map[dayIndex] = [];
-      }
+        const map:
+          Record<
+            number,
+            PlannerDetail[]
+          > = {};
 
-      map[dayIndex].push(detail);
-    }
 
-    for (
-      const key of Object.keys(map)
-    ) {
-      map[
-        Number(key)
-      ].sort(
-        (a, b) =>
-          a.travelOrder -
-          b.travelOrder,
-      );
-    }
+        for (
+          const detail of
+            planner?.details ??
+            []
+        ) {
 
-    return map;
-  }, [planner]);
+          const dayIndex =
+            detail.dayNumber -
+            1;
+
+
+          if (
+            !map[
+              dayIndex
+            ]
+          ) {
+            map[
+              dayIndex
+            ] = [];
+          }
+
+
+          map[
+            dayIndex
+          ].push(
+            detail,
+          );
+        }
+
+
+        for (
+          const key of
+            Object.keys(
+              map,
+            )
+        ) {
+
+          map[
+            Number(
+              key,
+            )
+          ].sort(
+            (
+              a,
+              b,
+            ) =>
+              a.travelOrder -
+              b.travelOrder,
+          );
+        }
+
+
+        return map;
+
+      },
+      [
+        planner,
+      ],
+    );
+
 
   const currentSchedule =
     scheduleByDay[
       selectedDay
     ] ?? [];
 
-  const daySummaries = useMemo(
-    () =>
-      days.map(
-        (
-          day,
-          index,
-        ) => ({
-          ...day,
 
-          summary:
-            scheduleByDay[
-              index
-            ]?.[0]
-              ?.placeName ??
-            undefined,
-        }),
-      ),
-    [
-      days,
-      scheduleByDay,
-    ],
-  );
+  const daySummaries =
+    useMemo(
+      () =>
+        days.map(
+          (
+            day,
+            index,
+          ) => ({
+            ...day,
 
-  /* =========================================================
-   * 예상 지출
-   * ======================================================= */
+            summary:
+              scheduleByDay[
+                index
+              ]?.[0]
+                ?.placeName ??
+              undefined,
+          }),
+        ),
+      [
+        days,
+        scheduleByDay,
+      ],
+    );
 
-  const expenseTotals = useMemo(() => {
-    const totals: Record<
-      string,
-      number
-    > = {};
 
-    for (
-      const item of currentSchedule
-    ) {
-      const currency =
-        item.currency?.trim() ||
-        '₩';
+  // ===========================================================================
+  // 예상 지출
+  // ===========================================================================
 
-      totals[currency] =
-        (totals[currency] ?? 0) +
-        parseAmount(item.price);
-    }
+  const expenseTotals =
+    useMemo(
+      () => {
 
-    return totals;
-  }, [currentSchedule]);
+        const totals:
+          Record<
+            string,
+            number
+          > = {};
 
-  /* =========================================================
-   * 일정 추가 / 수정 form
-   * ======================================================= */
+
+        for (
+          const item of
+            currentSchedule
+        ) {
+
+          const currency =
+            item.currency?.trim() ||
+            '₩';
+
+
+          totals[
+            currency
+          ] =
+            (
+              totals[
+                currency
+              ] ?? 0
+            ) +
+            parseAmount(
+              item.price,
+            );
+        }
+
+
+        return totals;
+
+      },
+      [
+        currentSchedule,
+      ],
+    );
+
+
+  // ===========================================================================
+  // Form
+  // ===========================================================================
 
   const [
     editingIndex,
@@ -401,33 +940,40 @@ export default function TimelineScreen() {
       null,
     );
 
+
   const [
     form,
     setForm,
-  ] = useState<{
-    title: string;
-    location: string;
-    duration: string;
-    time: string;
-    price: string;
-    tag?: TimelineTag;
-  }>({
-    title: '',
-    location: '',
-    duration: '',
-    time: '',
-    price: '',
-    tag: undefined,
-  });
+  ] =
+    useState<{
+      title: string;
+      location: string;
+      duration: string;
+      time: string;
+      price: string;
+      tag?: TimelineTag;
+    }>({
+      title: '',
+      location: '',
+      duration: '',
+      time: '',
+      price: '',
+      tag: undefined,
+    });
+
 
   const [
     saving,
     setSaving,
-  ] = useState(false);
+  ] =
+    useState(
+      false,
+    );
 
-  /* =========================================================
-   * 이미지
-   * ======================================================= */
+
+  // ===========================================================================
+  // 이미지
+  // ===========================================================================
 
   const [
     imagePreviewUrl,
@@ -437,488 +983,1037 @@ export default function TimelineScreen() {
       null,
     );
 
+
   const [
     pendingCustomImageUrl,
     setPendingCustomImageUrl,
   ] =
     useState<
       string | undefined
-    >(undefined);
+    >(
+      undefined,
+    );
+
 
   const [
     imageUploading,
     setImageUploading,
-  ] = useState(false);
+  ] =
+    useState(
+      false,
+    );
+
 
   const [
     imageUploadError,
     setImageUploadError,
-  ] = useState('');
-
-  /* =========================================================
-   * 새 일정
-   * ======================================================= */
-
-  const openNewItemForm = () => {
-    setForm({
-      title: '',
-      location: '',
-      duration: '',
-      time: '',
-      price: '',
-      tag: undefined,
-    });
-
-    setImagePreviewUrl(null);
-
-    setPendingCustomImageUrl(
-      undefined,
+  ] =
+    useState(
+      '',
     );
 
-    setImageUploadError('');
 
-    setEditingIndex(-1);
-  };
+  // ===========================================================================
+  // 새 일정
+  // ===========================================================================
 
-  /* =========================================================
-   * 일정 수정
-   * ======================================================= */
+  const openNewItemForm =
+    () => {
 
-  const openEditItemForm = (
-    index: number,
-  ) => {
-    const item =
-      currentSchedule[index];
+      setForm({
+        title: '',
+        location: '',
+        duration: '',
+        time: '',
+        price: '',
+        tag: undefined,
+      });
 
-    if (!item) return;
-
-    setForm({
-      title:
-        item.placeName ?? '',
-
-      location:
-        item.placeAddress ?? '',
-
-      duration:
-        item.duration ?? '',
-
-      time:
-        item.time ?? '',
-
-      price:
-        item.price ?? '',
-
-      tag:
-        ((item.customTag as
-          | TimelineTag
-          | null
-          | undefined) &&
-        [
-          '교통',
-          '식당',
-          '숙소',
-          '관광',
-          '기타',
-        ].includes(
-          item.customTag as TimelineTag,
-        )
-          ? (item.customTag as TimelineTag)
-          : undefined) ??
-        TAG_BY_PLACE_TYPE[
-          item.placeType ?? ''
-        ] ??
-        '기타',
-    });
-
-    setImagePreviewUrl(
-      item.imageUrl ?? null,
-    );
-
-    setPendingCustomImageUrl(
-      undefined,
-    );
-
-    setImageUploadError('');
-
-    setEditingIndex(index);
-  };
-
-  /* =========================================================
-   * 이미지 선택 + 업로드
-   * ======================================================= */
-
-  const pickImage = async () => {
-    try {
-      setImageUploadError('');
-
-      if (Platform.OS !== 'web') {
-        const permission =
-          await ImagePicker
-            .requestMediaLibraryPermissionsAsync();
-
-        if (!permission.granted) {
-          setImageUploadError(
-            '사진 접근 권한이 필요해요.',
-          );
-
-          return;
-        }
-      }
-
-      const result =
-        await ImagePicker.launchImageLibraryAsync({
-          mediaTypes: ['images'],
-          allowsEditing: false,
-          quality: 0.85,
-        });
-
-      if (
-        result.canceled ||
-        !result.assets ||
-        result.assets.length === 0
-      ) {
-        return;
-      }
-
-      const asset =
-        result.assets[0];
-
-      setImageUploading(true);
-
-      let uploaded:
-        | {
-            imageUrl: string;
-          }
-        | undefined;
-
-      if (
-        Platform.OS === 'web' &&
-        asset.file
-      ) {
-        uploaded =
-          await uploadPlannerImageFile(
-            asset.file,
-          );
-      } else {
-        uploaded =
-          await uploadPlannerImage({
-            uri: asset.uri,
-
-            name:
-              asset.fileName ??
-              `planner-image-${Date.now()}.jpg`,
-
-            type:
-              asset.mimeType ??
-              'image/jpeg',
-          });
-      }
-
-      if (!uploaded?.imageUrl) {
-        throw new Error(
-          '업로드된 이미지 URL을 받지 못했습니다.',
-        );
-      }
 
       setImagePreviewUrl(
-        uploaded.imageUrl,
+        null,
       );
 
-      setPendingCustomImageUrl(
-        uploaded.imageUrl,
-      );
-    } catch (error) {
-      console.error(
-        '🔥 이미지 업로드 실패:',
-        error,
-      );
-
-      setImageUploadError(
-        '사진 업로드에 실패했어요.',
-      );
-    } finally {
-      setImageUploading(false);
-    }
-  };
-
-  /* =========================================================
-   * 일정 저장
-   * ======================================================= */
-
-  const saveForm = async () => {
-    if (
-      !form.title.trim() ||
-      !plannerId
-    ) {
-      return;
-    }
-
-    if (imageUploading) {
-      return;
-    }
-
-    try {
-      setSaving(true);
-
-      const payload = {
-        customTitle:
-          form.title.trim(),
-
-        customLocation:
-          form.location.trim() ||
-          undefined,
-
-        customTag:
-          form.tag,
-
-        duration:
-          form.duration.trim() ||
-          undefined,
-
-        time:
-          form.time.trim() ||
-          undefined,
-
-        price:
-          form.price.trim() ||
-          undefined,
-
-        dayNumber:
-          selectedDay + 1,
-
-        travelOrder:
-          (currentSchedule.length ??
-            0) + 1,
-
-        customImageUrl:
-          pendingCustomImageUrl,
-      };
-
-      if (editingIndex === -1) {
-        await addDetail(
-          plannerId,
-          payload,
-        );
-      } else if (
-        editingIndex !== null
-      ) {
-        const target =
-          currentSchedule[
-            editingIndex
-          ];
-
-        if (target) {
-          await updateDetail(
-            target.detailId,
-            {
-              ...payload,
-
-              travelOrder:
-                editingIndex + 1,
-            },
-          );
-        }
-      }
-
-      await loadPlanner();
-
-      setEditingIndex(null);
-
-      setImagePreviewUrl(null);
 
       setPendingCustomImageUrl(
         undefined,
       );
 
-      setImageUploadError('');
-    } catch (error) {
-      console.error(
-        '🔥 일정 저장 실패:',
-        error,
+
+      setImageUploadError(
+        '',
       );
-    } finally {
-      setSaving(false);
-    }
-  };
 
-  /* =========================================================
-   * Drag
-   * ======================================================= */
 
-  const handleDragEnd = async (
-    reorderedItems: PlannerDetail[],
-  ) => {
-    if (!planner) return;
+      setEditingIndex(
+        -1,
+      );
+    };
 
-    const orderMap = new Map(
-      reorderedItems.map(
-        (
-          item,
-          index,
-        ) => [
-          item.detailId,
-          index + 1,
-        ],
-      ),
-    );
 
-    setPlanner((current) => {
-      if (!current) {
-        return current;
+  // ===========================================================================
+  // 일정 수정
+  // ===========================================================================
+
+  const openEditItemForm =
+    (
+      index: number,
+    ) => {
+
+      const item =
+        currentSchedule[
+          index
+        ];
+
+
+      if (!item) {
+        return;
       }
 
-      return {
-        ...current,
 
-        details:
-          current.details.map(
-            (detail) => {
-              const nextOrder =
-                orderMap.get(
-                  detail.detailId,
-                );
+      setForm({
+        title:
+          item.placeName ??
+          '',
 
-              if (
-                nextOrder == null
-              ) {
-                return detail;
-              }
+        location:
+          item.placeAddress ??
+          '',
 
-              return {
-                ...detail,
+        duration:
+          item.duration ??
+          '',
+
+        time:
+          item.time ??
+          '',
+
+        price:
+          item.price ??
+          '',
+
+        tag:
+          (
+            (
+              item.customTag as
+                | TimelineTag
+                | null
+                | undefined
+            ) &&
+            [
+              '교통',
+              '식당',
+              '숙소',
+              '관광',
+              '기타',
+            ].includes(
+              item.customTag as
+                TimelineTag,
+            )
+              ? (
+                  item.customTag as
+                    TimelineTag
+                )
+              : undefined
+          ) ??
+          TAG_BY_PLACE_TYPE[
+            item.placeType ??
+              ''
+          ] ??
+          '기타',
+      });
+
+
+      setImagePreviewUrl(
+        item.imageUrl ??
+        null,
+      );
+
+
+      setPendingCustomImageUrl(
+        undefined,
+      );
+
+
+      setImageUploadError(
+        '',
+      );
+
+
+      setEditingIndex(
+        index,
+      );
+    };
+
+
+  // ===========================================================================
+  // 이미지
+  // ===========================================================================
+
+  const pickImage =
+    async () => {
+
+      try {
+
+        setImageUploadError(
+          '',
+        );
+
+
+        if (
+          Platform.OS !==
+          'web'
+        ) {
+
+          const permission =
+            await ImagePicker
+              .requestMediaLibraryPermissionsAsync();
+
+
+          if (
+            !permission.granted
+          ) {
+            setImageUploadError(
+              '사진 접근 권한이 필요해요.',
+            );
+
+            return;
+          }
+        }
+
+
+        const result =
+          await ImagePicker
+            .launchImageLibraryAsync({
+              mediaTypes:
+                [
+                  'images',
+                ],
+
+              allowsEditing:
+                false,
+
+              quality:
+                0.85,
+            });
+
+
+        if (
+          result.canceled ||
+          !result.assets ||
+          result.assets.length ===
+            0
+        ) {
+          return;
+        }
+
+
+        const asset =
+          result.assets[
+            0
+          ];
+
+
+        setImageUploading(
+          true,
+        );
+
+
+        let uploaded:
+          | {
+              imageUrl:
+                string;
+            }
+          | undefined;
+
+
+        if (
+          Platform.OS ===
+            'web' &&
+          asset.file
+        ) {
+
+          uploaded =
+            await uploadPlannerImageFile(
+              asset.file,
+            );
+
+        } else {
+
+          uploaded =
+            await uploadPlannerImage({
+              uri:
+                asset.uri,
+
+              name:
+                asset.fileName ??
+                `planner-image-${Date.now()}.jpg`,
+
+              type:
+                asset.mimeType ??
+                'image/jpeg',
+            });
+        }
+
+
+        if (
+          !uploaded?.imageUrl
+        ) {
+          throw new Error(
+            '업로드된 이미지 URL을 받지 못했습니다.',
+          );
+        }
+
+
+        setImagePreviewUrl(
+          uploaded.imageUrl,
+        );
+
+
+        setPendingCustomImageUrl(
+          uploaded.imageUrl,
+        );
+
+      } catch (
+        error
+      ) {
+
+        console.error(
+          '🔥 이미지 업로드 실패:',
+          error,
+        );
+
+
+        setImageUploadError(
+          '사진 업로드에 실패했어요.',
+        );
+
+      } finally {
+
+        setImageUploading(
+          false,
+        );
+      }
+    };
+
+
+  // ===========================================================================
+  // 일정 저장
+  // ===========================================================================
+
+  const saveForm =
+    async () => {
+
+      if (
+        !form.title.trim() ||
+        !plannerId
+      ) {
+        return;
+      }
+
+
+      if (
+        imageUploading
+      ) {
+        return;
+      }
+
+
+      try {
+
+        setSaving(
+          true,
+        );
+
+
+        if (
+          editingIndex ===
+          -1
+        ) {
+
+          const maxOrder =
+            currentSchedule.reduce(
+              (
+                max,
+                item,
+              ) =>
+                Math.max(
+                  max,
+                  item.travelOrder ??
+                    0,
+                ),
+              0,
+            );
+
+
+          await addDetail(
+            plannerId,
+            {
+              customTitle:
+                form.title.trim(),
+
+              customLocation:
+                form.location.trim() ||
+                undefined,
+
+              customTag:
+                form.tag,
+
+              duration:
+                form.duration.trim() ||
+                undefined,
+
+              time:
+                form.time.trim() ||
+                undefined,
+
+              price:
+                form.price.trim() ||
+                undefined,
+
+              dayNumber:
+                selectedDay +
+                1,
+
+              travelOrder:
+                maxOrder +
+                1,
+
+              customImageUrl:
+                pendingCustomImageUrl,
+            },
+          );
+
+        } else if (
+          editingIndex !==
+          null
+        ) {
+
+          const target =
+            currentSchedule[
+              editingIndex
+            ];
+
+
+          if (
+            target
+          ) {
+
+            await updateDetail(
+              target.detailId,
+              {
+                customTitle:
+                  form.title.trim(),
+
+                customLocation:
+                  form.location.trim() ||
+                  undefined,
+
+                customTag:
+                  form.tag,
+
+                duration:
+                  form.duration.trim() ||
+                  undefined,
+
+                time:
+                  form.time.trim() ||
+                  undefined,
+
+                price:
+                  form.price.trim() ||
+                  undefined,
+
+                dayNumber:
+                  target.dayNumber,
 
                 travelOrder:
-                  nextOrder,
-              };
+                  target.travelOrder,
+
+                customImageUrl:
+                  pendingCustomImageUrl,
+              },
+            );
+          }
+        }
+
+
+        await loadPlanner();
+
+
+        setEditingIndex(
+          null,
+        );
+
+
+        setImagePreviewUrl(
+          null,
+        );
+
+
+        setPendingCustomImageUrl(
+          undefined,
+        );
+
+
+        setImageUploadError(
+          '',
+        );
+
+      } catch (
+        error
+      ) {
+
+        console.error(
+          '🔥 일정 저장 실패:',
+          error,
+        );
+
+      } finally {
+
+        setSaving(
+          false,
+        );
+      }
+    };
+
+
+  // ===========================================================================
+  // 같은 날짜 순서 변경
+  // ===========================================================================
+
+  const saveSameDayOrder =
+    async (
+      reorderedItems:
+        PlannerDetail[],
+    ) => {
+
+      try {
+
+        await Promise.all(
+          reorderedItems.map(
+            (
+              item,
+              index,
+            ) =>
+              updateDetail(
+                item.detailId,
+                {
+                  dayNumber:
+                    selectedDay +
+                    1,
+
+                  travelOrder:
+                    index +
+                    1,
+                },
+              ),
+          ),
+        );
+
+
+        await loadPlanner();
+
+      } catch (
+        error
+      ) {
+
+        console.error(
+          '🔥 타임라인 순서 저장 실패:',
+          error,
+        );
+
+
+        await loadPlanner();
+      }
+    };
+
+
+  // ===========================================================================
+  // 다른 날짜로 이동
+  // ===========================================================================
+
+  const moveDetailToDay =
+    async (
+      item:
+        PlannerDetail,
+
+      targetDayIndex:
+        number,
+    ) => {
+
+      if (
+        !planner
+      ) {
+        return;
+      }
+
+
+      const sourceDayNumber =
+        item.dayNumber;
+
+
+      const targetDayNumber =
+        targetDayIndex +
+        1;
+
+
+      if (
+        sourceDayNumber ===
+        targetDayNumber
+      ) {
+        return;
+      }
+
+
+      /**
+       * 원래 날짜에서 이동할 카드 제외.
+       */
+      const sourceItems =
+        planner.details
+          .filter(
+            (detail) =>
+              detail.dayNumber ===
+                sourceDayNumber &&
+              detail.detailId !==
+                item.detailId,
+          )
+          .sort(
+            (
+              a,
+              b,
+            ) =>
+              a.travelOrder -
+              b.travelOrder,
+          );
+
+
+      /**
+       * 목적지 날짜 기존 일정.
+       */
+      const targetItems =
+        planner.details
+          .filter(
+            (detail) =>
+              detail.dayNumber ===
+                targetDayNumber &&
+              detail.detailId !==
+                item.detailId,
+          )
+          .sort(
+            (
+              a,
+              b,
+            ) =>
+              a.travelOrder -
+              b.travelOrder,
+          );
+
+
+      /**
+       * 원래 날짜 travelOrder 재정렬.
+       */
+      const sourceUpdates =
+        sourceItems.map(
+          (
+            detail,
+            index,
+          ) => ({
+            detailId:
+              detail.detailId,
+
+            dayNumber:
+              sourceDayNumber,
+
+            travelOrder:
+              index + 1,
+          }),
+        );
+
+
+      /**
+       * 목적지 기존 일정 order 정리.
+       */
+      const targetUpdates =
+        targetItems.map(
+          (
+            detail,
+            index,
+          ) => ({
+            detailId:
+              detail.detailId,
+
+            dayNumber:
+              targetDayNumber,
+
+            travelOrder:
+              index + 1,
+          }),
+        );
+
+
+      /**
+       * 옮기는 카드는 목적지의 맨 마지막.
+       */
+      const movedItemUpdate = {
+        detailId:
+          item.detailId,
+
+        dayNumber:
+          targetDayNumber,
+
+        travelOrder:
+          targetItems.length +
+          1,
+      };
+
+
+      try {
+
+        console.log(
+          '🔥 날짜 이동 시작',
+          {
+            detailId:
+              item.detailId,
+
+            from:
+              sourceDayNumber,
+
+            to:
+              targetDayNumber,
+
+            platform:
+              Platform.OS,
+          },
+        );
+
+
+        await Promise.all([
+          ...sourceUpdates.map(
+            (
+              update,
+            ) =>
+              updateDetail(
+                update.detailId,
+                {
+                  dayNumber:
+                    update.dayNumber,
+
+                  travelOrder:
+                    update.travelOrder,
+                },
+              ),
+          ),
+
+
+          ...targetUpdates.map(
+            (
+              update,
+            ) =>
+              updateDetail(
+                update.detailId,
+                {
+                  dayNumber:
+                    update.dayNumber,
+
+                  travelOrder:
+                    update.travelOrder,
+                },
+              ),
+          ),
+
+
+          updateDetail(
+            movedItemUpdate.detailId,
+            {
+              dayNumber:
+                movedItemUpdate.dayNumber,
+
+              travelOrder:
+                movedItemUpdate.travelOrder,
             },
           ),
-      };
-    });
+        ]);
 
-    try {
-      await Promise.all(
-        reorderedItems.map(
-          (
-            item,
-            index,
-          ) =>
-            updateDetail(
+
+        /**
+         * DB 저장 이후 서버 상태를 다시 조회.
+         */
+        const refreshed =
+          await getPlanner(
+            planner.plannerId,
+          );
+
+
+        setPlanner(
+          refreshed,
+        );
+
+
+        /**
+         * 이동한 날짜 자동 선택.
+         */
+        setSelectedDay(
+          targetDayIndex,
+        );
+
+
+        console.log(
+          '✅ 날짜 이동 완료',
+          {
+            detailId:
               item.detailId,
-              {
-                dayNumber:
-                  selectedDay + 1,
 
-                travelOrder:
-                  index + 1,
-              },
-            ),
-        ),
+            targetDay:
+              targetDayNumber,
+          },
+        );
+
+      } catch (
+        error
+      ) {
+
+        console.error(
+          '🔥 날짜 이동 저장 실패:',
+          error,
+        );
+
+
+        await loadPlanner();
+      }
+    };
+
+
+  // ===========================================================================
+  // Drag 종료
+  // ===========================================================================
+
+  const handleDragFinished =
+    async (
+      reorderedItems:
+        PlannerDetail[],
+    ) => {
+
+      /**
+       * clear 전에 값 복사.
+       */
+      const draggedItem =
+        draggedDetailRef.current;
+
+
+      const targetDay =
+        dropTargetDayRef.current;
+
+
+      console.log(
+        '🔥 drag end',
+        {
+          draggedDetailId:
+            draggedItem?.detailId,
+
+          sourceDay:
+            draggedItem?.dayNumber,
+
+          targetDayIndex:
+            targetDay,
+
+          selectedDay,
+
+          platform:
+            Platform.OS,
+        },
       );
-    } catch (error) {
-      console.error(
-        '🔥 타임라인 순서 저장 실패:',
-        error,
+
+
+      clearDragState();
+
+
+      /**
+       * 다른 날짜 위에 drop.
+       */
+      if (
+        draggedItem &&
+        targetDay !==
+          null &&
+        targetDay !==
+          selectedDay
+      ) {
+
+        await moveDetailToDay(
+          draggedItem,
+          targetDay,
+        );
+
+        return;
+      }
+
+
+      /**
+       * 같은 날짜 내부 reorder.
+       */
+      await saveSameDayOrder(
+        reorderedItems,
       );
+    };
 
-      await loadPlanner();
-    }
-  };
 
-  /* =========================================================
-   * 장소 검색
-   * ======================================================= */
+  // ===========================================================================
+  // 장소 검색
+  // ===========================================================================
 
   const [
     pickerOpen,
     setPickerOpen,
-  ] = useState(false);
-
-  const pickPlace = async (
-    item: SearchResult,
-  ) => {
-    if (!plannerId) return;
-
-    await addDetail(
-      plannerId,
-      {
-        placeType:
-          item.type,
-
-        placeId:
-          item.id,
-
-        customTag:
-          TAG_BY_PLACE_TYPE[
-            item.type
-          ] ??
-          '기타',
-
-        dayNumber:
-          selectedDay + 1,
-
-        travelOrder:
-          (currentSchedule.length ??
-            0) + 1,
-      },
+  ] =
+    useState(
+      false,
     );
 
-    await loadPlanner();
 
-    setPickerOpen(false);
-  };
+  const pickPlace =
+    async (
+      item:
+        SearchResult,
+    ) => {
 
-  /* =========================================================
-   * 삭제
-   * ======================================================= */
+      if (
+        !plannerId
+      ) {
+        return;
+      }
 
-  const deleteItem = async () => {
-    if (
-      editingIndex === null ||
-      editingIndex === -1
-    ) {
-      return;
-    }
 
-    const target =
-      currentSchedule[
-        editingIndex
-      ];
+      const maxOrder =
+        currentSchedule.reduce(
+          (
+            max,
+            detail,
+          ) =>
+            Math.max(
+              max,
+              detail.travelOrder ??
+                0,
+            ),
+          0,
+        );
 
-    if (!target) return;
 
-    try {
-      setSaving(true);
+      await addDetail(
+        plannerId,
+        {
+          placeType:
+            item.type,
 
-      await deleteDetail(
-        target.detailId,
+          placeId:
+            item.id,
+
+          customTag:
+            TAG_BY_PLACE_TYPE[
+              item.type
+            ] ??
+            '기타',
+
+          dayNumber:
+            selectedDay +
+            1,
+
+          travelOrder:
+            maxOrder +
+            1,
+        },
       );
+
 
       await loadPlanner();
 
-      setEditingIndex(null);
-    } finally {
-      setSaving(false);
-    }
-  };
 
-  /* =========================================================
-   * 상태 화면
-   * ======================================================= */
+      setPickerOpen(
+        false,
+      );
+    };
 
-  /**
-   * active planner id를 AsyncStorage에서
-   * 불러오는 중이면 아직 화면을 판단하지 않음.
-   */
-  if (!plannerIdReady) {
+
+  // ===========================================================================
+  // 삭제
+  // ===========================================================================
+
+  const deleteItem =
+    async () => {
+
+      if (
+        editingIndex ===
+          null ||
+        editingIndex ===
+          -1
+      ) {
+        return;
+      }
+
+
+      const target =
+        currentSchedule[
+          editingIndex
+        ];
+
+
+      if (
+        !target
+      ) {
+        return;
+      }
+
+
+      try {
+
+        setSaving(
+          true,
+        );
+
+
+        await deleteDetail(
+          target.detailId,
+        );
+
+
+        await loadPlanner();
+
+
+        setEditingIndex(
+          null,
+        );
+
+      } catch (
+        error
+      ) {
+
+        console.error(
+          '🔥 일정 삭제 실패:',
+          error,
+        );
+
+      } finally {
+
+        setSaving(
+          false,
+        );
+      }
+    };
+
+
+  // ===========================================================================
+  // 방어 화면
+  // ===========================================================================
+
+  if (
+    !plannerIdReady
+  ) {
     return null;
   }
 
-  /**
-   * active planner가 하나도 없으면
-   * 존재하지 않는 plannerId로 API를 호출하지 않고
-   * 여행 불러오기 / 새 여행 만들기 화면을 보여줌.
-   */
-  if (!plannerId) {
+
+  if (
+    !plannerId
+  ) {
     return (
       <AppShell
         activeRoute="/planner/timeline"
@@ -929,7 +2024,10 @@ export default function TimelineScreen() {
     );
   }
 
-  if (loading) {
+
+  if (
+    loading
+  ) {
     return (
       <AppShell
         activeRoute="/planner/timeline"
@@ -945,6 +2043,7 @@ export default function TimelineScreen() {
       </AppShell>
     );
   }
+
 
   if (
     loadError ||
@@ -967,17 +2066,36 @@ export default function TimelineScreen() {
     );
   }
 
+
+  // ===========================================================================
+  // Render
+  // ===========================================================================
+
   return (
     <AppShell
       activeRoute="/planner/timeline"
       flexContent
     >
+
       <ScrollView
-        style={styles.fill}
+        style={
+          styles.fill
+        }
+
         contentContainerStyle={
           styles.page
         }
+
+        /**
+         * 모바일에서 카드를 잡고 있을 때
+         * 부모 ScrollView가 같이 움직이는 것을 막는다.
+         */
+        scrollEnabled={
+          draggingDetailId ===
+          null
+        }
       >
+
         <View
           style={
             styles.headerBlock
@@ -987,51 +2105,125 @@ export default function TimelineScreen() {
             style={
               styles.tripTitle
             }
-            numberOfLines={1}
+            numberOfLines={
+              1
+            }
           >
             {planner.title}
           </Text>
+
 
           <Text
             style={
               styles.tripDate
             }
           >
-            {dot(planner.startDate)}
+            {dot(
+              planner.startDate,
+            )}
             {' - '}
-            {dot(planner.endDate)}
+            {dot(
+              planner.endDate,
+            )}
           </Text>
         </View>
 
+
+        {/*
+         * 모바일에서는 이 View와 카드 Pressable 양쪽에서
+         * touch move를 받는다.
+         *
+         * View 자체가 responder를 뺏는 방식이 아니라
+         * 기존 DraggableFlatList drag는 그대로 유지된다.
+         */}
         <View
           style={
             styles.layoutRow
           }
+
+          onTouchMove={(
+            event,
+          ) => {
+
+            if (
+              Platform.OS ===
+              'web'
+            ) {
+              return;
+            }
+
+
+            if (
+              draggingDetailId ===
+              null
+            ) {
+              return;
+            }
+
+
+            handleNativeTouchMove(
+              event.nativeEvent,
+            );
+          }}
         >
+
+          {/* ============================================================= */}
+          {/* Sidebar */}
+          {/* ============================================================= */}
+
           <TripSummarySidebar
-            days={daySummaries}
+            days={
+              daySummaries
+            }
+
             selectedDay={
               selectedDay
             }
+
             onSelectDay={
               setSelectedDay
             }
+
             totalBudget={
               planner.totalBudget ??
               null
             }
+
+            dragActive={
+              draggingDetailId !==
+              null
+            }
+
+            dropTargetDay={
+              dropTargetDay
+            }
+
+            onDropTargetChange={
+              handleDropTargetChange
+            }
+
+            onDayMeasured={
+              handleDayMeasured
+            }
           />
+
+
+          {/* ============================================================= */}
+          {/* Main */}
+          {/* ============================================================= */}
 
           <View
             style={
               styles.mainColumn
             }
           >
+
             <View
               style={
                 styles.topBarRow
               }
             >
+
               <View
                 style={
                   styles.topBarPill
@@ -1043,16 +2235,20 @@ export default function TimelineScreen() {
                       '/planner/new',
                     )
                   }
+
                   style={
                     styles.switcherWrap
                   }
                 />
 
+
                 <Text
                   style={
                     styles.topBarLabel
                   }
-                  numberOfLines={1}
+                  numberOfLines={
+                    1
+                  }
                 >
                   {daySummaries[
                     selectedDay
@@ -1060,6 +2256,7 @@ export default function TimelineScreen() {
                     daySummaries[
                       selectedDay
                     ]?.label}
+
 
                   {daySummaries[
                     selectedDay
@@ -1069,32 +2266,42 @@ export default function TimelineScreen() {
                 </Text>
               </View>
 
+
               <ListButton />
             </View>
+
+
+            {/* =========================================================== */}
+            {/* Timeline */}
+            {/* =========================================================== */}
 
             <View
               style={
                 styles.timelineBody
               }
             >
+
               {currentSchedule.length ===
                 0 && (
+
                 <Text
                   style={
                     styles.emptyLabel
                   }
                 >
-                  이 날의 일정이
-                  아직 없어요
+                  이 날의 일정이 아직 없어요
                 </Text>
               )}
 
+
               {currentSchedule.length >
                 0 && (
+
                 <DraggableFlatList
                   data={
                     currentSchedule
                   }
+
                   keyExtractor={(
                     item,
                   ) =>
@@ -1102,31 +2309,65 @@ export default function TimelineScreen() {
                       item.detailId,
                     )
                   }
+
                   scrollEnabled={
                     false
                   }
+
                   showsVerticalScrollIndicator={
                     false
                   }
+
                   activationDistance={
                     1
                   }
+
+                  onDragBegin={(
+                    index,
+                  ) => {
+
+                    const item =
+                      currentSchedule[
+                        index
+                      ];
+
+
+                    draggedDetailRef.current =
+                      item ??
+                      null;
+
+
+                    setDraggingDetailId(
+                      item?.detailId ??
+                      null,
+                    );
+
+
+                    handleDropTargetChange(
+                      null,
+                    );
+                  }}
+
                   onDragEnd={({
                     data,
                   }) => {
-                    void handleDragEnd(
+
+                    void handleDragFinished(
                       data,
                     );
                   }}
+
                   renderItem={({
                     item,
                     drag,
                     isActive,
                     getIndex,
                   }: RenderItemParams<PlannerDetail>) => {
+
                     const index =
                       getIndex() ??
                       0;
+
 
                     return (
                       <View
@@ -1137,6 +2378,7 @@ export default function TimelineScreen() {
                             styles.timelineRowActive,
                         ]}
                       >
+
                         <Text
                           style={
                             styles.timeLabel
@@ -1146,20 +2388,24 @@ export default function TimelineScreen() {
                             ''}
                         </Text>
 
+
                         <View
                           style={
                             styles.railColumn
                           }
                         >
+
                           <View
                             style={
                               styles.railDot
                             }
                           />
 
+
                           {index <
                             currentSchedule.length -
                               1 && (
+
                             <View
                               style={
                                 styles.railLine
@@ -1168,10 +2414,41 @@ export default function TimelineScreen() {
                           )}
                         </View>
 
+
                         <Pressable
+                          /**
+                           * 기존 draggable-flatlist
+                           * drag 시작 방식 유지.
+                           */
                           onPressIn={
                             drag
                           }
+
+                          /**
+                           * ============================
+                           * MOBILE
+                           * ============================
+                           *
+                           * 손가락 위치를 계속 받아서
+                           * sidebar 날짜와 충돌 판정.
+                           */
+                          onTouchMove={(
+                            event,
+                          ) => {
+
+                            if (
+                              Platform.OS ===
+                              'web'
+                            ) {
+                              return;
+                            }
+
+
+                            handleNativeTouchMove(
+                              event.nativeEvent,
+                            );
+                          }}
+
                           style={({
                             pressed,
                           }) => [
@@ -1184,61 +2461,80 @@ export default function TimelineScreen() {
                               styles.draggableCardActive,
                           ]}
                         >
+
                           <TimelineCard
                             style={
                               styles.timelineCard
                             }
+
                             height={
                               ITEM_HEIGHT
                             }
+
                             photoColor={
                               Colors.placeholder
                             }
+
                             imageUrl={
                               item.imageUrl
                             }
+
                             tag={
-                              ((item.customTag as
-                                | TimelineTag
-                                | null
-                                | undefined) &&
-                              [
-                                '교통',
-                                '식당',
-                                '숙소',
-                                '관광',
-                                '기타',
-                              ].includes(
-                                item.customTag as TimelineTag,
-                              )
-                                ? (item.customTag as TimelineTag)
-                                : undefined) ??
+                              (
+                                (
+                                  item.customTag as
+                                    | TimelineTag
+                                    | null
+                                    | undefined
+                                ) &&
+                                [
+                                  '교통',
+                                  '식당',
+                                  '숙소',
+                                  '관광',
+                                  '기타',
+                                ].includes(
+                                  item.customTag as
+                                    TimelineTag,
+                                )
+                                  ? (
+                                      item.customTag as
+                                        TimelineTag
+                                    )
+                                  : undefined
+                              ) ??
                               TAG_BY_PLACE_TYPE[
                                 item.placeType ??
                                   ''
                               ] ??
                               '기타'
                             }
+
                             title={
                               item.placeName ??
                               ''
                             }
+
                             location={
                               item.placeAddress ??
                               undefined
                             }
+
                             duration={
                               item.duration ??
                               undefined
                             }
+
                             price={
                               item.price ??
                               undefined
                             }
+
                             currency={
                               item.currency ??
                               '₩'
                             }
+
                             onMorePress={() =>
                               openEditItemForm(
                                 index,
@@ -1253,15 +2549,22 @@ export default function TimelineScreen() {
               )}
             </View>
 
+
+            {/* =========================================================== */}
+            {/* Bottom */}
+            {/* =========================================================== */}
+
             <View
               style={
                 styles.actionsRow
               }
             >
+
               <Pressable
                 style={
                   styles.addDayButton
                 }
+
                 onPress={
                   openNewItemForm
                 }
@@ -1275,10 +2578,12 @@ export default function TimelineScreen() {
                 </Text>
               </Pressable>
 
+
               <Pressable
                 style={
                   styles.addDayButton
                 }
+
                 onPress={() =>
                   setPickerOpen(
                     true,
@@ -1294,17 +2599,20 @@ export default function TimelineScreen() {
                 </Text>
               </Pressable>
 
+
               <View
                 style={
                   styles.actionsSpacer
                 }
               />
 
+
               <View
                 style={
                   styles.expenseSummary
                 }
               >
+
                 <Text
                   style={
                     styles.expenseSummaryLabel
@@ -1313,10 +2621,12 @@ export default function TimelineScreen() {
                   예상 지출 금액 :
                 </Text>
 
+
                 {Object.keys(
                   expenseTotals,
                 ).length ===
                 0 ? (
+
                   <Text
                     style={
                       styles.expenseSummaryValue
@@ -1324,7 +2634,9 @@ export default function TimelineScreen() {
                   >
                     ₩ 0
                   </Text>
+
                 ) : (
+
                   Object.entries(
                     expenseTotals,
                   ).map(
@@ -1332,10 +2644,12 @@ export default function TimelineScreen() {
                       currency,
                       amount,
                     ]) => (
+
                       <Text
                         key={
                           currency
                         }
+
                         style={
                           styles.expenseSummaryValue
                         }
@@ -1352,6 +2666,11 @@ export default function TimelineScreen() {
         </View>
       </ScrollView>
 
+
+      {/* ================================================================= */}
+      {/* 장소 검색 */}
+      {/* ================================================================= */}
+
       {pickerOpen && (
         <PlaceSearchModal
           onClose={() =>
@@ -1359,22 +2678,34 @@ export default function TimelineScreen() {
               false,
             )
           }
-          onPick={pickPlace}
+
+          onPick={
+            pickPlace
+          }
         />
       )}
 
-      {editingIndex !== null && (
+
+      {/* ================================================================= */}
+      {/* 일정 추가 / 수정 */}
+      {/* ================================================================= */}
+
+      {editingIndex !==
+        null && (
         <>
+
           <Pressable
             style={
               styles.editBackdrop
             }
+
             onPress={() =>
               setEditingIndex(
                 null,
               )
             }
           />
+
 
           <View
             style={
@@ -1385,23 +2716,31 @@ export default function TimelineScreen() {
               style={
                 styles.editPanelScroll
               }
+
               contentContainerStyle={
                 styles.editPanelContent
               }
+
               showsVerticalScrollIndicator={
                 false
               }
+
               keyboardShouldPersistTaps="handled"
             >
+
               <Text
                 style={
                   styles.editTitle
                 }
               >
-                {editingIndex === -1
+                {editingIndex ===
+                -1
                   ? '일정 추가'
                   : '일정 수정'}
               </Text>
+
+
+              {/* 사진 */}
 
               <Text
                 style={
@@ -1411,17 +2750,24 @@ export default function TimelineScreen() {
                 사진
               </Text>
 
+
               {imagePreviewUrl ? (
+
                 <Image
                   source={{
-                    uri: imagePreviewUrl,
+                    uri:
+                      imagePreviewUrl,
                   }}
+
                   style={
                     styles.imagePreview
                   }
+
                   resizeMode="cover"
                 />
+
               ) : (
+
                 <View
                   style={
                     styles.imagePlaceholder
@@ -1437,6 +2783,7 @@ export default function TimelineScreen() {
                 </View>
               )}
 
+
               <Pressable
                 style={({
                   pressed,
@@ -1449,7 +2796,11 @@ export default function TimelineScreen() {
                   imageUploading &&
                     styles.imageButtonDisabled,
                 ]}
-                onPress={pickImage}
+
+                onPress={
+                  pickImage
+                }
+
                 disabled={
                   imageUploading
                 }
@@ -1467,6 +2818,7 @@ export default function TimelineScreen() {
                 </Text>
               </Pressable>
 
+
               {!!imageUploadError && (
                 <Text
                   style={
@@ -1477,6 +2829,9 @@ export default function TimelineScreen() {
                 </Text>
               )}
 
+
+              {/* 제목 */}
+
               <Text
                 style={
                   styles.editLabel
@@ -1485,8 +2840,12 @@ export default function TimelineScreen() {
                 제목
               </Text>
 
+
               <TextInput
-                value={form.title}
+                value={
+                  form.title
+                }
+
                 onChangeText={(
                   value,
                 ) =>
@@ -1495,19 +2854,26 @@ export default function TimelineScreen() {
                       current,
                     ) => ({
                       ...current,
+
                       title:
                         value,
                     }),
                   )
                 }
+
                 placeholder="예: 해운대 라멘 맛집"
+
                 placeholderTextColor={
                   Colors.primaryMuted
                 }
+
                 style={
                   styles.editInput
                 }
               />
+
+
+              {/* 장소 */}
 
               <Text
                 style={
@@ -1517,10 +2883,12 @@ export default function TimelineScreen() {
                 장소
               </Text>
 
+
               <TextInput
                 value={
                   form.location
                 }
+
                 onChangeText={(
                   value,
                 ) =>
@@ -1529,19 +2897,26 @@ export default function TimelineScreen() {
                       current,
                     ) => ({
                       ...current,
+
                       location:
                         value,
                     }),
                   )
                 }
+
                 placeholder="예: 부산 해운대구"
+
                 placeholderTextColor={
                   Colors.primaryMuted
                 }
+
                 style={
                   styles.editInput
                 }
               />
+
+
+              {/* 시간 */}
 
               <Text
                 style={
@@ -1551,8 +2926,12 @@ export default function TimelineScreen() {
                 시작 시간
               </Text>
 
+
               <TextInput
-                value={form.time}
+                value={
+                  form.time
+                }
+
                 onChangeText={(
                   value,
                 ) =>
@@ -1561,25 +2940,31 @@ export default function TimelineScreen() {
                       current,
                     ) => ({
                       ...current,
+
                       time:
                         value,
                     }),
                   )
                 }
+
                 placeholder="예: 09:00"
+
                 placeholderTextColor={
                   Colors.primaryMuted
                 }
+
                 style={
                   styles.editInput
                 }
               />
+
 
               <View
                 style={
                   styles.twoColumnRow
                 }
               >
+
                 <View
                   style={
                     styles.twoColumnItem
@@ -1593,10 +2978,12 @@ export default function TimelineScreen() {
                     소요 시간
                   </Text>
 
+
                   <TextInput
                     value={
                       form.duration
                     }
+
                     onChangeText={(
                       value,
                     ) =>
@@ -1605,20 +2992,25 @@ export default function TimelineScreen() {
                           current,
                         ) => ({
                           ...current,
+
                           duration:
                             value,
                         }),
                       )
                     }
+
                     placeholder="예: 1시간"
+
                     placeholderTextColor={
                       Colors.primaryMuted
                     }
+
                     style={
                       styles.editInput
                     }
                   />
                 </View>
+
 
                 <View
                   style={
@@ -1633,10 +3025,12 @@ export default function TimelineScreen() {
                     가격
                   </Text>
 
+
                   <TextInput
                     value={
                       form.price
                     }
+
                     onChangeText={(
                       value,
                     ) =>
@@ -1645,21 +3039,28 @@ export default function TimelineScreen() {
                           current,
                         ) => ({
                           ...current,
+
                           price:
                             value,
                         }),
                       )
                     }
+
                     placeholder="예: 10,000"
+
                     placeholderTextColor={
                       Colors.primaryMuted
                     }
+
                     style={
                       styles.editInput
                     }
                   />
                 </View>
               </View>
+
+
+              {/* 태그 */}
 
               <Text
                 style={
@@ -1669,15 +3070,22 @@ export default function TimelineScreen() {
                 태그
               </Text>
 
+
               <View
                 style={
                   styles.tagRow
                 }
               >
                 {TAGS.map(
-                  (tag) => (
+                  (
+                    tag,
+                  ) => (
+
                     <Pressable
-                      key={tag}
+                      key={
+                        tag
+                      }
+
                       onPress={() =>
                         setForm(
                           (
@@ -1693,6 +3101,7 @@ export default function TimelineScreen() {
                           }),
                         )
                       }
+
                       style={[
                         styles.tagChip,
 
@@ -1717,20 +3126,27 @@ export default function TimelineScreen() {
                 )}
               </View>
 
+
+              {/* 버튼 */}
+
               <View
                 style={
                   styles.editActionRow
                 }
               >
+
                 {editingIndex !==
                   -1 && (
+
                   <Pressable
                     style={
                       styles.deleteButton
                     }
+
                     onPress={
                       deleteItem
                     }
+
                     disabled={
                       saving ||
                       imageUploading
@@ -1746,16 +3162,21 @@ export default function TimelineScreen() {
                   </Pressable>
                 )}
 
+
                 <Pressable
                   style={
                     styles.cancelButton
                   }
+
                   onPress={() =>
                     setEditingIndex(
                       null,
                     )
                   }
-                  disabled={saving}
+
+                  disabled={
+                    saving
+                  }
                 >
                   <Text
                     style={
@@ -1766,15 +3187,22 @@ export default function TimelineScreen() {
                   </Text>
                 </Pressable>
 
+
                 <Pressable
                   style={[
                     styles.saveButton,
 
-                    (saving ||
-                      imageUploading) &&
+                    (
+                      saving ||
+                      imageUploading
+                    ) &&
                       styles.saveButtonDisabled,
                   ]}
-                  onPress={saveForm}
+
+                  onPress={
+                    saveForm
+                  }
+
                   disabled={
                     saving ||
                     imageUploading
@@ -1801,522 +3229,749 @@ export default function TimelineScreen() {
   );
 }
 
+
+// =============================================================================
+// Styles
+// =============================================================================
+
 const styles = {
+
   fill: {
     flex: 1,
   },
 
+
   page: {
     paddingTop: 48,
+
     paddingLeft: 48,
+
     paddingRight: 32,
+
     paddingBottom: 32,
+
     gap: 24,
+
     minHeight:
       '100%' as const,
   },
+
 
   headerBlock: {
     gap: 8,
   },
 
+
   tripTitle: {
     fontFamily:
       FontFamily.logo,
+
     fontSize: 30,
+
     color:
       Colors.primary,
   },
+
 
   tripDate: {
     fontFamily:
       FontFamily.regular,
+
     fontSize: 17,
+
     color:
       Colors.primary,
   },
+
 
   layoutRow: {
     flexDirection:
       'row' as const,
+
     gap: 20,
+
     alignItems:
       'flex-start' as const,
   },
 
+
   mainColumn: {
     flex: 1,
+
     gap: 20,
   },
+
 
   topBarRow: {
     flexDirection:
       'row' as const,
+
     alignItems:
       'center' as const,
+
     justifyContent:
       'space-between' as const,
+
     zIndex: 1000,
+
     elevation: 1000,
   },
+
 
   topBarPill: {
     flexDirection:
       'row' as const,
+
     alignItems:
       'center' as const,
+
     gap: 10,
+
     alignSelf:
       'flex-start' as const,
+
     backgroundColor:
       Colors.white,
+
     borderRadius: 20,
+
     paddingVertical: 6,
+
     paddingHorizontal: 14,
+
     borderWidth: 1,
+
     borderColor:
       'rgba(0, 31, 97, 0.08)',
+
     boxShadow:
       '0px 2px 8px rgba(0, 31, 97, 0.05)',
   },
 
+
   switcherWrap: {
     position:
       'relative' as const,
+
     zIndex: 1001,
+
     elevation: 1001,
   },
+
 
   topBarLabel: {
     fontFamily:
       FontFamily.medium,
+
     fontSize: 14,
+
     color:
       Colors.primary,
   },
 
+
   timelineBody: {
     gap: 26,
+
     zIndex: 1,
   },
+
 
   timelineRow: {
     flexDirection:
       'row' as const,
+
     alignItems:
       'center' as const,
+
     minHeight:
       ITEM_HEIGHT,
+
     marginBottom: 26,
   },
+
 
   timelineRowActive: {
     opacity: 0.96,
   },
 
+
   draggableCardWrap: {
     flex: 1,
+
     cursor:
       'grab' as any,
   },
+
 
   draggableCardPressed: {
     opacity: 0.98,
   },
 
+
   draggableCardActive: {
     cursor:
       'grabbing' as any,
+
     transform: [
       {
         scale: 1.01,
       },
     ],
-    zIndex: 10,
-    elevation: 10,
+
+    zIndex: 100,
+
+    elevation: 100,
   },
+
 
   timeLabel: {
     width: 48,
+
     fontFamily:
       FontFamily.regular,
+
     fontSize: 12,
+
     color:
       Colors.primaryMuted,
+
     textAlign:
       'right' as const,
   },
 
+
   railColumn: {
     width: 40,
+
     alignSelf:
       'stretch' as const,
+
     alignItems:
       'center' as const,
   },
 
+
   railDot: {
     width: 10,
+
     height: 10,
+
     marginTop: 4,
+
     borderRadius: 5,
+
     backgroundColor:
       Colors.primary,
+
     borderWidth: 2,
+
     borderColor:
       Colors.white,
   },
 
+
   railLine: {
     width: 1,
+
     flex: 1,
+
     backgroundColor:
       Colors.primaryMuted,
   },
+
 
   timelineCard: {
     flex: 1,
   },
 
+
   actionsRow: {
     flexDirection:
       'row' as const,
+
     alignItems:
       'flex-end' as const,
+
     gap: 10,
   },
+
 
   actionsSpacer: {
     flex: 1,
   },
 
+
   addDayButton: {
     height: 33,
+
     paddingHorizontal: 18,
+
     borderRadius: 16,
+
     borderWidth: 1,
+
     borderColor:
       Colors.primaryMuted,
+
     alignItems:
       'center' as const,
+
     justifyContent:
       'center' as const,
   },
 
+
   addDayLabel: {
     fontFamily:
       FontFamily.light,
+
     fontSize: 13,
+
     color:
       Colors.primary,
   },
+
 
   expenseSummary: {
     alignItems:
       'flex-end' as const,
+
     gap: 2,
   },
+
 
   expenseSummaryLabel: {
     fontFamily:
       FontFamily.regular,
+
     fontSize: 13,
+
     color:
       Colors.primaryMuted,
   },
+
 
   expenseSummaryValue: {
     fontFamily:
       FontFamily.semiBold,
+
     fontSize: 14,
+
     color:
       Colors.primary,
   },
 
+
   emptyLabel: {
     fontFamily:
       FontFamily.regular,
+
     fontSize: 15,
+
     color:
       Colors.primaryMuted,
+
     paddingVertical: 16,
+
     paddingHorizontal: 8,
   },
+
 
   editBackdrop: {
     position:
       'absolute' as const,
+
     top: 0,
+
     left: 0,
+
     right: 0,
+
     bottom: 0,
+
     backgroundColor:
       'rgba(0, 31, 97, 0.3)',
+
     zIndex: 2000,
   },
+
 
   editPanel: {
     position:
       'absolute' as const,
+
     top:
       '6%' as const,
+
     left:
       '50%' as const,
+
     transform: [
       {
         translateX:
           -200,
       },
     ],
+
     width: 400,
+
     maxHeight:
       '88%' as const,
+
     zIndex: 2001,
+
     backgroundColor:
       Colors.white,
+
     borderRadius: 16,
+
     padding: 20,
+
     boxShadow:
       '0px 12px 30px rgba(0, 31, 97, 0.25)',
   },
+
 
   editPanelScroll: {
     flexGrow: 0,
   },
 
+
   editPanelContent: {
     paddingBottom: 2,
   },
 
+
   editTitle: {
     fontFamily:
       FontFamily.semiBold,
+
     fontSize: 17,
+
     color:
       Colors.primary,
+
     marginBottom: 14,
   },
+
 
   editLabel: {
     fontFamily:
       FontFamily.regular,
+
     fontSize: 13,
+
     color:
       Colors.primaryMuted,
+
     marginTop: 10,
+
     marginBottom: 4,
   },
+
 
   editInput: {
     fontFamily:
       FontFamily.regular,
+
     fontSize: 14,
+
     color:
       Colors.primary,
+
     borderWidth: 1,
+
     borderColor:
       Colors.primaryMuted,
+
     borderRadius: 8,
+
     height: 36,
+
     paddingHorizontal: 10,
+
     outlineStyle:
       'none' as any,
   },
 
+
   imagePreview: {
     width:
       '100%' as const,
+
     height: 140,
+
     borderRadius: 10,
+
     backgroundColor:
       Colors.placeholder,
   },
+
 
   imagePlaceholder: {
     width:
       '100%' as const,
+
     height: 100,
+
     borderRadius: 10,
+
     backgroundColor:
       Colors.placeholder,
+
     alignItems:
       'center' as const,
+
     justifyContent:
       'center' as const,
   },
+
 
   imagePlaceholderText: {
     fontFamily:
       FontFamily.regular,
+
     fontSize: 13,
+
     color:
       Colors.primaryMuted,
   },
 
+
   imageButton: {
     alignSelf:
       'flex-start' as const,
+
     marginTop: 8,
+
     height: 32,
+
     paddingHorizontal: 14,
+
     borderRadius: 16,
+
     borderWidth: 1,
+
     borderColor:
       Colors.primaryMuted,
+
     backgroundColor:
       Colors.white,
+
     alignItems:
       'center' as const,
+
     justifyContent:
       'center' as const,
   },
+
 
   imageButtonPressed: {
     backgroundColor:
       '#EAF2FF',
   },
 
+
   imageButtonDisabled: {
     opacity: 0.5,
   },
 
+
   imageButtonText: {
     fontFamily:
       FontFamily.medium,
+
     fontSize: 12,
+
     color:
       Colors.primary,
   },
 
+
   imageErrorText: {
     marginTop: 6,
+
     fontFamily:
       FontFamily.regular,
+
     fontSize: 12,
+
     color:
       '#C0392B',
   },
 
+
   twoColumnRow: {
     flexDirection:
       'row' as const,
+
     gap: 10,
   },
+
 
   twoColumnItem: {
     flex: 1,
   },
 
+
   tagRow: {
     flexDirection:
       'row' as const,
+
     flexWrap:
       'wrap' as const,
+
     gap: 8,
   },
 
+
   tagChip: {
     borderRadius: 14,
+
     borderWidth: 1,
+
     borderColor:
       Colors.primaryMuted,
+
     paddingHorizontal: 12,
+
     height: 28,
+
     alignItems:
       'center' as const,
+
     justifyContent:
       'center' as const,
   },
+
 
   tagChipSelected: {
     backgroundColor:
       '#EAF2FF',
+
     borderColor:
       Colors.primary,
   },
 
+
   tagChipText: {
     fontFamily:
       FontFamily.regular,
+
     fontSize: 13,
+
     color:
       Colors.primaryMuted,
   },
 
+
   tagChipTextSelected: {
     fontFamily:
       FontFamily.semiBold,
+
     color:
       Colors.primary,
   },
 
+
   editActionRow: {
     flexDirection:
       'row' as const,
+
     gap: 8,
+
     marginTop: 16,
   },
 
+
   saveButton: {
     flex: 1,
+
     backgroundColor:
       Colors.primary,
+
     borderRadius: 8,
+
     height: 38,
+
     alignItems:
       'center' as const,
+
     justifyContent:
       'center' as const,
   },
+
 
   saveButtonDisabled: {
     opacity: 0.5,
   },
 
+
   saveButtonText: {
     fontFamily:
       FontFamily.semiBold,
+
     fontSize: 14,
+
     color:
       Colors.white,
   },
 
+
   cancelButton: {
     flex: 1,
+
     backgroundColor:
       '#F0F2F6',
+
     borderRadius: 8,
+
     height: 38,
+
     alignItems:
       'center' as const,
+
     justifyContent:
       'center' as const,
   },
+
 
   cancelButtonText: {
     fontFamily:
       FontFamily.medium,
+
     fontSize: 14,
+
     color:
       Colors.primary,
   },
 
+
   deleteButton: {
     flex: 1,
+
     backgroundColor:
       '#FDECEC',
+
     borderRadius: 8,
+
     height: 38,
+
     alignItems:
       'center' as const,
+
     justifyContent:
       'center' as const,
   },
 
+
   deleteButtonText: {
     fontFamily:
       FontFamily.medium,
+
     fontSize: 14,
+
     color:
       '#C0392B',
   },

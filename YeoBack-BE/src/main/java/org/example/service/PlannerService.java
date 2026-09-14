@@ -1607,7 +1607,7 @@ public class PlannerService {
         List<Place> places =
                 placeRepository.search(
                         name,
-                        null
+                        null, null
                 );
 
 

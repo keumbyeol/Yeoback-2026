@@ -8,11 +8,15 @@ import org.example.entity.Restaurant;
 import org.example.repository.AccommodationRepository;
 import org.example.repository.PlaceRepository;
 import org.example.repository.RestaurantRepository;
+import org.example.repository.WishlistRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -21,45 +25,343 @@ public class SearchService {
     private final PlaceRepository placeRepository;
     private final RestaurantRepository restaurantRepository;
     private final AccommodationRepository accommodationRepository;
+    private final WishlistRepository wishlistRepository;
 
-    // category: null이면 전체, "PLACE"/"RESTAURANT"/"ACCOMMODATION" 중 하나면 해당 타입만
+    /**
+     * 통합 검색
+     *
+     * keyword:
+     * 검색어
+     *
+     * region:
+     * 서울 / 부산 / 강원 ...
+     *
+     * type:
+     * PLACE / RESTAURANT / ACCOMMODATION
+     * null이면 전체
+     *
+     * placeCategory:
+     * PLACE 검색에서만 사용
+     * 관광명소 / 문화시설 / 행사/공연/축제 / 레포츠
+     *
+     * imageOnly:
+     * true이면 이미지 있는 결과만
+     *
+     * sort:
+     * default / name / popular
+     */
     @Transactional(readOnly = true)
-    public List<SearchDto.Response> search(String keyword, String region, String category) {
+    public List<SearchDto.Response> search(
+            String keyword,
+            String region,
+            String type,
+            String placeCategory,
+            Boolean imageOnly,
+            String sort
+    ) {
+
         String kw = blankToNull(keyword);
         String rg = blankToNull(region);
+        String searchType = blankToNull(type);
+        String selectedPlaceCategory = blankToNull(placeCategory);
+        String sortType = blankToNull(sort);
+
+        boolean onlyImage = Boolean.TRUE.equals(imageOnly);
+
         List<SearchDto.Response> result = new ArrayList<>();
 
-        if (category == null || category.equalsIgnoreCase("PLACE")) {
-            for (Place p : placeRepository.search(kw, rg)) {
-                result.add(new SearchDto.Response(
-                        "PLACE", p.getPlaceId(), p.getPlaceName(), p.getCategory(),
-                        p.getAddress(), p.getLatitude(), p.getLongitude(), p.getPlaceImageUrl()
-                ));
+
+        // ---------------------------------------------------------------------
+        // PLACE
+        // ---------------------------------------------------------------------
+
+        if (
+                searchType == null ||
+                        searchType.equalsIgnoreCase("PLACE")
+        ) {
+
+            Map<Long, Long> likeCountMap =
+                    getLikeCountMap("PLACE");
+
+
+            List<Place> places =
+                    placeRepository.search(
+                            kw,
+                            rg,
+                            selectedPlaceCategory
+                    );
+
+
+            for (Place place : places) {
+
+                if (
+                        onlyImage &&
+                                isBlank(place.getPlaceImageUrl())
+                ) {
+                    continue;
+                }
+
+
+                result.add(
+                        new SearchDto.Response(
+                                "PLACE",
+                                place.getPlaceId(),
+                                place.getPlaceName(),
+                                place.getCategory(),
+                                place.getAddress(),
+                                place.getLatitude(),
+                                place.getLongitude(),
+                                place.getPlaceImageUrl(),
+                                likeCountMap.getOrDefault(
+                                        place.getPlaceId(),
+                                        0L
+                                )
+                        )
+                );
             }
         }
 
-        if (category == null || category.equalsIgnoreCase("RESTAURANT")) {
-            for (Restaurant r : restaurantRepository.search(kw, rg)) {
-                result.add(new SearchDto.Response(
-                        "RESTAURANT", r.getResId(), r.getResName(), r.getCategory(),
-                        r.getAddress(), r.getLatitude(), r.getLongitude(), r.getPlaceImageUrl()
-                ));
+
+        // ---------------------------------------------------------------------
+        // RESTAURANT
+        // ---------------------------------------------------------------------
+
+        if (
+                searchType == null ||
+                        searchType.equalsIgnoreCase("RESTAURANT")
+        ) {
+
+            Map<Long, Long> likeCountMap =
+                    getLikeCountMap("RESTAURANT");
+
+
+            List<Restaurant> restaurants =
+                    restaurantRepository.search(
+                            kw,
+                            rg
+                    );
+
+
+            for (Restaurant restaurant : restaurants) {
+
+                if (
+                        onlyImage &&
+                                isBlank(restaurant.getPlaceImageUrl())
+                ) {
+                    continue;
+                }
+
+
+                result.add(
+                        new SearchDto.Response(
+                                "RESTAURANT",
+                                restaurant.getResId(),
+                                restaurant.getResName(),
+                                restaurant.getCategory(),
+                                restaurant.getAddress(),
+                                restaurant.getLatitude(),
+                                restaurant.getLongitude(),
+                                restaurant.getPlaceImageUrl(),
+                                likeCountMap.getOrDefault(
+                                        restaurant.getResId(),
+                                        0L
+                                )
+                        )
+                );
             }
         }
 
-        if (category == null || category.equalsIgnoreCase("ACCOMMODATION")) {
-            for (Accommodation a : accommodationRepository.search(kw, rg)) {
-                result.add(new SearchDto.Response(
-                        "ACCOMMODATION", a.getAccId(), a.getAccName(), a.getCategory(),
-                        a.getAddress(), a.getLatitude(), a.getLongitude(), a.getPlaceImageUrl()
-                ));
+
+        // ---------------------------------------------------------------------
+        // ACCOMMODATION
+        // ---------------------------------------------------------------------
+
+        if (
+                searchType == null ||
+                        searchType.equalsIgnoreCase("ACCOMMODATION")
+        ) {
+
+            Map<Long, Long> likeCountMap =
+                    getLikeCountMap("ACCOMMODATION");
+
+
+            List<Accommodation> accommodations =
+                    accommodationRepository.search(
+                            kw,
+                            rg
+                    );
+
+
+            for (Accommodation accommodation : accommodations) {
+
+                if (
+                        onlyImage &&
+                                isBlank(accommodation.getPlaceImageUrl())
+                ) {
+                    continue;
+                }
+
+
+                result.add(
+                        new SearchDto.Response(
+                                "ACCOMMODATION",
+                                accommodation.getAccId(),
+                                accommodation.getAccName(),
+                                accommodation.getCategory(),
+                                accommodation.getAddress(),
+                                accommodation.getLatitude(),
+                                accommodation.getLongitude(),
+                                accommodation.getPlaceImageUrl(),
+                                likeCountMap.getOrDefault(
+                                        accommodation.getAccId(),
+                                        0L
+                                )
+                        )
+                );
             }
         }
+
+
+        // ---------------------------------------------------------------------
+        // 정렬
+        // ---------------------------------------------------------------------
+
+        sortResult(
+                result,
+                sortType
+        );
+
 
         return result;
     }
 
-    private String blankToNull(String v) {
-        return (v == null || v.isBlank()) ? null : v;
+
+    /**
+     * Wishlist 집계 결과를
+     *
+     * placeId -> likeCount
+     *
+     * Map으로 변환
+     */
+    private Map<Long, Long> getLikeCountMap(
+            String placeType
+    ) {
+
+        Map<Long, Long> likeCountMap =
+                new HashMap<>();
+
+
+        List<Object[]> rows =
+                wishlistRepository.countLikesByPlaceType(
+                        placeType
+                );
+
+
+        for (Object[] row : rows) {
+
+            Long placeId =
+                    (Long) row[0];
+
+            Long likeCount =
+                    (Long) row[1];
+
+
+            likeCountMap.put(
+                    placeId,
+                    likeCount
+            );
+        }
+
+
+        return likeCountMap;
+    }
+
+
+    /**
+     * 검색 결과 정렬
+     */
+    private void sortResult(
+            List<SearchDto.Response> result,
+            String sort
+    ) {
+
+        // 기본순
+        if (
+                sort == null ||
+                        sort.equalsIgnoreCase("default")
+        ) {
+            return;
+        }
+
+
+        // 이름순
+        if (
+                sort.equalsIgnoreCase("name")
+        ) {
+
+            result.sort(
+                    Comparator.comparing(
+                            SearchDto.Response::getName,
+                            Comparator.nullsLast(
+                                    String.CASE_INSENSITIVE_ORDER
+                            )
+                    )
+            );
+
+            return;
+        }
+
+
+        // 인기순
+        // likeCount 내림차순
+        // 같은 찜 수라면 이름순
+        if (
+                sort.equalsIgnoreCase("popular")
+        ) {
+
+            result.sort(
+                    Comparator
+                            .comparing(
+                                    SearchDto.Response::getLikeCount,
+                                    Comparator.nullsLast(
+                                            Comparator.naturalOrder()
+                                    )
+                            )
+                            .reversed()
+                            .thenComparing(
+                                    SearchDto.Response::getName,
+                                    Comparator.nullsLast(
+                                            String.CASE_INSENSITIVE_ORDER
+                                    )
+                            )
+            );
+        }
+    }
+
+
+    /**
+     * null 또는 빈 문자열 -> null
+     */
+    private String blankToNull(
+            String value
+    ) {
+
+        return (
+                value == null ||
+                        value.isBlank()
+        )
+                ? null
+                : value;
+    }
+
+
+    private boolean isBlank(
+            String value
+    ) {
+
+        return (
+                value == null ||
+                        value.isBlank()
+        );
     }
 }

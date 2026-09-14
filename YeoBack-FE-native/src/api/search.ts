@@ -1,40 +1,148 @@
 import { apiClient } from '@/api/client';
 
-export type PlaceType = 'PLACE' | 'RESTAURANT' | 'ACCOMMODATION';
+export type PlaceType =
+  | 'PLACE'
+  | 'RESTAURANT'
+  | 'ACCOMMODATION';
+
+export type SearchSort =
+  | 'default'
+  | 'name'
+  | 'popular';
 
 export type SearchResult = {
   type: PlaceType;
+
   id: number;
+
   name: string;
+
   category: string;
+
   address: string;
+
   latitude: number;
+
   longitude: number;
-  imageUrl: string;
+
+  imageUrl: string | null;
+
+  likeCount: number;
 };
 
-type SearchParams = {
+export type SearchParams = {
   keyword?: string;
+
   region?: string;
-  category?: PlaceType;
+
+  /**
+   * PLACE / RESTAURANT / ACCOMMODATION
+   */
+  type?: PlaceType;
+
+  /**
+   * PLACE 검색에서만 사용
+   *
+   * 예:
+   * 관광명소
+   * 문화시설
+   * 행사/공연/축제
+   * 레포츠
+   */
+  placeCategory?: string;
+
+  /**
+   * true면 이미지 있는 결과만
+   */
+  imageOnly?: boolean;
+
+  /**
+   * default / name / popular
+   */
+  sort?: SearchSort;
 };
 
-export async function searchPlaces(params: SearchParams) {
-  const { data } = await apiClient.get<SearchResult[]>('/api/search', { params });
+
+/**
+ * 통합 검색
+ */
+export async function searchPlaces(
+  params: SearchParams = {},
+) {
+  const { data } =
+    await apiClient.get<SearchResult[]>(
+      '/api/search',
+      {
+        params,
+      },
+    );
+
   return data;
 }
 
-export async function getAllPlaces(region?: string) {
-  const { data } = await apiClient.get<SearchResult[]>('/api/search/places', { params: { region } });
+
+/**
+ * 관광지 목록
+ */
+export async function getAllPlaces(
+  params: {
+    region?: string;
+    placeCategory?: string;
+    imageOnly?: boolean;
+    sort?: SearchSort;
+  } = {},
+) {
+  const { data } =
+    await apiClient.get<SearchResult[]>(
+      '/api/search/places',
+      {
+        params,
+      },
+    );
+
   return data;
 }
 
-export async function getAllRestaurants(region?: string) {
-  const { data } = await apiClient.get<SearchResult[]>('/api/search/restaurants', { params: { region } });
+
+/**
+ * 음식점 목록
+ */
+export async function getAllRestaurants(
+  params: {
+    region?: string;
+    imageOnly?: boolean;
+    sort?: SearchSort;
+  } = {},
+) {
+  const { data } =
+    await apiClient.get<SearchResult[]>(
+      '/api/search/restaurants',
+      {
+        params,
+      },
+    );
+
   return data;
 }
 
-export async function getAllAccommodations(region?: string) {
-  const { data } = await apiClient.get<SearchResult[]>('/api/search/accommodations', { params: { region } });
+
+/**
+ * 숙소 목록
+ */
+export async function getAllAccommodations(
+  params: {
+    region?: string;
+    imageOnly?: boolean;
+    sort?: SearchSort;
+  } = {},
+) {
+  const { data } =
+    await apiClient.get<SearchResult[]>(
+      '/api/search/accommodations',
+      {
+        params,
+      },
+    );
+
   return data;
 }

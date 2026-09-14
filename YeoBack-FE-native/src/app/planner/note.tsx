@@ -1,9 +1,22 @@
-import { useRouter } from 'expo-router';
+import {
+  useFocusEffect,
+  useRouter,
+} from 'expo-router';
+
 import { NoActivePlanner } from '@/components/planner/NoActivePlanner';
+
 import DraggableFlatList, {
   type RenderItemParams,
 } from 'react-native-draggable-flatlist';
-import { useEffect, useMemo, useRef, useState } from 'react';
+
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+
 import {
   Image,
   Pressable,
@@ -22,22 +35,35 @@ import {
   type PlannerDetail,
   type PlannerWithDetails,
 } from '@/api/planner';
+
 import { AppShell } from '@/components/common/AppShell';
 import { ListButton } from '@/components/planner/ListButton';
 import NoteCard from '@/components/planner/NoteCard';
 import { TripSwitcher } from '@/components/planner/TripSwitcher';
-import { Colors, FontFamily } from '@/constants/theme';
+
+import {
+  Colors,
+  FontFamily,
+} from '@/constants/theme';
+
 import { useActivePlannerId } from '@/hooks/useActivePlanner';
 
+
 /** "2026-07-11" -> "2026.07.11" */
-const dot = (iso?: string | null) =>
-  iso ? iso.replaceAll('-', '.') : '';
+const dot = (
+  iso?: string | null,
+) =>
+  iso
+    ? iso.replaceAll('-', '.')
+    : '';
+
 
 type TextBlock = {
   id: string;
   type: 'text';
   content: string;
 };
+
 
 type DetailBlock = {
   id: string;
@@ -46,13 +72,19 @@ type DetailBlock = {
   hidden?: boolean;
 };
 
+
 type DateBlock = {
   id: string;
   type: 'date';
   dayNumber: number;
 };
 
-type NoteBlock = TextBlock | DetailBlock | DateBlock;
+
+type NoteBlock =
+  | TextBlock
+  | DetailBlock
+  | DateBlock;
+
 
 type NoteRow =
   | {
@@ -69,7 +101,12 @@ type NoteRow =
       date: DateBlock;
     };
 
-type SlashMode = 'root' | 'detail' | 'date';
+
+type SlashMode =
+  | 'root'
+  | 'detail'
+  | 'date';
+
 
 type TripDay = {
   dayNumber: number;
@@ -77,27 +114,40 @@ type TripDay = {
   label: string;
 };
 
-const makeBlockId = () =>
-  `note-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 
-const createTextBlock = (content = ''): TextBlock => ({
+const makeBlockId = () =>
+  `note-${Date.now()}-${Math.random()
+    .toString(36)
+    .slice(2, 9)}`;
+
+
+const createTextBlock = (
+  content = '',
+): TextBlock => ({
   id: makeBlockId(),
   type: 'text',
   content,
 });
 
-const createDetailBlock = (detailId: number): DetailBlock => ({
+
+const createDetailBlock = (
+  detailId: number,
+): DetailBlock => ({
   id: makeBlockId(),
   type: 'detail',
   detailId,
   hidden: false,
 });
 
-const createDateBlock = (dayNumber: number): DateBlock => ({
+
+const createDateBlock = (
+  dayNumber: number,
+): DateBlock => ({
   id: makeBlockId(),
   type: 'date',
   dayNumber,
 });
+
 
 const isRecord = (
   value: unknown,
@@ -106,58 +156,100 @@ const isRecord = (
   value !== null &&
   !Array.isArray(value);
 
-const parseIsoDate = (iso: string) => {
-  const [year, month, day] = iso
-    .split('-')
-    .map(Number);
 
-  return new Date(year, month - 1, day);
+const parseIsoDate = (
+  iso: string,
+) => {
+  const [
+    year,
+    month,
+    day,
+  ] =
+    iso
+      .split('-')
+      .map(Number);
+
+  return new Date(
+    year,
+    month - 1,
+    day,
+  );
 };
 
-const toIsoDate = (date: Date) => {
-  const year = date.getFullYear();
-  const month = String(
-    date.getMonth() + 1,
-  ).padStart(2, '0');
-  const day = String(
-    date.getDate(),
-  ).padStart(2, '0');
+
+const toIsoDate = (
+  date: Date,
+) => {
+  const year =
+    date.getFullYear();
+
+  const month =
+    String(
+      date.getMonth() + 1,
+    ).padStart(2, '0');
+
+  const day =
+    String(
+      date.getDate(),
+    ).padStart(2, '0');
 
   return `${year}-${month}-${day}`;
 };
+
 
 const formatDateBlockLabel = (
   startDate: string,
   dayNumber: number,
 ) => {
-  const date = parseIsoDate(startDate);
+  const date =
+    parseIsoDate(
+      startDate,
+    );
 
   date.setDate(
-    date.getDate() + dayNumber - 1,
+    date.getDate() +
+      dayNumber -
+      1,
   );
 
   return `${date.getMonth() + 1}월 ${date.getDate()}일`;
 };
 
+
 const buildTripDays = (
   startDate: string,
   endDate: string,
 ): TripDay[] => {
-  const start = parseIsoDate(startDate);
-  const end = parseIsoDate(endDate);
+  const start =
+    parseIsoDate(
+      startDate,
+    );
 
-  const result: TripDay[] = [];
-  const cursor = new Date(start);
+  const end =
+    parseIsoDate(
+      endDate,
+    );
+
+  const result: TripDay[] =
+    [];
+
+  const cursor =
+    new Date(start);
 
   let dayNumber = 1;
 
   while (
-    cursor.getTime() <= end.getTime()
+    cursor.getTime() <=
+    end.getTime()
   ) {
     result.push({
       dayNumber,
-      iso: toIsoDate(cursor),
-      label: `${cursor.getMonth() + 1}월 ${cursor.getDate()}일`,
+      iso:
+        toIsoDate(
+          cursor,
+        ),
+      label:
+        `${cursor.getMonth() + 1}월 ${cursor.getDate()}일`,
     });
 
     cursor.setDate(
@@ -170,6 +262,7 @@ const buildTripDays = (
   return result;
 };
 
+
 const parseNoteContent = (
   raw?: string | null,
 ): NoteBlock[] => {
@@ -178,112 +271,163 @@ const parseNoteContent = (
     raw.trim() === '' ||
     raw.trim() === '[]'
   ) {
-    return [createTextBlock()];
+    return [
+      createTextBlock(),
+    ];
   }
 
   try {
     const parsed: unknown =
       JSON.parse(raw);
 
-    if (!Array.isArray(parsed)) {
-      return [createTextBlock(raw)];
+    if (
+      !Array.isArray(
+        parsed,
+      )
+    ) {
+      return [
+        createTextBlock(
+          raw,
+        ),
+      ];
     }
 
-    const blocks: NoteBlock[] = [];
+    const blocks:
+      NoteBlock[] = [];
 
-    parsed.forEach((item) => {
-      if (!isRecord(item)) return;
+    parsed.forEach(
+      (item) => {
+        if (
+          !isRecord(
+            item,
+          )
+        ) {
+          return;
+        }
 
-      const rawId = item.id;
+        const rawId =
+          item.id;
 
-      const id =
-        typeof rawId === 'string' &&
-        rawId.length > 0
-          ? rawId
-          : makeBlockId();
-
-      if (item.type === 'text') {
-        blocks.push({
-          id,
-          type: 'text',
-          content:
-            typeof item.content ===
-            'string'
-              ? item.content
-              : '',
-        });
-
-        return;
-      }
-
-      if (item.type === 'detail') {
-        const detailId = Number(
-          item.detailId,
-        );
+        const id =
+          typeof rawId ===
+            'string' &&
+          rawId.length > 0
+            ? rawId
+            : makeBlockId();
 
         if (
-          Number.isFinite(detailId)
+          item.type ===
+          'text'
         ) {
           blocks.push({
             id,
-            type: 'detail',
-            detailId,
-            hidden:
-              item.hidden === true,
+            type: 'text',
+            content:
+              typeof item.content ===
+              'string'
+                ? item.content
+                : '',
           });
+
+          return;
         }
-
-        return;
-      }
-
-      if (item.type === 'date') {
-        const dayNumber = Number(
-          item.dayNumber,
-        );
 
         if (
-          Number.isInteger(
-            dayNumber,
-          ) &&
-          dayNumber > 0
+          item.type ===
+          'detail'
         ) {
-          blocks.push({
-            id,
-            type: 'date',
-            dayNumber,
-          });
-        }
-      }
-    });
+          const detailId =
+            Number(
+              item.detailId,
+            );
 
-    return blocks.length > 0
+          if (
+            Number.isFinite(
+              detailId,
+            )
+          ) {
+            blocks.push({
+              id,
+              type: 'detail',
+              detailId,
+              hidden:
+                item.hidden ===
+                true,
+            });
+          }
+
+          return;
+        }
+
+        if (
+          item.type ===
+          'date'
+        ) {
+          const dayNumber =
+            Number(
+              item.dayNumber,
+            );
+
+          if (
+            Number.isInteger(
+              dayNumber,
+            ) &&
+            dayNumber > 0
+          ) {
+            blocks.push({
+              id,
+              type: 'date',
+              dayNumber,
+            });
+          }
+        }
+      },
+    );
+
+    return blocks.length >
+      0
       ? blocks
-      : [createTextBlock()];
+      : [
+          createTextBlock(),
+        ];
+
   } catch {
-    return [createTextBlock(raw)];
+    return [
+      createTextBlock(
+        raw,
+      ),
+    ];
   }
 };
 
+
 /**
- * Timeline / Data의 TravelDetail과 NoteCard를 맞춘다.
+ * Timeline / Data의 TravelDetail과
+ * NoteCard를 맞춘다.
  *
- * 이미 존재하는 블록의 위치는 건드리지 않는다.
- * 새로 생긴 detail만 노트 맨 아래에 자동 추가한다.
+ * 기존 블록 위치는 유지하고,
+ * 새로 생긴 detail만 마지막에 추가한다.
  */
 const syncDetailBlocks = (
-  sourceBlocks: NoteBlock[],
-  details: PlannerDetail[],
+  sourceBlocks:
+    NoteBlock[],
+  details:
+    PlannerDetail[],
 ): NoteBlock[] => {
-  const validDetailIds = new Set(
-    details.map(
-      (detail) => detail.detailId,
-    ),
-  );
+
+  const validDetailIds =
+    new Set(
+      details.map(
+        (detail) =>
+          detail.detailId,
+      ),
+    );
 
   const filtered =
     sourceBlocks.filter(
       (block) =>
-        block.type !== 'detail' ||
+        block.type !==
+          'detail' ||
         validDetailIds.has(
           block.detailId,
         ),
@@ -296,7 +440,8 @@ const syncDetailBlocks = (
           (
             block,
           ): block is DetailBlock =>
-            block.type === 'detail',
+            block.type ===
+            'detail',
         )
         .map(
           (block) =>
@@ -304,35 +449,42 @@ const syncDetailBlocks = (
         ),
     );
 
-  const next: NoteBlock[] = [
-    ...filtered,
-  ];
+  const next:
+    NoteBlock[] = [
+      ...filtered,
+    ];
 
-  details.forEach((detail) => {
-    if (
-      existingDetailIds.has(
+  details.forEach(
+    (detail) => {
+      if (
+        existingDetailIds.has(
+          detail.detailId,
+        )
+      ) {
+        return;
+      }
+
+      next.push(
+        createDetailBlock(
+          detail.detailId,
+        ),
+      );
+
+      next.push(
+        createTextBlock(),
+      );
+
+      existingDetailIds.add(
         detail.detailId,
-      )
-    ) {
-      return;
-    }
-
-    next.push(
-      createDetailBlock(
-        detail.detailId,
-      ),
-    );
-    next.push(createTextBlock());
-
-    existingDetailIds.add(
-      detail.detailId,
-    );
-  });
+      );
+    },
+  );
 
   if (
     next.length === 0 ||
-    next[next.length - 1]
-      ?.type !== 'text'
+    next[
+      next.length - 1
+    ]?.type !== 'text'
   ) {
     next.push(
       createTextBlock(),
@@ -342,30 +494,25 @@ const syncDetailBlocks = (
   return next;
 };
 
-/**
- * 화면 정렬:
- *
- * 날짜
- * [카드] [오른쪽 메모]
- * [카드] [오른쪽 메모]
- *
- * detail 바로 뒤의 text block은 해당 카드 오른쪽 메모로 사용한다.
- */
+
 const buildRows = (
   blocks: NoteBlock[],
 ): NoteRow[] => {
-  const rows: NoteRow[] = [];
+  const rows:
+    NoteRow[] = [];
 
   let index = 0;
 
   while (
-    index < blocks.length
+    index <
+    blocks.length
   ) {
     const block =
       blocks[index];
 
     if (
-      block.type === 'date'
+      block.type ===
+      'date'
     ) {
       rows.push({
         type: 'date',
@@ -377,23 +524,29 @@ const buildRows = (
     }
 
     if (
-      block.type === 'detail'
+      block.type ===
+      'detail'
     ) {
       const next =
-        blocks[index + 1];
+        blocks[
+          index + 1
+        ];
 
-      // 숨긴 장소 카드는 Note에서만 보이지 않게 한다.
-      // detail과 바로 뒤의 메모 text는 noteContent 안에는 그대로 유지한다.
-      if (block.hidden) {
+      if (
+        block.hidden
+      ) {
         index +=
-          next?.type === 'text'
+          next?.type ===
+          'text'
             ? 2
             : 1;
+
         continue;
       }
 
       if (
-        next?.type === 'text'
+        next?.type ===
+        'text'
       ) {
         rows.push({
           type: 'detail',
@@ -426,60 +579,98 @@ const buildRows = (
 };
 
 
-/**
- * 화면에서 드래그한 NoteRow[]를 다시 noteContent용 NoteBlock[]로 되돌린다.
- *
- * detail + 바로 뒤 text는 하나의 드래그 단위이므로
- * 이동 후에도 카드와 오른쪽 메모가 절대 분리되지 않는다.
- */
 const rowsToBlocks = (
-  sourceRows: NoteRow[],
-  originalBlocks: NoteBlock[],
+  sourceRows:
+    NoteRow[],
+  originalBlocks:
+    NoteBlock[],
 ): NoteBlock[] => {
-  const visibleBlocks: NoteBlock[] = [];
 
-  sourceRows.forEach((row) => {
-    if (row.type === 'date') {
-      visibleBlocks.push(row.date);
-      return;
-    }
+  const visibleBlocks:
+    NoteBlock[] = [];
 
-    if (row.type === 'text') {
-      visibleBlocks.push(row.text);
-      return;
-    }
+  sourceRows.forEach(
+    (row) => {
+      if (
+        row.type ===
+        'date'
+      ) {
+        visibleBlocks.push(
+          row.date,
+        );
 
-    visibleBlocks.push(row.detail);
+        return;
+      }
 
-    if (row.text) {
-      visibleBlocks.push(row.text);
-    } else {
-      visibleBlocks.push(createTextBlock());
-    }
-  });
+      if (
+        row.type ===
+        'text'
+      ) {
+        visibleBlocks.push(
+          row.text,
+        );
 
-  // 숨긴 detail은 드래그 목록에서 제외되므로 noteContent에서 유실되지 않게 보존한다.
-  const hiddenChunks: NoteBlock[] = [];
+        return;
+      }
+
+      visibleBlocks.push(
+        row.detail,
+      );
+
+      if (
+        row.text
+      ) {
+        visibleBlocks.push(
+          row.text,
+        );
+      } else {
+        visibleBlocks.push(
+          createTextBlock(),
+        );
+      }
+    },
+  );
+
+  /*
+   * 숨긴 detail은 draggable row에서 빠지므로
+   * noteContent에서 유실되지 않게 유지한다.
+   */
+  const hiddenChunks:
+    NoteBlock[] = [];
 
   for (
     let index = 0;
-    index < originalBlocks.length;
+    index <
+    originalBlocks.length;
     index += 1
   ) {
     const block =
-      originalBlocks[index];
+      originalBlocks[
+        index
+      ];
 
     if (
-      block.type === 'detail' &&
+      block.type ===
+        'detail' &&
       block.hidden
     ) {
-      hiddenChunks.push(block);
+      hiddenChunks.push(
+        block,
+      );
 
       const next =
-        originalBlocks[index + 1];
+        originalBlocks[
+          index + 1
+        ];
 
-      if (next?.type === 'text') {
-        hiddenChunks.push(next);
+      if (
+        next?.type ===
+        'text'
+      ) {
+        hiddenChunks.push(
+          next,
+        );
+
         index += 1;
       }
     }
@@ -492,98 +683,123 @@ const rowsToBlocks = (
 
   if (
     next.length === 0 ||
-    next[next.length - 1]?.type !== 'text'
+    next[
+      next.length - 1
+    ]?.type !== 'text'
   ) {
-    next.push(createTextBlock());
+    next.push(
+      createTextBlock(),
+    );
   }
 
   return next;
 };
 
-const getRowKey = (row: NoteRow) => {
-  if (row.type === 'date') {
+
+const getRowKey = (
+  row: NoteRow,
+) => {
+  if (
+    row.type ===
+    'date'
+  ) {
     return `date-${row.date.id}`;
   }
 
-  if (row.type === 'text') {
+  if (
+    row.type ===
+    'text'
+  ) {
     return `text-${row.text.id}`;
   }
 
   return `detail-${row.detail.id}`;
 };
 
+
 /**
- * 각 detail block이 "위에서 가장 가까운 날짜 블록"의
- * dayNumber를 상속한다.
- *
- * 날짜 블록이 한 번도 나오지 않은 detail은 기존 dayNumber를 유지한다.
+ * 각 detail이 위에서 가장 가까운
+ * DateBlock의 dayNumber를 상속한다.
  */
 const buildInheritedDayMap = (
   blocks: NoteBlock[],
 ) => {
   const result =
-    new Map<number, number>();
+    new Map<
+      number,
+      number
+    >();
 
   let currentDayNumber:
     | number
     | null = null;
 
-  blocks.forEach((block) => {
-    if (
-      block.type === 'date'
-    ) {
-      currentDayNumber =
-        block.dayNumber;
-      return;
-    }
+  blocks.forEach(
+    (block) => {
+      if (
+        block.type ===
+        'date'
+      ) {
+        currentDayNumber =
+          block.dayNumber;
 
-    if (
-      block.type === 'detail' &&
-      currentDayNumber !== null
-    ) {
-      result.set(
-        block.detailId,
-        currentDayNumber,
-      );
-    }
-  });
+        return;
+      }
+
+      if (
+        block.type ===
+          'detail' &&
+        currentDayNumber !==
+          null
+      ) {
+        result.set(
+          block.detailId,
+          currentDayNumber,
+        );
+      }
+    },
+  );
 
   return result;
 };
 
-/**
- * 카드에 실제로 적용되는 날짜.
- *
- * 1. 위쪽에 DateBlock이 있으면 그 날짜를 사용
- * 2. DateBlock이 없으면 Timeline/Data에 저장돼 있는
- *    TravelDetail.dayNumber를 그대로 사용
- */
+
 const getEffectiveDayNumber = (
   detail: PlannerDetail,
-  inheritedDayMap: Map<number, number>,
+  inheritedDayMap:
+    Map<
+      number,
+      number
+    >,
 ) => {
   return (
-    inheritedDayMap.get(detail.detailId) ??
+    inheritedDayMap.get(
+      detail.detailId,
+    ) ??
     detail.dayNumber
   );
 };
+
 
 const makeUpdatePayload = (
   detail: PlannerDetail,
   dayNumber: number,
 ) => ({
   dayNumber,
+
   travelOrder:
     detail.travelOrder,
 
   customTitle:
     detail.placeId == null
-      ? detail.placeName ?? undefined
+      ? detail.placeName ??
+        undefined
       : undefined,
 
   customLocation:
     detail.placeId == null
-      ? detail.placeAddress ?? undefined
+      ? detail.placeAddress ??
+        undefined
       : undefined,
 
   customTag:
@@ -611,15 +827,20 @@ const makeUpdatePayload = (
     undefined,
 });
 
+
 export default function NoteScreen() {
-  const router = useRouter();
-  
+
+  const router =
+    useRouter();
+
 
   const [
     plannerId,
     ,
     plannerIdReady,
-  ] = useActivePlannerId();
+  ] =
+    useActivePlannerId();
+
 
   const [
     planner,
@@ -629,36 +850,55 @@ export default function NoteScreen() {
       null,
     );
 
+
   const [
     blocks,
     setBlocks,
-  ] = useState<NoteBlock[]>([]);
+  ] =
+    useState<
+      NoteBlock[]
+    >([]);
+
 
   const [
     loading,
     setLoading,
-  ] = useState(true);
+  ] =
+    useState(
+      true,
+    );
+
 
   const [
     loadError,
     setLoadError,
-  ] = useState('');
+  ] =
+    useState(
+      '',
+    );
+
 
   const [
     saveState,
     setSaveState,
-  ] = useState<
-    | 'idle'
-    | 'saving'
-    | 'saved'
-    | 'error'
-  >('idle');
+  ] =
+    useState<
+      | 'idle'
+      | 'saving'
+      | 'saved'
+      | 'error'
+    >(
+      'idle',
+    );
+
 
   const [
     slashBlockId,
     setSlashBlockId,
   ] =
-    useState<string | null>(
+    useState<
+      string | null
+    >(
       null,
     );
 
@@ -666,7 +906,11 @@ export default function NoteScreen() {
   const [
     showHiddenDetails,
     setShowHiddenDetails,
-  ] = useState(false);
+  ] =
+    useState(
+      false,
+    );
+
 
   const [
     slashMode,
@@ -676,94 +920,220 @@ export default function NoteScreen() {
       'root',
     );
 
+
+  /**
+   * 처음 서버 데이터를 Note state로 넣는 동안
+   * 자동저장이 실행되지 않도록 막음.
+   */
   const hydratedRef =
-    useRef(false);
+    useRef(
+      false,
+    );
+
+
+  /**
+   * 중요.
+   *
+   * 외부 Timeline / Data에서 날짜가 바뀌고
+   * Note에 들어왔을 때 예전 DateBlock 구조가
+   * 최신 TravelDetail.dayNumber를 덮어쓰면 안 된다.
+   *
+   * 따라서 Note에서 사용자가 실제로 구조를 수정했을 때만
+   * dayNumber 동기화를 허용한다.
+   */
+  const daySyncRequestedRef =
+    useRef(
+      false,
+    );
+
 
   const syncingDetailIdsRef =
-    useRef<Set<number>>(
+    useRef<
+      Set<number>
+    >(
       new Set(),
     );
 
- 
 
-  useEffect(() => {
-     if (!plannerIdReady) {
-    return;
-  }
-    let cancelled = false;
+  // ===========================================================================
+  // 화면 Focus 시 최신 Planner 재조회
+  // ===========================================================================
 
-    const loadPlanner =
-      async () => {
-        if (!plannerId) {
-          setPlanner(null);
-          setBlocks([]);
-          hydratedRef.current =
-            false;
-          setLoading(false);
+  useFocusEffect(
+    useCallback(
+      () => {
+
+        if (
+          !plannerIdReady
+        ) {
           return;
         }
 
-        setLoading(true);
-        setLoadError('');
-        setSaveState('idle');
 
-        hydratedRef.current =
+        let cancelled =
           false;
 
-        try {
-          const data =
-            await getPlanner(
-              plannerId,
-            );
 
-          if (cancelled) {
-            return;
-          }
+        const loadPlanner =
+          async () => {
 
-          const parsedBlocks =
-            parseNoteContent(
-              data.noteContent,
-            );
+            if (
+              !plannerId
+            ) {
+              setPlanner(
+                null,
+              );
 
-          const syncedBlocks =
-            syncDetailBlocks(
-              parsedBlocks,
-              data.details,
-            );
+              setBlocks(
+                [],
+              );
 
-          setPlanner(data);
-          setBlocks(
-            syncedBlocks,
-          );
-
-          setTimeout(() => {
-            if (!cancelled) {
               hydratedRef.current =
-                true;
+                false;
+
+              daySyncRequestedRef.current =
+                false;
+
+              setLoading(
+                false,
+              );
+
+              return;
             }
-          }, 0);
-        } catch {
-          if (!cancelled) {
-            setLoadError(
-              '여행 정보를 불러오지 못했어요.',
+
+
+            setLoading(
+              true,
             );
-          }
-        } finally {
-          if (!cancelled) {
-            setLoading(false);
-          }
-        }
-      };
 
-    void loadPlanner();
+            setLoadError(
+              '',
+            );
 
-    return () => {
-      cancelled = true;
-    };
-  }, [plannerId,
-  plannerIdReady,]);
+            setSaveState(
+              'idle',
+            );
+
+
+            /*
+             * 외부 최신 데이터 로드 중에는
+             * Note -> TravelDetail 날짜 동기화 금지.
+             */
+            hydratedRef.current =
+              false;
+
+            daySyncRequestedRef.current =
+              false;
+
+
+            try {
+
+              const data =
+                await getPlanner(
+                  plannerId,
+                );
+
+
+              if (
+                cancelled
+              ) {
+                return;
+              }
+
+
+              const parsedBlocks =
+                parseNoteContent(
+                  data.noteContent,
+                );
+
+
+              const syncedBlocks =
+                syncDetailBlocks(
+                  parsedBlocks,
+                  data.details,
+                );
+
+
+              setPlanner(
+                data,
+              );
+
+
+              setBlocks(
+                syncedBlocks,
+              );
+
+
+              /*
+               * state hydration이 끝난 다음부터만
+               * note auto-save 허용.
+               */
+              setTimeout(
+                () => {
+                  if (
+                    !cancelled
+                  ) {
+                    hydratedRef.current =
+                      true;
+                  }
+                },
+                0,
+              );
+
+            } catch (
+              error
+            ) {
+
+              console.error(
+                'Note planner 조회 실패:',
+                error,
+              );
+
+
+              if (
+                !cancelled
+              ) {
+                setLoadError(
+                  '여행 정보를 불러오지 못했어요.',
+                );
+              }
+
+            } finally {
+
+              if (
+                !cancelled
+              ) {
+                setLoading(
+                  false,
+                );
+              }
+            }
+          };
+
+
+        void loadPlanner();
+
+
+        return () => {
+          cancelled =
+            true;
+        };
+
+      },
+      [
+        plannerId,
+        plannerIdReady,
+      ],
+    ),
+  );
+
+
+  // ===========================================================================
+  // planner.details 변경 시 새 detail block 동기화
+  // ===========================================================================
 
   useEffect(() => {
+
     if (
       !planner ||
       !hydratedRef.current
@@ -771,111 +1141,172 @@ export default function NoteScreen() {
       return;
     }
 
-    setBlocks((current) =>
-      syncDetailBlocks(
-        current,
-        planner.details,
-      ),
-    );
-  }, [planner]);
 
-  /**
-   * Note 자체는 JSON 문자열로 debounce 자동저장.
-   */
+    setBlocks(
+      (current) =>
+        syncDetailBlocks(
+          current,
+          planner.details,
+        ),
+    );
+
+  }, [
+    planner,
+  ]);
+
+
+  // ===========================================================================
+  // Note JSON 자동저장
+  // ===========================================================================
+
   useEffect(() => {
-  if (
-    !plannerIdReady ||
-    !plannerId ||
-    loading ||
-    !hydratedRef.current
-  ) {
-    return;
-  }
+
+    if (
+      !plannerIdReady ||
+      !plannerId ||
+      loading ||
+      !hydratedRef.current
+    ) {
+      return;
+    }
+
 
     const timer =
-      setTimeout(() => {
-        const save =
-          async () => {
-            try {
-              setSaveState(
-                'saving',
-              );
+      setTimeout(
+        () => {
 
-              await updateNote(
-                plannerId,
-                {
-                  noteContent:
-                    JSON.stringify(
-                      blocks,
-                    ),
-                },
-              );
+          const save =
+            async () => {
 
-              setSaveState(
-                'saved',
-              );
-            } catch {
-              setSaveState(
-                'error',
-              );
-            }
-          };
+              try {
 
-        void save();
-      }, 700);
+                setSaveState(
+                  'saving',
+                );
+
+
+                await updateNote(
+                  plannerId,
+                  {
+                    noteContent:
+                      JSON.stringify(
+                        blocks,
+                      ),
+                  },
+                );
+
+
+                setSaveState(
+                  'saved',
+                );
+
+              } catch (
+                error
+              ) {
+
+                console.error(
+                  'Note 자동 저장 실패:',
+                  error,
+                );
+
+
+                setSaveState(
+                  'error',
+                );
+              }
+            };
+
+
+          void save();
+
+        },
+        700,
+      );
+
 
     return () =>
-      clearTimeout(timer);
+      clearTimeout(
+        timer,
+      );
+
   }, [
     blocks,
     plannerId,
-     plannerIdReady,
+    plannerIdReady,
     loading,
   ]);
 
+
+  // ===========================================================================
+  // Memo
+  // ===========================================================================
+
   const detailMap =
-    useMemo(() => {
-      return new Map(
-        (
-          planner?.details ??
-          []
-        ).map((detail) => [
-          detail.detailId,
-          detail,
-        ]),
-      );
-    }, [
-      planner?.details,
-    ]);
+    useMemo(
+      () =>
+        new Map(
+          (
+            planner?.details ??
+            []
+          ).map(
+            (detail) => [
+              detail.detailId,
+              detail,
+            ],
+          ),
+        ),
+      [
+        planner?.details,
+      ],
+    );
+
 
   const hiddenDetails =
-    useMemo(() => {
-      return blocks
-        .filter(
-          (
-            block,
-          ): block is DetailBlock =>
-            block.type === 'detail' &&
-            block.hidden === true,
-        )
-        .map((block) => ({
-          block,
-          detail: detailMap.get(
-            block.detailId,
+    useMemo(
+      () =>
+        blocks
+          .filter(
+            (
+              block,
+            ): block is DetailBlock =>
+              block.type ===
+                'detail' &&
+              block.hidden ===
+                true,
+          )
+          .map(
+            (block) => ({
+              block,
+
+              detail:
+                detailMap.get(
+                  block.detailId,
+                ),
+            }),
+          )
+          .filter(
+            (item) =>
+              item.detail !=
+              null,
           ),
-        }))
-        .filter(
-          (item) =>
-            item.detail != null,
-        );
-    }, [blocks, detailMap]);
+      [
+        blocks,
+        detailMap,
+      ],
+    );
+
 
   const rows =
     useMemo(
       () =>
-        buildRows(blocks),
-      [blocks],
+        buildRows(
+          blocks,
+        ),
+      [
+        blocks,
+      ],
     );
+
 
   const inheritedDayMap =
     useMemo(
@@ -883,20 +1314,33 @@ export default function NoteScreen() {
         buildInheritedDayMap(
           blocks,
         ),
-      [blocks],
+      [
+        blocks,
+      ],
     );
 
-  const tripDays =
-    useMemo(() => {
-      if (!planner) {
-        return [];
-      }
 
-      return buildTripDays(
-        planner.startDate,
-        planner.endDate,
-      );
-    }, [planner]);
+  const tripDays =
+    useMemo(
+      () => {
+
+        if (
+          !planner
+        ) {
+          return [];
+        }
+
+        return buildTripDays(
+          planner.startDate,
+          planner.endDate,
+        );
+
+      },
+      [
+        planner,
+      ],
+    );
+
 
   const firstTextBlockId =
     useMemo(
@@ -907,359 +1351,362 @@ export default function NoteScreen() {
           ): block is TextBlock =>
             block.type ===
             'text',
-        )?.id ?? null,
-      [blocks],
+        )?.id ??
+        null,
+      [
+        blocks,
+      ],
     );
 
-  /**
-   * 핵심 연동:
-   *
-   * Note에서 어떤 detail이 날짜 블록 아래로 들어가면
-   * 그 가장 가까운 date block의 dayNumber를 상속한다.
-   *
-   * dayNumber가 기존 TravelDetail과 다르면 updateDetail() 호출.
-   * 따라서 Timeline / Data도 같은 날짜로 바뀐다.
-   */
+
+  // ===========================================================================
+  // Note 구조 변경 -> TravelDetail 날짜 동기화
+  // ===========================================================================
+
   useEffect(() => {
+
     if (
       !planner ||
-      !hydratedRef.current
+      !hydratedRef.current ||
+      !daySyncRequestedRef.current
     ) {
       return;
     }
 
-    planner.details.forEach(
-      (detail) => {
-        const inheritedDay =
-          inheritedDayMap.get(
-            detail.detailId,
+
+    const mismatches =
+      planner.details.filter(
+        (detail) => {
+
+          const inheritedDay =
+            inheritedDayMap.get(
+              detail.detailId,
+            );
+
+
+          return (
+            inheritedDay !=
+              null &&
+            inheritedDay !==
+              detail.dayNumber &&
+            !syncingDetailIdsRef.current.has(
+              detail.detailId,
+            )
+          );
+        },
+      );
+
+
+    /*
+     * 사용자가 Note 구조를 바꿨지만
+     * 실제 날짜 변경은 없었던 경우.
+     */
+    if (
+      mismatches.length ===
+      0
+    ) {
+      daySyncRequestedRef.current =
+        false;
+
+      return;
+    }
+
+
+    const sync =
+      async () => {
+
+        try {
+
+          mismatches.forEach(
+            (detail) => {
+              syncingDetailIdsRef.current.add(
+                detail.detailId,
+              );
+            },
           );
 
-        if (
-          inheritedDay ==
-            null ||
-          inheritedDay ===
-            detail.dayNumber ||
-          syncingDetailIdsRef.current.has(
-            detail.detailId,
-          )
-        ) {
-          return;
-        }
 
-        syncingDetailIdsRef.current.add(
-          detail.detailId,
-        );
+          const updatedDetails =
+            await Promise.all(
+              mismatches.map(
+                async (
+                  detail,
+                ) => {
 
-        const sync =
-          async () => {
-            try {
-              const updated =
-                await updateDetail(
-                  detail.detailId,
-                  makeUpdatePayload(
-                    detail,
-                    inheritedDay,
+                  const inheritedDay =
+                    inheritedDayMap.get(
+                      detail.detailId,
+                    );
+
+
+                  if (
+                    inheritedDay ==
+                    null
+                  ) {
+                    return detail;
+                  }
+
+
+                  return updateDetail(
+                    detail.detailId,
+                    makeUpdatePayload(
+                      detail,
+                      inheritedDay,
+                    ),
+                  );
+                },
+              ),
+            );
+
+
+          setPlanner(
+            (current) => {
+
+              if (
+                !current
+              ) {
+                return current;
+              }
+
+
+              const updatedMap =
+                new Map(
+                  updatedDetails.map(
+                    (detail) => [
+                      detail.detailId,
+                      detail,
+                    ],
                   ),
                 );
 
-              setPlanner(
-                (current) => {
-                  if (!current) {
-                    return current;
-                  }
 
-                  return {
-                    ...current,
-                    details:
-                      current.details.map(
-                        (item) =>
-                          item.detailId ===
-                          updated.detailId
-                            ? updated
-                            : item,
-                      ),
-                  };
-                },
-              );
-            } catch {
-              // Note 저장 자체는 유지하되,
-              // detail 날짜 동기화 실패 시 상태 표시.
-              setSaveState(
-                'error',
-              );
-            } finally {
+              return {
+                ...current,
+
+                details:
+                  current.details.map(
+                    (item) =>
+                      updatedMap.get(
+                        item.detailId,
+                      ) ??
+                      item,
+                  ),
+              };
+            },
+          );
+
+
+        } catch (
+          error
+        ) {
+
+          console.error(
+            'Note 날짜 동기화 실패:',
+            error,
+          );
+
+
+          setSaveState(
+            'error',
+          );
+
+        } finally {
+
+          mismatches.forEach(
+            (detail) => {
               syncingDetailIdsRef.current.delete(
                 detail.detailId,
               );
-            }
-          };
+            },
+          );
 
-        void sync();
-      },
-    );
+
+          /*
+           * 한 번의 사용자 구조 변경에 대해서
+           * 한 번만 날짜 동기화.
+           */
+          daySyncRequestedRef.current =
+            false;
+        }
+      };
+
+
+    void sync();
+
   }, [
     inheritedDayMap,
     planner,
   ]);
 
+
+  // ===========================================================================
+  // Text Block
+  // ===========================================================================
+
   const updateTextBlock = (
     blockId: string,
     text: string,
   ) => {
-    setBlocks((current) =>
-      current.map(
-        (block) => {
-          if (
-            block.id !==
-              blockId ||
-            block.type !==
-              'text'
-          ) {
-            return block;
-          }
 
-          return {
-            ...block,
-            content: text,
-          };
-        },
-      ),
-    );
-
-    if (
-      text.endsWith('/')
-    ) {
-      setSlashBlockId(
-        blockId,
-      );
-      setSlashMode('root');
-      return;
-    }
-
-    if (
-      slashBlockId ===
-      blockId
-    ) {
-      setSlashBlockId(null);
-      setSlashMode('root');
-    }
-  };
-
-  const removeTrailingSlash =
-    () => {
-      if (!slashBlockId) {
-        return;
-      }
-
-      setBlocks((current) =>
+    setBlocks(
+      (current) =>
         current.map(
           (block) => {
+
             if (
               block.id !==
-                slashBlockId ||
+                blockId ||
               block.type !==
                 'text'
             ) {
               return block;
             }
 
+
             return {
               ...block,
               content:
-                block.content.replace(
-                  /\/$/,
-                  '',
-                ),
+                text,
             };
           },
         ),
+    );
+
+
+    if (
+      text.endsWith(
+        '/',
+      )
+    ) {
+      setSlashBlockId(
+        blockId,
+      );
+
+      setSlashMode(
+        'root',
+      );
+
+      return;
+    }
+
+
+    if (
+      slashBlockId ===
+      blockId
+    ) {
+      setSlashBlockId(
+        null,
+      );
+
+      setSlashMode(
+        'root',
+      );
+    }
+  };
+
+
+  const removeTrailingSlash =
+    () => {
+
+      if (
+        !slashBlockId
+      ) {
+        return;
+      }
+
+
+      setBlocks(
+        (current) =>
+          current.map(
+            (block) => {
+
+              if (
+                block.id !==
+                  slashBlockId ||
+                block.type !==
+                  'text'
+              ) {
+                return block;
+              }
+
+
+              return {
+                ...block,
+
+                content:
+                  block.content.replace(
+                    /\/$/,
+                    '',
+                  ),
+              };
+            },
+          ),
       );
     };
 
+
   const openDetailPicker =
     () => {
-      if (!slashBlockId) {
+
+      if (
+        !slashBlockId
+      ) {
         return;
       }
 
+
       removeTrailingSlash();
-      setSlashMode('detail');
+
+      setSlashMode(
+        'detail',
+      );
     };
+
 
   const openDatePicker =
     () => {
-      if (!slashBlockId) {
+
+      if (
+        !slashBlockId
+      ) {
         return;
       }
 
+
       removeTrailingSlash();
-      setSlashMode('date');
+
+      setSlashMode(
+        'date',
+      );
     };
+
+
+  // ===========================================================================
+  // 날짜 블록 삽입
+  // ===========================================================================
 
   const insertDateBlock = (
     dayNumber: number,
   ) => {
-    if (!slashBlockId) {
+
+    if (
+      !slashBlockId
+    ) {
       return;
     }
 
-    setBlocks((current) => {
-      const slashIndex =
-        current.findIndex(
-          (block) =>
-            block.id ===
-            slashBlockId,
-        );
 
-      const newDate =
-        createDateBlock(
-          dayNumber,
-        );
+    /*
+     * Note 구조를 사용자가 직접 변경함.
+     * 이번 변경에 대해서만 day sync 허용.
+     */
+    daySyncRequestedRef.current =
+      true;
 
-      const newText =
-        createTextBlock();
 
-      if (
-        slashIndex < 0
-      ) {
-        return [
-          ...current,
-          newDate,
-          newText,
-        ];
-      }
+    setBlocks(
+      (current) => {
 
-      const next = [
-        ...current,
-      ];
-
-      next.splice(
-        slashIndex + 1,
-        0,
-        newDate,
-        newText,
-      );
-
-      return next;
-    });
-
-    setSlashBlockId(null);
-    setSlashMode('root');
-  };
-
-  /**
-   * 이미 있는 카드 선택 시 중복 생성하지 않고
-   * 현재 slash 위치로 이동한다.
-   *
-   * 이동된 위치 위에 DateBlock이 있으면
-   * 그 날짜를 자동 상속한다.
-   */
-  const insertDetailCard = (
-    detailId: number,
-  ) => {
-    if (!slashBlockId) {
-      return;
-    }
-
-    setBlocks((current) => {
-      const existingIndex =
-        current.findIndex(
-          (block) =>
-            block.type ===
-              'detail' &&
-            block.detailId ===
-              detailId,
-        );
-
-      // Note에서 숨겨둔 카드라면 새로 만들지 않고 다시 표시한다.
-      if (existingIndex >= 0) {
-        const existing =
-          current[existingIndex];
-
-        if (
-          existing.type ===
-          'detail' &&
-          existing.hidden
-        ) {
-          return current.map(
-            (block) =>
-              block.id ===
-              existing.id &&
-              block.type ===
-                'detail'
-                ? {
-                    ...block,
-                    hidden: false,
-                  }
-                : block,
-          );
-        }
-      }
-
-      const withoutExisting =
-        current.filter(
-          (block) =>
-            !(
-              block.type ===
-                'detail' &&
-              block.detailId ===
-                detailId
-            ),
-        );
-
-      const slashIndex =
-        withoutExisting.findIndex(
-          (block) =>
-            block.id ===
-            slashBlockId,
-        );
-
-      const newCard =
-        createDetailBlock(
-          detailId,
-        );
-
-      const newText =
-        createTextBlock();
-
-      if (
-        slashIndex < 0
-      ) {
-        return [
-          ...withoutExisting,
-          newCard,
-          newText,
-        ];
-      }
-
-      const next = [
-        ...withoutExisting,
-      ];
-
-      next.splice(
-        slashIndex + 1,
-        0,
-        newCard,
-        newText,
-      );
-
-      return next;
-    });
-
-    setSlashBlockId(null);
-    setSlashMode('root');
-  };
-
-  const insertTextBlock =
-    () => {
-      if (!slashBlockId) {
-        return;
-      }
-
-      removeTrailingSlash();
-
-      setBlocks((current) => {
         const slashIndex =
           current.findIndex(
             (block) =>
@@ -1267,52 +1714,285 @@ export default function NoteScreen() {
               slashBlockId,
           );
 
+
+        const newDate =
+          createDateBlock(
+            dayNumber,
+          );
+
+
         const newText =
           createTextBlock();
 
-        if (slashIndex < 0) {
+
+        if (
+          slashIndex < 0
+        ) {
           return [
             ...current,
+            newDate,
             newText,
           ];
         }
+
 
         const next = [
           ...current,
         ];
 
+
         next.splice(
           slashIndex + 1,
           0,
+          newDate,
           newText,
         );
 
-        return next;
-      });
 
-      setSlashBlockId(null);
-      setSlashMode('root');
-    };
+        return next;
+      },
+    );
+
+
+    setSlashBlockId(
+      null,
+    );
+
+    setSlashMode(
+      'root',
+    );
+  };
+
+
+  // ===========================================================================
+  // Detail 카드 삽입
+  // ===========================================================================
+
+  const insertDetailCard = (
+    detailId: number,
+  ) => {
+
+    if (
+      !slashBlockId
+    ) {
+      return;
+    }
+
+
+    daySyncRequestedRef.current =
+      true;
+
+
+    setBlocks(
+      (current) => {
+
+        const existingIndex =
+          current.findIndex(
+            (block) =>
+              block.type ===
+                'detail' &&
+              block.detailId ===
+                detailId,
+          );
+
+
+        if (
+          existingIndex >=
+          0
+        ) {
+          const existing =
+            current[
+              existingIndex
+            ];
+
+
+          if (
+            existing.type ===
+              'detail' &&
+            existing.hidden
+          ) {
+            return current.map(
+              (block) =>
+                block.id ===
+                  existing.id &&
+                block.type ===
+                  'detail'
+                  ? {
+                      ...block,
+                      hidden:
+                        false,
+                    }
+                  : block,
+            );
+          }
+        }
+
+
+        const withoutExisting =
+          current.filter(
+            (block) =>
+              !(
+                block.type ===
+                  'detail' &&
+                block.detailId ===
+                  detailId
+              ),
+          );
+
+
+        const slashIndex =
+          withoutExisting.findIndex(
+            (block) =>
+              block.id ===
+              slashBlockId,
+          );
+
+
+        const newCard =
+          createDetailBlock(
+            detailId,
+          );
+
+
+        const newText =
+          createTextBlock();
+
+
+        if (
+          slashIndex < 0
+        ) {
+          return [
+            ...withoutExisting,
+            newCard,
+            newText,
+          ];
+        }
+
+
+        const next = [
+          ...withoutExisting,
+        ];
+
+
+        next.splice(
+          slashIndex + 1,
+          0,
+          newCard,
+          newText,
+        );
+
+
+        return next;
+      },
+    );
+
+
+    setSlashBlockId(
+      null,
+    );
+
+    setSlashMode(
+      'root',
+    );
+  };
+
+
+  const insertTextBlock =
+    () => {
+
+      if (
+        !slashBlockId
+      ) {
+        return;
+      }
+
+
+      removeTrailingSlash();
+
+
+      setBlocks(
+        (current) => {
+
+          const slashIndex =
+            current.findIndex(
+              (block) =>
+                block.id ===
+                slashBlockId,
+            );
+
+
+          const newText =
+            createTextBlock();
+
+
+          if (
+            slashIndex < 0
+          ) {
+            return [
+              ...current,
+              newText,
+            ];
+          }
+
+
+          const next = [
+            ...current,
+          ];
+
+
+          next.splice(
+            slashIndex + 1,
+            0,
+            newText,
+          );
+
+
+          return next;
+        },
+      );
+
+
+    setSlashBlockId(
+      null,
+    );
+
+    setSlashMode(
+      'root',
+    );
+  };
+
 
   const closeSlashMenu =
     () => {
-      setSlashBlockId(null);
-      setSlashMode('root');
+      setSlashBlockId(
+        null,
+      );
+
+      setSlashMode(
+        'root',
+      );
     };
+
 
   const hideDetailBlock = (
     blockId: string,
   ) => {
-    setBlocks((current) =>
-      current.map((block) =>
-        block.id === blockId &&
-        block.type === 'detail'
-          ? {
-              ...block,
-              hidden: true,
-            }
-          : block,
-      ),
+
+    setBlocks(
+      (current) =>
+        current.map(
+          (block) =>
+            block.id ===
+              blockId &&
+            block.type ===
+              'detail'
+              ? {
+                  ...block,
+                  hidden:
+                    true,
+                }
+              : block,
+        ),
     );
   };
 
@@ -1320,18 +2000,25 @@ export default function NoteScreen() {
   const restoreDetailBlock = (
     blockId: string,
   ) => {
-    setBlocks((current) =>
-      current.map((block) =>
-        block.id === blockId &&
-        block.type === 'detail'
-          ? {
-              ...block,
-              hidden: false,
-            }
-          : block,
-      ),
+
+    setBlocks(
+      (current) =>
+        current.map(
+          (block) =>
+            block.id ===
+              blockId &&
+            block.type ===
+              'detail'
+              ? {
+                  ...block,
+                  hidden:
+                    false,
+                }
+              : block,
+        ),
     );
   };
+
 
   const removeDetailBlock =
     async (
@@ -1339,34 +2026,53 @@ export default function NoteScreen() {
       detailId: number,
       textBlockId?: string,
     ) => {
+
       try {
-        await deleteDetail(detailId);
 
-        setPlanner((current) => {
-          if (!current) {
-            return current;
-          }
-
-          return {
-            ...current,
-            details:
-              current.details.filter(
-                (detail) =>
-                  detail.detailId !==
-                  detailId,
-              ),
-          };
-        });
-
-        setBlocks((current) =>
-          current.filter(
-            (block) =>
-              block.id !== blockId &&
-              block.id !==
-                textBlockId,
-          ),
+        await deleteDetail(
+          detailId,
         );
-      } catch (error) {
+
+
+        setPlanner(
+          (current) => {
+
+            if (
+              !current
+            ) {
+              return current;
+            }
+
+
+            return {
+              ...current,
+
+              details:
+                current.details.filter(
+                  (detail) =>
+                    detail.detailId !==
+                    detailId,
+                ),
+            };
+          },
+        );
+
+
+        setBlocks(
+          (current) =>
+            current.filter(
+              (block) =>
+                block.id !==
+                  blockId &&
+                block.id !==
+                  textBlockId,
+            ),
+        );
+
+      } catch (
+        error
+      ) {
+
         console.error(
           '장소 블록 삭제 실패',
           error,
@@ -1374,77 +2080,181 @@ export default function NoteScreen() {
       }
     };
 
+
   const removeBlock = (
     blockId: string,
   ) => {
-    setBlocks((current) => {
-      const next = current.filter(
-        (block) =>
-          block.id !== blockId,
-      );
 
-      return next.length > 0
-        ? next
-        : [createTextBlock()];
-    });
+    setBlocks(
+      (current) => {
+
+        const next =
+          current.filter(
+            (block) =>
+              block.id !==
+              blockId,
+          );
+
+
+        return next.length >
+          0
+          ? next
+          : [
+              createTextBlock(),
+            ];
+      },
+    );
+
 
     if (
-      slashBlockId === blockId
+      slashBlockId ===
+      blockId
     ) {
-      setSlashBlockId(null);
-      setSlashMode('root');
+      setSlashBlockId(
+        null,
+      );
+
+      setSlashMode(
+        'root',
+      );
     }
   };
 
+
+  // ===========================================================================
+  // Note drag
+  // ===========================================================================
+
   const handleDragEnd = (
-    reorderedRows: NoteRow[],
+    reorderedRows:
+      NoteRow[],
   ) => {
-    setBlocks((current) =>
-      rowsToBlocks(
-        reorderedRows,
-        current,
-      ),
+
+    /*
+     * 사용자가 Note 구조를 직접 옮긴 경우에만
+     * 날짜 상속을 TravelDetail에 반영한다.
+     */
+    daySyncRequestedRef.current =
+      true;
+
+
+    setBlocks(
+      (current) =>
+        rowsToBlocks(
+          reorderedRows,
+          current,
+        ),
     );
   };
+
 
   const renderDragHandle = (
     drag: () => void,
     isActive: boolean,
   ) => (
+
     <Pressable
-      onPressIn={drag}
-      hitSlop={10}
-      style={({ pressed }) => [
+      onPressIn={
+        drag
+      }
+
+      hitSlop={
+        10
+      }
+
+      style={({
+        pressed,
+      }) => [
         styles.dragHandle,
-        (pressed || isActive) &&
+
+        (
+          pressed ||
+          isActive
+        ) &&
           styles.dragHandleActive,
       ]}
     >
-      <View style={styles.dragDots}>
-        <View style={styles.dragDotRow}>
-          <View style={styles.dragDot} />
-          <View style={styles.dragDot} />
+      <View
+        style={
+          styles.dragDots
+        }
+      >
+        <View
+          style={
+            styles.dragDotRow
+          }
+        >
+          <View
+            style={
+              styles.dragDot
+            }
+          />
+
+          <View
+            style={
+              styles.dragDot
+            }
+          />
         </View>
-        <View style={styles.dragDotRow}>
-          <View style={styles.dragDot} />
-          <View style={styles.dragDot} />
+
+        <View
+          style={
+            styles.dragDotRow
+          }
+        >
+          <View
+            style={
+              styles.dragDot
+            }
+          />
+
+          <View
+            style={
+              styles.dragDot
+            }
+          />
         </View>
-        <View style={styles.dragDotRow}>
-          <View style={styles.dragDot} />
-          <View style={styles.dragDot} />
+
+        <View
+          style={
+            styles.dragDotRow
+          }
+        >
+          <View
+            style={
+              styles.dragDot
+            }
+          />
+
+          <View
+            style={
+              styles.dragDot
+            }
+          />
         </View>
       </View>
     </Pressable>
   );
 
+
   const renderDeleteButton = (
     onPress: () => void,
   ) => (
+
     <Pressable
-      onPress={onPress}
-      hitSlop={8}
-      style={({ pressed }) => [
+      onPress={
+        onPress
+      }
+
+      hitSlop={
+        8
+      }
+
+      style={({
+        pressed,
+      }) => [
         styles.deleteButton,
+
         pressed &&
           styles.deleteButtonPressed,
       ]}
@@ -1459,28 +2269,44 @@ export default function NoteScreen() {
     </Pressable>
   );
 
+
+  // ===========================================================================
+  // Text Input render
+  // ===========================================================================
+
   const renderTextInput = (
     block: TextBlock,
     compact = false,
   ) => {
+
     const slashOpen =
       slashBlockId ===
       block.id;
 
+
     const plannerDetails =
-      planner?.details ?? [];
+      planner?.details ??
+      [];
+
 
     return (
       <View
-        key={block.id}
+        key={
+          block.id
+        }
+
         style={[
           styles.textBlockWrap,
+
           compact &&
             styles.rowTextBlockWrap,
         ]}
       >
         <TextInput
-          value={block.content}
+          value={
+            block.content
+          }
+
           onChangeText={(
             text,
           ) =>
@@ -1489,23 +2315,32 @@ export default function NoteScreen() {
               text,
             )
           }
+
           placeholder={
             block.id ===
             firstTextBlockId
               ? '자유롭게 여행을 계획하세요'
               : ''
           }
+
           placeholderTextColor={
             Colors.primaryMuted
           }
+
           multiline
-          scrollEnabled={false}
+
+          scrollEnabled={
+            false
+          }
+
           style={[
             styles.noteInput,
+
             compact &&
               styles.rowNoteInput,
           ]}
         />
+
 
         {slashOpen && (
           <View
@@ -1513,6 +2348,7 @@ export default function NoteScreen() {
               styles.slashMenu
             }
           >
+
             {slashMode ===
               'root' && (
               <>
@@ -1561,6 +2397,7 @@ export default function NoteScreen() {
                   </View>
                 </Pressable>
 
+
                 <Pressable
                   style={
                     styles.slashMenuItem
@@ -1605,6 +2442,7 @@ export default function NoteScreen() {
                     </Text>
                   </View>
                 </Pressable>
+
 
                 <Pressable
                   style={
@@ -1651,6 +2489,7 @@ export default function NoteScreen() {
                   </View>
                 </Pressable>
 
+
                 <Pressable
                   style={
                     styles.cancelCommand
@@ -1670,6 +2509,7 @@ export default function NoteScreen() {
               </>
             )}
 
+
             {slashMode ===
               'date' && (
               <View
@@ -1685,15 +2525,18 @@ export default function NoteScreen() {
                   날짜 선택
                 </Text>
 
+
                 {tripDays.map(
                   (day) => (
                     <Pressable
                       key={
                         day.dayNumber
                       }
+
                       style={
                         styles.dateOption
                       }
+
                       onPress={() =>
                         insertDateBlock(
                           day.dayNumber,
@@ -1720,6 +2563,7 @@ export default function NoteScreen() {
                   ),
                 )}
 
+
                 <Pressable
                   style={
                     styles.cancelCommand
@@ -1739,6 +2583,7 @@ export default function NoteScreen() {
               </View>
             )}
 
+
             {slashMode ===
               'detail' && (
               <View
@@ -1754,8 +2599,10 @@ export default function NoteScreen() {
                   삽입할 장소
                 </Text>
 
+
                 {plannerDetails.length ===
                 0 ? (
+
                   <Text
                     style={
                       styles.noDetailText
@@ -1763,16 +2610,21 @@ export default function NoteScreen() {
                   >
                     아직 등록된 장소가 없어요.
                   </Text>
+
                 ) : (
+
                   plannerDetails.map(
                     (detail) => (
+
                       <Pressable
                         key={
                           detail.detailId
                         }
+
                         style={
                           styles.detailOption
                         }
+
                         onPress={() =>
                           insertDetailCard(
                             detail.detailId,
@@ -1782,7 +2634,8 @@ export default function NoteScreen() {
                         {detail.imageUrl ? (
                           <Image
                             source={{
-                              uri: detail.imageUrl,
+                              uri:
+                                detail.imageUrl,
                             }}
                             style={
                               styles.detailThumb
@@ -1790,6 +2643,7 @@ export default function NoteScreen() {
                             resizeMode="cover"
                           />
                         ) : null}
+
 
                         <View
                           style={
@@ -1825,6 +2679,7 @@ export default function NoteScreen() {
                   )
                 )}
 
+
                 <Pressable
                   style={
                     styles.cancelCommand
@@ -1849,22 +2704,35 @@ export default function NoteScreen() {
     );
   };
 
-  if (!plannerIdReady) {
-  return null;
-}
 
-if (!plannerId) {
-  return (
-    <AppShell
-      activeRoute="/planner/note"
-      flexContent
-    >
-      <NoActivePlanner />
-    </AppShell>
-  );
-}
+  // ===========================================================================
+  // 방어 화면
+  // ===========================================================================
 
-  if (loading) {
+  if (
+    !plannerIdReady
+  ) {
+    return null;
+  }
+
+
+  if (
+    !plannerId
+  ) {
+    return (
+      <AppShell
+        activeRoute="/planner/note"
+        flexContent
+      >
+        <NoActivePlanner />
+      </AppShell>
+    );
+  }
+
+
+  if (
+    loading
+  ) {
     return (
       <AppShell
         activeRoute="/planner/note"
@@ -1880,6 +2748,7 @@ if (!plannerId) {
       </AppShell>
     );
   }
+
 
   if (
     loadError ||
@@ -1902,281 +2771,394 @@ if (!plannerId) {
     );
   }
 
-  const renderDraggableRow = ({
-    item,
-    drag,
-    isActive,
-  }: RenderItemParams<NoteRow>) => {
-    if (item.type === 'date') {
-      return (
-        <View
-          style={[
-            styles.draggableRowShell,
-            isActive &&
-              styles.draggableRowActive,
-          ]}
-        >
-          <View style={styles.handleColumn}>
-            {renderDragHandle(
-              drag,
-              isActive,
-            )}
-          </View>
 
+  // ===========================================================================
+  // Row render
+  // ===========================================================================
+
+  const renderDraggableRow =
+    ({
+      item,
+      drag,
+      isActive,
+    }: RenderItemParams<NoteRow>) => {
+
+      if (
+        item.type ===
+        'date'
+      ) {
+        return (
           <View
-            style={styles.dragContent}
+            style={[
+              styles.draggableRowShell,
+
+              isActive &&
+                styles.draggableRowActive,
+            ]}
           >
             <View
               style={
-                styles.dateBlock
+                styles.handleColumn
               }
             >
-              <Text
-                style={
-                  styles.dateTitle
-                }
-              >
-                {formatDateBlockLabel(
-                  planner.startDate,
-                  item.date.dayNumber,
-                )}
-              </Text>
-
-              <Text
-                style={
-                  styles.dayNumberLabel
-                }
-              >
-                {item.date.dayNumber}
-                일차
-              </Text>
-            </View>
-          </View>
-
-          <View
-            style={
-              styles.deleteColumn
-            }
-          >
-            {renderDeleteButton(
-              () =>
-                removeBlock(
-                  item.date.id,
-                ),
-            )}
-          </View>
-        </View>
-      );
-    }
-
-    if (item.type === 'text') {
-      return (
-        <View
-          style={[
-            styles.draggableRowShell,
-            isActive &&
-              styles.draggableRowActive,
-          ]}
-        >
-          <View style={styles.handleColumn}>
-            {renderDragHandle(
-              drag,
-              isActive,
-            )}
-          </View>
-
-          <View
-            style={styles.dragContent}
-          >
-            <View
-              style={
-                styles.fullTextRow
-              }
-            >
-              {renderTextInput(
-                item.text,
+              {renderDragHandle(
+                drag,
+                isActive,
               )}
             </View>
-          </View>
 
-          <View
-            style={
-              styles.deleteColumn
-            }
-          >
-            {renderDeleteButton(
-              () =>
-                removeBlock(
-                  item.text.id,
-                ),
-            )}
-          </View>
-        </View>
-      );
-    }
 
-    const detail =
-      detailMap.get(
-        item.detail.detailId,
-      );
-
-    if (!detail) {
-      return null;
-    }
-
-    return (
-      <View
-        style={[
-          styles.draggableRowShell,
-          isActive &&
-            styles.draggableRowActive,
-        ]}
-      >
-        <View style={styles.handleColumn}>
-          {renderDragHandle(
-            drag,
-            isActive,
-          )}
-        </View>
-
-        <View
-          style={styles.dragContent}
-        >
-          <View
-            style={
-              styles.detailRow
-            }
-          >
             <View
               style={
-                styles.cardColumn
+                styles.dragContent
               }
             >
-              {!inheritedDayMap.has(
-                detail.detailId,
-              ) && (
-                <View
+              <View
+                style={
+                  styles.dateBlock
+                }
+              >
+                <Text
                   style={
-                    styles.timelineDateHint
+                    styles.dateTitle
                   }
                 >
-                  <Text
-                    style={
-                      styles.timelineDateHintText
-                    }
-                  >
-                    {formatDateBlockLabel(
-                      planner.startDate,
-                      getEffectiveDayNumber(
-                        detail,
-                        inheritedDayMap,
-                      ),
-                    )}
-                  </Text>
+                  {formatDateBlockLabel(
+                    planner.startDate,
+                    item.date.dayNumber,
+                  )}
+                </Text>
 
-                  <Text
-                    style={
-                      styles.timelineDateHintSub
-                    }
-                  >
-                    Timeline 기준
-                  </Text>
-                </View>
-              )}
 
-              <NoteCard
-                imageUrl={
-                  detail.imageUrl
-                }
-                title={
-                  detail.placeName ||
-                  '장소명 없음'
-                }
-                location={
-                  detail.placeAddress ||
-                  ''
-                }
-                defaultExpanded={
-                  false
-                }
-                onHide={() =>
-                  hideDetailBlock(
-                    item.detail.id,
-                  )
-                }
-              />
+                <Text
+                  style={
+                    styles.dayNumberLabel
+                  }
+                >
+                  {item.date.dayNumber}
+                  일차
+                </Text>
+              </View>
             </View>
+
 
             <View
               style={
-                styles.rowTextColumn
+                styles.deleteColumn
               }
             >
-              {item.text
-                ? renderTextInput(
-                    item.text,
-                    true,
-                  )
-                : null}
+              {renderDeleteButton(
+                () =>
+                  removeBlock(
+                    item.date.id,
+                  ),
+              )}
             </View>
           </View>
-        </View>
+        );
+      }
 
+
+      if (
+        item.type ===
+        'text'
+      ) {
+        return (
+          <View
+            style={[
+              styles.draggableRowShell,
+
+              isActive &&
+                styles.draggableRowActive,
+            ]}
+          >
+            <View
+              style={
+                styles.handleColumn
+              }
+            >
+              {renderDragHandle(
+                drag,
+                isActive,
+              )}
+            </View>
+
+
+            <View
+              style={
+                styles.dragContent
+              }
+            >
+              <View
+                style={
+                  styles.fullTextRow
+                }
+              >
+                {renderTextInput(
+                  item.text,
+                )}
+              </View>
+            </View>
+
+
+            <View
+              style={
+                styles.deleteColumn
+              }
+            >
+              {renderDeleteButton(
+                () =>
+                  removeBlock(
+                    item.text.id,
+                  ),
+              )}
+            </View>
+          </View>
+        );
+      }
+
+
+      const detail =
+        detailMap.get(
+          item.detail.detailId,
+        );
+
+
+      if (
+        !detail
+      ) {
+        return null;
+      }
+
+
+      return (
         <View
-          style={
-            styles.deleteColumn
-          }
+          style={[
+            styles.draggableRowShell,
+
+            isActive &&
+              styles.draggableRowActive,
+          ]}
         >
-          {renderDeleteButton(
-            () =>
-              void removeDetailBlock(
-                item.detail.id,
-                detail.detailId,
-                item.text?.id,
-              ),
-          )}
+          <View
+            style={
+              styles.handleColumn
+            }
+          >
+            {renderDragHandle(
+              drag,
+              isActive,
+            )}
+          </View>
+
+
+          <View
+            style={
+              styles.dragContent
+            }
+          >
+            <View
+              style={
+                styles.detailRow
+              }
+            >
+              <View
+                style={
+                  styles.cardColumn
+                }
+              >
+
+                {!inheritedDayMap.has(
+                  detail.detailId,
+                ) && (
+                  <View
+                    style={
+                      styles.timelineDateHint
+                    }
+                  >
+                    <Text
+                      style={
+                        styles.timelineDateHintText
+                      }
+                    >
+                      {formatDateBlockLabel(
+                        planner.startDate,
+                        getEffectiveDayNumber(
+                          detail,
+                          inheritedDayMap,
+                        ),
+                      )}
+                    </Text>
+
+                    <Text
+                      style={
+                        styles.timelineDateHintSub
+                      }
+                    >
+                      Timeline 기준
+                    </Text>
+                  </View>
+                )}
+
+
+                <NoteCard
+                  imageUrl={
+                    detail.imageUrl
+                  }
+
+                  title={
+                    detail.placeName ||
+                    '장소명 없음'
+                  }
+
+                  location={
+                    detail.placeAddress ||
+                    ''
+                  }
+
+                  defaultExpanded={
+                    false
+                  }
+
+                  onHide={() =>
+                    hideDetailBlock(
+                      item.detail.id,
+                    )
+                  }
+                />
+              </View>
+
+
+              <View
+                style={
+                  styles.rowTextColumn
+                }
+              >
+                {item.text
+                  ? renderTextInput(
+                      item.text,
+                      true,
+                    )
+                  : null}
+              </View>
+            </View>
+          </View>
+
+
+          <View
+            style={
+              styles.deleteColumn
+            }
+          >
+            {renderDeleteButton(
+              () =>
+                void removeDetailBlock(
+                  item.detail.id,
+                  detail.detailId,
+                  item.text?.id,
+                ),
+            )}
+          </View>
         </View>
-      </View>
-    );
-  };
+      );
+    };
+
+
+  // ===========================================================================
+  // Render
+  // ===========================================================================
 
   return (
     <AppShell
       activeRoute="/planner/note"
       flexContent
     >
+
       <ScrollView
-        style={styles.screenScroll}
+        style={
+          styles.screenScroll
+        }
+
         contentContainerStyle={
           styles.screenScrollContent
         }
+
         showsVerticalScrollIndicator
+
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.page}>
+        <View
+          style={
+            styles.page
+          }
+        >
+
           <DraggableFlatList
-            style={styles.dragList}
-            data={rows}
-            keyExtractor={getRowKey}
-            renderItem={renderDraggableRow}
-            onDragEnd={({ data }) =>
-              handleDragEnd(data)
+            style={
+              styles.dragList
             }
-            scrollEnabled={false}
-            showsVerticalScrollIndicator={false}
-            activationDistance={1}
-            removeClippedSubviews={false}
+
+            data={
+              rows
+            }
+
+            keyExtractor={
+              getRowKey
+            }
+
+            renderItem={
+              renderDraggableRow
+            }
+
+            onDragEnd={({
+              data,
+            }) =>
+              handleDragEnd(
+                data,
+              )
+            }
+
+            scrollEnabled={
+              false
+            }
+
+            showsVerticalScrollIndicator={
+              false
+            }
+
+            activationDistance={
+              1
+            }
+
+            removeClippedSubviews={
+              false
+            }
+
             initialNumToRender={
-              Math.max(rows.length, 1)
+              Math.max(
+                rows.length,
+                1,
+              )
             }
+
             maxToRenderPerBatch={
-              Math.max(rows.length, 10)
+              Math.max(
+                rows.length,
+                10,
+              )
             }
+
             contentContainerStyle={
               styles.dragListContent
             }
+
             ListHeaderComponent={
-              <View style={styles.pageHeader}>
+              <View
+                style={
+                  styles.pageHeader
+                }
+              >
+
                 <View
                   style={
                     styles.headerBlock
@@ -2186,10 +3168,13 @@ if (!plannerId) {
                     style={
                       styles.tripTitle
                     }
-                    numberOfLines={1}
+                    numberOfLines={
+                      1
+                    }
                   >
                     {planner.title}
                   </Text>
+
 
                   <Text
                     style={
@@ -2198,19 +3183,21 @@ if (!plannerId) {
                   >
                     {dot(
                       planner.startDate,
-                    )}{' '}
-                    -{' '}
+                    )}
+                    {' - '}
                     {dot(
                       planner.endDate,
                     )}
                   </Text>
                 </View>
 
+
                 <View
                   style={
                     styles.toolbarRow
                   }
                 >
+
                   <View
                     style={
                       styles.toolbarLeft
@@ -2222,10 +3209,12 @@ if (!plannerId) {
                           '/planner/new',
                         )
                       }
+
                       style={
                         styles.switcherWrap
                       }
                     />
+
 
                     <Text
                       style={
@@ -2234,6 +3223,7 @@ if (!plannerId) {
                     >
                       / 로 날짜와 장소 카드를 삽입할 수 있어요
                     </Text>
+
 
                     <Text
                       style={
@@ -2253,22 +3243,26 @@ if (!plannerId) {
                     </Text>
                   </View>
 
+
                   <ListButton
                     onAddCompanion={() =>
                       console.log(
                         '일행 추가',
                       )
                     }
+
                     onWishlist={() =>
                       console.log(
                         '찜 목록',
                       )
                     }
+
                     onMapPlace={() =>
                       console.log(
                         '지도 & 장소',
                       )
                     }
+
                     onShare={() =>
                       console.log(
                         '여행 공유하기',
@@ -2276,6 +3270,7 @@ if (!plannerId) {
                     }
                   />
                 </View>
+
 
                 <Text
                   style={
@@ -2285,7 +3280,10 @@ if (!plannerId) {
                   왼쪽 점 아이콘을 누른 채 바로 끌어서 블록 순서를 바꿀 수 있어요.
                 </Text>
 
-                {hiddenDetails.length > 0 && (
+
+                {hiddenDetails.length >
+                  0 && (
+
                   <View
                     style={
                       styles.hiddenArea
@@ -2294,11 +3292,16 @@ if (!plannerId) {
                     <Pressable
                       onPress={() =>
                         setShowHiddenDetails(
-                          (prev) => !prev,
+                          (prev) =>
+                            !prev,
                         )
                       }
-                      style={({ pressed }) => [
+
+                      style={({
+                        pressed,
+                      }) => [
                         styles.hiddenToggle,
+
                         pressed &&
                           styles.hiddenTogglePressed,
                       ]}
@@ -2314,6 +3317,7 @@ if (!plannerId) {
                       </Text>
                     </Pressable>
 
+
                     {showHiddenDetails && (
                       <View
                         style={
@@ -2321,9 +3325,16 @@ if (!plannerId) {
                         }
                       >
                         {hiddenDetails.map(
-                          ({ block, detail }) => (
+                          ({
+                            block,
+                            detail,
+                          }) => (
+
                             <View
-                              key={block.id}
+                              key={
+                                block.id
+                              }
+
                               style={
                                 styles.hiddenRow
                               }
@@ -2332,11 +3343,14 @@ if (!plannerId) {
                                 style={
                                   styles.hiddenTitle
                                 }
-                                numberOfLines={1}
+                                numberOfLines={
+                                  1
+                                }
                               >
                                 {detail?.placeName ||
                                   '장소명 없음'}
                               </Text>
+
 
                               <Pressable
                                 onPress={() =>
@@ -2344,8 +3358,12 @@ if (!plannerId) {
                                     block.id,
                                   )
                                 }
-                                style={({ pressed }) => [
+
+                                style={({
+                                  pressed,
+                                }) => [
                                   styles.restoreButton,
+
                                   pressed &&
                                     styles.restoreButtonPressed,
                                 ]}
@@ -2366,6 +3384,7 @@ if (!plannerId) {
                   </View>
                 )}
 
+
                 <View
                   style={
                     styles.divider
@@ -2373,6 +3392,7 @@ if (!plannerId) {
                 />
               </View>
             }
+
             ListFooterComponent={
               <View
                 style={
@@ -2387,8 +3407,10 @@ if (!plannerId) {
   );
 }
 
+
 const styles =
   StyleSheet.create({
+
     screenScroll: {
       flex: 1,
     },
@@ -2404,8 +3426,8 @@ const styles =
     },
 
     dragList: {
-        flexGrow: 0,
-        overflow: 'visible',
+      flexGrow: 0,
+      overflow: 'visible',
     },
 
     dragListContent: {
@@ -2573,7 +3595,6 @@ const styles =
     deleteColumn: {
       width: 38,
       flexShrink: 0,
-
       alignItems: 'center',
       paddingTop: 12,
     },
@@ -2581,10 +3602,8 @@ const styles =
     deleteButton: {
       width: 28,
       height: 28,
-
       alignItems: 'center',
       justifyContent: 'center',
-
       borderRadius: 8,
     },
 
@@ -2605,18 +3624,14 @@ const styles =
       width: '100%',
       maxWidth: 1160,
       alignSelf: 'center',
-
       flexDirection: 'row',
       alignItems: 'flex-start',
-
       marginVertical: 3,
-
       borderRadius: 12,
     },
 
     draggableRowActive: {
       backgroundColor: '#F8FAFD',
-
       shadowColor: '#001F61',
       shadowOffset: {
         width: 0,
@@ -2624,16 +3639,13 @@ const styles =
       },
       shadowOpacity: 0.10,
       shadowRadius: 14,
-
       elevation: 6,
     },
 
     handleColumn: {
       width: 40,
       flexShrink: 0,
-
       alignItems: 'center',
-
       paddingTop: 14,
     },
 
@@ -2645,12 +3657,9 @@ const styles =
     dragHandle: {
       width: 28,
       height: 34,
-
       alignItems: 'center',
       justifyContent: 'center',
-
       borderRadius: 8,
-
       cursor: 'grab' as any,
       userSelect: 'none' as any,
     },
@@ -2672,9 +3681,7 @@ const styles =
     dragDot: {
       width: 3,
       height: 3,
-
       borderRadius: 2,
-
       backgroundColor:
         Colors.primaryMuted,
     },
@@ -2685,7 +3692,6 @@ const styles =
       fontSize: 12,
       color:
         Colors.primaryMuted,
-
       marginTop: -10,
       paddingLeft: 42,
     },
@@ -2696,16 +3702,12 @@ const styles =
 
     dateBlock: {
       width: '100%',
-
       flexDirection: 'row',
       alignItems: 'baseline',
       gap: 10,
-
       marginTop: 16,
       marginBottom: 2,
-
       paddingBottom: 10,
-
       borderBottomWidth: 1,
       borderBottomColor:
         '#E8ECF2',
@@ -2731,13 +3733,10 @@ const styles =
     detailRow: {
       width: '100%',
       minHeight: 64,
-
       flexDirection: 'row',
       alignItems:
         'flex-start',
-
       gap: 24,
-
       paddingVertical: 4,
     },
 
@@ -2751,7 +3750,6 @@ const styles =
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-
       paddingLeft: 4,
     },
 
@@ -2790,22 +3788,16 @@ const styles =
     noteInput: {
       width: '100%',
       minHeight: 48,
-
       fontFamily:
         FontFamily.regular,
-
       fontSize: 15,
       lineHeight: 25,
-
       color:
         Colors.primary,
-
       paddingVertical: 8,
       paddingHorizontal: 2,
-
       textAlignVertical:
         'top',
-
       outlineStyle:
         'none' as any,
     },
@@ -2818,19 +3810,14 @@ const styles =
     slashMenu: {
       width: 380,
       maxWidth: '100%',
-
       marginTop: 4,
-
       backgroundColor:
         '#FFFFFF',
-
       borderWidth: 1,
       borderColor:
         '#E5E8EC',
       borderRadius: 12,
-
       padding: 8,
-
       shadowColor: '#000',
       shadowOffset: {
         width: 0,
@@ -2838,7 +3825,6 @@ const styles =
       },
       shadowOpacity: 0.08,
       shadowRadius: 12,
-
       elevation: 8,
       zIndex: 3000,
     },
@@ -2847,7 +3833,6 @@ const styles =
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
-
       padding: 10,
       borderRadius: 9,
     },
@@ -2855,12 +3840,9 @@ const styles =
     commandIcon: {
       width: 38,
       height: 38,
-
       borderRadius: 8,
-
       backgroundColor:
         '#F5F6F8',
-
       alignItems: 'center',
       justifyContent:
         'center',
@@ -2894,7 +3876,6 @@ const styles =
     cancelCommand: {
       alignSelf:
         'flex-end',
-
       paddingHorizontal: 10,
       paddingVertical: 7,
     },
@@ -2915,7 +3896,6 @@ const styles =
       paddingHorizontal: 10,
       paddingTop: 4,
       paddingBottom: 8,
-
       fontFamily:
         FontFamily.semiBold,
       fontSize: 13,
@@ -2925,15 +3905,12 @@ const styles =
 
     dateOption: {
       minHeight: 46,
-
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent:
         'space-between',
-
       paddingHorizontal: 12,
       paddingVertical: 10,
-
       borderRadius: 9,
     },
 
@@ -2956,9 +3933,7 @@ const styles =
     detailOption: {
       flexDirection: 'row',
       alignItems: 'center',
-
       gap: 10,
-
       padding: 8,
       borderRadius: 9,
     },
@@ -2966,9 +3941,7 @@ const styles =
     detailThumb: {
       width: 48,
       height: 42,
-
       borderRadius: 6,
-
       backgroundColor:
         '#F1F3F5',
     },
@@ -2997,12 +3970,9 @@ const styles =
 
     noDetailText: {
       padding: 12,
-
       fontFamily:
         FontFamily.regular,
-
       fontSize: 13,
-
       color:
         Colors.primaryMuted,
     },
@@ -3010,12 +3980,9 @@ const styles =
     emptyLabel: {
       fontFamily:
         FontFamily.regular,
-
       fontSize: 15,
-
       color:
         Colors.primaryMuted,
-
       padding: 32,
     },
   });

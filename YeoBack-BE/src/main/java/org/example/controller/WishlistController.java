@@ -15,31 +15,87 @@ import java.util.List;
 public class WishlistController {
 
     private final WishlistService wishlistService;
+
     private final JwtUtil jwtUtil;
 
-    private String getEmail(String authHeader) {
-        String token = authHeader.substring(7);
-        return jwtUtil.extractEmail(token);
+    private String getEmail(
+            String authHeader
+    ) {
+        String token =
+                authHeader.substring(7);
+
+        return jwtUtil.extractEmail(
+                token
+        );
     }
 
     @GetMapping
     public ResponseEntity<List<WishlistDto.WishResponse>> getMyWishlist(
-            @RequestHeader("Authorization") String authHeader) {
-        return ResponseEntity.ok(wishlistService.getMyWishlist(getEmail(authHeader)));
+            @RequestHeader("Authorization")
+            String authHeader
+    ) {
+        return ResponseEntity.ok(
+                wishlistService.getMyWishlist(
+                        getEmail(
+                                authHeader
+                        )
+                )
+        );
+    }
+
+    /**
+     * 장소 타입별 찜 수 조회
+     *
+     * 예:
+     * GET /api/wishlist/counts?placeType=PLACE
+     */
+    @GetMapping("/counts")
+    public ResponseEntity<List<WishlistDto.LikeCountResponse>> getLikeCounts(
+            @RequestParam
+            String placeType
+    ) {
+        return ResponseEntity.ok(
+                wishlistService.getLikeCounts(
+                        placeType
+                )
+        );
     }
 
     @PostMapping
     public ResponseEntity<WishlistDto.WishResponse> addWish(
-            @RequestHeader("Authorization") String authHeader,
-            @RequestBody WishlistDto.AddRequest request) {
-        return ResponseEntity.ok(wishlistService.addWish(getEmail(authHeader), request));
+            @RequestHeader("Authorization")
+            String authHeader,
+
+            @RequestBody
+            WishlistDto.AddRequest request
+    ) {
+        return ResponseEntity.ok(
+                wishlistService.addWish(
+                        getEmail(
+                                authHeader
+                        ),
+                        request
+                )
+        );
     }
 
     @DeleteMapping("/{wishId}")
     public ResponseEntity<String> removeWish(
-            @RequestHeader("Authorization") String authHeader,
-            @PathVariable Long wishId) {
-        wishlistService.removeWish(getEmail(authHeader), wishId);
-        return ResponseEntity.ok("찜 목록에서 삭제되었습니다.");
+            @RequestHeader("Authorization")
+            String authHeader,
+
+            @PathVariable
+            Long wishId
+    ) {
+        wishlistService.removeWish(
+                getEmail(
+                        authHeader
+                ),
+                wishId
+        );
+
+        return ResponseEntity.ok(
+                "찜 목록에서 삭제되었습니다."
+        );
     }
 }

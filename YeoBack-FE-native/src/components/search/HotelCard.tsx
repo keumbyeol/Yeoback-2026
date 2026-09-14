@@ -1,145 +1,477 @@
-import { Image, Pressable, Text, View, type ViewStyle } from 'react-native';
+import {
+  Image,
+  Pressable,
+  Text,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
-import { Colors, FontFamily } from '@/constants/theme';
+import {
+  Colors,
+  FontFamily,
+} from '@/constants/theme';
 
-import { ChevronRightIcon, HeartIcon } from '@/components/common/SharedIcons';
+import {
+  ChevronRightIcon,
+  HeartIcon,
+  PinIcon,
+} from '@/components/common/SharedIcons';
 
-import { ParkingIcon, RestaurantIcon, StarIcon, WifiIcon } from './icons';
-
-type Amenity = {
-  icon: 'wifi' | 'parking' | 'restaurant';
-  label: string;
-};
 
 type Props = {
   width: number;
   height: number;
-  badge?: string;
+
   title: string;
-  rating: string;
-  reviewCount: string;
   location: string;
-  amenities: Amenity[];
-  price: string;
+
   placeholderColor?: string;
   imageUrl?: string;
+
   style?: ViewStyle;
-  onPress?: () => void;
+
   liked?: boolean;
   onToggleLike?: () => void;
+
+  onNaverMapPress?: () => void;
+
+  onPress?: () => void;
 };
 
-const amenityIcon = { wifi: WifiIcon, parking: ParkingIcon, restaurant: RestaurantIcon };
 
 export function HotelCard({
   width,
   height,
-  badge,
+
   title,
-  rating,
-  reviewCount,
   location,
-  amenities,
-  price,
-  placeholderColor = '#9FB2CC',
+
+  placeholderColor =
+    '#9FB2CC',
+
   imageUrl,
+
   style,
-  onPress,
+
   liked,
   onToggleLike,
+
+  onNaverMapPress,
+
+  onPress,
 }: Props) {
+
   return (
     <View
       style={[
         {
           width,
           height,
-          flexDirection: 'row',
-          backgroundColor: Colors.white,
-          borderRadius: 10,
-          overflow: 'hidden',
-          boxShadow: '0px 2px 12px rgba(0, 31, 97, 0.08)',
+
+          flexDirection:
+            'row',
+
+          backgroundColor:
+            Colors.white,
+
+          borderRadius:
+            10,
+
+          overflow:
+            'hidden',
+
+          boxShadow:
+            '0px 2px 12px rgba(0, 31, 97, 0.08)',
         },
+
         style,
       ]}
     >
-      {imageUrl ? (
-        <Image source={{ uri: imageUrl }} style={{ width: 228, height: '100%' }} resizeMode="cover" />
-      ) : (
-        <View style={{ width: 228, height: '100%', backgroundColor: placeholderColor }} />
-      )}
-      <Pressable
-        onPress={onToggleLike}
-        hitSlop={6}
+
+      {/* =============================================================== */}
+      {/* 이미지 */}
+      {/* =============================================================== */}
+
+      <View
         style={{
-          position: 'absolute',
-          left: 10,
-          top: 10,
-          width: 26,
-          height: 26,
-          borderRadius: 13,
-          backgroundColor: 'rgba(255, 255, 255, 0.9)',
-          alignItems: 'center',
-          justifyContent: 'center',
+          width:
+            228,
+
+          height:
+            '100%',
+
+          position:
+            'relative',
         }}
       >
-        <HeartIcon size={14} color={Colors.primary} filled={liked} />
-      </Pressable>
+        {imageUrl ? (
 
-      <View style={{ flex: 1, paddingHorizontal: 20, justifyContent: 'center' }}>
-        {badge && (
+          <Image
+            source={{
+              uri:
+                imageUrl,
+            }}
+
+            style={{
+              width:
+                '100%',
+
+              height:
+                '100%',
+            }}
+
+            resizeMode="cover"
+          />
+
+        ) : (
+
           <View
             style={{
-              alignSelf: 'flex-start',
-              backgroundColor: '#EAF2FF',
-              borderRadius: 4,
-              paddingHorizontal: 8,
-              paddingVertical: 3,
-              marginBottom: 6,
+              width:
+                '100%',
+
+              height:
+                '100%',
+
+              backgroundColor:
+                placeholderColor,
             }}
-          >
-            <Text style={{ fontFamily: FontFamily.medium, fontSize: 11, color: Colors.primary }}>{badge}</Text>
-          </View>
+          />
         )}
-        <Text style={{ fontFamily: FontFamily.semiBold, fontSize: 19, color: Colors.primary }}>{title}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 8 }}>
-          <StarIcon size={13} />
-          <Text style={{ fontFamily: FontFamily.medium, fontSize: 13, color: Colors.primary }}>{rating}</Text>
-          <Text style={{ fontFamily: FontFamily.regular, fontSize: 13, color: '#8A8A8A' }}>({reviewCount})</Text>
-          <Text style={{ fontFamily: FontFamily.regular, fontSize: 13, color: '#8A8A8A', marginLeft: 10 }}>
+
+
+        {/* 찜 */}
+
+        <Pressable
+          onPress={
+            onToggleLike
+          }
+
+          hitSlop={
+            6
+          }
+
+          style={{
+            position:
+              'absolute',
+
+            left:
+              10,
+
+            top:
+              10,
+
+            width:
+              30,
+
+            height:
+              30,
+
+            borderRadius:
+              15,
+
+            backgroundColor:
+              'rgba(255, 255, 255, 0.92)',
+
+            alignItems:
+              'center',
+
+            justifyContent:
+              'center',
+          }}
+        >
+          <HeartIcon
+            size={
+              15
+            }
+
+            color={
+              Colors.primary
+            }
+
+            filled={
+              liked
+            }
+          />
+        </Pressable>
+      </View>
+
+
+      {/* =============================================================== */}
+      {/* 숙소 정보 */}
+      {/* =============================================================== */}
+
+      <View
+        style={{
+          flex:
+            1,
+
+          paddingHorizontal:
+            22,
+
+          paddingVertical:
+            18,
+
+          justifyContent:
+            'center',
+        }}
+      >
+
+        <Text
+          style={{
+            fontFamily:
+              FontFamily.semiBold,
+
+            fontSize:
+              19,
+
+            color:
+              Colors.primary,
+          }}
+
+          numberOfLines={
+            1
+          }
+        >
+          {title}
+        </Text>
+
+
+        <View
+          style={{
+            flexDirection:
+              'row',
+
+            alignItems:
+              'flex-start',
+
+            gap:
+              6,
+
+            marginTop:
+              10,
+          }}
+        >
+
+          <PinIcon
+            size={
+              14
+            }
+
+            color={
+              Colors.primaryMuted
+            }
+          />
+
+
+          <Text
+            style={{
+              flex:
+                1,
+
+              fontFamily:
+                FontFamily.regular,
+
+              fontSize:
+                13,
+
+              lineHeight:
+                19,
+
+              color:
+                '#707070',
+            }}
+
+            numberOfLines={
+              2
+            }
+          >
             {location}
           </Text>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18, marginTop: 14 }}>
-          {amenities.map((a) => {
-            const Icon = amenityIcon[a.icon];
-            return (
-              <View key={a.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                <Icon size={14} color={Colors.primary} />
-                <Text style={{ fontFamily: FontFamily.regular, fontSize: 12, color: '#606060' }}>{a.label}</Text>
-              </View>
-            );
-          })}
-        </View>
+
+
+        {/* ------------------------------------------------------------- */}
+        {/* 네이버 지도 */}
+        {/* ------------------------------------------------------------- */}
+
+        <Pressable
+          onPress={
+            onNaverMapPress
+          }
+
+          style={({
+            pressed,
+          }) => [
+            {
+              alignSelf:
+                'flex-start',
+
+              flexDirection:
+                'row',
+
+              alignItems:
+                'center',
+
+              justifyContent:
+                'center',
+
+              gap:
+                5,
+
+              marginTop:
+                16,
+
+              height:
+                32,
+
+              paddingHorizontal:
+                12,
+
+              borderRadius:
+                8,
+
+              borderWidth:
+                1,
+
+              borderColor:
+                '#CAD5E5',
+
+              backgroundColor:
+                Colors.white,
+            },
+
+            pressed && {
+              backgroundColor:
+                '#EAF2FF',
+
+              borderColor:
+                Colors.primary,
+            },
+          ]}
+        >
+
+          <PinIcon
+            size={
+              13
+            }
+
+            color={
+              Colors.primary
+            }
+          />
+
+
+          <Text
+            style={{
+              fontFamily:
+                FontFamily.medium,
+
+              fontSize:
+                12,
+
+              color:
+                Colors.primary,
+            }}
+          >
+            네이버 지도에서 보기
+          </Text>
+        </Pressable>
+
       </View>
 
-      <View style={{ width: 1, height: '68%', backgroundColor: Colors.primaryMuted, alignSelf: 'center' }} />
 
-      <View style={{ width: 140, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontFamily: FontFamily.regular, fontSize: 12, color: '#8A8A8A' }}>1박 기준</Text>
-        <Text style={{ fontFamily: FontFamily.bold, fontSize: 21, color: Colors.primary, marginTop: 4 }}>
-          {price}
-        </Text>
-      </View>
+      {/* =============================================================== */}
+      {/* 구분선 */}
+      {/* =============================================================== */}
 
-      <View style={{ width: 1, height: '68%', backgroundColor: Colors.primaryMuted, alignSelf: 'center' }} />
+      <View
+        style={{
+          width:
+            1,
 
-      <Pressable onPress={onPress} style={{ width: 76, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-        <Text style={{ fontFamily: FontFamily.regular, fontSize: 13, color: Colors.primary, textAlign: 'center' }}>
+          height:
+            '68%',
+
+          backgroundColor:
+            Colors.primaryMuted,
+
+          opacity:
+            0.35,
+
+          alignSelf:
+            'center',
+        }}
+      />
+
+
+      {/* =============================================================== */}
+      {/* 플래너 추가 */}
+      {/* =============================================================== */}
+
+      <Pressable
+        onPress={
+          onPress
+        }
+
+        style={({
+          pressed,
+        }) => [
+          {
+            width:
+              92,
+
+            alignItems:
+              'center',
+
+            justifyContent:
+              'center',
+
+            gap:
+              4,
+          },
+
+          pressed && {
+            backgroundColor:
+              '#F5F8FC',
+          },
+        ]}
+      >
+
+        <Text
+          style={{
+            fontFamily:
+              FontFamily.regular,
+
+            fontSize:
+              13,
+
+            lineHeight:
+              18,
+
+            color:
+              Colors.primary,
+
+            textAlign:
+              'center',
+          }}
+        >
           플래너{'\n'}추가
         </Text>
-        <ChevronRightIcon size={14} color={Colors.primary} />
+
+
+        <ChevronRightIcon
+          size={
+            14
+          }
+
+          color={
+            Colors.primary
+          }
+        />
+
       </Pressable>
+
     </View>
   );
 }
