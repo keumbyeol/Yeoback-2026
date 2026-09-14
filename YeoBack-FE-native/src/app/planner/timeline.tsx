@@ -1,4 +1,4 @@
-import { usePathname, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Image,
@@ -18,6 +18,7 @@ import DraggableFlatList, {
 
 import { AppShell } from '@/components/common/AppShell';
 import { ListButton } from '@/components/planner/ListButton';
+import { NoActivePlanner } from '@/components/planner/NoActivePlanner';
 import { PlaceSearchModal } from '@/components/planner/PlaceSearchModal';
 import {
   TimelineCard,
@@ -152,7 +153,6 @@ function parseAmount(
 
 export default function TimelineScreen() {
   const router = useRouter();
-  const pathname = usePathname();
 
   const [
     plannerId,
@@ -202,21 +202,6 @@ export default function TimelineScreen() {
       );
     }
   };
-
-  useEffect(() => {
-    if (
-      plannerIdReady &&
-      !plannerId &&
-      pathname === '/planner/timeline'
-    ) {
-      router.push('/planner/new');
-    }
-  }, [
-    plannerIdReady,
-    plannerId,
-    pathname,
-    router,
-  ]);
 
   useEffect(() => {
     if (!plannerIdReady) return;
@@ -920,13 +905,26 @@ export default function TimelineScreen() {
    * 상태 화면
    * ======================================================= */
 
+  /**
+   * active planner id를 AsyncStorage에서
+   * 불러오는 중이면 아직 화면을 판단하지 않음.
+   */
+  if (!plannerIdReady) {
+    return null;
+  }
+
+  /**
+   * active planner가 하나도 없으면
+   * 존재하지 않는 plannerId로 API를 호출하지 않고
+   * 여행 불러오기 / 새 여행 만들기 화면을 보여줌.
+   */
   if (!plannerId) {
     return (
       <AppShell
         activeRoute="/planner/timeline"
         flexContent
       >
-        {null}
+        <NoActivePlanner />
       </AppShell>
     );
   }
@@ -1029,10 +1027,6 @@ export default function TimelineScreen() {
               styles.mainColumn
             }
           >
-            {/* =================================================
-             * 상단
-             * ================================================= */}
-
             <View
               style={
                 styles.topBarRow
@@ -1075,16 +1069,8 @@ export default function TimelineScreen() {
                 </Text>
               </View>
 
-              {/* =============================================
-               * 노트 / 데이터와 동일한 공통 ListButton
-               * =========================================== */}
-
               <ListButton />
             </View>
-
-            {/* =================================================
-             * 타임라인
-             * ================================================= */}
 
             <View
               style={
@@ -1267,10 +1253,6 @@ export default function TimelineScreen() {
               )}
             </View>
 
-            {/* =================================================
-             * 하단 액션
-             * ================================================= */}
-
             <View
               style={
                 styles.actionsRow
@@ -1370,10 +1352,6 @@ export default function TimelineScreen() {
         </View>
       </ScrollView>
 
-      {/* =====================================================
-       * 장소 검색
-       * =================================================== */}
-
       {pickerOpen && (
         <PlaceSearchModal
           onClose={() =>
@@ -1384,10 +1362,6 @@ export default function TimelineScreen() {
           onPick={pickPlace}
         />
       )}
-
-      {/* =====================================================
-       * 일정 추가 / 수정
-       * =================================================== */}
 
       {editingIndex !== null && (
         <>
@@ -1428,8 +1402,6 @@ export default function TimelineScreen() {
                   ? '일정 추가'
                   : '일정 수정'}
               </Text>
-
-              {/* 사진 */}
 
               <Text
                 style={
@@ -1505,8 +1477,6 @@ export default function TimelineScreen() {
                 </Text>
               )}
 
-              {/* 제목 */}
-
               <Text
                 style={
                   styles.editLabel
@@ -1538,8 +1508,6 @@ export default function TimelineScreen() {
                   styles.editInput
                 }
               />
-
-              {/* 장소 */}
 
               <Text
                 style={
@@ -1575,8 +1543,6 @@ export default function TimelineScreen() {
                 }
               />
 
-              {/* 시작 시간 */}
-
               <Text
                 style={
                   styles.editLabel
@@ -1608,8 +1574,6 @@ export default function TimelineScreen() {
                   styles.editInput
                 }
               />
-
-              {/* 소요 시간 / 가격 */}
 
               <View
                 style={
@@ -1697,8 +1661,6 @@ export default function TimelineScreen() {
                 </View>
               </View>
 
-              {/* 태그 */}
-
               <Text
                 style={
                   styles.editLabel
@@ -1754,8 +1716,6 @@ export default function TimelineScreen() {
                   ),
                 )}
               </View>
-
-              {/* 버튼 */}
 
               <View
                 style={
@@ -2098,34 +2058,24 @@ const styles = {
   editPanel: {
     position:
       'absolute' as const,
-
     top:
       '6%' as const,
-
     left:
       '50%' as const,
-
     transform: [
       {
         translateX:
           -200,
       },
     ],
-
     width: 400,
-
     maxHeight:
       '88%' as const,
-
     zIndex: 2001,
-
     backgroundColor:
       Colors.white,
-
     borderRadius: 16,
-
     padding: 20,
-
     boxShadow:
       '0px 12px 30px rgba(0, 31, 97, 0.25)',
   },

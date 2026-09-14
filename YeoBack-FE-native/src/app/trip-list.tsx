@@ -45,6 +45,7 @@ import {
 } from '@/constants/theme';
 
 import {
+  getActivePlannerIdImmediate,
   setActivePlannerIdImmediate,
 } from '@/hooks/useActivePlanner';
 
@@ -99,6 +100,10 @@ export default function TripListScreen() {
   const router =
     useRouter();
 
+  /* -------------------------------------------------------
+   * Planner list
+   * ----------------------------------------------------- */
+
   const [
     planners,
     setPlanners,
@@ -110,6 +115,16 @@ export default function TripListScreen() {
     setLoading,
   ] =
     useState(true);
+
+  /**
+   * 중요:
+   * API 조회 실패와 실제 여행 0개를 구분하기 위한 상태
+   */
+  const [
+    listLoadError,
+    setListLoadError,
+  ] =
+    useState('');
 
   /* -------------------------------------------------------
    * Search
@@ -166,7 +181,7 @@ export default function TripListScreen() {
     );
 
   /* -------------------------------------------------------
-   * Edit
+   * Edit modal
    * ----------------------------------------------------- */
 
   const [
@@ -218,45 +233,107 @@ export default function TripListScreen() {
     useState(false);
 
   /* =========================================================
-   * Load
+   * Load planners
    * ======================================================= */
 
   useEffect(() => {
-    (
+    let cancelled = false;
+
+    const loadPlanners =
       async () => {
         try {
           setLoading(
             true,
           );
 
+          setListLoadError(
+            '',
+          );
+
           const data =
             await getMyPlanners();
 
-          setPlanners(
+          console.log(
+            '🔥 getMyPlanners 응답:',
+            data,
+          );
+
+          if (
+            cancelled
+          ) {
+            return;
+          }
+
+          /**
+           * 정상 응답인 경우에만
+           * planners를 실제 응답값으로 교체
+           */
+          if (
             Array.isArray(
               data,
             )
-              ? data
-              : [],
+          ) {
+            setPlanners(
+              data,
+            );
+
+            console.log(
+              '🔥 여행 개수:',
+              data.length,
+            );
+
+            return;
+          }
+
+          /**
+           * 응답 형식이 이상한 경우
+           * 무조건 빈 배열로 바꾸지 않는다.
+           */
+          console.error(
+            '🔥 여행 목록 응답이 배열이 아님:',
+            data,
+          );
+
+          setListLoadError(
+            '여행 목록 응답 형식이 올바르지 않습니다.',
           );
         } catch (
           error
         ) {
           console.error(
-            '여행 기록 조회 실패:',
+            '🔥 여행 기록 조회 실패:',
             error,
           );
 
-          setPlanners(
-            [],
-          );
+          if (
+            !cancelled
+          ) {
+            /**
+             * 중요:
+             * API 조회가 실패했다고 해서
+             * "여행이 0개다"라고 처리하지 않음.
+             */
+            setListLoadError(
+              '여행 기록을 불러오지 못했어요.',
+            );
+          }
         } finally {
-          setLoading(
-            false,
-          );
+          if (
+            !cancelled
+          ) {
+            setLoading(
+              false,
+            );
+          }
         }
-      }
-    )();
+      };
+
+    void loadPlanners();
+
+    return () => {
+      cancelled =
+        true;
+    };
   }, []);
 
   /* =========================================================
@@ -320,28 +397,88 @@ export default function TripListScreen() {
 
       try {
         console.log(
-          '삭제 시작:',
+          '여행 삭제 시작:',
           plannerId,
         );
 
+        /**
+         * 삭제하기 전에 현재 active planner를 확인.
+         */
+        const currentActiveId =
+          await getActivePlannerIdImmediate();
+
+        /**
+         * 서버에서 실제 여행 삭제.
+         */
         await deletePlanner(
           plannerId,
         );
 
-        console.log(
-          '삭제 성공:',
-          plannerId,
+        /**
+         * 삭제 후 남아 있는 플래너 목록.
+         */
+        const nextPlanners =
+          planners.filter(
+            (
+              planner,
+            ) =>
+              planner.plannerId !==
+              plannerId,
+          );
+
+        /**
+         * 화면 목록에서도 즉시 제거.
+         */
+        setPlanners(
+          nextPlanners,
         );
 
-        setPlanners(
-          (prev) =>
-            prev.filter(
-              (
-                planner,
-              ) =>
-                planner.plannerId !==
-                plannerId,
-            ),
+        /**
+         * 삭제한 여행이 현재 활성 여행이었다면
+         * active planner를 반드시 다시 정리해야 함.
+         */
+        if (
+          currentActiveId ===
+          plannerId
+        ) {
+          if (
+            nextPlanners.length >
+            0
+          ) {
+            /**
+             * 남아 있는 여행이 있으면
+             * 첫 번째 여행을 활성 여행으로 지정.
+             */
+            const nextPlannerId =
+              nextPlanners[0]
+                .plannerId;
+
+            await setActivePlannerIdImmediate(
+              nextPlannerId,
+            );
+
+            console.log(
+              '활성 여행 자동 변경:',
+              nextPlannerId,
+            );
+          } else {
+            /**
+             * 마지막 여행까지 삭제했다면
+             * active planner 자체를 제거.
+             */
+            await setActivePlannerIdImmediate(
+              null,
+            );
+
+            console.log(
+              '남은 여행 없음 - active planner 제거',
+            );
+          }
+        }
+
+        console.log(
+          '여행 삭제 성공:',
+          plannerId,
         );
       } catch (
         error
@@ -375,13 +512,6 @@ export default function TripListScreen() {
     async (
       plannerId: number,
     ) => {
-      /**
-       * 우선 기능 확인을 위해
-       * 바로 삭제 실행.
-       *
-       * 정상 동작 확인 후
-       * 커스텀 삭제 확인 모달을 붙이는 것이 안전함.
-       */
       await executeRemovePlanner(
         plannerId,
       );
@@ -396,7 +526,7 @@ export default function TripListScreen() {
       planner: Planner,
     ) => {
       console.log(
-        '수정 열기:',
+        '여행 수정 열기:',
         planner.plannerId,
       );
 
@@ -599,7 +729,7 @@ export default function TripListScreen() {
     };
 
   /* =========================================================
-   * Save
+   * Save edit
    * ======================================================= */
 
   const savePlannerEdit =
@@ -638,11 +768,6 @@ export default function TripListScreen() {
           true,
         );
 
-        console.log(
-          '여행 수정 저장:',
-          editingPlanner.plannerId,
-        );
-
         const updated =
           await updatePlanner(
             editingPlanner.plannerId,
@@ -669,7 +794,9 @@ export default function TripListScreen() {
           );
 
         setPlanners(
-          (prev) =>
+          (
+            prev,
+          ) =>
             prev.map(
               (
                 planner,
@@ -912,8 +1039,6 @@ export default function TripListScreen() {
                 styles.headerActions
               }
             >
-              {/* Search */}
-
               <View
                 style={
                   styles.searchRow
@@ -962,8 +1087,6 @@ export default function TripListScreen() {
                   </Text>
                 </Pressable>
               </View>
-
-              {/* Sort */}
 
               <View
                 style={
@@ -1081,8 +1204,6 @@ export default function TripListScreen() {
               styles.body
             }
           >
-            {/* Stats */}
-
             <View
               style={
                 styles.statsBox
@@ -1127,7 +1248,9 @@ export default function TripListScreen() {
               </View>
             </View>
 
-            {/* List */}
+            {/* ===============================================
+                Trip list
+            ================================================ */}
 
             <View
               style={
@@ -1157,7 +1280,25 @@ export default function TripListScreen() {
                 </View>
               )}
 
+              {/* API 조회 실패 */}
               {!loading &&
+                Boolean(
+                  listLoadError,
+                ) && (
+                  <Text
+                    style={
+                      styles.emptyText
+                    }
+                  >
+                    {
+                      listLoadError
+                    }
+                  </Text>
+                )}
+
+              {/* 실제 여행 0개 */}
+              {!loading &&
+                !listLoadError &&
                 !hasAny && (
                   <Text
                     style={
@@ -1246,11 +1387,6 @@ export default function TripListScreen() {
                                   ) => {
                                     event.stopPropagation?.();
 
-                                    console.log(
-                                      '수정 버튼 클릭:',
-                                      planner.plannerId,
-                                    );
-
                                     void openEditModal(
                                       planner,
                                     );
@@ -1279,11 +1415,6 @@ export default function TripListScreen() {
                                     event,
                                   ) => {
                                     event.stopPropagation?.();
-
-                                    console.log(
-                                      '삭제 버튼 클릭:',
-                                      planner.plannerId,
-                                    );
 
                                     void removePlanner(
                                       planner.plannerId,
@@ -1323,7 +1454,7 @@ export default function TripListScreen() {
       </ScrollView>
 
       {/* =====================================================
-          Edit Modal
+          Edit modal
       ====================================================== */}
 
       <Modal
@@ -1375,7 +1506,8 @@ export default function TripListScreen() {
                     styles.modalSubtitle
                   }
                 >
-                  여행의 대표 사진과 제목을 변경할 수 있어요
+                  여행의 대표 사진과
+                  제목을 변경할 수 있어요
                 </Text>
               </View>
 
@@ -1430,8 +1562,6 @@ export default function TripListScreen() {
                   false
                 }
               >
-                {/* Cover */}
-
                 <View
                   style={
                     styles.formSection
@@ -1555,8 +1685,6 @@ export default function TripListScreen() {
                   </View>
                 </View>
 
-                {/* Title */}
-
                 <View
                   style={
                     styles.formSection
@@ -1586,8 +1714,6 @@ export default function TripListScreen() {
                     }
                   />
                 </View>
-
-                {/* Members */}
 
                 <View
                   style={
@@ -1713,7 +1839,8 @@ export default function TripListScreen() {
                       styles.memberHint
                     }
                   >
-                    멤버 관리 기능은 추후 추가될 예정입니다.
+                    멤버 관리 기능은 추후
+                    추가될 예정입니다.
                   </Text>
                 </View>
               </ScrollView>
@@ -1792,25 +1919,17 @@ export default function TripListScreen() {
 
 const styles = {
   scroll: {
-    flex:
-      1,
+    flex: 1,
   },
 
   scrollContent: {
-    flexGrow:
-      1,
-
-    paddingBottom:
-      80,
+    flexGrow: 1,
+    paddingBottom: 80,
   },
 
   page: {
-    padding:
-      32,
-
-    gap:
-      40,
-
+    padding: 32,
+    gap: 40,
     minHeight:
       '100%' as const,
   },
@@ -1825,19 +1944,16 @@ const styles = {
     alignItems:
       'flex-end' as const,
 
-    gap:
-      24,
+    gap: 24,
 
-    zIndex:
-      30,
+    zIndex: 30,
   },
 
   pageTitle: {
     fontFamily:
       FontFamily.logo,
 
-    fontSize:
-      34,
+    fontSize: 34,
 
     color:
       Colors.primary,
@@ -1847,14 +1963,12 @@ const styles = {
     fontFamily:
       FontFamily.regular,
 
-    fontSize:
-      17,
+    fontSize: 17,
 
     color:
       Colors.textBody,
 
-    marginTop:
-      8,
+    marginTop: 8,
   },
 
   headerActions: {
@@ -1864,42 +1978,34 @@ const styles = {
     alignItems:
       'center' as const,
 
-    gap:
-      10,
+    gap: 10,
 
-    zIndex:
-      50,
+    zIndex: 50,
   },
 
   searchRow: {
     flexDirection:
       'row' as const,
 
-    gap:
-      8,
+    gap: 8,
   },
 
   searchBox: {
-    width:
-      350,
+    width: 350,
 
-    height:
-      38,
+    height: 38,
 
-    borderWidth:
-      1.5,
+    borderWidth: 1.5,
 
     borderColor:
       Colors.border,
 
-    borderRadius:
-      8,
+    borderRadius: 8,
 
     justifyContent:
       'center' as const,
 
-    paddingHorizontal:
-      18,
+    paddingHorizontal: 18,
 
     backgroundColor:
       Colors.white,
@@ -1909,8 +2015,7 @@ const styles = {
     fontFamily:
       FontFamily.regular,
 
-    fontSize:
-      15,
+    fontSize: 15,
 
     color:
       Colors.primary,
@@ -1920,17 +2025,14 @@ const styles = {
   },
 
   searchButton: {
-    width:
-      65,
+    width: 65,
 
-    height:
-      38,
+    height: 38,
 
     backgroundColor:
       Colors.primary,
 
-    borderRadius:
-      8,
+    borderRadius: 8,
 
     alignItems:
       'center' as const,
@@ -1943,8 +2045,7 @@ const styles = {
     fontFamily:
       FontFamily.medium,
 
-    fontSize:
-      15,
+    fontSize: 15,
 
     color:
       Colors.white,
@@ -1954,28 +2055,22 @@ const styles = {
     position:
       'relative' as const,
 
-    zIndex:
-      100,
+    zIndex: 100,
   },
 
   sortButton: {
-    minWidth:
-      140,
+    minWidth: 140,
 
-    height:
-      38,
+    height: 38,
 
-    paddingHorizontal:
-      14,
+    paddingHorizontal: 14,
 
-    borderWidth:
-      1.5,
+    borderWidth: 1.5,
 
     borderColor:
       Colors.border,
 
-    borderRadius:
-      8,
+    borderRadius: 8,
 
     backgroundColor:
       Colors.white,
@@ -1989,16 +2084,14 @@ const styles = {
     justifyContent:
       'space-between' as const,
 
-    gap:
-      10,
+    gap: 10,
   },
 
   sortButtonLabel: {
     fontFamily:
       FontFamily.medium,
 
-    fontSize:
-      14,
+    fontSize: 14,
 
     color:
       Colors.primary,
@@ -2008,8 +2101,7 @@ const styles = {
     fontFamily:
       FontFamily.regular,
 
-    fontSize:
-      14,
+    fontSize: 14,
 
     color:
       Colors.primaryMuted,
@@ -2019,54 +2111,45 @@ const styles = {
     position:
       'absolute' as const,
 
-    top:
-      44,
+    top: 44,
 
-    right:
-      0,
+    right: 0,
 
-    width:
-      160,
+    width: 160,
 
     backgroundColor:
       Colors.white,
 
-    borderWidth:
-      1,
+    borderWidth: 1,
 
     borderColor:
       Colors.border,
 
-    borderRadius:
-      8,
+    borderRadius: 8,
 
     overflow:
       'hidden' as const,
 
-    zIndex:
-      200,
+    zIndex: 200,
 
     boxShadow:
       '0px 4px 14px rgba(0, 31, 97, 0.15)',
   },
 
   sortMenuItem: {
-    minHeight:
-      42,
+    minHeight: 42,
 
     justifyContent:
       'center' as const,
 
-    paddingHorizontal:
-      14,
+    paddingHorizontal: 14,
   },
 
   sortMenuText: {
     fontFamily:
       FontFamily.regular,
 
-    fontSize:
-      14,
+    fontSize: 14,
 
     color:
       Colors.textBody,
@@ -2087,19 +2170,15 @@ const styles = {
     alignItems:
       'flex-start' as const,
 
-    gap:
-      62,
+    gap: 62,
   },
 
   statsBox: {
-    width:
-      270,
+    width: 270,
 
-    height:
-      255,
+    height: 255,
 
-    borderWidth:
-      1.5,
+    borderWidth: 1.5,
 
     borderColor:
       Colors.primaryMuted,
@@ -2107,22 +2186,18 @@ const styles = {
     borderStyle:
       'dashed' as const,
 
-    borderRadius:
-      8,
+    borderRadius: 8,
 
-    paddingHorizontal:
-      24,
+    paddingHorizontal: 24,
 
-    paddingTop:
-      22,
+    paddingTop: 22,
   },
 
   statsTitle: {
     fontFamily:
       FontFamily.medium,
 
-    fontSize:
-      18,
+    fontSize: 18,
 
     color:
       Colors.primary,
@@ -2132,8 +2207,7 @@ const styles = {
   },
 
   statsDivider: {
-    borderBottomWidth:
-      1,
+    borderBottomWidth: 1,
 
     borderStyle:
       'dashed' as const,
@@ -2141,8 +2215,7 @@ const styles = {
     borderColor:
       Colors.primaryMuted,
 
-    marginVertical:
-      16,
+    marginVertical: 16,
   },
 
   statsRow: {
@@ -2155,16 +2228,14 @@ const styles = {
     alignItems:
       'baseline' as const,
 
-    paddingHorizontal:
-      6,
+    paddingHorizontal: 6,
   },
 
   statsLabel: {
     fontFamily:
       FontFamily.regular,
 
-    fontSize:
-      22,
+    fontSize: 22,
 
     color:
       Colors.primary,
@@ -2174,41 +2245,34 @@ const styles = {
     fontFamily:
       FontFamily.bold,
 
-    fontSize:
-      40,
+    fontSize: 40,
 
     color:
       Colors.primary,
   },
 
   listCol: {
-    flex:
-      1,
+    flex: 1,
 
-    gap:
-      38,
+    gap: 38,
 
-    zIndex:
-      10,
+    zIndex: 10,
   },
 
   loadingBox: {
-    paddingVertical:
-      40,
+    paddingVertical: 40,
 
     alignItems:
       'center' as const,
 
-    gap:
-      12,
+    gap: 12,
   },
 
   loadingText: {
     fontFamily:
       FontFamily.regular,
 
-    fontSize:
-      15,
+    fontSize: 15,
 
     color:
       Colors.textBody,
@@ -2218,19 +2282,16 @@ const styles = {
     fontFamily:
       FontFamily.regular,
 
-    fontSize:
-      17,
+    fontSize: 17,
 
     color:
       Colors.textBody,
 
-    paddingTop:
-      20,
+    paddingTop: 20,
   },
 
   yearGroup: {
-    gap:
-      18,
+    gap: 18,
 
     overflow:
       'visible' as const,
@@ -2251,32 +2312,27 @@ const styles = {
     fontFamily:
       FontFamily.semiBold,
 
-    fontSize:
-      26,
+    fontSize: 26,
 
     color:
       Colors.primary,
   },
 
   cardMenu: {
-    minWidth:
-      130,
+    minWidth: 130,
   },
 
   cardMenuItem: {
-    minHeight:
-      42,
+    minHeight: 42,
 
     justifyContent:
       'center' as const,
 
-    paddingHorizontal:
-      16,
+    paddingHorizontal: 16,
   },
 
   cardMenuDivider: {
-    height:
-      1,
+    height: 1,
 
     backgroundColor:
       Colors.border,
@@ -2286,8 +2342,7 @@ const styles = {
     fontFamily:
       FontFamily.medium,
 
-    fontSize:
-      14,
+    fontSize: 14,
 
     color:
       Colors.primary,
@@ -2297,16 +2352,14 @@ const styles = {
     fontFamily:
       FontFamily.medium,
 
-    fontSize:
-      14,
+    fontSize: 14,
 
     color:
       '#C0392B',
   },
 
   modalBackdrop: {
-    flex:
-      1,
+    flex: 1,
 
     backgroundColor:
       'rgba(13, 36, 79, 0.28)',
@@ -2317,30 +2370,24 @@ const styles = {
     justifyContent:
       'center' as const,
 
-    padding:
-      24,
+    padding: 24,
   },
 
   modalDismiss: {
     position:
       'absolute' as const,
 
-    left:
-      0,
+    left: 0,
 
-    top:
-      0,
+    top: 0,
 
-    right:
-      0,
+    right: 0,
 
-    bottom:
-      0,
+    bottom: 0,
   },
 
   modalCard: {
-    width:
-      620,
+    width: 620,
 
     maxWidth:
       '100%' as const,
@@ -2351,11 +2398,9 @@ const styles = {
     backgroundColor:
       Colors.white,
 
-    borderRadius:
-      16,
+    borderRadius: 16,
 
-    borderWidth:
-      1,
+    borderWidth: 1,
 
     borderColor:
       Colors.border,
@@ -2368,17 +2413,13 @@ const styles = {
   },
 
   modalHeader: {
-    paddingHorizontal:
-      28,
+    paddingHorizontal: 28,
 
-    paddingTop:
-      26,
+    paddingTop: 26,
 
-    paddingBottom:
-      22,
+    paddingBottom: 22,
 
-    borderBottomWidth:
-      1,
+    borderBottomWidth: 1,
 
     borderBottomColor:
       Colors.border,
@@ -2397,8 +2438,7 @@ const styles = {
     fontFamily:
       FontFamily.semiBold,
 
-    fontSize:
-      24,
+    fontSize: 24,
 
     color:
       Colors.primary,
@@ -2408,25 +2448,20 @@ const styles = {
     fontFamily:
       FontFamily.regular,
 
-    fontSize:
-      14,
+    fontSize: 14,
 
     color:
       Colors.textBody,
 
-    marginTop:
-      6,
+    marginTop: 6,
   },
 
   closeButton: {
-    width:
-      32,
+    width: 32,
 
-    height:
-      32,
+    height: 32,
 
-    borderRadius:
-      16,
+    borderRadius: 16,
 
     alignItems:
       'center' as const,
@@ -2439,32 +2474,26 @@ const styles = {
     fontFamily:
       FontFamily.regular,
 
-    fontSize:
-      26,
+    fontSize: 26,
 
-    lineHeight:
-      28,
+    lineHeight: 28,
 
     color:
       Colors.primaryMuted,
   },
 
   modalScroll: {
-    paddingHorizontal:
-      28,
+    paddingHorizontal: 28,
 
-    paddingTop:
-      24,
+    paddingTop: 24,
   },
 
   modalScrollContent: {
-    paddingBottom:
-      16,
+    paddingBottom: 16,
   },
 
   modalLoading: {
-    minHeight:
-      300,
+    minHeight: 300,
 
     alignItems:
       'center' as const,
@@ -2472,38 +2501,32 @@ const styles = {
     justifyContent:
       'center' as const,
 
-    gap:
-      12,
+    gap: 12,
   },
 
   formSection: {
-    marginBottom:
-      28,
+    marginBottom: 28,
   },
 
   formLabel: {
     fontFamily:
       FontFamily.semiBold,
 
-    fontSize:
-      16,
+    fontSize: 16,
 
     color:
       Colors.primary,
 
-    marginBottom:
-      10,
+    marginBottom: 10,
   },
 
   coverPreview: {
     width:
       '100%' as const,
 
-    height:
-      210,
+    height: 210,
 
-    borderRadius:
-      10,
+    borderRadius: 10,
 
     overflow:
       'hidden' as const,
@@ -2511,8 +2534,7 @@ const styles = {
     backgroundColor:
       Colors.placeholder,
 
-    borderWidth:
-      1,
+    borderWidth: 1,
 
     borderColor:
       Colors.border,
@@ -2530,8 +2552,7 @@ const styles = {
   },
 
   coverPlaceholder: {
-    flex:
-      1,
+    flex: 1,
 
     alignItems:
       'center' as const,
@@ -2544,8 +2565,7 @@ const styles = {
     fontFamily:
       FontFamily.regular,
 
-    fontSize:
-      14,
+    fontSize: 14,
 
     color:
       Colors.primaryMuted,
@@ -2555,17 +2575,13 @@ const styles = {
     position:
       'absolute' as const,
 
-    left:
-      0,
+    left: 0,
 
-    top:
-      0,
+    top: 0,
 
-    right:
-      0,
+    right: 0,
 
-    bottom:
-      0,
+    bottom: 0,
 
     backgroundColor:
       'rgba(13, 36, 79, 0.45)',
@@ -2576,16 +2592,14 @@ const styles = {
     justifyContent:
       'center' as const,
 
-    gap:
-      8,
+    gap: 8,
   },
 
   imageUploadingText: {
     fontFamily:
       FontFamily.medium,
 
-    fontSize:
-      14,
+    fontSize: 14,
 
     color:
       Colors.white,
@@ -2598,25 +2612,19 @@ const styles = {
     alignItems:
       'center' as const,
 
-    gap:
-      10,
+    gap: 10,
 
-    marginTop:
-      12,
+    marginTop: 12,
   },
 
   secondaryButton: {
-    height:
-      38,
+    height: 38,
 
-    paddingHorizontal:
-      18,
+    paddingHorizontal: 18,
 
-    borderRadius:
-      8,
+    borderRadius: 8,
 
-    borderWidth:
-      1,
+    borderWidth: 1,
 
     borderColor:
       Colors.primary,
@@ -2632,19 +2640,16 @@ const styles = {
     fontFamily:
       FontFamily.medium,
 
-    fontSize:
-      14,
+    fontSize: 14,
 
     color:
       Colors.primary,
   },
 
   removeImageButton: {
-    height:
-      38,
+    height: 38,
 
-    paddingHorizontal:
-      14,
+    paddingHorizontal: 14,
 
     alignItems:
       'center' as const,
@@ -2657,8 +2662,7 @@ const styles = {
     fontFamily:
       FontFamily.medium,
 
-    fontSize:
-      14,
+    fontSize: 14,
 
     color:
       '#C0392B',
@@ -2668,26 +2672,21 @@ const styles = {
     width:
       '100%' as const,
 
-    height:
-      44,
+    height: 44,
 
-    borderWidth:
-      1.5,
+    borderWidth: 1.5,
 
     borderColor:
       Colors.border,
 
-    borderRadius:
-      8,
+    borderRadius: 8,
 
-    paddingHorizontal:
-      14,
+    paddingHorizontal: 14,
 
     fontFamily:
       FontFamily.regular,
 
-    fontSize:
-      15,
+    fontSize: 15,
 
     color:
       Colors.primary,
@@ -2711,36 +2710,30 @@ const styles = {
     fontFamily:
       FontFamily.regular,
 
-    fontSize:
-      13,
+    fontSize: 13,
 
     color:
       Colors.primaryMuted,
 
-    marginBottom:
-      10,
+    marginBottom: 10,
   },
 
   memberBox: {
-    borderWidth:
-      1,
+    borderWidth: 1,
 
     borderColor:
       Colors.border,
 
-    borderRadius:
-      8,
+    borderRadius: 8,
 
     overflow:
       'hidden' as const,
   },
 
   memberRow: {
-    minHeight:
-      62,
+    minHeight: 62,
 
-    paddingHorizontal:
-      14,
+    paddingHorizontal: 14,
 
     flexDirection:
       'row' as const,
@@ -2748,25 +2741,20 @@ const styles = {
     alignItems:
       'center' as const,
 
-    gap:
-      12,
+    gap: 12,
 
-    borderBottomWidth:
-      1,
+    borderBottomWidth: 1,
 
     borderBottomColor:
       Colors.border,
   },
 
   memberAvatar: {
-    width:
-      34,
+    width: 34,
 
-    height:
-      34,
+    height: 34,
 
-    borderRadius:
-      17,
+    borderRadius: 17,
 
     backgroundColor:
       Colors.placeholder,
@@ -2782,24 +2770,21 @@ const styles = {
     fontFamily:
       FontFamily.semiBold,
 
-    fontSize:
-      14,
+    fontSize: 14,
 
     color:
       Colors.primary,
   },
 
   memberInfo: {
-    flex:
-      1,
+    flex: 1,
   },
 
   memberName: {
     fontFamily:
       FontFamily.medium,
 
-    fontSize:
-      14,
+    fontSize: 14,
 
     color:
       Colors.primary,
@@ -2809,22 +2794,19 @@ const styles = {
     fontFamily:
       FontFamily.regular,
 
-    fontSize:
-      12,
+    fontSize: 12,
 
     color:
       Colors.primaryMuted,
 
-    marginTop:
-      2,
+    marginTop: 2,
   },
 
   memberRole: {
     fontFamily:
       FontFamily.medium,
 
-    fontSize:
-      12,
+    fontSize: 12,
 
     color:
       Colors.primaryMuted,
@@ -2834,39 +2816,32 @@ const styles = {
     fontFamily:
       FontFamily.regular,
 
-    fontSize:
-      14,
+    fontSize: 14,
 
     color:
       Colors.textBody,
 
-    padding:
-      16,
+    padding: 16,
   },
 
   memberHint: {
     fontFamily:
       FontFamily.regular,
 
-    fontSize:
-      12,
+    fontSize: 12,
 
     color:
       Colors.primaryMuted,
 
-    marginTop:
-      8,
+    marginTop: 8,
   },
 
   modalFooter: {
-    paddingHorizontal:
-      28,
+    paddingHorizontal: 28,
 
-    paddingVertical:
-      20,
+    paddingVertical: 20,
 
-    borderTopWidth:
-      1,
+    borderTopWidth: 1,
 
     borderTopColor:
       Colors.border,
@@ -2877,25 +2852,20 @@ const styles = {
     justifyContent:
       'flex-end' as const,
 
-    gap:
-      10,
+    gap: 10,
   },
 
   cancelButton: {
-    minWidth:
-      84,
+    minWidth: 84,
 
-    height:
-      40,
+    height: 40,
 
-    borderWidth:
-      1,
+    borderWidth: 1,
 
     borderColor:
       Colors.border,
 
-    borderRadius:
-      8,
+    borderRadius: 8,
 
     alignItems:
       'center' as const,
@@ -2903,30 +2873,25 @@ const styles = {
     justifyContent:
       'center' as const,
 
-    paddingHorizontal:
-      18,
+    paddingHorizontal: 18,
   },
 
   cancelButtonText: {
     fontFamily:
       FontFamily.medium,
 
-    fontSize:
-      14,
+    fontSize: 14,
 
     color:
       Colors.textBody,
   },
 
   saveButton: {
-    minWidth:
-      90,
+    minWidth: 90,
 
-    height:
-      40,
+    height: 40,
 
-    borderRadius:
-      8,
+    borderRadius: 8,
 
     backgroundColor:
       Colors.primary,
@@ -2937,23 +2902,20 @@ const styles = {
     justifyContent:
       'center' as const,
 
-    paddingHorizontal:
-      18,
+    paddingHorizontal: 18,
   },
 
   saveButtonText: {
     fontFamily:
       FontFamily.medium,
 
-    fontSize:
-      14,
+    fontSize: 14,
 
     color:
       Colors.white,
   },
 
   buttonDisabled: {
-    opacity:
-      0.55,
+    opacity: 0.55,
   },
 };

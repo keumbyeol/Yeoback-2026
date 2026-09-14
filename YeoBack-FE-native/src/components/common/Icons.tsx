@@ -164,3 +164,56 @@ export function IconPlus({ size = 24, color = '#001F61', style }: IconProps) {
     </Svg>
   );
 }
+
+export function IconBell({
+  size = 24,
+  color = '#001F61',
+  style,
+}: IconProps) {
+  return (
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      style={style}
+    >
+      <Path
+        d="
+          M6.5 9.5
+          C6.5 6.2 8.7 4 12 4
+          C15.3 4 17.5 6.2 17.5 9.5
+          V13.2
+          C17.5 14.3 17.9 15.4 18.6 16.3
+          L19.5 17.5
+          H4.5
+          L5.4 16.3
+          C6.1 15.4 6.5 14.3 6.5 13.2
+          V9.5
+        "
+        stroke={color}
+        strokeWidth={STROKE}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      <Path
+        d="
+          M9.5 19
+          C9.8 20.2 10.7 21 12 21
+          C13.3 21 14.2 20.2 14.5 19
+        "
+        stroke={color}
+        strokeWidth={STROKE}
+        strokeLinecap="round"
+      />
+
+      <Path
+        d="M10.3 4 C10.5 2.9 11.1 2.4 12 2.4 C12.9 2.4 13.5 2.9 13.7 4"
+        stroke={color}
+        strokeWidth={STROKE}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}

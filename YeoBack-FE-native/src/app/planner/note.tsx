@@ -1,4 +1,5 @@
-import { usePathname, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
+import { NoActivePlanner } from '@/components/planner/NoActivePlanner';
 import DraggableFlatList, {
   type RenderItemParams,
 } from 'react-native-draggable-flatlist';
@@ -612,7 +613,7 @@ const makeUpdatePayload = (
 
 export default function NoteScreen() {
   const router = useRouter();
-  const pathname = usePathname();
+  
 
   const [
     plannerId,
@@ -683,25 +684,12 @@ export default function NoteScreen() {
       new Set(),
     );
 
-  useEffect(() => {
-    if (
-      plannerIdReady &&
-      !plannerId &&
-      pathname ===
-        '/planner/note'
-    ) {
-      router.push(
-        '/planner/new',
-      );
-    }
-  }, [
-    plannerIdReady,
-    plannerId,
-    pathname,
-    router,
-  ]);
+ 
 
   useEffect(() => {
+     if (!plannerIdReady) {
+    return;
+  }
     let cancelled = false;
 
     const loadPlanner =
@@ -772,7 +760,8 @@ export default function NoteScreen() {
     return () => {
       cancelled = true;
     };
-  }, [plannerId]);
+  }, [plannerId,
+  plannerIdReady,]);
 
   useEffect(() => {
     if (
@@ -794,13 +783,14 @@ export default function NoteScreen() {
    * Note 자체는 JSON 문자열로 debounce 자동저장.
    */
   useEffect(() => {
-    if (
-      !plannerId ||
-      loading ||
-      !hydratedRef.current
-    ) {
-      return;
-    }
+  if (
+    !plannerIdReady ||
+    !plannerId ||
+    loading ||
+    !hydratedRef.current
+  ) {
+    return;
+  }
 
     const timer =
       setTimeout(() => {
@@ -839,6 +829,7 @@ export default function NoteScreen() {
   }, [
     blocks,
     plannerId,
+     plannerIdReady,
     loading,
   ]);
 
@@ -1858,16 +1849,20 @@ export default function NoteScreen() {
     );
   };
 
-  if (!plannerId) {
-    return (
-      <AppShell
-        activeRoute="/planner/note"
-        flexContent
-      >
-        {null}
-      </AppShell>
-    );
-  }
+  if (!plannerIdReady) {
+  return null;
+}
+
+if (!plannerId) {
+  return (
+    <AppShell
+      activeRoute="/planner/note"
+      flexContent
+    >
+      <NoActivePlanner />
+    </AppShell>
+  );
+}
 
   if (loading) {
     return (

@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: FontFamily.light,
-    fontSize: 12,
+    fontSize: 20,
     letterSpacing: 1.2,
   },
 });
