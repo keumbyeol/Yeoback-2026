@@ -13,6 +13,19 @@ export type Planner = {
   inviteCode: string;
   ownerNickname: string;
   totalBudget: number | null;
+
+  /**
+   * 여행 전체 대표 이미지.
+   *
+   * TravelDetail.imageUrl과는 별개다.
+   *
+   * - Planner.coverImageUrl
+   *   -> 여행 목록 / 여행 대표 이미지
+   *
+   * - PlannerDetail.imageUrl
+   *   -> 개별 일정 카드 이미지
+   */
+  coverImageUrl: string | null;
 };
 
 export type PlannerMember = {
@@ -32,7 +45,12 @@ export type PlannerDetail = {
   detailId: number;
 
   // DB에 등록된 실제 장소
-  placeType: 'PLACE' | 'RESTAURANT' | 'ACCOMMODATION' | null;
+  placeType:
+    | 'PLACE'
+    | 'RESTAURANT'
+    | 'ACCOMMODATION'
+    | null;
+
   placeId: number | null;
 
   // 백엔드에서 실제 장소 또는 custom 값을 가공해서 내려주는 값
@@ -46,25 +64,35 @@ export type PlannerDetail = {
    * 프론트에서 실제로 표시하는 최종 이미지 URL.
    *
    * 백엔드에서:
+   *
    * 1. 사용자가 직접 업로드한 customImageUrl
    * 2. 기존 장소 DB 이미지
+   *
    * 순서로 결정해서 내려준다.
    */
   imageUrl: string | null;
 
   // 일정 공통 정보
   customTag: string | null;
+
   duration: string | null;
+
   time: string | null;
+
   price: string | null;
+
   currency: string | null;
 
   dayNumber: number;
+
   travelOrder: number;
 
-  // detail 단위 메모.
-  // Note 전체 문서는 Planner.noteContent를 사용하고,
-  // 이 memo는 기존 detail 메모 보존용으로 유지한다.
+  /**
+   * detail 단위 메모.
+   *
+   * Note 전체 문서는 Planner.noteContent를 사용하고,
+   * 이 memo는 기존 detail 메모 보존용으로 유지한다.
+   */
   memo: string | null;
 };
 
@@ -74,9 +102,11 @@ export type PlannerDetail = {
 
 /**
  * backend:
+ *
  * POST /api/uploads/images
  *
  * response:
+ *
  * {
  *   imageUrl: string
  * }
@@ -104,7 +134,8 @@ export type UploadImageFile = {
  * Note
  *
  * Planner 전체에 속하는 자유 문서.
- * plain text도 가능하지만, 현재는 JSON.stringify(blocks) 형태로 사용.
+ * plain text도 가능하지만,
+ * 현재는 JSON.stringify(blocks) 형태로 사용.
  * ======================================================= */
 
 export type UpdateNotePayload = {
@@ -132,12 +163,19 @@ export type ExpenseCategory =
 
 export type PlannerExpense = {
   expenseId: number;
+
   date: string | null;
+
   time: string | null;
+
   place: string | null;
+
   amount: number | null;
+
   category: ExpenseCategory | null;
+
   memo: string | null;
+
   itemOrder: number | null;
 };
 
@@ -145,32 +183,99 @@ export type PlannerExpense = {
  * Planner Detail Response
  *
  * Timeline / Data / Note가 모두 같은 getPlanner() 결과를 사용한다.
- * - details: 세 템플릿이 공유하는 TravelDetail
- * - noteContent: Note의 자유 문서(JSON 문자열)
+ *
+ * - details:
+ *   세 템플릿이 공유하는 TravelDetail
+ *
+ * - noteContent:
+ *   Note의 자유 문서(JSON 문자열)
+ *
+ * - coverImageUrl:
+ *   Planner 타입에 포함되어 있으므로 여기에도 자동 포함
  * ======================================================= */
 
-export type PlannerWithDetails = Planner & {
-  noteContent: string | null;
-  details: PlannerDetail[];
-  members: PlannerMember[];
+export type PlannerWithDetails =
+  Planner & {
+    noteContent: string | null;
 
-  // 기존 백엔드 응답 호환을 위해 유지
-  expenses: PlannerExpense[];
-};
+    details: PlannerDetail[];
+
+    members: PlannerMember[];
+
+    // 기존 백엔드 응답 호환을 위해 유지
+    expenses: PlannerExpense[];
+  };
 
 /* =========================================================
  * Planner Payload
  * ======================================================= */
 
-type CreatePlannerPayload = {
+/**
+ * 플래너 생성용 payload.
+ *
+ * coverImageUrl은 생성 단계에서는 없어도 된다.
+ * 이후 여행 목록 화면에서 이미지를 업로드하고
+ * updatePlanner()로 설정 가능하다.
+ */
+export type CreatePlannerPayload = {
   title: string;
+
   startDate: string;
+
   endDate: string;
+
   shared: boolean;
+
   totalBudget?: number;
+
+  /**
+   * 여행 대표 이미지.
+   */
+  coverImageUrl?: string;
 };
 
-type UpdatePlannerPayload = CreatePlannerPayload;
+/**
+ * 플래너 수정용 payload.
+ *
+ * 현재 백엔드 UpdateRequest / Planner.update() 구조상
+ * 부분 업데이트가 아니라 기존 값 전체를 다시 보내는 방식이다.
+ *
+ * 따라서 제목만 수정하거나 대표 이미지만 수정하더라도:
+ *
+ * - title
+ * - startDate
+ * - endDate
+ * - shared
+ * - totalBudget
+ *
+ * 값을 같이 보내야 기존 값이 null / false로 덮어써지지 않는다.
+ */
+export type UpdatePlannerPayload = {
+  title: string;
+
+  startDate: string;
+
+  endDate: string;
+
+  shared: boolean;
+
+  totalBudget?: number | null;
+
+  /**
+   * 여행 대표 이미지.
+   *
+   * undefined
+   * -> 요청 body에 값이 없을 수 있음
+   * -> 백엔드 updateCoverImageUrl(null)은 기존 이미지 유지
+   *
+   * ''
+   * -> 대표 이미지 삭제
+   *
+   * URL
+   * -> 대표 이미지 변경
+   */
+  coverImageUrl?: string;
+};
 
 /* =========================================================
  * TravelDetail Payload
@@ -181,15 +286,22 @@ type UpdatePlannerPayload = CreatePlannerPayload;
 export type AddDetailPayload = {
   /**
    * 실제 DB 장소:
+   *
    * placeType + placeId 사용
    *
    * 자유 입력 일정:
+   *
    * customTitle (+ customLocation) 사용
    */
-  placeType?: 'PLACE' | 'RESTAURANT' | 'ACCOMMODATION';
+  placeType?:
+    | 'PLACE'
+    | 'RESTAURANT'
+    | 'ACCOMMODATION';
+
   placeId?: number;
 
   customTitle?: string;
+
   customLocation?: string;
 
   // 숙소 / 식당 / 교통 / 관광 / 기타
@@ -201,9 +313,11 @@ export type AddDetailPayload = {
   time?: string;
 
   price?: string;
+
   currency?: string;
 
   dayNumber: number;
+
   travelOrder: number;
 
   // detail 단위 memo
@@ -220,16 +334,21 @@ export type AddDetailPayload = {
 
 export type UpdateDetailPayload = {
   dayNumber: number;
+
   travelOrder: number;
 
   customTitle?: string;
+
   customLocation?: string;
+
   customTag?: string;
 
   duration?: string;
+
   time?: string;
 
   price?: string;
+
   currency?: string;
 
   // 기존 detail memo 값 보존용
@@ -257,41 +376,68 @@ export type UpdateDetailPayload = {
 
 type AddExpensePayload = {
   date?: string;
+
   time?: string;
+
   place?: string;
+
   amount?: number;
+
   category?: ExpenseCategory;
+
   memo?: string;
+
   itemOrder?: number;
 };
 
-type UpdateExpensePayload = AddExpensePayload;
+type UpdateExpensePayload =
+  AddExpensePayload;
 
 /* =========================================================
  * Planner API
  * ======================================================= */
 
+/**
+ * 내가 만든 여행 목록.
+ *
+ * 각 Planner에 coverImageUrl이 포함된다.
+ */
 export async function getMyPlanners() {
   const { data } =
-    await apiClient.get<Planner[]>('/api/planners');
+    await apiClient.get<Planner[]>(
+      '/api/planners',
+    );
 
   return data;
 }
 
+/**
+ * 내가 참여 중인 여행 목록.
+ */
 export async function getJoinedPlanners() {
   const { data } =
-    await apiClient.get<Planner[]>('/api/planners/joined');
+    await apiClient.get<Planner[]>(
+      '/api/planners/joined',
+    );
 
   return data;
 }
 
+/**
+ * 공개된 여행 목록.
+ */
 export async function getSharedPlanners() {
   const { data } =
-    await apiClient.get<Planner[]>('/api/planners/shared');
+    await apiClient.get<Planner[]>(
+      '/api/planners/shared',
+    );
 
   return data;
 }
 
+/**
+ * 여행 생성.
+ */
 export async function createPlanner(
   payload: CreatePlannerPayload,
 ) {
@@ -307,12 +453,22 @@ export async function createPlanner(
 /**
  * Timeline / Data / Note 공통 조회.
  *
- * Note에서는
+ * Note에서는:
+ *
  * - data.noteContent
  * - data.details
+ *
  * 를 같이 사용한다.
+ *
+ * 여행 대표 이미지는:
+ *
+ * - data.coverImageUrl
+ *
+ * 로 조회 가능하다.
  */
-export async function getPlanner(plannerId: number) {
+export async function getPlanner(
+  plannerId: number,
+) {
   const { data } =
     await apiClient.get<PlannerWithDetails>(
       `/api/planners/${plannerId}`,
@@ -321,6 +477,13 @@ export async function getPlanner(plannerId: number) {
   return data;
 }
 
+/**
+ * 여행 정보 수정.
+ *
+ * 현재 백엔드가 부분 업데이트 방식이 아니므로
+ * title/startDate/endDate/shared/totalBudget을
+ * 기존 값까지 포함해서 보내는 것을 권장한다.
+ */
 export async function updatePlanner(
   plannerId: number,
   payload: UpdatePlannerPayload,
@@ -334,13 +497,25 @@ export async function updatePlanner(
   return data;
 }
 
-export async function deletePlanner(plannerId: number) {
+/**
+ * 여행 삭제.
+ */
+export async function deletePlanner(
+  plannerId: number,
+) {
   await apiClient.delete(
     `/api/planners/${plannerId}`,
   );
 }
 
-export async function copyPlanner(plannerId: number) {
+/**
+ * 여행 템플릿 복사.
+ *
+ * 백엔드에서 coverImageUrl도 같이 복사한다.
+ */
+export async function copyPlanner(
+  plannerId: number,
+) {
   const { data } =
     await apiClient.post<Planner>(
       `/api/planners/${plannerId}/copy`,
@@ -353,10 +528,20 @@ export async function copyPlanner(plannerId: number) {
  * Image Upload API
  *
  * backend:
+ *
  * POST /api/uploads/images
  *
  * multipart/form-data
- * field name: file
+ *
+ * field name:
+ * file
+ *
+ * 이 API는:
+ *
+ * - TravelDetail 이미지
+ * - Planner 대표 이미지
+ *
+ * 양쪽에서 공통으로 사용할 수 있다.
  * ======================================================= */
 
 /**
@@ -364,28 +549,38 @@ export async function copyPlanner(plannerId: number) {
  *
  * 사용 예:
  *
- * const result = await ImagePicker.launchImageLibraryAsync(...)
+ * const result =
+ *   await ImagePicker.launchImageLibraryAsync(...)
  *
  * const asset = result.assets[0]
  *
- * const { imageUrl } = await uploadPlannerImage({
- *   uri: asset.uri,
- *   name: asset.fileName ?? 'planner-image.jpg',
- *   type: asset.mimeType ?? 'image/jpeg',
- * })
+ * const { imageUrl } =
+ *   await uploadPlannerImage({
+ *     uri: asset.uri,
+ *     name:
+ *       asset.fileName ??
+ *       'planner-image.jpg',
+ *     type:
+ *       asset.mimeType ??
+ *       'image/jpeg',
+ *   })
  */
 export async function uploadPlannerImage(
   file: UploadImageFile,
 ) {
-  const formData = new FormData();
+  const formData =
+    new FormData();
 
   formData.append(
     'file',
     {
-      uri: file.uri,
+      uri:
+        file.uri,
+
       name:
         file.name ??
         `planner-image-${Date.now()}.jpg`,
+
       type:
         file.type ??
         'image/jpeg',
@@ -398,7 +593,8 @@ export async function uploadPlannerImage(
       formData,
       {
         headers: {
-          'Content-Type': 'multipart/form-data',
+          'Content-Type':
+            'multipart/form-data',
         },
       },
     );
@@ -416,7 +612,8 @@ export async function uploadPlannerImage(
 export async function uploadPlannerImageFile(
   file: File,
 ) {
-  const formData = new FormData();
+  const formData =
+    new FormData();
 
   formData.append(
     'file',
@@ -429,7 +626,8 @@ export async function uploadPlannerImageFile(
       formData,
       {
         headers: {
-          'Content-Type': 'multipart/form-data',
+          'Content-Type':
+            'multipart/form-data',
         },
       },
     );
@@ -441,7 +639,9 @@ export async function uploadPlannerImageFile(
  * Note API
  *
  * 저장 버튼 없이 debounce 자동저장에 사용.
+ *
  * backend:
+ *
  * PUT /api/planners/{plannerId}/note
  * ======================================================= */
 
@@ -462,11 +662,15 @@ export async function updateNote(
  * Planner Member API
  * ======================================================= */
 
-export async function joinPlanner(inviteCode: string) {
+export async function joinPlanner(
+  inviteCode: string,
+) {
   const { data } =
     await apiClient.post<Planner>(
       '/api/planners/join',
-      { inviteCode },
+      {
+        inviteCode,
+      },
     );
 
   return data;
@@ -483,7 +687,9 @@ export async function removeMember(
   );
 }
 
-export async function leavePlanner(plannerId: number) {
+export async function leavePlanner(
+  plannerId: number,
+) {
   await apiClient.delete(
     `/api/planners/${plannerId}/leave`,
   );
@@ -493,6 +699,7 @@ export async function leavePlanner(plannerId: number) {
  * TravelDetail API
  *
  * Timeline / Data 공통 CRUD
+ *
  * NoteCard는 이 detailId를 참조한다.
  * ======================================================= */
 
@@ -522,7 +729,9 @@ export async function updateDetail(
   return data;
 }
 
-export async function deleteDetail(detailId: number) {
+export async function deleteDetail(
+  detailId: number,
+) {
   await apiClient.delete(
     `/api/planners/details/${detailId}`,
   );
@@ -532,6 +741,7 @@ export async function deleteDetail(detailId: number) {
  * Expense API
  *
  * 현재 Timeline / Data / Note와 자동 연동하지 않음.
+ *
  * 추후 별도 지출 기능을 만들 때 사용 가능.
  * ======================================================= */
 
@@ -561,7 +771,9 @@ export async function updateExpense(
   return data;
 }
 
-export async function deleteExpense(expenseId: number) {
+export async function deleteExpense(
+  expenseId: number,
+) {
   await apiClient.delete(
     `/api/planners/expenses/${expenseId}`,
   );

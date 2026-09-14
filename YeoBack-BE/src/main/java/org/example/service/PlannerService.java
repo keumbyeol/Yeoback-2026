@@ -26,6 +26,7 @@ public class PlannerService {
     private final PlannerExpenseRepository plannerExpenseRepository;
     private final SimpMessagingTemplate messagingTemplate;
 
+
     private void broadcast(
             Long plannerId,
             String type,
@@ -39,6 +40,7 @@ public class PlannerService {
                 )
         );
     }
+
 
     // -------------------------------------------------------------------------
     // Planner
@@ -59,23 +61,42 @@ public class PlannerService {
                                         )
                         );
 
+
         Planner planner =
                 Planner.builder()
                         .owner(user)
-                        .title(request.getTitle())
-                        .startDate(request.getStartDate())
-                        .endDate(request.getEndDate())
-                        .shared(request.isShared())
+                        .title(
+                                request.getTitle()
+                        )
+                        .startDate(
+                                request.getStartDate()
+                        )
+                        .endDate(
+                                request.getEndDate()
+                        )
+                        .shared(
+                                request.isShared()
+                        )
                         .totalBudget(
                                 request.getTotalBudget()
                         )
+
+                        // 여행 대표 이미지
+                        .coverImageUrl(
+                                request.getCoverImageUrl()
+                        )
+
                         .noteContent("[]")
                         .inviteCode(
                                 Planner.generateInviteCode()
                         )
                         .build();
 
-        plannerRepository.save(planner);
+
+        plannerRepository.save(
+                planner
+        );
+
 
         TravelGroup group =
                 TravelGroup.builder()
@@ -84,10 +105,17 @@ public class PlannerService {
                         .role("Owner")
                         .build();
 
-        travelGroupRepository.save(group);
 
-        return toPlannerResponse(planner);
+        travelGroupRepository.save(
+                group
+        );
+
+
+        return toPlannerResponse(
+                planner
+        );
     }
+
 
     @Transactional(readOnly = true)
     public List<PlannerDto.PlannerResponse> getMyPlanners(
@@ -96,9 +124,14 @@ public class PlannerService {
         return plannerRepository
                 .findByOwner_Email(email)
                 .stream()
-                .map(this::toPlannerResponse)
-                .collect(Collectors.toList());
+                .map(
+                        this::toPlannerResponse
+                )
+                .collect(
+                        Collectors.toList()
+                );
     }
+
 
     @Transactional(readOnly = true)
     public List<PlannerDto.PlannerResponse> getJoinedPlanners(
@@ -113,17 +146,25 @@ public class PlannerService {
                                         group.getPlanner()
                                 )
                 )
-                .collect(Collectors.toList());
+                .collect(
+                        Collectors.toList()
+                );
     }
+
 
     @Transactional(readOnly = true)
     public List<PlannerDto.PlannerResponse> getSharedPlanners() {
         return plannerRepository
                 .findBySharedTrue()
                 .stream()
-                .map(this::toPlannerResponse)
-                .collect(Collectors.toList());
+                .map(
+                        this::toPlannerResponse
+                )
+                .collect(
+                        Collectors.toList()
+                );
     }
+
 
     @Transactional
     public PlannerDto.PlannerResponse copyPlannerAsTemplate(
@@ -140,9 +181,12 @@ public class PlannerService {
                                         )
                         );
 
+
         Planner sourcePlanner =
                 plannerRepository
-                        .findById(sourcePlannerId)
+                        .findById(
+                                sourcePlannerId
+                        )
                         .orElseThrow(
                                 () ->
                                         new RuntimeException(
@@ -150,49 +194,76 @@ public class PlannerService {
                                         )
                         );
 
-        if (!sourcePlanner.isShared()) {
+
+        if (
+                !sourcePlanner.isShared()
+        ) {
             throw new RuntimeException(
                     "공유되지 않은 플래너는 템플릿으로 사용할 수 없습니다."
             );
         }
 
+
         Planner newPlanner =
                 Planner.builder()
                         .owner(user)
+
                         .title(
                                 "[복사됨] "
                                         + sourcePlanner.getTitle()
                         )
+
                         .startDate(
                                 sourcePlanner.getStartDate()
                         )
+
                         .endDate(
                                 sourcePlanner.getEndDate()
                         )
+
                         .shared(false)
+
                         .totalBudget(
                                 sourcePlanner.getTotalBudget()
                         )
+
+                        // 대표 이미지도 함께 복사
+                        .coverImageUrl(
+                                sourcePlanner.getCoverImageUrl()
+                        )
+
                         .noteContent(
                                 normalizeNoteContent(
                                         sourcePlanner.getNoteContent()
                                 )
                         )
+
                         .inviteCode(
                                 Planner.generateInviteCode()
                         )
+
                         .build();
 
-        plannerRepository.save(newPlanner);
+
+        plannerRepository.save(
+                newPlanner
+        );
+
 
         TravelGroup group =
                 TravelGroup.builder()
-                        .planner(newPlanner)
+                        .planner(
+                                newPlanner
+                        )
                         .user(user)
                         .role("Owner")
                         .build();
 
-        travelGroupRepository.save(group);
+
+        travelGroupRepository.save(
+                group
+        );
+
 
         List<TravelDetail> sourceDetails =
                 travelDetailRepository
@@ -200,44 +271,62 @@ public class PlannerService {
                                 sourcePlannerId
                         );
 
-        for (TravelDetail sourceDetail : sourceDetails) {
+
+        for (
+                TravelDetail sourceDetail
+                : sourceDetails
+        ) {
 
             TravelDetail newDetail =
                     TravelDetail.builder()
-                            .planner(newPlanner)
+                            .planner(
+                                    newPlanner
+                            )
+
                             .placeType(
                                     sourceDetail.getPlaceType()
                             )
+
                             .placeId(
                                     sourceDetail.getPlaceId()
                             )
+
                             .customTitle(
                                     sourceDetail.getCustomTitle()
                             )
+
                             .customLocation(
                                     sourceDetail.getCustomLocation()
                             )
+
                             .customTag(
                                     sourceDetail.getCustomTag()
                             )
+
                             .duration(
                                     sourceDetail.getDuration()
                             )
+
                             .time(
                                     sourceDetail.getTime()
                             )
+
                             .price(
                                     sourceDetail.getPrice()
                             )
+
                             .currency(
                                     sourceDetail.getCurrency()
                             )
+
                             .dayNumber(
                                     sourceDetail.getDayNumber()
                             )
+
                             .travelOrder(
                                     sourceDetail.getTravelOrder()
                             )
+
                             .memo(
                                     sourceDetail.getMemo()
                             )
@@ -246,17 +335,21 @@ public class PlannerService {
                             .customImageUrl(
                                     sourceDetail.getCustomImageUrl()
                             )
+
                             .build();
+
 
             travelDetailRepository.save(
                     newDetail
             );
         }
 
+
         return toPlannerResponse(
                 newPlanner
         );
     }
+
 
     @Transactional(readOnly = true)
     public PlannerDto.PlannerDetailResponse getPlanner(
@@ -264,7 +357,9 @@ public class PlannerService {
     ) {
         Planner planner =
                 plannerRepository
-                        .findById(plannerId)
+                        .findById(
+                                plannerId
+                        )
                         .orElseThrow(
                                 () ->
                                         new RuntimeException(
@@ -272,14 +367,20 @@ public class PlannerService {
                                         )
                         );
 
+
         List<PlannerDto.DetailResponse> details =
                 travelDetailRepository
                         .findByPlanner_PlannerIdOrderByDayNumberAscTravelOrderAsc(
                                 plannerId
                         )
                         .stream()
-                        .map(this::toDetailResponse)
-                        .collect(Collectors.toList());
+                        .map(
+                                this::toDetailResponse
+                        )
+                        .collect(
+                                Collectors.toList()
+                        );
+
 
         List<PlannerDto.MemberResponse> members =
                 travelGroupRepository
@@ -296,7 +397,10 @@ public class PlannerService {
                                                 group.getRole()
                                         )
                         )
-                        .collect(Collectors.toList());
+                        .collect(
+                                Collectors.toList()
+                        );
+
 
         List<PlannerDto.ExpenseResponse> expenses =
                 plannerExpenseRepository
@@ -304,8 +408,13 @@ public class PlannerService {
                                 plannerId
                         )
                         .stream()
-                        .map(this::toExpenseResponse)
-                        .collect(Collectors.toList());
+                        .map(
+                                this::toExpenseResponse
+                        )
+                        .collect(
+                                Collectors.toList()
+                        );
+
 
         return new PlannerDto.PlannerDetailResponse(
                 planner.getPlannerId(),
@@ -316,6 +425,10 @@ public class PlannerService {
                 planner.getInviteCode(),
                 planner.getOwner().getNickname(),
                 planner.getTotalBudget(),
+
+                // 여행 대표 이미지
+                planner.getCoverImageUrl(),
+
                 normalizeNoteContent(
                         planner.getNoteContent()
                 ),
@@ -325,6 +438,7 @@ public class PlannerService {
         );
     }
 
+
     @Transactional
     public PlannerDto.PlannerResponse updatePlanner(
             Long plannerId,
@@ -333,7 +447,9 @@ public class PlannerService {
     ) {
         Planner planner =
                 plannerRepository
-                        .findById(plannerId)
+                        .findById(
+                                plannerId
+                        )
                         .orElseThrow(
                                 () ->
                                         new RuntimeException(
@@ -341,16 +457,20 @@ public class PlannerService {
                                         )
                         );
 
+
         if (
                 !planner
                         .getOwner()
                         .getEmail()
-                        .equals(email)
+                        .equals(
+                                email
+                        )
         ) {
             throw new RuntimeException(
                     "수정 권한이 없습니다."
             );
         }
+
 
         planner.update(
                 request.getTitle(),
@@ -360,10 +480,22 @@ public class PlannerService {
                 request.getTotalBudget()
         );
 
+
+        // 여행 대표 이미지 수정
+        //
+        // null -> 유지
+        // ""   -> 삭제
+        // URL  -> 변경
+        planner.updateCoverImageUrl(
+                request.getCoverImageUrl()
+        );
+
+
         PlannerDto.PlannerResponse response =
                 toPlannerResponse(
                         planner
                 );
+
 
         broadcast(
                 plannerId,
@@ -371,8 +503,10 @@ public class PlannerService {
                 response
         );
 
+
         return response;
     }
+
 
     // -------------------------------------------------------------------------
     // Note
@@ -385,7 +519,9 @@ public class PlannerService {
     ) {
         Planner planner =
                 plannerRepository
-                        .findById(plannerId)
+                        .findById(
+                                plannerId
+                        )
                         .orElseThrow(
                                 () ->
                                         new RuntimeException(
@@ -393,16 +529,23 @@ public class PlannerService {
                                         )
                         );
 
+
         String noteContent =
                 request.getNoteContent();
 
-        if (noteContent == null) {
-            noteContent = "[]";
+
+        if (
+                noteContent == null
+        ) {
+            noteContent =
+                    "[]";
         }
+
 
         planner.updateNoteContent(
                 noteContent
         );
+
 
         PlannerDto.NoteResponse response =
                 new PlannerDto.NoteResponse(
@@ -410,14 +553,17 @@ public class PlannerService {
                         planner.getNoteContent()
                 );
 
+
         broadcast(
                 plannerId,
                 "NOTE_UPDATED",
                 response
         );
 
+
         return response;
     }
+
 
     @Transactional
     public void deletePlanner(
@@ -426,7 +572,9 @@ public class PlannerService {
     ) {
         Planner planner =
                 plannerRepository
-                        .findById(plannerId)
+                        .findById(
+                                plannerId
+                        )
                         .orElseThrow(
                                 () ->
                                         new RuntimeException(
@@ -434,20 +582,25 @@ public class PlannerService {
                                         )
                         );
 
+
         if (
                 !planner
                         .getOwner()
                         .getEmail()
-                        .equals(email)
+                        .equals(
+                                email
+                        )
         ) {
             throw new RuntimeException(
                     "삭제 권한이 없습니다."
             );
         }
 
+
         plannerRepository.delete(
                 planner
         );
+
 
         broadcast(
                 plannerId,
@@ -455,6 +608,7 @@ public class PlannerService {
                 plannerId
         );
     }
+
 
     // -------------------------------------------------------------------------
     // Member / sharing
@@ -467,13 +621,16 @@ public class PlannerService {
     ) {
         User user =
                 userRepository
-                        .findByEmail(email)
+                        .findByEmail(
+                                email
+                        )
                         .orElseThrow(
                                 () ->
                                         new RuntimeException(
                                                 "사용자를 찾을 수 없습니다."
                                         )
                         );
+
 
         Planner planner =
                 plannerRepository
@@ -487,6 +644,7 @@ public class PlannerService {
                                         )
                         );
 
+
         if (
                 travelGroupRepository
                         .existsByPlanner_PlannerIdAndUser_Email(
@@ -499,6 +657,7 @@ public class PlannerService {
             );
         }
 
+
         TravelGroup group =
                 TravelGroup.builder()
                         .planner(planner)
@@ -506,9 +665,11 @@ public class PlannerService {
                         .role("Member")
                         .build();
 
+
         travelGroupRepository.save(
                 group
         );
+
 
         PlannerDto.MemberResponse memberResponse =
                 new PlannerDto.MemberResponse(
@@ -518,16 +679,19 @@ public class PlannerService {
                         group.getRole()
                 );
 
+
         broadcast(
                 planner.getPlannerId(),
                 "MEMBER_JOINED",
                 memberResponse
         );
 
+
         return toPlannerResponse(
                 planner
         );
     }
+
 
     @Transactional
     public void removeMember(
@@ -537,7 +701,9 @@ public class PlannerService {
     ) {
         Planner planner =
                 plannerRepository
-                        .findById(plannerId)
+                        .findById(
+                                plannerId
+                        )
                         .orElseThrow(
                                 () ->
                                         new RuntimeException(
@@ -545,16 +711,20 @@ public class PlannerService {
                                         )
                         );
 
+
         if (
                 !planner
                         .getOwner()
                         .getEmail()
-                        .equals(ownerEmail)
+                        .equals(
+                                ownerEmail
+                        )
         ) {
             throw new RuntimeException(
                     "추방 권한이 없습니다."
             );
         }
+
 
         if (
                 ownerEmail.equals(
@@ -565,6 +735,7 @@ public class PlannerService {
                     "방장은 추방할 수 없습니다."
             );
         }
+
 
         if (
                 !travelGroupRepository
@@ -578,11 +749,13 @@ public class PlannerService {
             );
         }
 
+
         travelGroupRepository
                 .deleteByPlanner_PlannerIdAndUser_Email(
                         plannerId,
                         targetEmail
                 );
+
 
         broadcast(
                 plannerId,
@@ -591,6 +764,7 @@ public class PlannerService {
         );
     }
 
+
     @Transactional
     public void leavePlanner(
             Long plannerId,
@@ -598,7 +772,9 @@ public class PlannerService {
     ) {
         Planner planner =
                 plannerRepository
-                        .findById(plannerId)
+                        .findById(
+                                plannerId
+                        )
                         .orElseThrow(
                                 () ->
                                         new RuntimeException(
@@ -606,16 +782,20 @@ public class PlannerService {
                                         )
                         );
 
+
         if (
                 planner
                         .getOwner()
                         .getEmail()
-                        .equals(email)
+                        .equals(
+                                email
+                        )
         ) {
             throw new RuntimeException(
                     "방장은 플래너를 나갈 수 없습니다. 플래너를 삭제해주세요."
             );
         }
+
 
         if (
                 !travelGroupRepository
@@ -629,11 +809,13 @@ public class PlannerService {
             );
         }
 
+
         travelGroupRepository
                 .deleteByPlanner_PlannerIdAndUser_Email(
                         plannerId,
                         email
                 );
+
 
         broadcast(
                 plannerId,
@@ -641,6 +823,7 @@ public class PlannerService {
                 email
         );
     }
+
 
     // -------------------------------------------------------------------------
     // Shared TravelDetail
@@ -654,7 +837,9 @@ public class PlannerService {
     ) {
         Planner planner =
                 plannerRepository
-                        .findById(plannerId)
+                        .findById(
+                                plannerId
+                        )
                         .orElseThrow(
                                 () ->
                                         new RuntimeException(
@@ -662,10 +847,14 @@ public class PlannerService {
                                         )
                         );
 
+
         boolean isCustom =
                 request.getPlaceId() == null;
 
-        if (!isCustom) {
+
+        if (
+                !isCustom
+        ) {
 
             validatePlaceExists(
                     request.getPlaceType(),
@@ -684,9 +873,12 @@ public class PlannerService {
             );
         }
 
+
         TravelDetail detail =
                 TravelDetail.builder()
-                        .planner(planner)
+                        .planner(
+                                planner
+                        )
 
                         .placeType(
                                 isCustom
@@ -760,14 +952,17 @@ public class PlannerService {
 
                         .build();
 
+
         travelDetailRepository.save(
                 detail
         );
+
 
         PlannerDto.DetailResponse response =
                 toDetailResponse(
                         detail
                 );
+
 
         broadcast(
                 plannerId,
@@ -775,8 +970,10 @@ public class PlannerService {
                 response
         );
 
+
         return response;
     }
+
 
     @Transactional
     public PlannerDto.DetailResponse updateDetail(
@@ -785,13 +982,16 @@ public class PlannerService {
     ) {
         TravelDetail detail =
                 travelDetailRepository
-                        .findById(detailId)
+                        .findById(
+                                detailId
+                        )
                         .orElseThrow(
                                 () ->
                                         new RuntimeException(
                                                 "일정을 찾을 수 없습니다."
                                         )
                         );
+
 
         detail.updateCustom(
                 request.getDayNumber(),
@@ -809,10 +1009,12 @@ public class PlannerService {
                 request.getCustomImageUrl()
         );
 
+
         PlannerDto.DetailResponse response =
                 toDetailResponse(
                         detail
                 );
+
 
         broadcast(
                 detail
@@ -822,8 +1024,10 @@ public class PlannerService {
                 response
         );
 
+
         return response;
     }
+
 
     @Transactional
     public void deleteDetail(
@@ -831,7 +1035,9 @@ public class PlannerService {
     ) {
         TravelDetail detail =
                 travelDetailRepository
-                        .findById(detailId)
+                        .findById(
+                                detailId
+                        )
                         .orElseThrow(
                                 () ->
                                         new RuntimeException(
@@ -839,14 +1045,17 @@ public class PlannerService {
                                         )
                         );
 
+
         Long plannerId =
                 detail
                         .getPlanner()
                         .getPlannerId();
 
+
         travelDetailRepository.delete(
                 detail
         );
+
 
         broadcast(
                 plannerId,
@@ -854,6 +1063,7 @@ public class PlannerService {
                 detailId
         );
     }
+
 
     // -------------------------------------------------------------------------
     // Independent Expense
@@ -866,7 +1076,9 @@ public class PlannerService {
     ) {
         Planner planner =
                 plannerRepository
-                        .findById(plannerId)
+                        .findById(
+                                plannerId
+                        )
                         .orElseThrow(
                                 () ->
                                         new RuntimeException(
@@ -874,40 +1086,54 @@ public class PlannerService {
                                         )
                         );
 
+
         PlannerExpense expense =
                 PlannerExpense.builder()
-                        .planner(planner)
+                        .planner(
+                                planner
+                        )
+
                         .date(
                                 request.getDate()
                         )
+
                         .time(
                                 request.getTime()
                         )
+
                         .place(
                                 request.getPlace()
                         )
+
                         .amount(
                                 request.getAmount()
                         )
+
                         .category(
                                 request.getCategory()
                         )
+
                         .memo(
                                 request.getMemo()
                         )
+
                         .itemOrder(
                                 request.getItemOrder()
                         )
+
                         .build();
+
 
         plannerExpenseRepository.save(
                 expense
         );
 
+
         PlannerDto.ExpenseResponse response =
                 toExpenseResponse(
                         expense
                 );
+
 
         broadcast(
                 plannerId,
@@ -915,8 +1141,10 @@ public class PlannerService {
                 response
         );
 
+
         return response;
     }
+
 
     @Transactional
     public PlannerDto.ExpenseResponse updateExpense(
@@ -925,13 +1153,16 @@ public class PlannerService {
     ) {
         PlannerExpense expense =
                 plannerExpenseRepository
-                        .findById(expenseId)
+                        .findById(
+                                expenseId
+                        )
                         .orElseThrow(
                                 () ->
                                         new RuntimeException(
                                                 "지출 항목을 찾을 수 없습니다."
                                         )
                         );
+
 
         expense.update(
                 request.getDate(),
@@ -943,15 +1174,18 @@ public class PlannerService {
                 request.getItemOrder()
         );
 
+
         Long plannerId =
                 expense
                         .getPlanner()
                         .getPlannerId();
 
+
         PlannerDto.ExpenseResponse response =
                 toExpenseResponse(
                         expense
                 );
+
 
         broadcast(
                 plannerId,
@@ -959,8 +1193,10 @@ public class PlannerService {
                 response
         );
 
+
         return response;
     }
+
 
     @Transactional
     public void deleteExpense(
@@ -968,7 +1204,9 @@ public class PlannerService {
     ) {
         PlannerExpense expense =
                 plannerExpenseRepository
-                        .findById(expenseId)
+                        .findById(
+                                expenseId
+                        )
                         .orElseThrow(
                                 () ->
                                         new RuntimeException(
@@ -976,14 +1214,17 @@ public class PlannerService {
                                         )
                         );
 
+
         Long plannerId =
                 expense
                         .getPlanner()
                         .getPlannerId();
 
+
         plannerExpenseRepository.delete(
                 expense
         );
+
 
         broadcast(
                 plannerId,
@@ -991,6 +1232,7 @@ public class PlannerService {
                 expenseId
         );
     }
+
 
     // -------------------------------------------------------------------------
     // Mapping / validation
@@ -1009,8 +1251,11 @@ public class PlannerService {
             );
         }
 
+
         boolean exists =
-                switch (placeType) {
+                switch (
+                        placeType
+                        ) {
 
                     case "PLACE" ->
                             placeRepository
@@ -1037,12 +1282,16 @@ public class PlannerService {
                             );
                 };
 
-        if (!exists) {
+
+        if (
+                !exists
+        ) {
             throw new RuntimeException(
                     "장소를 찾을 수 없습니다."
             );
         }
     }
+
 
     private PlannerDto.PlannerResponse toPlannerResponse(
             Planner planner
@@ -1057,9 +1306,13 @@ public class PlannerService {
                 planner
                         .getOwner()
                         .getNickname(),
-                planner.getTotalBudget()
+                planner.getTotalBudget(),
+
+                // 여행 대표 이미지
+                planner.getCoverImageUrl()
         );
     }
+
 
     private PlannerDto.ExpenseResponse toExpenseResponse(
             PlannerExpense expense
@@ -1076,6 +1329,7 @@ public class PlannerService {
         );
     }
 
+
     /**
      * 프론트가 실제로 사용하는 DetailResponse 생성.
      *
@@ -1089,13 +1343,23 @@ public class PlannerService {
     private PlannerDto.DetailResponse toDetailResponse(
             TravelDetail detail
     ) {
-        String name = null;
-        String address = null;
+        String name =
+                null;
 
-        Double lat = null;
-        Double lng = null;
+        String address =
+                null;
 
-        String imageUrl = null;
+
+        Double lat =
+                null;
+
+        Double lng =
+                null;
+
+
+        String imageUrl =
+                null;
+
 
         // ---------------------------------------------------------------------
         // 자유 입력 일정
@@ -1108,13 +1372,16 @@ public class PlannerService {
             name =
                     detail.getCustomTitle();
 
+
             address =
                     detail.getCustomLocation();
+
 
             if (
                     name != null &&
                             !name.isBlank()
             ) {
+
                 imageUrl =
                         findImageUrlByNameAndAddress(
                                 name,
@@ -1139,26 +1406,36 @@ public class PlannerService {
                                     .findById(
                                             detail.getPlaceId()
                                     )
-                                    .orElse(null);
+                                    .orElse(
+                                            null
+                                    );
 
-                    if (place != null) {
+
+                    if (
+                            place != null
+                    ) {
 
                         name =
                                 place.getPlaceName();
 
+
                         address =
                                 place.getAddress();
+
 
                         lat =
                                 place.getLatitude();
 
+
                         lng =
                                 place.getLongitude();
+
 
                         imageUrl =
                                 place.getPlaceImageUrl();
                     }
                 }
+
 
                 case "RESTAURANT" -> {
 
@@ -1167,7 +1444,10 @@ public class PlannerService {
                                     .findById(
                                             detail.getPlaceId()
                                     )
-                                    .orElse(null);
+                                    .orElse(
+                                            null
+                                    );
+
 
                     if (
                             restaurant != null
@@ -1176,19 +1456,24 @@ public class PlannerService {
                         name =
                                 restaurant.getResName();
 
+
                         address =
                                 restaurant.getAddress();
+
 
                         lat =
                                 restaurant.getLatitude();
 
+
                         lng =
                                 restaurant.getLongitude();
+
 
                         imageUrl =
                                 restaurant.getPlaceImageUrl();
                     }
                 }
+
 
                 case "ACCOMMODATION" -> {
 
@@ -1197,7 +1482,10 @@ public class PlannerService {
                                     .findById(
                                             detail.getPlaceId()
                                     )
-                                    .orElse(null);
+                                    .orElse(
+                                            null
+                                    );
+
 
                     if (
                             accommodation != null
@@ -1206,26 +1494,33 @@ public class PlannerService {
                         name =
                                 accommodation.getAccName();
 
+
                         address =
                                 accommodation.getAddress();
+
 
                         lat =
                                 accommodation.getLatitude();
 
+
                         lng =
                                 accommodation.getLongitude();
+
 
                         imageUrl =
                                 accommodation.getPlaceImageUrl();
                     }
                 }
 
+
                 default -> {
-                    // 기존 잘못된 데이터가 있어도 조회 전체가
-                    // 깨지지 않도록 아무 처리하지 않는다.
+                    // 기존 잘못된 데이터가 있어도
+                    // 조회 전체가 깨지지 않도록
+                    // 아무 처리하지 않는다.
                 }
             }
         }
+
 
         // ---------------------------------------------------------------------
         // 사용자 업로드 이미지가 있으면 최우선
@@ -1242,33 +1537,50 @@ public class PlannerService {
                     detail.getCustomImageUrl();
         }
 
+
         return new PlannerDto.DetailResponse(
                 detail.getDetailId(),
+
                 detail.getPlaceType(),
+
                 detail.getPlaceId(),
 
+
                 name,
+
                 address,
 
+
                 lat,
+
                 lng,
+
 
                 imageUrl,
 
+
                 detail.getCustomTag(),
 
+
                 detail.getDuration(),
+
                 detail.getTime(),
 
+
                 detail.getPrice(),
+
                 detail.getCurrency(),
 
+
                 detail.getDayNumber(),
+
                 detail.getTravelOrder(),
+
 
                 detail.getMemo()
         );
     }
+
 
     /**
      * 기존 planner.note_content가 null이어도
@@ -1281,6 +1593,7 @@ public class PlannerService {
                 ? "[]"
                 : noteContent;
     }
+
 
     /**
      * 자유 입력 장소에서 기존 장소 DB 이미지가 존재하는지
@@ -1297,6 +1610,7 @@ public class PlannerService {
                         null
                 );
 
+
         for (
                 Place place
                 : places
@@ -1308,16 +1622,19 @@ public class PlannerService {
                             address
                     )
             ) {
+
                 return place
                         .getPlaceImageUrl();
             }
         }
+
 
         List<Restaurant> restaurants =
                 restaurantRepository.search(
                         name,
                         null
                 );
+
 
         for (
                 Restaurant restaurant
@@ -1330,16 +1647,19 @@ public class PlannerService {
                             address
                     )
             ) {
+
                 return restaurant
                         .getPlaceImageUrl();
             }
         }
+
 
         List<Accommodation> accommodations =
                 accommodationRepository.search(
                         name,
                         null
                 );
+
 
         for (
                 Accommodation accommodation
@@ -1352,13 +1672,16 @@ public class PlannerService {
                             address
                     )
             ) {
+
                 return accommodation
                         .getPlaceImageUrl();
             }
         }
 
+
         return null;
     }
+
 
     private boolean isAddressMatch(
             String dbAddress,
@@ -1368,14 +1691,18 @@ public class PlannerService {
                 inputAddress == null ||
                         inputAddress.isBlank()
         ) {
+
             return true;
         }
+
 
         if (
                 dbAddress == null
         ) {
+
             return false;
         }
+
 
         return dbAddress.contains(
                 inputAddress
