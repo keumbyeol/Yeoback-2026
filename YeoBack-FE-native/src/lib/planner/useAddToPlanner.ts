@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
 
-import { addDetail } from '@/lib/api/planner';
-import type { PlaceType } from '@/lib/api/search';
+import { addDetail } from '@/api/planner';
+import type { PlaceType } from '@/api/search';
 
-import { useActivePlannerId } from './activePlanner';
+import { useActivePlannerId } from '@/hooks/useActivePlanner';
 
 type AddResult = { ok: true } | { ok: false; reason: 'no-planner' | 'error' };
 

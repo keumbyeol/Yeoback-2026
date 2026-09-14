@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { Colors, FontFamily } from '@/constants/theme';
-import { searchPlaces, type PlaceType, type SearchResult } from '@/lib/api/search';
+import { searchPlaces, type PlaceType, type SearchResult } from '@/api/search';
 
 type Props = {
   onClose: () => void;

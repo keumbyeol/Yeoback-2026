@@ -1,187 +1,449 @@
 import { usePathname, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 
 import { AppShell } from '@/components/common/AppShell';
-import { PlannerViewToggle } from '@/components/planner/PlannerViewToggle';
+import { ListButton } from '@/components/planner/ListButton';
 import { TripSwitcher } from '@/components/planner/TripSwitcher';
-import { CardWalletIcon, PlusCircleIcon } from '@/components/planner/icons';
+import { CardWalletIcon } from '@/components/planner/icons';
 import { Colors, FontFamily } from '@/constants/theme';
 import {
-  addExpense,
-  getMyPlanners,
+  addDetail,
+  deleteDetail,
   getPlanner,
-  updateExpense,
-  type ExpenseCategory,
-  type Planner,
+  updateDetail,
+  type PlannerDetail,
   type PlannerWithDetails,
-} from '@/lib/api/planner';
-import { setActivePlannerIdImmediate, useActivePlannerId } from '@/lib/planner/activePlanner';
+} from '@/api/planner';
+import { useActivePlannerId } from '@/hooks/useActivePlanner';
 
-/** "2026-07-11" -> "2026.07.11" — 날짜가 아직 안 정해진(null) 플래너도 있어서 방어적으로 처리 */
 const dot = (iso?: string | null) => (iso ? iso.replaceAll('-', '.') : '');
 
-// 칼럼 폭은 고정 픽셀 대신 원래 비율에 맞춘 flex 비중으로 — 표 전체 폭이 화면에 맞게 늘어남
+type PlannerCategory = '숙소' | '식당' | '교통' | '관광' | '기타';
+
+const CATEGORIES: PlannerCategory[] = ['숙소', '식당', '교통', '관광', '기타'];
+
+const CATEGORY_STYLE: Record<
+  PlannerCategory,
+  {
+    backgroundColor: string;
+    borderColor: string;
+    textColor: string;
+  }
+> = {
+  숙소: {
+    backgroundColor: '#EEE9FF',
+    borderColor: '#C9BCFF',
+    textColor: '#5C45B8',
+  },
+  식당: {
+    backgroundColor: '#FFF0E5',
+    borderColor: '#FFD0AD',
+    textColor: '#B85F20',
+  },
+  교통: {
+    backgroundColor: '#E7F1FF',
+    borderColor: '#B8D6FF',
+    textColor: '#2C67A8',
+  },
+  관광: {
+    backgroundColor: '#E7F8EE',
+    borderColor: '#B9E6CA',
+    textColor: '#2F7D4D',
+  },
+  기타: {
+    backgroundColor: '#F1F3F6',
+    borderColor: '#D9DEE6',
+    textColor: '#697386',
+  },
+};
+
 const COLS = [
   { key: 'date', label: '날짜', flex: 1.6 },
   { key: 'time', label: '시간', flex: 1.2 },
-  { key: 'place', label: '장소', flex: 1.6 },
-  { key: 'amount', label: '금액', flex: 1.6 },
-  { key: 'category', label: '카테고리', flex: 1 },
-  { key: 'memo', label: '메모', flex: 1.9 },
-];
-
-const CATEGORIES: ExpenseCategory[] = ['숙소', '식비', '교통', '관광', '기타'];
+  { key: 'place', label: '장소', flex: 1.8 },
+  { key: 'duration', label: '소요시간', flex: 1.3 },
+  { key: 'amount', label: '금액', flex: 1.5 },
+  { key: 'category', label: '카테고리', flex: 1.1 },
+] as const;
 
 type DataRow = {
-  idx: string;
-  expenseId: number;
-  date?: string;
-  time?: string;
+  detailId: number;
+  dayNumber: number;
+  travelOrder: number;
+  date: string;
+  time: string;
   place: string;
+  location: string;
+  duration: string;
   amount: string;
-  category: ExpenseCategory;
-  memo: string;
+  currency: string;
+  category: PlannerCategory;
+  memo?: string;
 };
 
-function toRow(e: PlannerWithDetails['expenses'][number], i: number): DataRow {
+type DayButton = {
+  dayNumber: number;
+  date: string;
+  label: string;
+};
+
+function parseIsoDate(iso: string) {
+  const [year, month, day] = iso.split('-').map(Number);
+  return new Date(year, (month ?? 1) - 1, day ?? 1);
+}
+
+function formatDateFromDay(startDate: string | null, dayNumber: number) {
+  if (!startDate) return `${dayNumber}일차`;
+
+  const date = parseIsoDate(startDate);
+  date.setDate(date.getDate() + dayNumber - 1);
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+
+  return `${year}.${month}.${day}`;
+}
+
+function formatShortDate(iso: string) {
+  const date = parseIsoDate(iso);
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${month}.${day}`;
+}
+
+function buildDays(startDate: string | null, endDate: string | null): DayButton[] {
+  if (!startDate || !endDate) return [];
+
+  const start = parseIsoDate(startDate);
+  const end = parseIsoDate(endDate);
+
+  const result: DayButton[] = [];
+  const cursor = new Date(start);
+
+  let dayNumber = 1;
+
+  while (cursor <= end) {
+    const year = cursor.getFullYear();
+    const month = String(cursor.getMonth() + 1).padStart(2, '0');
+    const day = String(cursor.getDate()).padStart(2, '0');
+    const iso = `${year}-${month}-${day}`;
+
+    result.push({
+      dayNumber,
+      date: iso,
+      label: `${dayNumber}일차 · ${formatShortDate(iso)}`,
+    });
+
+    cursor.setDate(cursor.getDate() + 1);
+    dayNumber += 1;
+  }
+
+  return result;
+}
+
+function dateTextToDayNumber(
+  value: string,
+  startDate: string | null,
+  endDate: string | null,
+) {
+  if (!startDate || !endDate) return null;
+
+  const normalized = value.trim().replaceAll('.', '-').replaceAll('/', '-');
+  const parts = normalized.split('-').map(Number);
+
+  let target: Date;
+
+  if (parts.length === 3) {
+    const [year, month, day] = parts;
+    target = new Date(year, month - 1, day);
+  } else if (parts.length === 2) {
+    const [month, day] = parts;
+    const start = parseIsoDate(startDate);
+    target = new Date(start.getFullYear(), month - 1, day);
+  } else {
+    return null;
+  }
+
+  const start = parseIsoDate(startDate);
+  const end = parseIsoDate(endDate);
+
+  const targetOnly = new Date(
+    target.getFullYear(),
+    target.getMonth(),
+    target.getDate(),
+  );
+
+  if (targetOnly < start || targetOnly > end) return null;
+
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  return Math.floor((targetOnly.getTime() - start.getTime()) / DAY_MS) + 1;
+}
+
+function getCategory(detail: PlannerDetail): PlannerCategory {
+  if (CATEGORIES.includes(detail.customTag as PlannerCategory)) {
+    return detail.customTag as PlannerCategory;
+  }
+
+  switch (detail.placeType) {
+    case 'ACCOMMODATION':
+      return '숙소';
+    case 'RESTAURANT':
+      return '식당';
+    case 'PLACE':
+      return '관광';
+    default:
+      return '기타';
+  }
+}
+
+function toRow(detail: PlannerDetail, startDate: string | null): DataRow {
   return {
-    idx: String(i + 1),
-    expenseId: e.expenseId,
-    date: e.date ?? undefined,
-    time: e.time ?? undefined,
-    place: e.place ?? '',
-    amount: e.amount != null ? String(e.amount) : '',
-    category: e.category ?? '기타',
-    memo: e.memo ?? '',
+    detailId: detail.detailId,
+    dayNumber: detail.dayNumber ?? 1,
+    travelOrder: detail.travelOrder ?? 1,
+    date: formatDateFromDay(startDate, detail.dayNumber ?? 1),
+    time: detail.time ?? '',
+    place: detail.placeName ?? '',
+    location: detail.placeAddress ?? '',
+    duration: detail.duration ?? '',
+    amount: detail.price ?? '',
+    currency: detail.currency ?? '₩',
+    category: getCategory(detail),
+    memo: detail.memo ?? undefined,
   };
+}
+
+function parseAmount(value?: string | null) {
+  if (!value) return 0;
+
+  const amount = Number(value.replace(/[^0-9.-]/g, ''));
+  return Number.isFinite(amount) ? amount : 0;
 }
 
 export default function DataScreen() {
   const router = useRouter();
   const pathname = usePathname();
+
   const [plannerId, , plannerIdReady] = useActivePlannerId();
   const [planner, setPlanner] = useState<PlannerWithDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [rows, setRows] = useState<DataRow[]>([]);
-  const [myPlanners, setMyPlanners] = useState<Planner[]>([]);
-  const [switcherOpen, setSwitcherOpen] = useState(false);
 
-  // 선택된 여행이 아예 없으면 "여행 추가하기" 모달을 바로 띄움. /planner/new 흐름(AI 생성 로딩
-  // 포함)이 이미 이 화면 위에 떠 있는 동안엔 다시 밀어넣지 않음 — timeline.tsx와 동일한 이유
+  // null = 전체 보기 / 숫자 = 해당 dayNumber만 보기
+  const [selectedDayNumber, setSelectedDayNumber] = useState<number | null>(null);
+
   useEffect(() => {
     if (plannerIdReady && !plannerId && pathname === '/planner/data') {
       router.push('/planner/new');
     }
   }, [plannerIdReady, plannerId, pathname, router]);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const data = await getMyPlanners();
-        if (!cancelled) setMyPlanners(Array.isArray(data) ? data : []);
-      } catch (e) {
-        if (!cancelled) setMyPlanners([]);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const loadPlanner = async () => {
+    if (!plannerId) return;
 
-  const switchTrip = async (id: number) => {
-    setSwitcherOpen(false);
-    await setActivePlannerIdImmediate(id);
-    router.replace('/planner/data');
-  };
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      if (!plannerId) {
-        setPlanner(null);
-        setLoading(false);
-        return;
-      }
-      setLoading(true);
-      try {
-        const data = await getPlanner(plannerId);
-        if (!cancelled) {
-          setPlanner(data);
-          setRows((data.expenses ?? []).map(toRow));
-          setLoadError('');
-        }
-      } catch (e) {
-        if (!cancelled) setLoadError('여행 정보를 불러오지 못했어요.');
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [plannerId]);
-
-  const updateCell = (idx: string, field: 'date' | 'time' | 'place' | 'amount' | 'memo', value: string) => {
-    setRows((prev) => prev.map((r) => (r.idx === idx ? { ...r, [field]: value } : r)));
-  };
-
-  // 데이터 표는 항목당 필드가 여러 개라 매 타이핑마다 저장하지 않고, 칸에서 포커스가 빠질 때 저장
-  const persistRow = async (idx: string) => {
-    const row = rows.find((r) => r.idx === idx);
-    if (!row) return;
     try {
-      await updateExpense(row.expenseId, {
-        date: row.date || undefined,
-        time: row.time || undefined,
-        place: row.place || undefined,
-        amount: row.amount.trim() ? Number(row.amount.replace(/[^0-9.-]/g, '')) || undefined : undefined,
-        category: row.category,
-        memo: row.memo || undefined,
-        itemOrder: Number(row.idx),
-      });
-    } catch (e) {
-      // 조용히 실패 — 다음 blur에서 다시 시도 가능
+      const data = await getPlanner(plannerId);
+
+      const detailRows = [...(data.details ?? [])]
+        .sort(
+          (a, b) =>
+            (a.dayNumber ?? 1) - (b.dayNumber ?? 1) ||
+            (a.travelOrder ?? 1) - (b.travelOrder ?? 1),
+        )
+        .map((detail) => toRow(detail, data.startDate));
+
+      setPlanner(data);
+      setRows(detailRows);
+      setLoadError('');
+    } catch (error) {
+      console.error(error);
+      setLoadError('여행 정보를 불러오지 못했어요.');
+    } finally {
+      setLoading(false);
     }
   };
 
-  // 카테고리 칸은 탭할 때마다 다음 항목으로 순환 (숙소→식비→교통→관광→기타→...)
-  const cycleCategory = async (row: DataRow) => {
-    const nextCategory = CATEGORIES[(CATEGORIES.indexOf(row.category) + 1) % CATEGORIES.length];
-    setRows((prev) => prev.map((r) => (r.idx === row.idx ? { ...r, category: nextCategory } : r)));
+  useEffect(() => {
+    if (!plannerIdReady) return;
+
+    if (!plannerId) {
+      setPlanner(null);
+      setRows([]);
+      setSelectedDayNumber(null);
+      setLoading(false);
+      return;
+    }
+
+    setSelectedDayNumber(null);
+    setLoading(true);
+    void loadPlanner();
+  }, [plannerId, plannerIdReady]);
+
+  const days = useMemo(
+    () => buildDays(planner?.startDate ?? null, planner?.endDate ?? null),
+    [planner?.startDate, planner?.endDate],
+  );
+
+  const visibleRows = useMemo(() => {
+    if (selectedDayNumber == null) return rows;
+
+    return rows.filter((row) => row.dayNumber === selectedDayNumber);
+  }, [rows, selectedDayNumber]);
+
+  const updateCell = (
+    detailId: number,
+    field: 'date' | 'time' | 'place' | 'duration' | 'amount',
+    value: string,
+  ) => {
+    setRows((prev) =>
+      prev.map((row) =>
+        row.detailId === detailId
+          ? {
+              ...row,
+              [field]: value,
+            }
+          : row,
+      ),
+    );
+  };
+
+  const persistRow = async (detailId: number) => {
+    const row = rows.find((item) => item.detailId === detailId);
+    if (!row || !planner) return;
+
+    const nextDayNumber =
+      dateTextToDayNumber(row.date, planner.startDate, planner.endDate) ??
+      row.dayNumber;
+
     try {
-      await updateExpense(row.expenseId, {
-        date: row.date || undefined,
-        time: row.time || undefined,
-        place: row.place || undefined,
-        amount: row.amount.trim() ? Number(row.amount.replace(/[^0-9.-]/g, '')) || undefined : undefined,
-        category: nextCategory,
-        memo: row.memo || undefined,
-        itemOrder: Number(row.idx),
+      await updateDetail(row.detailId, {
+        dayNumber: nextDayNumber,
+        travelOrder: row.travelOrder,
+        customTitle: row.place.trim() || undefined,
+        customLocation: row.location.trim() || undefined,
+        customTag: row.category,
+        duration: row.duration.trim() || undefined,
+        time: row.time.trim() || undefined,
+        price: row.amount.trim() || undefined,
+        currency: row.currency || '₩',
+        memo: row.memo,
       });
-    } catch (e) {
-      // 조용히 실패
+
+      await loadPlanner();
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const cycleCategory = async (row: DataRow) => {
+    const currentIndex = CATEGORIES.indexOf(row.category);
+    const nextCategory =
+      CATEGORIES[(currentIndex + 1) % CATEGORIES.length];
+
+    setRows((prev) =>
+      prev.map((item) =>
+        item.detailId === row.detailId
+          ? {
+              ...item,
+              category: nextCategory,
+            }
+          : item,
+      ),
+    );
+
+    try {
+      await updateDetail(row.detailId, {
+        dayNumber: row.dayNumber,
+        travelOrder: row.travelOrder,
+        customTitle: row.place.trim() || undefined,
+        customLocation: row.location.trim() || undefined,
+        customTag: nextCategory,
+        duration: row.duration.trim() || undefined,
+        time: row.time.trim() || undefined,
+        price: row.amount.trim() || undefined,
+        currency: row.currency || '₩',
+        memo: row.memo,
+      });
+
+      await loadPlanner();
+    } catch (error) {
+      console.error(error);
+      await loadPlanner();
     }
   };
 
   const addRow = async () => {
     if (!plannerId) return;
+
+    let dayNumber = selectedDayNumber;
+
+    if (dayNumber == null) {
+      const lastRow = rows[rows.length - 1];
+      dayNumber = lastRow?.dayNumber ?? 1;
+    }
+
+    const sameDayRows = rows.filter((row) => row.dayNumber === dayNumber);
+
+    const nextTravelOrder =
+      sameDayRows.reduce(
+        (max, row) => Math.max(max, row.travelOrder),
+        0,
+      ) + 1;
+
     try {
-      const created = await addExpense(plannerId, { itemOrder: rows.length + 1 });
-      setRows((prev) => [...prev, toRow(created, prev.length)]);
-    } catch (e) {
-      // 조용히 실패
+      await addDetail(plannerId, {
+        customTitle: '새 일정',
+        customTag: '기타',
+        currency: '₩',
+        dayNumber,
+        travelOrder: nextTravelOrder,
+      });
+
+      await loadPlanner();
+    } catch (error) {
+      console.error(error);
     }
   };
 
-  const totalSpent = rows.reduce((sum, r) => sum + (Number(r.amount.replace(/[^0-9.-]/g, '')) || 0), 0);
+  const removeRow = async (detailId: number) => {
+    try {
+      await deleteDetail(detailId);
+      await loadPlanner();
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const totalSpent = useMemo(
+    () => rows.reduce((sum, row) => sum + parseAmount(row.amount), 0),
+    [rows],
+  );
+
   const totalBudget = planner?.totalBudget ?? null;
-  const spentRatio = totalBudget ? Math.min(1, totalSpent / totalBudget) : 0;
+
+  const spentRatio =
+    totalBudget && totalBudget > 0
+      ? Math.min(1, totalSpent / totalBudget)
+      : 0;
+
+  if (!plannerIdReady) {
+    return (
+      <AppShell activeRoute="/planner/data" flexContent>
+        <Text style={styles.emptyLabel}>불러오는 중...</Text>
+      </AppShell>
+    );
+  }
 
   if (!plannerId) {
-    // "여행 추가하기" 모달로 자동 이동 중 — 그동안은 빈 화면만
     return <AppShell activeRoute="/planner/data" flexContent>{null}</AppShell>;
   }
 
@@ -196,179 +458,404 @@ export default function DataScreen() {
   if (loadError || !planner) {
     return (
       <AppShell activeRoute="/planner/data" flexContent>
-        <Text style={styles.emptyLabel}>{loadError || '여행 정보를 찾을 수 없어요.'}</Text>
+        <Text style={styles.emptyLabel}>
+          {loadError || '여행 정보를 찾을 수 없어요.'}
+        </Text>
       </AppShell>
     );
   }
 
   return (
     <AppShell activeRoute="/planner/data" flexContent>
-      <View style={styles.page}>
-        <View style={styles.headerBlock}>
-          <Text style={styles.tripTitle} numberOfLines={1}>
-            {planner.title}
-          </Text>
-          <Text style={styles.tripDate}>
-            {dot(planner.startDate)} - {dot(planner.endDate)}
-          </Text>
-        </View>
+      <ScrollView
+        style={styles.screenScroll}
+        contentContainerStyle={styles.screenScrollContent}
+        showsVerticalScrollIndicator
+      >
+        <View style={styles.page}>
+          <View style={styles.headerBlock}>
+            <Text style={styles.tripTitle} numberOfLines={1}>
+              {planner.title}
+            </Text>
 
-        <View style={styles.toolbarRow}>
-          {/* 예전엔 router.back()으로 눌러서 노트/데이터 사이를 오가던 버튼 — 타임라인처럼
-              지금 여행 목록 + "새 여행 만들기"가 뜨는 스위처를 열도록 바꿈 */}
-          <View style={styles.switcherWrap}>
-            <Pressable onPress={() => setSwitcherOpen((v) => !v)}>
-              <PlusCircleIcon size={32} />
-            </Pressable>
-            <TripSwitcher
-              open={switcherOpen}
-              onToggle={() => setSwitcherOpen((v) => !v)}
-              planners={myPlanners}
-              onSelect={switchTrip}
-              onCreateNew={() => router.push('/planner/new')}
-              style={styles.switcherAnchor}
-              hideTrigger
+            <Text style={styles.tripDate}>
+              {dot(planner.startDate)} - {dot(planner.endDate)}
+            </Text>
+          </View>
+
+          {/* 스위처 + 날짜 버튼 + 리스트 버튼을 한 줄에 배치 */}
+          <View style={styles.toolbarRow}>
+            <View style={styles.toolbarLeft}>
+              <TripSwitcher
+                onCreateNew={() => router.push('/planner/new')}
+                style={styles.switcherWrap}
+              />
+
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.dayTabsContent}
+                style={styles.dayTabsScroll}
+              >
+                <Pressable
+                  onPress={() => setSelectedDayNumber(null)}
+                  style={[
+                    styles.dayButton,
+                    selectedDayNumber == null && styles.dayButtonActive,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.dayButtonText,
+                      selectedDayNumber == null && styles.dayButtonTextActive,
+                    ]}
+                  >
+                    전체 보기
+                  </Text>
+                </Pressable>
+
+                {days.map((day) => {
+                  const active = selectedDayNumber === day.dayNumber;
+
+                  return (
+                    <Pressable
+                      key={day.date}
+                      onPress={() => setSelectedDayNumber(day.dayNumber)}
+                      style={[
+                        styles.dayButton,
+                        active && styles.dayButtonActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.dayButtonText,
+                          active && styles.dayButtonTextActive,
+                        ]}
+                      >
+                        {day.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </View>
+
+            <ListButton
+              onAddCompanion={() => {
+                console.log('일행 추가');
+              }}
+              onWishlist={() => {
+                console.log('찜 목록');
+              }}
+              onMapPlace={() => {
+                console.log('지도 & 장소');
+              }}
+              onShare={() => {
+                console.log('여행 공유하기');
+              }}
             />
           </View>
-          <PlannerViewToggle />
-        </View>
 
-        {/* Table */}
-        <View style={styles.table}>
-          <View style={styles.headerRow}>
-            <Text style={styles.headerLabelIdx} />
-            {COLS.map((col) => (
-              <Text key={col.key} style={[styles.headerLabel, { flex: col.flex }]}>
-                {col.label}
-              </Text>
-            ))}
-            <View style={styles.addColSpacer} />
-          </View>
+          {/* Table */}
+          <View style={styles.table}>
+            <View style={styles.headerRow}>
+              <Text style={styles.headerLabelIdx} />
 
-          {rows.map((row) => (
-            <View key={row.idx} style={styles.dataRow}>
-              <Text style={styles.cellIndex}>{row.idx}</Text>
-              <TextInput
-                value={row.date ?? ''}
-                onChangeText={(v) => updateCell(row.idx, 'date', v)}
-                onBlur={() => persistRow(row.idx)}
-                placeholder="날짜"
-                placeholderTextColor={Colors.primaryMuted}
-                autoComplete="off"
-                style={[styles.cellInput, { flex: 1.6 }]}
-              />
-              <TextInput
-                value={row.time ?? ''}
-                onChangeText={(v) => updateCell(row.idx, 'time', v)}
-                onBlur={() => persistRow(row.idx)}
-                placeholder="시간"
-                placeholderTextColor={Colors.primaryMuted}
-                autoComplete="off"
-                style={[styles.cellInput, { flex: 1.2 }]}
-              />
-              <TextInput
-                value={row.place}
-                onChangeText={(v) => updateCell(row.idx, 'place', v)}
-                onBlur={() => persistRow(row.idx)}
-                placeholder="장소"
-                placeholderTextColor={Colors.primaryMuted}
-                autoComplete="off"
-                style={[styles.cellInput, { flex: 1.6 }]}
-              />
-              <TextInput
-                value={row.amount}
-                onChangeText={(v) => updateCell(row.idx, 'amount', v)}
-                onBlur={() => persistRow(row.idx)}
-                placeholder="금액"
-                placeholderTextColor={Colors.primaryMuted}
-                autoComplete="off"
-                style={[styles.cellInput, { flex: 1.6 }]}
-              />
-              <View style={{ flex: 1, alignItems: 'center' as const }}>
-                <Pressable style={styles.categoryChip} onPress={() => cycleCategory(row)}>
-                  <Text style={styles.categoryChipText}>{row.category}</Text>
-                </Pressable>
-              </View>
-              <TextInput
-                value={row.memo}
-                onChangeText={(v) => updateCell(row.idx, 'memo', v)}
-                onBlur={() => persistRow(row.idx)}
-                placeholder="메모"
-                placeholderTextColor={Colors.primaryMuted}
-                autoComplete="off"
-                style={[styles.cellInput, { flex: 1.9 }]}
-              />
+              {COLS.map((col) => (
+                <Text
+                  key={col.key}
+                  style={[
+                    styles.headerLabel,
+                    {
+                      flex: col.flex,
+                    },
+                  ]}
+                >
+                  {col.label}
+                </Text>
+              ))}
+
               <View style={styles.addColSpacer} />
             </View>
-          ))}
 
-          <Pressable style={styles.addRow} onPress={addRow}>
-            <Text style={styles.plus}>+</Text>
-          </Pressable>
-        </View>
+            {visibleRows.length === 0 ? (
+              <View style={styles.emptyRow}>
+                <Text style={styles.emptyRowText}>
+                  {selectedDayNumber == null
+                    ? '등록된 일정이 아직 없어요.'
+                    : '이 날짜에는 등록된 일정이 없어요.'}
+                </Text>
+              </View>
+            ) : (
+              visibleRows.map((row) => {
+                const categoryStyle = CATEGORY_STYLE[row.category];
 
-        {/* Budget summary box — 총 여행 예산은 아직 입력 화면이 없어서 설정 전엔 비어 보일 수 있음 */}
-        <View style={styles.budgetBox}>
-          <CardWalletIcon size={36} />
-          <View style={styles.budgetLeft}>
-            <Text style={styles.budgetTitle}>
-              총 여행 예산 : {totalBudget != null ? `₩ ${totalBudget.toLocaleString()}` : '미설정'}
-            </Text>
-            <View style={styles.progressTrack}>
-              <View style={[styles.progressFill, { width: `${Math.round(spentRatio * 100)}%` }]} />
-              <Text style={styles.progressLabel}>{Math.round(spentRatio * 100)}%</Text>
+                const globalIndex =
+                  rows.findIndex((item) => item.detailId === row.detailId) + 1;
+
+                return (
+                  <View key={row.detailId} style={styles.dataRow}>
+                    <Text style={styles.cellIndex}>{globalIndex}</Text>
+
+                    <TextInput
+                      value={row.date}
+                      onChangeText={(value) =>
+                        updateCell(row.detailId, 'date', value)
+                      }
+                      onBlur={() => persistRow(row.detailId)}
+                      placeholder="날짜"
+                      placeholderTextColor={Colors.primaryMuted}
+                      autoComplete="off"
+                      style={[styles.cellInput, { flex: 1.6 }]}
+                    />
+
+                    <TextInput
+                      value={row.time}
+                      onChangeText={(value) =>
+                        updateCell(row.detailId, 'time', value)
+                      }
+                      onBlur={() => persistRow(row.detailId)}
+                      placeholder="시간"
+                      placeholderTextColor={Colors.primaryMuted}
+                      autoComplete="off"
+                      style={[styles.cellInput, { flex: 1.2 }]}
+                    />
+
+                    <TextInput
+                      value={row.place}
+                      onChangeText={(value) =>
+                        updateCell(row.detailId, 'place', value)
+                      }
+                      onBlur={() => persistRow(row.detailId)}
+                      placeholder="장소"
+                      placeholderTextColor={Colors.primaryMuted}
+                      autoComplete="off"
+                      style={[styles.cellInput, { flex: 1.8 }]}
+                    />
+
+                    <TextInput
+                      value={row.duration}
+                      onChangeText={(value) =>
+                        updateCell(row.detailId, 'duration', value)
+                      }
+                      onBlur={() => persistRow(row.detailId)}
+                      placeholder="소요시간"
+                      placeholderTextColor={Colors.primaryMuted}
+                      autoComplete="off"
+                      style={[styles.cellInput, { flex: 1.3 }]}
+                    />
+
+                    <View style={[styles.amountCell, { flex: 1.5 }]}>
+                      <Text style={styles.currencyText}>
+                        {row.currency || '₩'}
+                      </Text>
+
+                      <TextInput
+                        value={row.amount}
+                        onChangeText={(value) =>
+                          updateCell(row.detailId, 'amount', value)
+                        }
+                        onBlur={() => persistRow(row.detailId)}
+                        placeholder="금액"
+                        placeholderTextColor={Colors.primaryMuted}
+                        autoComplete="off"
+                        style={styles.amountInput}
+                      />
+                    </View>
+
+                    <View style={[styles.categoryCell, { flex: 1.1 }]}>
+                      <Pressable
+                        style={[
+                          styles.categoryChip,
+                          {
+                            backgroundColor: categoryStyle.backgroundColor,
+                            borderColor: categoryStyle.borderColor,
+                          },
+                        ]}
+                        onPress={() => cycleCategory(row)}
+                      >
+                        <Text
+                          style={[
+                            styles.categoryChipText,
+                            {
+                              color: categoryStyle.textColor,
+                            },
+                          ]}
+                        >
+                          {row.category}
+                        </Text>
+                      </Pressable>
+                    </View>
+
+                    <View style={styles.addColSpacer}>
+                      <Pressable
+                        onPress={() => removeRow(row.detailId)}
+                        hitSlop={8}
+                        style={({ pressed }) => [
+                          styles.deleteButton,
+                          pressed && styles.deleteButtonPressed,
+                        ]}
+                      >
+                        <Text style={styles.deleteButtonText}>×</Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                );
+              })
+            )}
+
+            <Pressable style={styles.addRow} onPress={addRow}>
+              <Text style={styles.plus}>+</Text>
+            </Pressable>
+          </View>
+
+          <View style={styles.budgetBox}>
+            <CardWalletIcon size={36} />
+
+            <View style={styles.budgetLeft}>
+              <Text style={styles.budgetTitle}>
+                총 여행 예산 :{' '}
+                {totalBudget != null
+                  ? `₩ ${totalBudget.toLocaleString()}`
+                  : '미설정'}
+              </Text>
+
+              <View style={styles.progressTrack}>
+                <View
+                  style={[
+                    styles.progressFill,
+                    {
+                      width: `${Math.round(spentRatio * 100)}%`,
+                    },
+                  ]}
+                />
+
+                <Text style={styles.progressLabel}>
+                  {Math.round(spentRatio * 100)}%
+                </Text>
+              </View>
+
+              <Text style={styles.balanceText}>
+                잔액 :{' '}
+                {totalBudget != null
+                  ? `₩ ${(totalBudget - totalSpent).toLocaleString()}`
+                  : '-'}
+              </Text>
             </View>
-            <Text style={styles.balanceText}>
-              잔액 : {totalBudget != null ? `₩ ${(totalBudget - totalSpent).toLocaleString()}` : '-'}
+
+            <Text style={styles.budgetTitle}>
+              지출 합계 : ₩ {totalSpent.toLocaleString()}
             </Text>
           </View>
-          <Text style={styles.budgetTitle}>지출 합계 : ₩ {totalSpent.toLocaleString()}</Text>
         </View>
-      </View>
+      </ScrollView>
     </AppShell>
   );
 }
 
 const styles = {
-  page: {
+  screenScroll: {
     flex: 1,
+  },
+
+  screenScrollContent: {
+    flexGrow: 1,
+    paddingBottom: 40,
+  },
+
+  page: {
+    flexGrow: 1,
     padding: 32,
     gap: 20,
   },
+
   headerBlock: {
     gap: 8,
   },
+
   tripTitle: {
     fontFamily: FontFamily.logo,
     fontSize: 30,
     color: Colors.primary,
   },
+
   tripDate: {
     fontFamily: FontFamily.regular,
     fontSize: 17,
     color: Colors.primary,
   },
+
   toolbarRow: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
     gap: 16,
+    zIndex: 2000,
+    elevation: 2000,
   },
+
+  toolbarLeft: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 14,
+  },
+
   switcherWrap: {
     position: 'relative' as const,
+    zIndex: 2001,
+    elevation: 2001,
+    flexShrink: 0,
   },
-  switcherAnchor: {
-    position: 'absolute' as const,
-    top: 32,
-    left: 0,
-    width: 0,
-    height: 0,
+
+  dayTabsScroll: {
+    flex: 1,
+    flexGrow: 1,
+    minWidth: 0,
   },
+
+  dayTabsContent: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 10,
+    paddingRight: 8,
+  },
+
+  dayButton: {
+    minHeight: 38,
+    paddingHorizontal: 16,
+    borderRadius: 19,
+    borderWidth: 1,
+    borderColor: '#D8E1EF',
+    backgroundColor: Colors.white,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+
+  dayButtonActive: {
+    borderColor: Colors.primary,
+    backgroundColor: '#EAF2FF',
+  },
+
+  dayButtonText: {
+    fontFamily: FontFamily.medium,
+    fontSize: 13,
+    color: Colors.primaryMuted,
+  },
+
+  dayButtonTextActive: {
+    fontFamily: FontFamily.semiBold,
+    color: Colors.primary,
+  },
+
   table: {
     borderWidth: 1,
     borderColor: Colors.primaryMuted,
     borderRadius: 8,
     overflow: 'hidden' as const,
   },
+
   headerRow: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
@@ -377,27 +864,49 @@ const styles = {
     gap: 12,
     backgroundColor: '#EAF2FF',
   },
+
   headerLabelIdx: {
     width: 30,
   },
+
   headerLabel: {
     fontFamily: FontFamily.medium,
     fontSize: 14,
     color: Colors.primary,
     textAlign: 'center' as const,
   },
+
   addColSpacer: {
     width: 40,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
+
   dataRow: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
-    height: 51,
+    minHeight: 51,
     paddingHorizontal: 16,
+    paddingVertical: 10,
     gap: 12,
     borderTopWidth: 1,
     borderColor: Colors.primaryMuted,
   },
+
+  emptyRow: {
+    height: 72,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    borderTopWidth: 1,
+    borderColor: Colors.primaryMuted,
+  },
+
+  emptyRowText: {
+    fontFamily: FontFamily.regular,
+    fontSize: 14,
+    color: Colors.primaryMuted,
+  },
+
   addRow: {
     height: 42,
     alignItems: 'center' as const,
@@ -405,12 +914,14 @@ const styles = {
     borderTopWidth: 1,
     borderColor: Colors.primaryMuted,
   },
+
   plus: {
     fontFamily: FontFamily.light,
     fontSize: 18,
     color: Colors.primaryMuted,
     textAlign: 'center' as const,
   },
+
   cellIndex: {
     width: 30,
     fontFamily: FontFamily.light,
@@ -418,33 +929,95 @@ const styles = {
     color: Colors.primaryMuted,
     textAlign: 'center' as const,
   },
+
   cellInput: {
+    minWidth: 0,
     fontFamily: FontFamily.regular,
     fontSize: 14,
     color: Colors.primary,
     padding: 0,
+    textAlign: 'center' as const,
     outlineStyle: 'none' as any,
   },
+
+amountCell: {
+  minWidth: 0,
+  flexDirection: 'row' as const,
+  alignItems: 'center' as const,
+  justifyContent: 'center' as const,
+  gap: 6,
+},
+
+currencyText: {
+  width: 14,
+
+  fontFamily: FontFamily.regular,
+  fontSize: 13,
+  color: Colors.primaryMuted,
+
+  textAlign: 'left' as const,
+},
+
+amountInput: {
+  width: 72,
+
+  fontFamily: FontFamily.regular,
+  fontSize: 14,
+  color: Colors.primary,
+
+  padding: 0,
+
+  // 숫자만 오른쪽 정렬
+  textAlign: 'right' as const,
+
+  outlineStyle: 'none' as any,
+},
+
+  categoryCell: {
+    alignItems: 'center' as const,
+  },
+
   categoryChip: {
+    minWidth: 58,
     height: 26,
     paddingHorizontal: 12,
     borderRadius: 13,
     borderWidth: 1,
-    borderColor: Colors.primaryMuted,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
   },
+
   categoryChipText: {
     fontFamily: FontFamily.medium,
     fontSize: 12,
-    color: Colors.primary,
   },
+
+  deleteButton: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+
+  deleteButtonPressed: {
+    backgroundColor: '#FDECEC',
+  },
+
+  deleteButtonText: {
+    fontFamily: FontFamily.regular,
+    fontSize: 18,
+    color: Colors.primaryMuted,
+    lineHeight: 20,
+  },
+
   emptyLabel: {
     fontFamily: FontFamily.regular,
     fontSize: 15,
     color: Colors.primaryMuted,
     padding: 32,
   },
+
   budgetBox: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
@@ -453,16 +1026,20 @@ const styles = {
     borderRadius: 12,
     borderWidth: 1.5,
     borderColor: Colors.primary,
+    marginBottom: 12,
   },
+
   budgetLeft: {
     flex: 1,
     gap: 8,
   },
+
   budgetTitle: {
     fontFamily: FontFamily.semiBold,
     fontSize: 15,
     color: Colors.primary,
   },
+
   progressTrack: {
     height: 10,
     borderRadius: 5,
@@ -470,6 +1047,7 @@ const styles = {
     overflow: 'hidden' as const,
     justifyContent: 'center' as const,
   },
+
   progressFill: {
     position: 'absolute' as const,
     left: 0,
@@ -478,6 +1056,7 @@ const styles = {
     borderRadius: 5,
     backgroundColor: Colors.primary,
   },
+
   progressLabel: {
     position: 'absolute' as const,
     alignSelf: 'center' as const,
@@ -485,6 +1064,7 @@ const styles = {
     fontSize: 9,
     color: Colors.white,
   },
+
   balanceText: {
     fontFamily: FontFamily.regular,
     fontSize: 13,

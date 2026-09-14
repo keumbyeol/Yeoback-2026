@@ -1,4 +1,4 @@
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from '@/api/client';
 import { tokenStorage } from '@/lib/auth/tokenStorage';
 
 type SignupPayload = {

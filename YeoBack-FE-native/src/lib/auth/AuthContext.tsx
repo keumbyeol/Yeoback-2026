@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
-import { login as loginApi, logout as logoutApi } from '@/lib/api/auth';
+import { login as loginApi, logout as logoutApi } from '@/api/auth';
 import { tokenStorage } from '@/lib/auth/tokenStorage';
 
 type User = {

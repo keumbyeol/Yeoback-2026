@@ -8,8 +8,8 @@ import { CalendarIcon, ChevronDownIcon } from '@/components/common/SharedIcons';
 import { WalletIcon } from '@/components/planner/icons';
 import { EditPlanIcon } from '@/components/planner/modalIcons';
 import { Colors, FontFamily } from '@/constants/theme';
-import { createPlanner } from '@/lib/api/planner';
-import { setActivePlannerIdImmediate } from '@/lib/planner/activePlanner';
+import { createPlanner } from '@/api/planner';
+import { setActivePlannerIdImmediate } from '@/hooks/useActivePlanner';
 
 /** Date -> "2026-08-10" (백엔드가 받는 형식) */
 function toIsoDate(d: Date) {

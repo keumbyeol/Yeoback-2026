@@ -32,3 +32,5 @@ YeoBack-BE/.vscode/                                         # VS Code 설정
 .vscode/
 .idea/
 *.swp
+
+uploads/

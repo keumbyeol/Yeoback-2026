@@ -8,9 +8,9 @@ import { LikePlaceCard } from '@/components/like/LikePlaceCard';
 import { AppShell } from '@/components/common/AppShell';
 import { SlidersIcon } from '@/components/common/SharedIcons';
 import { Colors, FontFamily } from '@/constants/theme';
-import { addDetail } from '@/lib/api/planner';
-import { useActivePlannerId } from '@/lib/planner/activePlanner';
-import { getMyWishlist, removeWish, type WishItem } from '@/lib/api/wishlist';
+import { addDetail } from '@/api/planner';
+import { useActivePlannerId } from '@/hooks/useActivePlanner';
+import { getMyWishlist, removeWish, type WishItem } from '@/api/wishlist';
 
 const CATEGORIES = ['전체', '관광지', '숙소', '식당'];
 const CATEGORY_LABEL: Record<WishItem['placeType'], string> = {

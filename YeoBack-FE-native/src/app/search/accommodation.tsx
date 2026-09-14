@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { AppShell } from '@/components/common/AppShell';
 import { LazyMount } from '@/components/common/LazyMount';
@@ -7,10 +7,10 @@ import { Toast, useToast } from '@/components/common/Toast';
 import { HotelCard } from '@/components/search/HotelCard';
 import { SearchBar } from '@/components/search/SearchBar';
 import { Colors, FontFamily } from '@/constants/theme';
-import { searchPlaces, type SearchResult } from '@/lib/api/search';
+import { searchPlaces, type SearchResult } from '@/api/search';
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
 import { useAddToPlanner } from '@/lib/planner/useAddToPlanner';
-import { useWishlist } from '@/lib/api/wishlist';
+import { useWishlist } from '@/api/wishlist';
 
 const amenities = [
   { icon: 'wifi' as const, label: '무료 와이파이' },
@@ -25,9 +25,6 @@ const CARD_H = 150;
 const PAGE_SIZE = 6;
 const DEBOUNCE_MS = 400;
 
-/** 숙소 이름이나 위치로만 검색 — 예전엔 체크인/체크아웃/인원/예산/편의시설 등 필터가 잔뜩
- * 있었지만 백엔드에 그 데이터(가격·등급·별점)가 없어서 아무 의미가 없었음. 식당 검색 화면과
- * 똑같이 키워드 하나로만 찾게 단순화함. */
 export default function AccommodationScreen() {
   const { isLiked, toggle } = useWishlist();
   const addToPlanner = useAddToPlanner();
@@ -45,7 +42,6 @@ export default function AccommodationScreen() {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [loading, setLoading] = useState(true);
 
-  // 타이핑 멈추고 400ms 후 자동 검색 (관광지/식당 검색과 동일한 패턴)
   useEffect(() => {
     const timer = setTimeout(() => {
       (async () => {
@@ -73,7 +69,7 @@ export default function AccommodationScreen() {
 
   return (
     <AppShell activeRoute="/search/accommodation" flexContent>
-      <View style={styles.page}>
+      <ScrollView style={styles.fill} contentContainerStyle={styles.page}>
         <Text style={styles.title}>숙소 탐색</Text>
         <Text style={styles.subtitle}>당신의 여백을 채울 장소를 찾아보세요</Text>
 
@@ -114,7 +110,7 @@ export default function AccommodationScreen() {
             <Text style={styles.loadingMore}>더 불러오는 중...</Text>
           </View>
         )}
-      </View>
+      </ScrollView>
 
       {toast ? <Toast key={toast.key} message={toast.message} /> : null}
     </AppShell>
@@ -122,8 +118,8 @@ export default function AccommodationScreen() {
 }
 
 const styles = {
+  fill: { flex: 1 },
   page: {
-    flex: 1,
     padding: 32,
     gap: 16,
   },

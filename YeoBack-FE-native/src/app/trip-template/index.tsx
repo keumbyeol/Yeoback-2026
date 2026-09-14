@@ -5,8 +5,8 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { AppShell } from '@/components/common/AppShell';
 import { TemplateCard } from '@/components/trip/TemplateCard';
 import { Colors, FontFamily } from '@/constants/theme';
-import { copyPlanner, getSharedPlanners, type Planner } from '@/lib/api/planner';
-import { setActivePlannerIdImmediate } from '@/lib/planner/activePlanner';
+import { copyPlanner, getSharedPlanners, type Planner } from '@/api/planner';
+import { setActivePlannerIdImmediate } from '@/hooks/useActivePlanner';
 
 /** "2026-09-01" ~ "2026-09-03" -> "2박 3일" (같은 날이면 "당일치기") */
 function toDuration(startDate: string, endDate: string) {

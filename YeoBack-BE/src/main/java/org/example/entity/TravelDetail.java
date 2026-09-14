@@ -19,15 +19,15 @@ public class TravelDetail {
     @JoinColumn(name = "planner_id", nullable = false)
     private Planner planner;
 
-    // Destination 참조 대신, 어느 타입의 몇 번인지를 직접 저장.
-    // placeId가 null이면 실제 DB 장소가 아니라 사용자가 자유입력한 항목(customTitle 등)임.
+    // 실제 DB 장소를 참조하는 경우 사용.
+    // 자유 입력 일정이면 placeType / placeId 둘 다 null.
     @Column(name = "place_type", length = 20)
-    private String placeType; // "PLACE" / "RESTAURANT" / "ACCOMMODATION" / null(자유입력)
+    private String placeType;
 
     @Column(name = "place_id")
-    private Long placeId; // Place/Restaurant/Accommodation 각 테이블의 PK, 자유입력이면 null
+    private Long placeId;
 
-    // 아래 5개는 placeId가 null인 자유입력 항목에만 씀 (실제 장소면 각 테이블에서 조회)
+    // 자유 입력 일정에서 사용하는 제목/위치.
     @Column(name = "custom_title", length = 255)
     private String customTitle;
 
@@ -43,8 +43,6 @@ public class TravelDetail {
     @Column(name = "currency", length = 10)
     private String currency;
 
-    // 자유입력 항목의 카테고리 태그 — "교통"/"식당"/"숙소" 등 (placeType과 별개로, 실제
-    // DB 조회 없이 프론트가 사용자 선택 그대로 보여주는 값)
     @Column(name = "custom_tag", length = 20)
     private String customTag;
 
@@ -57,23 +55,110 @@ public class TravelDetail {
     @Column(columnDefinition = "TEXT")
     private String memo;
 
-    public void update(Integer dayNumber, Integer travelOrder, String memo) {
-        this.dayNumber = dayNumber;
-        this.travelOrder = travelOrder;
-        this.memo = memo;
+    @Column(name = "time", length = 20)
+    private String time;
+
+    /**
+     * 사용자가 직접 업로드한 일정 이미지 URL.
+     *
+     * 기존 Place / Restaurant / Accommodation의 기본 이미지와
+     * 구분해서 저장한다.
+     *
+     * 값이 있으면 PlannerService에서 이 이미지를 최우선으로 사용한다.
+     */
+    @Column(name = "custom_image_url", length = 1000)
+    private String customImageUrl;
+
+    /**
+     * 공통 일정의 순서/메모만 수정할 때 사용.
+     */
+    public void update(
+            Integer dayNumber,
+            Integer travelOrder,
+            String memo
+    ) {
+        if (dayNumber != null) {
+            this.dayNumber = dayNumber;
+        }
+
+        if (travelOrder != null) {
+            this.travelOrder = travelOrder;
+        }
+
+        if (memo != null) {
+            this.memo = memo;
+        }
     }
 
-    public void updateCustom(Integer dayNumber, Integer travelOrder, String memo,
-                              String customTitle, String customLocation, String customTag,
-                              String duration, String price, String currency) {
-        this.dayNumber = dayNumber;
-        this.travelOrder = travelOrder;
-        this.memo = memo;
-        this.customTitle = customTitle;
-        this.customLocation = customLocation;
-        this.customTag = customTag;
-        this.duration = duration;
-        this.price = price;
-        this.currency = currency;
+    /**
+     * Timeline / Data / Note가 함께 사용하는 일정 수정.
+     *
+     * customImageUrl:
+     * - null -> 기존 이미지 유지
+     * - ""   -> 사용자가 올린 이미지 제거
+     * - URL  -> 해당 이미지로 변경
+     */
+    public void updateCustom(
+            Integer dayNumber,
+            Integer travelOrder,
+            String memo,
+            String customTitle,
+            String customLocation,
+            String customTag,
+            String duration,
+            String price,
+            String currency,
+            String time,
+            String customImageUrl
+    ) {
+        if (dayNumber != null) {
+            this.dayNumber = dayNumber;
+        }
+
+        if (travelOrder != null) {
+            this.travelOrder = travelOrder;
+        }
+
+        if (memo != null) {
+            this.memo = memo;
+        }
+
+        // 자유 입력 일정만 제목/위치 수정 가능
+        if (this.placeId == null) {
+            if (customTitle != null) {
+                this.customTitle = customTitle;
+            }
+
+            if (customLocation != null) {
+                this.customLocation = customLocation;
+            }
+        }
+
+        if (customTag != null) {
+            this.customTag = customTag;
+        }
+
+        if (duration != null) {
+            this.duration = duration;
+        }
+
+        if (price != null) {
+            this.price = price;
+        }
+
+        if (currency != null) {
+            this.currency = currency;
+        }
+
+        if (time != null) {
+            this.time = time;
+        }
+
+        if (customImageUrl != null) {
+            this.customImageUrl =
+                    customImageUrl.isBlank()
+                            ? null
+                            : customImageUrl;
+        }
     }
 }

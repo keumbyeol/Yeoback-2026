@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { AppShell } from '@/components/common/AppShell';
 import { LazyMount } from '@/components/common/LazyMount';
@@ -9,15 +9,13 @@ import { CategoryTabs } from '@/components/search/CategoryTabs';
 import { PlaceCard } from '@/components/search/PlaceCard';
 import { SearchBar } from '@/components/search/SearchBar';
 import { Colors, FontFamily } from '@/constants/theme';
-import { searchPlaces, type SearchResult } from '@/lib/api/search';
+import { searchPlaces, type SearchResult } from '@/api/search';
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
 import { useAddToPlanner } from '@/lib/planner/useAddToPlanner';
-import { useWishlist } from '@/lib/api/wishlist';
+import { useWishlist } from '@/api/wishlist';
 
 const PALETTE = ['#2B3A55', '#5B2A22', '#2C4C6B', '#4472A8'];
 
-// 실제 DB에 저장된 관광지 category 값 그대로 (TourAPI contentTypeId 기준 분류) — "전체" 외엔
-// 이 목록에 실제로 없는 값(예: "쇼핑")은 걸러도 결과가 없을 뿐이라 뺐음
 const CATEGORY_TABS = ['전체', '관광명소', '문화시설', '행사/공연/축제', '레포츠'];
 
 const CARD_W = 200;
@@ -43,7 +41,6 @@ export default function AttractionsScreen() {
     else showToast('추가에 실패했어요');
   };
 
-  // 타이핑 멈추고 400ms 후 자동 검색 (매 글자마다 요청 보내지 않도록)
   useEffect(() => {
     const timer = setTimeout(() => {
       (async () => {
@@ -51,7 +48,7 @@ export default function AttractionsScreen() {
           setLoading(true);
           const data = await searchPlaces({ category: 'PLACE', keyword: keyword || undefined });
           setAll(data);
-          setVisibleCount(PAGE_SIZE); // 새 검색이면 페이지 리셋
+          setVisibleCount(PAGE_SIZE);
         } catch (e) {
           console.error('관광지 목록 조회 실패:', e);
           setAll([]);
@@ -73,7 +70,7 @@ export default function AttractionsScreen() {
 
   return (
     <AppShell activeRoute="/search/attractions" flexContent>
-      <View style={styles.page}>
+      <ScrollView style={styles.fill} contentContainerStyle={styles.page}>
         <Text style={styles.title}>관광지 탐색</Text>
         <Text style={styles.subtitle}>당신의 여백을 채울 장소를 찾아보세요</Text>
 
@@ -124,7 +121,7 @@ export default function AttractionsScreen() {
             <Text style={styles.loadingMore}>더 불러오는 중...</Text>
           </View>
         )}
-      </View>
+      </ScrollView>
 
       {toast ? <Toast key={toast.key} message={toast.message} /> : null}
     </AppShell>
@@ -132,8 +129,8 @@ export default function AttractionsScreen() {
 }
 
 const styles = {
+  fill: { flex: 1 },
   page: {
-    flex: 1,
     padding: 32,
     gap: 20,
   },

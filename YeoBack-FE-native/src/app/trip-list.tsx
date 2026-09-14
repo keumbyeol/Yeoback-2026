@@ -6,8 +6,8 @@ import { useRouter } from 'expo-router';
 import { AppShell } from '@/components/common/AppShell';
 import { TripCard } from '@/components/trip/TripCard';
 import { Colors, FontFamily } from '@/constants/theme';
-import { deletePlanner, getMyPlanners, type Planner } from '@/lib/api/planner';
-import { setActivePlannerIdImmediate } from '@/lib/planner/activePlanner';
+import { deletePlanner, getMyPlanners, type Planner } from '@/api/planner';
+import { setActivePlannerIdImmediate } from '@/hooks/useActivePlanner';
 
 /** "2026-07-11" -> "2026.07.11" */
 const formatDate = (iso: string) => iso.replaceAll('-', '.');

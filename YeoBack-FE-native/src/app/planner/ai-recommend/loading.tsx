@@ -5,10 +5,10 @@ import { Pressable, Text, View } from 'react-native';
 import { AiRecommendModal } from '@/components/planner/AiRecommendModal';
 import { RocketOrbitIcon } from '@/components/planner/modalIcons';
 import { Colors, FontFamily } from '@/constants/theme';
-import { generateAiPlan } from '@/lib/api/aiPlan';
-import { addDetail, createPlanner } from '@/lib/api/planner';
+import { generateAiPlan } from '@/api/aiPlan';
+import { addDetail, createPlanner } from '@/api/planner';
 import { durationLabelToDays, useAiRecommendDraft } from '@/lib/planner/aiRecommendDraft';
-import { setActivePlannerIdImmediate } from '@/lib/planner/activePlanner';
+import { setActivePlannerIdImmediate } from '@/hooks/useActivePlanner';
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
   position: 'absolute' as const,

@@ -1,460 +1,1839 @@
 import { usePathname, useRouter } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Image,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+
+import * as ImagePicker from 'expo-image-picker';
+
+import DraggableFlatList, {
+  type RenderItemParams,
+} from 'react-native-draggable-flatlist';
 
 import { AppShell } from '@/components/common/AppShell';
-import { FilterIcon, PlusCircleIcon } from '@/components/planner/icons';
+import { ListButton } from '@/components/planner/ListButton';
 import { PlaceSearchModal } from '@/components/planner/PlaceSearchModal';
-import { TimelineCard, type TimelineTag } from '@/components/planner/TimelineCard';
+import {
+  TimelineCard,
+  type TimelineTag,
+} from '@/components/planner/TimelineCard';
+import { TripSummarySidebar } from '@/components/planner/TripSummarySidebar';
 import { TripSwitcher } from '@/components/planner/TripSwitcher';
+
 import { Colors, FontFamily } from '@/constants/theme';
+
 import {
   addDetail,
   deleteDetail,
-  getMyPlanners,
   getPlanner,
   updateDetail,
-  type Planner,
+  uploadPlannerImage,
+  uploadPlannerImageFile,
   type PlannerDetail,
   type PlannerWithDetails,
-} from '@/lib/api/planner';
-import { setActivePlannerIdImmediate, useActivePlannerId } from '@/lib/planner/activePlanner';
-import type { SearchResult } from '@/lib/api/search';
+} from '@/api/planner';
 
-const TAGS: TimelineTag[] = ['교통', '식당', '숙소'];
-const DAY_TAB_W = 70;
-const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+import { useActivePlannerId } from '@/hooks/useActivePlanner';
+import type { SearchResult } from '@/api/search';
+
+const TAGS: TimelineTag[] = [
+  '교통',
+  '식당',
+  '숙소',
+  '관광',
+  '기타',
+];
+
+const WEEKDAYS = [
+  '일',
+  '월',
+  '화',
+  '수',
+  '목',
+  '금',
+  '토',
+];
 
 function parseIsoDate(iso: string) {
   const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, (m ?? 1) - 1, d ?? 1);
+
+  return new Date(
+    y,
+    (m ?? 1) - 1,
+    d ?? 1,
+  );
 }
 
-/** "2026-07-11" -> "2026.07.11" — 날짜가 없는 플래너도 있어서 방어적으로 처리 */
-const dot = (iso?: string | null) => (iso ? iso.replaceAll('-', '.') : '');
+const dot = (iso?: string | null) =>
+  iso ? iso.replaceAll('-', '.') : '';
 
-type DayEntry = { date: string; label: string };
+type DayEntry = {
+  date: string;
+  label: string;
+};
 
-/** 여행 시작일~종료일을 하루 단위로 펼쳐서 "n일차" 탭을 만든다. 날짜가 없으면 최소 1일차만. */
-function buildDays(startDate: string | null, endDate: string | null): DayEntry[] {
-  if (!startDate || !endDate) return [{ date: '', label: '1일차' }];
+function buildDays(
+  startDate: string | null,
+  endDate: string | null,
+): DayEntry[] {
+  if (!startDate || !endDate) {
+    return [
+      {
+        date: '',
+        label: '1일차',
+      },
+    ];
+  }
+
   const start = parseIsoDate(startDate);
   const end = parseIsoDate(endDate);
+
   const days: DayEntry[] = [];
-  for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const dd = String(d.getDate()).padStart(2, '0');
-    days.push({ date: `${mm}.${dd}(${WEEKDAYS[d.getDay()]})`, label: `${days.length + 1}일차` });
+
+  for (
+    const d = new Date(start);
+    d <= end;
+    d.setDate(d.getDate() + 1)
+  ) {
+    const mm = String(
+      d.getMonth() + 1,
+    ).padStart(2, '0');
+
+    const dd = String(
+      d.getDate(),
+    ).padStart(2, '0');
+
+    days.push({
+      date: `${mm}.${dd}(${WEEKDAYS[d.getDay()]})`,
+      label: `${days.length + 1}일차`,
+    });
   }
-  return days.length > 0 ? days : [{ date: '', label: '1일차' }];
+
+  return days.length > 0
+    ? days
+    : [
+        {
+          date: '',
+          label: '1일차',
+        },
+      ];
 }
 
-const TAG_BY_PLACE_TYPE: Record<string, TimelineTag | undefined> = {
+const TAG_BY_PLACE_TYPE: Record<
+  string,
+  TimelineTag | undefined
+> = {
+  PLACE: '관광',
   RESTAURANT: '식당',
   ACCOMMODATION: '숙소',
 };
 
 const ITEM_HEIGHT = 90;
 
-/** 타임라인 화면 — 절대좌표+scale 캔버스 대신 진짜 flex로 짜여진 첫 화면(2번 작업 시범).
- * 디자인(색/글자크기/간격)은 원래 화면 그대로 두고, 배치 방식만 flex로 바꿈. */
+function parseAmount(
+  price?: string | null,
+) {
+  if (!price) return 0;
+
+  const num = Number(
+    price.replace(/[^0-9.-]/g, ''),
+  );
+
+  return Number.isFinite(num)
+    ? num
+    : 0;
+}
+
 export default function TimelineScreen() {
   const router = useRouter();
   const pathname = usePathname();
-  const [plannerId, , plannerIdReady] = useActivePlannerId();
-  const [planner, setPlanner] = useState<PlannerWithDetails | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
-  const [myPlanners, setMyPlanners] = useState<Planner[]>([]);
-  const [switcherOpen, setSwitcherOpen] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const data = await getMyPlanners();
-        if (!cancelled) setMyPlanners(Array.isArray(data) ? data : []);
-      } catch (e) {
-        if (!cancelled) setMyPlanners([]);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const [
+    plannerId,
+    ,
+    plannerIdReady,
+  ] = useActivePlannerId();
 
-  const switchTrip = async (id: number) => {
-    setSwitcherOpen(false);
-    await setActivePlannerIdImmediate(id);
-    router.replace('/planner/timeline');
-  };
+  const [
+    planner,
+    setPlanner,
+  ] =
+    useState<PlannerWithDetails | null>(
+      null,
+    );
+
+  const [
+    loading,
+    setLoading,
+  ] = useState(true);
+
+  const [
+    loadError,
+    setLoadError,
+  ] = useState('');
+
+  /* =========================================================
+   * Planner 조회
+   * ======================================================= */
 
   const loadPlanner = async () => {
     if (!plannerId) return;
+
     try {
-      const data = await getPlanner(plannerId);
+      const data =
+        await getPlanner(plannerId);
+
       setPlanner(data);
       setLoadError('');
-    } catch (e) {
-      setLoadError('여행 정보를 불러오지 못했어요.');
+    } catch (error) {
+      console.error(
+        '🔥 getPlanner 실패:',
+        error,
+      );
+
+      setLoadError(
+        '여행 정보를 불러오지 못했어요.',
+      );
     }
   };
 
-  // 선택된 여행이 아예 없으면 "여행 추가하기" 모달을 바로 띄움 — 여행기록에서 또 눌러야 하는
-  // 번거로움 없이 바로 만들 수 있게. 단, /planner/new(AI추천/직접계획/불러오기 흐름)가 이미
-  // 이 화면 위에 모달로 떠 있는 동안엔 절대 다시 밀어넣지 않음 — 그 흐름 도중엔 plannerId가
-  // 당연히 아직 null이라, 여기서 계속 끼어들면 진행 중이던 모달(AI 생성 로딩 등)이 뒤로 밀려남
   useEffect(() => {
-    if (plannerIdReady && !plannerId && pathname === '/planner/timeline') {
+    if (
+      plannerIdReady &&
+      !plannerId &&
+      pathname === '/planner/timeline'
+    ) {
       router.push('/planner/new');
     }
-  }, [plannerIdReady, plannerId, pathname, router]);
+  }, [
+    plannerIdReady,
+    plannerId,
+    pathname,
+    router,
+  ]);
 
   useEffect(() => {
+    if (!plannerIdReady) return;
+
     let cancelled = false;
+
     (async () => {
       if (!plannerId) {
-        setPlanner(null);
-        setLoading(false);
+        if (!cancelled) {
+          setPlanner(null);
+          setLoading(false);
+        }
+
         return;
       }
+
       setLoading(true);
+      setLoadError('');
+
       try {
-        const data = await getPlanner(plannerId);
+        const data =
+          await getPlanner(plannerId);
+
         if (!cancelled) {
           setPlanner(data);
-          setLoadError('');
         }
-      } catch (e) {
-        if (!cancelled) setLoadError('여행 정보를 불러오지 못했어요.');
+      } catch (error) {
+        console.error(
+          '🔥 getPlanner 실패:',
+          error,
+        );
+
+        if (!cancelled) {
+          setPlanner(null);
+
+          setLoadError(
+            '여행 정보를 불러오지 못했어요.',
+          );
+        }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     })();
+
     return () => {
       cancelled = true;
     };
-  }, [plannerId]);
+  }, [
+    plannerId,
+    plannerIdReady,
+  ]);
 
-  const days = useMemo(() => (planner ? buildDays(planner.startDate, planner.endDate) : []), [planner]);
-  const [selectedDay, setSelectedDay] = useState(0);
-  const dayTabsScrollRef = useRef<ScrollView>(null);
-  const [dayTabsScrollX, setDayTabsScrollX] = useState(0);
+  /* =========================================================
+   * 날짜
+   * ======================================================= */
+
+  const days = useMemo(
+    () =>
+      planner
+        ? buildDays(
+            planner.startDate,
+            planner.endDate,
+          )
+        : [],
+    [planner],
+  );
+
+  const [
+    selectedDay,
+    setSelectedDay,
+  ] = useState(0);
 
   useEffect(() => {
-    (() => {
-      if (selectedDay > days.length - 1) setSelectedDay(Math.max(0, days.length - 1));
-    })();
-  }, [days.length, selectedDay]);
+    setSelectedDay(0);
+  }, [plannerId]);
+
+  useEffect(() => {
+    if (
+      selectedDay >
+      days.length - 1
+    ) {
+      setSelectedDay(
+        Math.max(
+          0,
+          days.length - 1,
+        ),
+      );
+    }
+  }, [
+    days.length,
+    selectedDay,
+  ]);
+
+  /* =========================================================
+   * 일정
+   * ======================================================= */
 
   const scheduleByDay = useMemo(() => {
-    const map: Record<number, PlannerDetail[]> = {};
-    for (const d of planner?.details ?? []) {
-      const dayIndex = d.dayNumber - 1;
-      if (!map[dayIndex]) map[dayIndex] = [];
-      map[dayIndex].push(d);
+    const map: Record<
+      number,
+      PlannerDetail[]
+    > = {};
+
+    for (
+      const detail of
+        planner?.details ?? []
+    ) {
+      const dayIndex =
+        detail.dayNumber - 1;
+
+      if (!map[dayIndex]) {
+        map[dayIndex] = [];
+      }
+
+      map[dayIndex].push(detail);
     }
-    for (const key of Object.keys(map)) {
-      map[Number(key)].sort((a, b) => a.travelOrder - b.travelOrder);
+
+    for (
+      const key of Object.keys(map)
+    ) {
+      map[
+        Number(key)
+      ].sort(
+        (a, b) =>
+          a.travelOrder -
+          b.travelOrder,
+      );
     }
+
     return map;
   }, [planner]);
 
-  const currentSchedule = scheduleByDay[selectedDay] ?? [];
+  const currentSchedule =
+    scheduleByDay[
+      selectedDay
+    ] ?? [];
 
-  // 일정 추가/수정 패널
-  const [editingIndex, setEditingIndex] = useState<number | null>(null); // null=닫힘, -1=새 일정, 0+=기존 항목 인덱스
-  const [form, setForm] = useState<{ title: string; location: string; duration: string; price: string; tag?: TimelineTag }>({
+  const daySummaries = useMemo(
+    () =>
+      days.map(
+        (
+          day,
+          index,
+        ) => ({
+          ...day,
+
+          summary:
+            scheduleByDay[
+              index
+            ]?.[0]
+              ?.placeName ??
+            undefined,
+        }),
+      ),
+    [
+      days,
+      scheduleByDay,
+    ],
+  );
+
+  /* =========================================================
+   * 예상 지출
+   * ======================================================= */
+
+  const expenseTotals = useMemo(() => {
+    const totals: Record<
+      string,
+      number
+    > = {};
+
+    for (
+      const item of currentSchedule
+    ) {
+      const currency =
+        item.currency?.trim() ||
+        '₩';
+
+      totals[currency] =
+        (totals[currency] ?? 0) +
+        parseAmount(item.price);
+    }
+
+    return totals;
+  }, [currentSchedule]);
+
+  /* =========================================================
+   * 일정 추가 / 수정 form
+   * ======================================================= */
+
+  const [
+    editingIndex,
+    setEditingIndex,
+  ] =
+    useState<number | null>(
+      null,
+    );
+
+  const [
+    form,
+    setForm,
+  ] = useState<{
+    title: string;
+    location: string;
+    duration: string;
+    time: string;
+    price: string;
+    tag?: TimelineTag;
+  }>({
     title: '',
     location: '',
     duration: '',
+    time: '',
     price: '',
     tag: undefined,
   });
-  const [saving, setSaving] = useState(false);
+
+  const [
+    saving,
+    setSaving,
+  ] = useState(false);
+
+  /* =========================================================
+   * 이미지
+   * ======================================================= */
+
+  const [
+    imagePreviewUrl,
+    setImagePreviewUrl,
+  ] =
+    useState<string | null>(
+      null,
+    );
+
+  const [
+    pendingCustomImageUrl,
+    setPendingCustomImageUrl,
+  ] =
+    useState<
+      string | undefined
+    >(undefined);
+
+  const [
+    imageUploading,
+    setImageUploading,
+  ] = useState(false);
+
+  const [
+    imageUploadError,
+    setImageUploadError,
+  ] = useState('');
+
+  /* =========================================================
+   * 새 일정
+   * ======================================================= */
 
   const openNewItemForm = () => {
-    setForm({ title: '', location: '', duration: '', price: '', tag: undefined });
+    setForm({
+      title: '',
+      location: '',
+      duration: '',
+      time: '',
+      price: '',
+      tag: undefined,
+    });
+
+    setImagePreviewUrl(null);
+
+    setPendingCustomImageUrl(
+      undefined,
+    );
+
+    setImageUploadError('');
+
     setEditingIndex(-1);
   };
 
-  const openEditItemForm = (index: number) => {
-    const item = currentSchedule[index];
+  /* =========================================================
+   * 일정 수정
+   * ======================================================= */
+
+  const openEditItemForm = (
+    index: number,
+  ) => {
+    const item =
+      currentSchedule[index];
+
     if (!item) return;
+
     setForm({
-      title: item.placeName ?? '',
-      location: item.placeAddress ?? '',
-      duration: item.duration ?? '',
-      price: item.price ?? '',
-      tag: (item.customTag as TimelineTag | undefined) ?? TAG_BY_PLACE_TYPE[item.placeType ?? ''],
+      title:
+        item.placeName ?? '',
+
+      location:
+        item.placeAddress ?? '',
+
+      duration:
+        item.duration ?? '',
+
+      time:
+        item.time ?? '',
+
+      price:
+        item.price ?? '',
+
+      tag:
+        ((item.customTag as
+          | TimelineTag
+          | null
+          | undefined) &&
+        [
+          '교통',
+          '식당',
+          '숙소',
+          '관광',
+          '기타',
+        ].includes(
+          item.customTag as TimelineTag,
+        )
+          ? (item.customTag as TimelineTag)
+          : undefined) ??
+        TAG_BY_PLACE_TYPE[
+          item.placeType ?? ''
+        ] ??
+        '기타',
     });
+
+    setImagePreviewUrl(
+      item.imageUrl ?? null,
+    );
+
+    setPendingCustomImageUrl(
+      undefined,
+    );
+
+    setImageUploadError('');
+
     setEditingIndex(index);
   };
 
-  const saveForm = async () => {
-    if (!form.title.trim() || !plannerId) return;
+  /* =========================================================
+   * 이미지 선택 + 업로드
+   * ======================================================= */
+
+  const pickImage = async () => {
     try {
-      setSaving(true);
-      const payload = {
-        customTitle: form.title.trim(),
-        customLocation: form.location.trim() || undefined,
-        customTag: form.tag,
-        duration: form.duration.trim() || undefined,
-        price: form.price.trim() || undefined,
-        dayNumber: selectedDay + 1,
-        travelOrder: (currentSchedule.length ?? 0) + 1,
-      };
-      if (editingIndex === -1) {
-        await addDetail(plannerId, payload);
-      } else if (editingIndex !== null) {
-        const target = currentSchedule[editingIndex];
-        if (target) {
-          await updateDetail(target.detailId, { ...payload, travelOrder: editingIndex + 1 });
+      setImageUploadError('');
+
+      if (Platform.OS !== 'web') {
+        const permission =
+          await ImagePicker
+            .requestMediaLibraryPermissionsAsync();
+
+        if (!permission.granted) {
+          setImageUploadError(
+            '사진 접근 권한이 필요해요.',
+          );
+
+          return;
         }
       }
+
+      const result =
+        await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ['images'],
+          allowsEditing: false,
+          quality: 0.85,
+        });
+
+      if (
+        result.canceled ||
+        !result.assets ||
+        result.assets.length === 0
+      ) {
+        return;
+      }
+
+      const asset =
+        result.assets[0];
+
+      setImageUploading(true);
+
+      let uploaded:
+        | {
+            imageUrl: string;
+          }
+        | undefined;
+
+      if (
+        Platform.OS === 'web' &&
+        asset.file
+      ) {
+        uploaded =
+          await uploadPlannerImageFile(
+            asset.file,
+          );
+      } else {
+        uploaded =
+          await uploadPlannerImage({
+            uri: asset.uri,
+
+            name:
+              asset.fileName ??
+              `planner-image-${Date.now()}.jpg`,
+
+            type:
+              asset.mimeType ??
+              'image/jpeg',
+          });
+      }
+
+      if (!uploaded?.imageUrl) {
+        throw new Error(
+          '업로드된 이미지 URL을 받지 못했습니다.',
+        );
+      }
+
+      setImagePreviewUrl(
+        uploaded.imageUrl,
+      );
+
+      setPendingCustomImageUrl(
+        uploaded.imageUrl,
+      );
+    } catch (error) {
+      console.error(
+        '🔥 이미지 업로드 실패:',
+        error,
+      );
+
+      setImageUploadError(
+        '사진 업로드에 실패했어요.',
+      );
+    } finally {
+      setImageUploading(false);
+    }
+  };
+
+  /* =========================================================
+   * 일정 저장
+   * ======================================================= */
+
+  const saveForm = async () => {
+    if (
+      !form.title.trim() ||
+      !plannerId
+    ) {
+      return;
+    }
+
+    if (imageUploading) {
+      return;
+    }
+
+    try {
+      setSaving(true);
+
+      const payload = {
+        customTitle:
+          form.title.trim(),
+
+        customLocation:
+          form.location.trim() ||
+          undefined,
+
+        customTag:
+          form.tag,
+
+        duration:
+          form.duration.trim() ||
+          undefined,
+
+        time:
+          form.time.trim() ||
+          undefined,
+
+        price:
+          form.price.trim() ||
+          undefined,
+
+        dayNumber:
+          selectedDay + 1,
+
+        travelOrder:
+          (currentSchedule.length ??
+            0) + 1,
+
+        customImageUrl:
+          pendingCustomImageUrl,
+      };
+
+      if (editingIndex === -1) {
+        await addDetail(
+          plannerId,
+          payload,
+        );
+      } else if (
+        editingIndex !== null
+      ) {
+        const target =
+          currentSchedule[
+            editingIndex
+          ];
+
+        if (target) {
+          await updateDetail(
+            target.detailId,
+            {
+              ...payload,
+
+              travelOrder:
+                editingIndex + 1,
+            },
+          );
+        }
+      }
+
       await loadPlanner();
+
       setEditingIndex(null);
+
+      setImagePreviewUrl(null);
+
+      setPendingCustomImageUrl(
+        undefined,
+      );
+
+      setImageUploadError('');
+    } catch (error) {
+      console.error(
+        '🔥 일정 저장 실패:',
+        error,
+      );
     } finally {
       setSaving(false);
     }
   };
 
-  // DB 장소 검색해서 추가하는 모달 (자유입력 폼과 별개)
-  const [pickerOpen, setPickerOpen] = useState(false);
+  /* =========================================================
+   * Drag
+   * ======================================================= */
 
-  const pickPlace = async (item: SearchResult) => {
-    if (!plannerId) return;
-    await addDetail(plannerId, {
-      placeType: item.type,
-      placeId: item.id,
-      dayNumber: selectedDay + 1,
-      travelOrder: (currentSchedule.length ?? 0) + 1,
+  const handleDragEnd = async (
+    reorderedItems: PlannerDetail[],
+  ) => {
+    if (!planner) return;
+
+    const orderMap = new Map(
+      reorderedItems.map(
+        (
+          item,
+          index,
+        ) => [
+          item.detailId,
+          index + 1,
+        ],
+      ),
+    );
+
+    setPlanner((current) => {
+      if (!current) {
+        return current;
+      }
+
+      return {
+        ...current,
+
+        details:
+          current.details.map(
+            (detail) => {
+              const nextOrder =
+                orderMap.get(
+                  detail.detailId,
+                );
+
+              if (
+                nextOrder == null
+              ) {
+                return detail;
+              }
+
+              return {
+                ...detail,
+
+                travelOrder:
+                  nextOrder,
+              };
+            },
+          ),
+      };
     });
+
+    try {
+      await Promise.all(
+        reorderedItems.map(
+          (
+            item,
+            index,
+          ) =>
+            updateDetail(
+              item.detailId,
+              {
+                dayNumber:
+                  selectedDay + 1,
+
+                travelOrder:
+                  index + 1,
+              },
+            ),
+        ),
+      );
+    } catch (error) {
+      console.error(
+        '🔥 타임라인 순서 저장 실패:',
+        error,
+      );
+
+      await loadPlanner();
+    }
+  };
+
+  /* =========================================================
+   * 장소 검색
+   * ======================================================= */
+
+  const [
+    pickerOpen,
+    setPickerOpen,
+  ] = useState(false);
+
+  const pickPlace = async (
+    item: SearchResult,
+  ) => {
+    if (!plannerId) return;
+
+    await addDetail(
+      plannerId,
+      {
+        placeType:
+          item.type,
+
+        placeId:
+          item.id,
+
+        customTag:
+          TAG_BY_PLACE_TYPE[
+            item.type
+          ] ??
+          '기타',
+
+        dayNumber:
+          selectedDay + 1,
+
+        travelOrder:
+          (currentSchedule.length ??
+            0) + 1,
+      },
+    );
+
     await loadPlanner();
+
     setPickerOpen(false);
   };
 
+  /* =========================================================
+   * 삭제
+   * ======================================================= */
+
   const deleteItem = async () => {
-    if (editingIndex === null || editingIndex === -1) return;
-    const target = currentSchedule[editingIndex];
+    if (
+      editingIndex === null ||
+      editingIndex === -1
+    ) {
+      return;
+    }
+
+    const target =
+      currentSchedule[
+        editingIndex
+      ];
+
     if (!target) return;
+
     try {
       setSaving(true);
-      await deleteDetail(target.detailId);
+
+      await deleteDetail(
+        target.detailId,
+      );
+
       await loadPlanner();
+
       setEditingIndex(null);
     } finally {
       setSaving(false);
     }
   };
 
-  const hasMoreDayTabs = days.length > 7;
+  /* =========================================================
+   * 상태 화면
+   * ======================================================= */
 
   if (!plannerId) {
-    // "여행 추가하기" 모달로 자동 이동 중 — 그동안은 빈 화면만
-    return <AppShell activeRoute="/planner/timeline" flexContent>{null}</AppShell>;
-  }
-
-  if (loading) {
     return (
-      <AppShell activeRoute="/planner/timeline" flexContent>
-        <Text style={styles.emptyLabel}>불러오는 중...</Text>
+      <AppShell
+        activeRoute="/planner/timeline"
+        flexContent
+      >
+        {null}
       </AppShell>
     );
   }
 
-  if (loadError || !planner) {
+  if (loading) {
     return (
-      <AppShell activeRoute="/planner/timeline" flexContent>
-        <Text style={styles.emptyLabel}>{loadError || '여행 정보를 찾을 수 없어요.'}</Text>
+      <AppShell
+        activeRoute="/planner/timeline"
+        flexContent
+      >
+        <Text
+          style={
+            styles.emptyLabel
+          }
+        >
+          불러오는 중...
+        </Text>
+      </AppShell>
+    );
+  }
+
+  if (
+    loadError ||
+    !planner
+  ) {
+    return (
+      <AppShell
+        activeRoute="/planner/timeline"
+        flexContent
+      >
+        <Text
+          style={
+            styles.emptyLabel
+          }
+        >
+          {loadError ||
+            '여행 정보를 찾을 수 없어요.'}
+        </Text>
       </AppShell>
     );
   }
 
   return (
-    <AppShell activeRoute="/planner/timeline" flexContent>
-      <ScrollView style={styles.fill} contentContainerStyle={styles.page}>
-        <View style={styles.headerBlock}>
-          <Text style={styles.tripTitle} numberOfLines={1}>
+    <AppShell
+      activeRoute="/planner/timeline"
+      flexContent
+    >
+      <ScrollView
+        style={styles.fill}
+        contentContainerStyle={
+          styles.page
+        }
+      >
+        <View
+          style={
+            styles.headerBlock
+          }
+        >
+          <Text
+            style={
+              styles.tripTitle
+            }
+            numberOfLines={1}
+          >
             {planner.title}
           </Text>
-          <Text style={styles.tripDate}>
-            {dot(planner.startDate)} - {dot(planner.endDate)}
+
+          <Text
+            style={
+              styles.tripDate
+            }
+          >
+            {dot(planner.startDate)}
+            {' - '}
+            {dot(planner.endDate)}
           </Text>
         </View>
 
-        <View style={styles.controlRow}>
-          <View style={styles.switcherWrap}>
-            <Pressable onPress={() => setSwitcherOpen((v) => !v)}>
-              <PlusCircleIcon size={32} />
-            </Pressable>
-            <TripSwitcher
-              open={switcherOpen}
-              onToggle={() => setSwitcherOpen((v) => !v)}
-              planners={myPlanners}
-              onSelect={switchTrip}
-              onCreateNew={() => router.push('/planner/new')}
-              style={styles.switcherAnchor}
-              hideTrigger
-            />
-          </View>
+        <View
+          style={
+            styles.layoutRow
+          }
+        >
+          <TripSummarySidebar
+            days={daySummaries}
+            selectedDay={
+              selectedDay
+            }
+            onSelectDay={
+              setSelectedDay
+            }
+            totalBudget={
+              planner.totalBudget ??
+              null
+            }
+          />
 
-          <View style={styles.dayTabsRow}>
-            {hasMoreDayTabs && (
-              <Pressable
-                style={styles.dayTabArrow}
-                onPress={() =>
-                  dayTabsScrollRef.current?.scrollTo({ x: Math.max(0, dayTabsScrollX - 240), animated: true })
+          <View
+            style={
+              styles.mainColumn
+            }
+          >
+            {/* =================================================
+             * 상단
+             * ================================================= */}
+
+            <View
+              style={
+                styles.topBarRow
+              }
+            >
+              <View
+                style={
+                  styles.topBarPill
                 }
               >
-                <Text style={styles.dayTabArrowText}>‹</Text>
-              </Pressable>
-            )}
-            <ScrollView
-              ref={dayTabsScrollRef}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              onScroll={(e) => setDayTabsScrollX(e.nativeEvent.contentOffset.x)}
-              scrollEventThrottle={16}
-              style={styles.dayTabsScroll}
-              contentContainerStyle={styles.dayTabsContent}
-            >
-              {days.map((d, i) => (
-                <Pressable
-                  key={`${d.date}-${i}`}
-                  onPress={() => setSelectedDay(i)}
-                  style={[styles.dayTab, i === selectedDay && styles.dayTabActive]}
+                <TripSwitcher
+                  onCreateNew={() =>
+                    router.push(
+                      '/planner/new',
+                    )
+                  }
+                  style={
+                    styles.switcherWrap
+                  }
+                />
+
+                <Text
+                  style={
+                    styles.topBarLabel
+                  }
+                  numberOfLines={1}
                 >
-                  <Text style={[styles.dayTabText, i === selectedDay && styles.dayTabTextActive]}>{d.label}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-            {hasMoreDayTabs && (
-              <Pressable
-                style={styles.dayTabArrow}
-                onPress={() => dayTabsScrollRef.current?.scrollTo({ x: dayTabsScrollX + 240, animated: true })}
-              >
-                <Text style={styles.dayTabArrowText}>›</Text>
-              </Pressable>
-            )}
-          </View>
+                  {daySummaries[
+                    selectedDay
+                  ]?.date ||
+                    daySummaries[
+                      selectedDay
+                    ]?.label}
 
-          <Pressable style={styles.filterButton}>
-            <FilterIcon size={32} />
-          </Pressable>
-        </View>
-
-        <View style={styles.timelineBody}>
-          {currentSchedule.length === 0 && <Text style={styles.emptyLabel}>이 날의 일정이 아직 없어요</Text>}
-
-          {currentSchedule.map((item, i) => (
-            <View key={item.detailId} style={styles.timelineRow}>
-              <View style={styles.railColumn}>
-                <View style={styles.railDot} />
-                {i < currentSchedule.length - 1 && <View style={styles.railLine} />}
+                  {daySummaries[
+                    selectedDay
+                  ]?.summary
+                    ? `   ${daySummaries[selectedDay]?.summary}`
+                    : ''}
+                </Text>
               </View>
-              <TimelineCard
-                style={styles.timelineCard}
-                height={ITEM_HEIGHT}
-                photoColor={Colors.placeholder}
-                imageUrl={item.imageUrl}
-                tag={(item.customTag as TimelineTag | undefined) ?? TAG_BY_PLACE_TYPE[item.placeType ?? '']}
-                title={item.placeName ?? ''}
-                location={item.placeAddress ?? undefined}
-                duration={item.duration ?? undefined}
-                price={item.price ?? undefined}
-                currency={item.currency ?? undefined}
-                onMorePress={() => openEditItemForm(i)}
-              />
-            </View>
-          ))}
-        </View>
 
-        <View style={styles.actionsRow}>
-          <Pressable style={styles.addDayButton} onPress={openNewItemForm}>
-            <Text style={styles.addDayLabel}>+ 일정 추가</Text>
-          </Pressable>
-          <Pressable style={styles.addDayButton} onPress={() => setPickerOpen(true)}>
-            <Text style={styles.addDayLabel}>+ 장소 검색해서 추가</Text>
-          </Pressable>
+              {/* =============================================
+               * 노트 / 데이터와 동일한 공통 ListButton
+               * =========================================== */}
+
+              <ListButton />
+            </View>
+
+            {/* =================================================
+             * 타임라인
+             * ================================================= */}
+
+            <View
+              style={
+                styles.timelineBody
+              }
+            >
+              {currentSchedule.length ===
+                0 && (
+                <Text
+                  style={
+                    styles.emptyLabel
+                  }
+                >
+                  이 날의 일정이
+                  아직 없어요
+                </Text>
+              )}
+
+              {currentSchedule.length >
+                0 && (
+                <DraggableFlatList
+                  data={
+                    currentSchedule
+                  }
+                  keyExtractor={(
+                    item,
+                  ) =>
+                    String(
+                      item.detailId,
+                    )
+                  }
+                  scrollEnabled={
+                    false
+                  }
+                  showsVerticalScrollIndicator={
+                    false
+                  }
+                  activationDistance={
+                    1
+                  }
+                  onDragEnd={({
+                    data,
+                  }) => {
+                    void handleDragEnd(
+                      data,
+                    );
+                  }}
+                  renderItem={({
+                    item,
+                    drag,
+                    isActive,
+                    getIndex,
+                  }: RenderItemParams<PlannerDetail>) => {
+                    const index =
+                      getIndex() ??
+                      0;
+
+                    return (
+                      <View
+                        style={[
+                          styles.timelineRow,
+
+                          isActive &&
+                            styles.timelineRowActive,
+                        ]}
+                      >
+                        <Text
+                          style={
+                            styles.timeLabel
+                          }
+                        >
+                          {item.time ??
+                            ''}
+                        </Text>
+
+                        <View
+                          style={
+                            styles.railColumn
+                          }
+                        >
+                          <View
+                            style={
+                              styles.railDot
+                            }
+                          />
+
+                          {index <
+                            currentSchedule.length -
+                              1 && (
+                            <View
+                              style={
+                                styles.railLine
+                              }
+                            />
+                          )}
+                        </View>
+
+                        <Pressable
+                          onPressIn={
+                            drag
+                          }
+                          style={({
+                            pressed,
+                          }) => [
+                            styles.draggableCardWrap,
+
+                            pressed &&
+                              styles.draggableCardPressed,
+
+                            isActive &&
+                              styles.draggableCardActive,
+                          ]}
+                        >
+                          <TimelineCard
+                            style={
+                              styles.timelineCard
+                            }
+                            height={
+                              ITEM_HEIGHT
+                            }
+                            photoColor={
+                              Colors.placeholder
+                            }
+                            imageUrl={
+                              item.imageUrl
+                            }
+                            tag={
+                              ((item.customTag as
+                                | TimelineTag
+                                | null
+                                | undefined) &&
+                              [
+                                '교통',
+                                '식당',
+                                '숙소',
+                                '관광',
+                                '기타',
+                              ].includes(
+                                item.customTag as TimelineTag,
+                              )
+                                ? (item.customTag as TimelineTag)
+                                : undefined) ??
+                              TAG_BY_PLACE_TYPE[
+                                item.placeType ??
+                                  ''
+                              ] ??
+                              '기타'
+                            }
+                            title={
+                              item.placeName ??
+                              ''
+                            }
+                            location={
+                              item.placeAddress ??
+                              undefined
+                            }
+                            duration={
+                              item.duration ??
+                              undefined
+                            }
+                            price={
+                              item.price ??
+                              undefined
+                            }
+                            currency={
+                              item.currency ??
+                              '₩'
+                            }
+                            onMorePress={() =>
+                              openEditItemForm(
+                                index,
+                              )
+                            }
+                          />
+                        </Pressable>
+                      </View>
+                    );
+                  }}
+                />
+              )}
+            </View>
+
+            {/* =================================================
+             * 하단 액션
+             * ================================================= */}
+
+            <View
+              style={
+                styles.actionsRow
+              }
+            >
+              <Pressable
+                style={
+                  styles.addDayButton
+                }
+                onPress={
+                  openNewItemForm
+                }
+              >
+                <Text
+                  style={
+                    styles.addDayLabel
+                  }
+                >
+                  + 일정 추가
+                </Text>
+              </Pressable>
+
+              <Pressable
+                style={
+                  styles.addDayButton
+                }
+                onPress={() =>
+                  setPickerOpen(
+                    true,
+                  )
+                }
+              >
+                <Text
+                  style={
+                    styles.addDayLabel
+                  }
+                >
+                  + 장소 검색해서 추가
+                </Text>
+              </Pressable>
+
+              <View
+                style={
+                  styles.actionsSpacer
+                }
+              />
+
+              <View
+                style={
+                  styles.expenseSummary
+                }
+              >
+                <Text
+                  style={
+                    styles.expenseSummaryLabel
+                  }
+                >
+                  예상 지출 금액 :
+                </Text>
+
+                {Object.keys(
+                  expenseTotals,
+                ).length ===
+                0 ? (
+                  <Text
+                    style={
+                      styles.expenseSummaryValue
+                    }
+                  >
+                    ₩ 0
+                  </Text>
+                ) : (
+                  Object.entries(
+                    expenseTotals,
+                  ).map(
+                    ([
+                      currency,
+                      amount,
+                    ]) => (
+                      <Text
+                        key={
+                          currency
+                        }
+                        style={
+                          styles.expenseSummaryValue
+                        }
+                      >
+                        {currency}{' '}
+                        {amount.toLocaleString()}
+                      </Text>
+                    ),
+                  )
+                )}
+              </View>
+            </View>
+          </View>
         </View>
       </ScrollView>
 
-      {pickerOpen && <PlaceSearchModal onClose={() => setPickerOpen(false)} onPick={pickPlace} />}
+      {/* =====================================================
+       * 장소 검색
+       * =================================================== */}
+
+      {pickerOpen && (
+        <PlaceSearchModal
+          onClose={() =>
+            setPickerOpen(
+              false,
+            )
+          }
+          onPick={pickPlace}
+        />
+      )}
+
+      {/* =====================================================
+       * 일정 추가 / 수정
+       * =================================================== */}
 
       {editingIndex !== null && (
         <>
-          <Pressable style={styles.editBackdrop} onPress={() => setEditingIndex(null)} />
-          <View style={styles.editPanel}>
-            <Text style={styles.editTitle}>{editingIndex === -1 ? '일정 추가' : '일정 수정'}</Text>
+          <Pressable
+            style={
+              styles.editBackdrop
+            }
+            onPress={() =>
+              setEditingIndex(
+                null,
+              )
+            }
+          />
 
-            <Text style={styles.editLabel}>제목</Text>
-            <TextInput
-              value={form.title}
-              onChangeText={(v) => setForm((f) => ({ ...f, title: v }))}
-              placeholder="예: 해운대 라멘 맛집"
-              placeholderTextColor={Colors.primaryMuted}
-              style={styles.editInput}
-            />
+          <View
+            style={
+              styles.editPanel
+            }
+          >
+            <ScrollView
+              style={
+                styles.editPanelScroll
+              }
+              contentContainerStyle={
+                styles.editPanelContent
+              }
+              showsVerticalScrollIndicator={
+                false
+              }
+              keyboardShouldPersistTaps="handled"
+            >
+              <Text
+                style={
+                  styles.editTitle
+                }
+              >
+                {editingIndex === -1
+                  ? '일정 추가'
+                  : '일정 수정'}
+              </Text>
 
-            <Text style={styles.editLabel}>장소</Text>
-            <TextInput
-              value={form.location}
-              onChangeText={(v) => setForm((f) => ({ ...f, location: v }))}
-              placeholder="예: 부산 해운대구"
-              placeholderTextColor={Colors.primaryMuted}
-              style={styles.editInput}
-            />
+              {/* 사진 */}
 
-            <View style={{ flexDirection: 'row', gap: 10 }}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.editLabel}>소요 시간</Text>
-                <TextInput
-                  value={form.duration}
-                  onChangeText={(v) => setForm((f) => ({ ...f, duration: v }))}
-                  placeholder="예: 1시간"
-                  placeholderTextColor={Colors.primaryMuted}
-                  style={styles.editInput}
+              <Text
+                style={
+                  styles.editLabel
+                }
+              >
+                사진
+              </Text>
+
+              {imagePreviewUrl ? (
+                <Image
+                  source={{
+                    uri: imagePreviewUrl,
+                  }}
+                  style={
+                    styles.imagePreview
+                  }
+                  resizeMode="cover"
                 />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.editLabel}>가격</Text>
-                <TextInput
-                  value={form.price}
-                  onChangeText={(v) => setForm((f) => ({ ...f, price: v }))}
-                  placeholder="예: 10,000"
-                  placeholderTextColor={Colors.primaryMuted}
-                  style={styles.editInput}
-                />
-              </View>
-            </View>
-
-            <Text style={styles.editLabel}>태그</Text>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              {TAGS.map((tag) => (
-                <Pressable
-                  key={tag}
-                  onPress={() => setForm((f) => ({ ...f, tag: f.tag === tag ? undefined : tag }))}
-                  style={[styles.tagChip, form.tag === tag && styles.tagChipSelected]}
+              ) : (
+                <View
+                  style={
+                    styles.imagePlaceholder
+                  }
                 >
-                  <Text style={[styles.tagChipText, form.tag === tag && styles.tagChipTextSelected]}>{tag}</Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>
-              {editingIndex !== -1 && (
-                <Pressable style={styles.deleteButton} onPress={deleteItem} disabled={saving}>
-                  <Text style={styles.deleteButtonText}>삭제</Text>
-                </Pressable>
+                  <Text
+                    style={
+                      styles.imagePlaceholderText
+                    }
+                  >
+                    등록된 사진이 없어요
+                  </Text>
+                </View>
               )}
-              <Pressable style={styles.cancelButton} onPress={() => setEditingIndex(null)}>
-                <Text style={styles.cancelButtonText}>취소</Text>
+
+              <Pressable
+                style={({
+                  pressed,
+                }) => [
+                  styles.imageButton,
+
+                  pressed &&
+                    styles.imageButtonPressed,
+
+                  imageUploading &&
+                    styles.imageButtonDisabled,
+                ]}
+                onPress={pickImage}
+                disabled={
+                  imageUploading
+                }
+              >
+                <Text
+                  style={
+                    styles.imageButtonText
+                  }
+                >
+                  {imageUploading
+                    ? '사진 업로드 중...'
+                    : imagePreviewUrl
+                      ? '사진 변경'
+                      : '+ 사진 추가'}
+                </Text>
               </Pressable>
-              <Pressable style={styles.saveButton} onPress={saveForm} disabled={saving}>
-                <Text style={styles.saveButtonText}>{saving ? '저장 중...' : '저장'}</Text>
-              </Pressable>
-            </View>
+
+              {!!imageUploadError && (
+                <Text
+                  style={
+                    styles.imageErrorText
+                  }
+                >
+                  {imageUploadError}
+                </Text>
+              )}
+
+              {/* 제목 */}
+
+              <Text
+                style={
+                  styles.editLabel
+                }
+              >
+                제목
+              </Text>
+
+              <TextInput
+                value={form.title}
+                onChangeText={(
+                  value,
+                ) =>
+                  setForm(
+                    (
+                      current,
+                    ) => ({
+                      ...current,
+                      title:
+                        value,
+                    }),
+                  )
+                }
+                placeholder="예: 해운대 라멘 맛집"
+                placeholderTextColor={
+                  Colors.primaryMuted
+                }
+                style={
+                  styles.editInput
+                }
+              />
+
+              {/* 장소 */}
+
+              <Text
+                style={
+                  styles.editLabel
+                }
+              >
+                장소
+              </Text>
+
+              <TextInput
+                value={
+                  form.location
+                }
+                onChangeText={(
+                  value,
+                ) =>
+                  setForm(
+                    (
+                      current,
+                    ) => ({
+                      ...current,
+                      location:
+                        value,
+                    }),
+                  )
+                }
+                placeholder="예: 부산 해운대구"
+                placeholderTextColor={
+                  Colors.primaryMuted
+                }
+                style={
+                  styles.editInput
+                }
+              />
+
+              {/* 시작 시간 */}
+
+              <Text
+                style={
+                  styles.editLabel
+                }
+              >
+                시작 시간
+              </Text>
+
+              <TextInput
+                value={form.time}
+                onChangeText={(
+                  value,
+                ) =>
+                  setForm(
+                    (
+                      current,
+                    ) => ({
+                      ...current,
+                      time:
+                        value,
+                    }),
+                  )
+                }
+                placeholder="예: 09:00"
+                placeholderTextColor={
+                  Colors.primaryMuted
+                }
+                style={
+                  styles.editInput
+                }
+              />
+
+              {/* 소요 시간 / 가격 */}
+
+              <View
+                style={
+                  styles.twoColumnRow
+                }
+              >
+                <View
+                  style={
+                    styles.twoColumnItem
+                  }
+                >
+                  <Text
+                    style={
+                      styles.editLabel
+                    }
+                  >
+                    소요 시간
+                  </Text>
+
+                  <TextInput
+                    value={
+                      form.duration
+                    }
+                    onChangeText={(
+                      value,
+                    ) =>
+                      setForm(
+                        (
+                          current,
+                        ) => ({
+                          ...current,
+                          duration:
+                            value,
+                        }),
+                      )
+                    }
+                    placeholder="예: 1시간"
+                    placeholderTextColor={
+                      Colors.primaryMuted
+                    }
+                    style={
+                      styles.editInput
+                    }
+                  />
+                </View>
+
+                <View
+                  style={
+                    styles.twoColumnItem
+                  }
+                >
+                  <Text
+                    style={
+                      styles.editLabel
+                    }
+                  >
+                    가격
+                  </Text>
+
+                  <TextInput
+                    value={
+                      form.price
+                    }
+                    onChangeText={(
+                      value,
+                    ) =>
+                      setForm(
+                        (
+                          current,
+                        ) => ({
+                          ...current,
+                          price:
+                            value,
+                        }),
+                      )
+                    }
+                    placeholder="예: 10,000"
+                    placeholderTextColor={
+                      Colors.primaryMuted
+                    }
+                    style={
+                      styles.editInput
+                    }
+                  />
+                </View>
+              </View>
+
+              {/* 태그 */}
+
+              <Text
+                style={
+                  styles.editLabel
+                }
+              >
+                태그
+              </Text>
+
+              <View
+                style={
+                  styles.tagRow
+                }
+              >
+                {TAGS.map(
+                  (tag) => (
+                    <Pressable
+                      key={tag}
+                      onPress={() =>
+                        setForm(
+                          (
+                            current,
+                          ) => ({
+                            ...current,
+
+                            tag:
+                              current.tag ===
+                              tag
+                                ? undefined
+                                : tag,
+                          }),
+                        )
+                      }
+                      style={[
+                        styles.tagChip,
+
+                        form.tag ===
+                          tag &&
+                          styles.tagChipSelected,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.tagChipText,
+
+                          form.tag ===
+                            tag &&
+                            styles.tagChipTextSelected,
+                        ]}
+                      >
+                        {tag}
+                      </Text>
+                    </Pressable>
+                  ),
+                )}
+              </View>
+
+              {/* 버튼 */}
+
+              <View
+                style={
+                  styles.editActionRow
+                }
+              >
+                {editingIndex !==
+                  -1 && (
+                  <Pressable
+                    style={
+                      styles.deleteButton
+                    }
+                    onPress={
+                      deleteItem
+                    }
+                    disabled={
+                      saving ||
+                      imageUploading
+                    }
+                  >
+                    <Text
+                      style={
+                        styles.deleteButtonText
+                      }
+                    >
+                      삭제
+                    </Text>
+                  </Pressable>
+                )}
+
+                <Pressable
+                  style={
+                    styles.cancelButton
+                  }
+                  onPress={() =>
+                    setEditingIndex(
+                      null,
+                    )
+                  }
+                  disabled={saving}
+                >
+                  <Text
+                    style={
+                      styles.cancelButtonText
+                    }
+                  >
+                    취소
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  style={[
+                    styles.saveButton,
+
+                    (saving ||
+                      imageUploading) &&
+                      styles.saveButtonDisabled,
+                  ]}
+                  onPress={saveForm}
+                  disabled={
+                    saving ||
+                    imageUploading
+                  }
+                >
+                  <Text
+                    style={
+                      styles.saveButtonText
+                    }
+                  >
+                    {saving
+                      ? '저장 중...'
+                      : imageUploading
+                        ? '사진 업로드 중...'
+                        : '저장'}
+                  </Text>
+                </Pressable>
+              </View>
+            </ScrollView>
           </View>
         </>
       )}
@@ -463,253 +1842,532 @@ export default function TimelineScreen() {
 }
 
 const styles = {
-  fill: { flex: 1 },
-  page: {
-    padding: 32,
-    gap: 24,
-    minHeight: '100%' as const,
+  fill: {
+    flex: 1,
   },
+
+  page: {
+    paddingTop: 48,
+    paddingLeft: 48,
+    paddingRight: 32,
+    paddingBottom: 32,
+    gap: 24,
+    minHeight:
+      '100%' as const,
+  },
+
   headerBlock: {
     gap: 8,
   },
+
   tripTitle: {
-    fontFamily: FontFamily.logo,
+    fontFamily:
+      FontFamily.logo,
     fontSize: 30,
-    color: Colors.primary,
+    color:
+      Colors.primary,
   },
+
   tripDate: {
-    fontFamily: FontFamily.regular,
+    fontFamily:
+      FontFamily.regular,
     fontSize: 17,
-    color: Colors.primary,
+    color:
+      Colors.primary,
   },
-  controlRow: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    gap: 16,
+
+  layoutRow: {
+    flexDirection:
+      'row' as const,
+    gap: 20,
+    alignItems:
+      'flex-start' as const,
   },
+
+  mainColumn: {
+    flex: 1,
+    gap: 20,
+  },
+
+  topBarRow: {
+    flexDirection:
+      'row' as const,
+    alignItems:
+      'center' as const,
+    justifyContent:
+      'space-between' as const,
+    zIndex: 1000,
+    elevation: 1000,
+  },
+
+  topBarPill: {
+    flexDirection:
+      'row' as const,
+    alignItems:
+      'center' as const,
+    gap: 10,
+    alignSelf:
+      'flex-start' as const,
+    backgroundColor:
+      Colors.white,
+    borderRadius: 20,
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor:
+      'rgba(0, 31, 97, 0.08)',
+    boxShadow:
+      '0px 2px 8px rgba(0, 31, 97, 0.05)',
+  },
+
   switcherWrap: {
-    position: 'relative' as const,
+    position:
+      'relative' as const,
+    zIndex: 1001,
+    elevation: 1001,
   },
-  switcherAnchor: {
-    position: 'absolute' as const,
-    top: 32,
-    left: 0,
-    width: 0,
-    height: 0,
-  },
-  dayTabsRow: {
-    flex: 1,
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    gap: 8,
-    minWidth: 0,
-  },
-  dayTabsScroll: {
-    flex: 1,
-  },
-  dayTabsContent: {
-    gap: 8,
-  },
-  dayTab: {
-    width: DAY_TAB_W,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: Colors.primaryMuted,
-    backgroundColor: Colors.white,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
-  dayTabActive: {
-    backgroundColor: '#EAF2FF',
-    borderColor: Colors.primary,
-  },
-  dayTabText: {
-    fontFamily: FontFamily.regular,
-    fontSize: 13,
-    color: Colors.primaryMuted,
-  },
-  dayTabTextActive: {
-    fontFamily: FontFamily.semiBold,
-    color: Colors.primary,
-  },
-  dayTabArrow: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: Colors.primaryMuted,
-    backgroundColor: Colors.white,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
-  dayTabArrowText: {
-    fontFamily: FontFamily.semiBold,
+
+  topBarLabel: {
+    fontFamily:
+      FontFamily.medium,
     fontSize: 14,
-    color: Colors.primary,
+    color:
+      Colors.primary,
   },
-  filterButton: {
-    width: 32,
-    height: 32,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
+
   timelineBody: {
     gap: 26,
+    zIndex: 1,
   },
+
   timelineRow: {
-    flexDirection: 'row' as const,
-    minHeight: ITEM_HEIGHT,
+    flexDirection:
+      'row' as const,
+    alignItems:
+      'center' as const,
+    minHeight:
+      ITEM_HEIGHT,
+    marginBottom: 26,
   },
+
+  timelineRowActive: {
+    opacity: 0.96,
+  },
+
+  draggableCardWrap: {
+    flex: 1,
+    cursor:
+      'grab' as any,
+  },
+
+  draggableCardPressed: {
+    opacity: 0.98,
+  },
+
+  draggableCardActive: {
+    cursor:
+      'grabbing' as any,
+    transform: [
+      {
+        scale: 1.01,
+      },
+    ],
+    zIndex: 10,
+    elevation: 10,
+  },
+
+  timeLabel: {
+    width: 48,
+    fontFamily:
+      FontFamily.regular,
+    fontSize: 12,
+    color:
+      Colors.primaryMuted,
+    textAlign:
+      'right' as const,
+  },
+
   railColumn: {
     width: 40,
-    alignItems: 'center' as const,
+    alignSelf:
+      'stretch' as const,
+    alignItems:
+      'center' as const,
   },
+
   railDot: {
     width: 10,
     height: 10,
     marginTop: 4,
     borderRadius: 5,
-    backgroundColor: Colors.primary,
+    backgroundColor:
+      Colors.primary,
     borderWidth: 2,
-    borderColor: Colors.white,
+    borderColor:
+      Colors.white,
   },
+
   railLine: {
     width: 1,
     flex: 1,
-    backgroundColor: Colors.primaryMuted,
+    backgroundColor:
+      Colors.primaryMuted,
   },
+
   timelineCard: {
     flex: 1,
   },
+
   actionsRow: {
-    flexDirection: 'row' as const,
+    flexDirection:
+      'row' as const,
+    alignItems:
+      'flex-end' as const,
     gap: 10,
   },
+
+  actionsSpacer: {
+    flex: 1,
+  },
+
   addDayButton: {
     height: 33,
     paddingHorizontal: 18,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: Colors.primaryMuted,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
+    borderColor:
+      Colors.primaryMuted,
+    alignItems:
+      'center' as const,
+    justifyContent:
+      'center' as const,
   },
+
   addDayLabel: {
-    fontFamily: FontFamily.light,
+    fontFamily:
+      FontFamily.light,
     fontSize: 13,
-    color: Colors.primary,
+    color:
+      Colors.primary,
   },
+
+  expenseSummary: {
+    alignItems:
+      'flex-end' as const,
+    gap: 2,
+  },
+
+  expenseSummaryLabel: {
+    fontFamily:
+      FontFamily.regular,
+    fontSize: 13,
+    color:
+      Colors.primaryMuted,
+  },
+
+  expenseSummaryValue: {
+    fontFamily:
+      FontFamily.semiBold,
+    fontSize: 14,
+    color:
+      Colors.primary,
+  },
+
   emptyLabel: {
-    fontFamily: FontFamily.regular,
+    fontFamily:
+      FontFamily.regular,
     fontSize: 15,
-    color: Colors.primaryMuted,
-    padding: 32,
+    color:
+      Colors.primaryMuted,
+    paddingVertical: 16,
+    paddingHorizontal: 8,
   },
+
   editBackdrop: {
-    position: 'absolute' as const,
+    position:
+      'absolute' as const,
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 31, 97, 0.3)',
-    zIndex: 900,
+    backgroundColor:
+      'rgba(0, 31, 97, 0.3)',
+    zIndex: 2000,
   },
+
   editPanel: {
-    position: 'absolute' as const,
-    top: '15%' as const,
-    left: '50%' as const,
-    transform: [{ translateX: -200 }],
+    position:
+      'absolute' as const,
+
+    top:
+      '6%' as const,
+
+    left:
+      '50%' as const,
+
+    transform: [
+      {
+        translateX:
+          -200,
+      },
+    ],
+
     width: 400,
-    zIndex: 901,
-    backgroundColor: Colors.white,
+
+    maxHeight:
+      '88%' as const,
+
+    zIndex: 2001,
+
+    backgroundColor:
+      Colors.white,
+
     borderRadius: 16,
+
     padding: 20,
-    boxShadow: '0px 12px 30px rgba(0, 31, 97, 0.25)',
+
+    boxShadow:
+      '0px 12px 30px rgba(0, 31, 97, 0.25)',
   },
+
+  editPanelScroll: {
+    flexGrow: 0,
+  },
+
+  editPanelContent: {
+    paddingBottom: 2,
+  },
+
   editTitle: {
-    fontFamily: FontFamily.semiBold,
+    fontFamily:
+      FontFamily.semiBold,
     fontSize: 17,
-    color: Colors.primary,
+    color:
+      Colors.primary,
     marginBottom: 14,
   },
+
   editLabel: {
-    fontFamily: FontFamily.regular,
+    fontFamily:
+      FontFamily.regular,
     fontSize: 13,
-    color: Colors.primaryMuted,
+    color:
+      Colors.primaryMuted,
     marginTop: 10,
     marginBottom: 4,
   },
+
   editInput: {
-    fontFamily: FontFamily.regular,
+    fontFamily:
+      FontFamily.regular,
     fontSize: 14,
-    color: Colors.primary,
+    color:
+      Colors.primary,
     borderWidth: 1,
-    borderColor: Colors.primaryMuted,
+    borderColor:
+      Colors.primaryMuted,
     borderRadius: 8,
     height: 36,
     paddingHorizontal: 10,
-    outlineStyle: 'none' as any,
+    outlineStyle:
+      'none' as any,
   },
+
+  imagePreview: {
+    width:
+      '100%' as const,
+    height: 140,
+    borderRadius: 10,
+    backgroundColor:
+      Colors.placeholder,
+  },
+
+  imagePlaceholder: {
+    width:
+      '100%' as const,
+    height: 100,
+    borderRadius: 10,
+    backgroundColor:
+      Colors.placeholder,
+    alignItems:
+      'center' as const,
+    justifyContent:
+      'center' as const,
+  },
+
+  imagePlaceholderText: {
+    fontFamily:
+      FontFamily.regular,
+    fontSize: 13,
+    color:
+      Colors.primaryMuted,
+  },
+
+  imageButton: {
+    alignSelf:
+      'flex-start' as const,
+    marginTop: 8,
+    height: 32,
+    paddingHorizontal: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor:
+      Colors.primaryMuted,
+    backgroundColor:
+      Colors.white,
+    alignItems:
+      'center' as const,
+    justifyContent:
+      'center' as const,
+  },
+
+  imageButtonPressed: {
+    backgroundColor:
+      '#EAF2FF',
+  },
+
+  imageButtonDisabled: {
+    opacity: 0.5,
+  },
+
+  imageButtonText: {
+    fontFamily:
+      FontFamily.medium,
+    fontSize: 12,
+    color:
+      Colors.primary,
+  },
+
+  imageErrorText: {
+    marginTop: 6,
+    fontFamily:
+      FontFamily.regular,
+    fontSize: 12,
+    color:
+      '#C0392B',
+  },
+
+  twoColumnRow: {
+    flexDirection:
+      'row' as const,
+    gap: 10,
+  },
+
+  twoColumnItem: {
+    flex: 1,
+  },
+
+  tagRow: {
+    flexDirection:
+      'row' as const,
+    flexWrap:
+      'wrap' as const,
+    gap: 8,
+  },
+
   tagChip: {
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: Colors.primaryMuted,
+    borderColor:
+      Colors.primaryMuted,
     paddingHorizontal: 12,
     height: 28,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
+    alignItems:
+      'center' as const,
+    justifyContent:
+      'center' as const,
   },
+
   tagChipSelected: {
-    backgroundColor: '#EAF2FF',
-    borderColor: Colors.primary,
+    backgroundColor:
+      '#EAF2FF',
+    borderColor:
+      Colors.primary,
   },
+
   tagChipText: {
-    fontFamily: FontFamily.regular,
+    fontFamily:
+      FontFamily.regular,
     fontSize: 13,
-    color: Colors.primaryMuted,
+    color:
+      Colors.primaryMuted,
   },
+
   tagChipTextSelected: {
-    fontFamily: FontFamily.semiBold,
-    color: Colors.primary,
+    fontFamily:
+      FontFamily.semiBold,
+    color:
+      Colors.primary,
   },
+
+  editActionRow: {
+    flexDirection:
+      'row' as const,
+    gap: 8,
+    marginTop: 16,
+  },
+
   saveButton: {
     flex: 1,
-    backgroundColor: Colors.primary,
+    backgroundColor:
+      Colors.primary,
     borderRadius: 8,
     height: 38,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
+    alignItems:
+      'center' as const,
+    justifyContent:
+      'center' as const,
   },
+
+  saveButtonDisabled: {
+    opacity: 0.5,
+  },
+
   saveButtonText: {
-    fontFamily: FontFamily.semiBold,
+    fontFamily:
+      FontFamily.semiBold,
     fontSize: 14,
-    color: Colors.white,
+    color:
+      Colors.white,
   },
+
   cancelButton: {
     flex: 1,
-    backgroundColor: '#F0F2F6',
+    backgroundColor:
+      '#F0F2F6',
     borderRadius: 8,
     height: 38,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
+    alignItems:
+      'center' as const,
+    justifyContent:
+      'center' as const,
   },
+
   cancelButtonText: {
-    fontFamily: FontFamily.medium,
+    fontFamily:
+      FontFamily.medium,
     fontSize: 14,
-    color: Colors.primary,
+    color:
+      Colors.primary,
   },
+
   deleteButton: {
     flex: 1,
-    backgroundColor: '#FDECEC',
+    backgroundColor:
+      '#FDECEC',
     borderRadius: 8,
     height: 38,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
+    alignItems:
+      'center' as const,
+    justifyContent:
+      'center' as const,
   },
+
   deleteButtonText: {
-    fontFamily: FontFamily.medium,
+    fontFamily:
+      FontFamily.medium,
     fontSize: 14,
-    color: '#C0392B',
+    color:
+      '#C0392B',
   },
 };

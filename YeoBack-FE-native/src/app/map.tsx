@@ -4,8 +4,8 @@ import { Image, Pressable, ScrollView, Text, useWindowDimensions, View } from 'r
 
 import { AppShell } from '@/components/common/AppShell';
 import { Colors, FontFamily } from '@/constants/theme';
-import { getPlanner, type PlannerDetail, type PlannerWithDetails } from '@/lib/api/planner';
-import { useActivePlannerId } from '@/lib/planner/activePlanner';
+import { getPlanner, type PlannerDetail, type PlannerWithDetails } from '@/api/planner';
+import { useActivePlannerId } from '@/hooks/useActivePlanner';
 
 const KAKAO_JS_KEY = process.env.EXPO_PUBLIC_KAKAO_JS_KEY;
 

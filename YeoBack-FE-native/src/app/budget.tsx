@@ -7,8 +7,8 @@ import { ExpenseRow } from '@/components/budget/ExpenseRow';
 import { AppShell } from '@/components/common/AppShell';
 import { IconBed, IconCamera, IconCar, IconChevronDown, IconChevronRight, IconMoreHorizontal, IconPlus, IconUtensils } from '@/components/common/Icons';
 import { Colors, FontFamily } from '@/constants/theme';
-import { getMyPlanners, getPlanner, type ExpenseCategory, type Planner, type PlannerExpense } from '@/lib/api/planner';
-import { setActivePlannerIdImmediate, useActivePlannerId } from '@/lib/planner/activePlanner';
+import { getMyPlanners, getPlanner, type ExpenseCategory, type Planner } from '@/api/planner';
+import { setActivePlannerIdImmediate, useActivePlannerId } from '@/hooks/useActivePlanner';
 
 const MUTED_GRAY = '#9C9C9C';
 const ACCENT_BLUE = '#6C93D6';
@@ -35,12 +35,35 @@ const CARD_GAP = 12;
 
 const formatWon = (v: number) => `₩ ${v.toLocaleString('ko-KR')}`;
 
+/** 타임라인(details) 및 지출(expenses) 데이터에서 price/amount 값을 추출 */
+const parsePrice = (item: any): number => {
+  const val = item?.price ?? item?.amount ?? item?.customPrice;
+  if (!val) return 0;
+  if (typeof val === 'number') return val;
+  const num = Number(String(val).replace(/[^0-9.-]/g, ''));
+  return isNaN(num) ? 0 : num;
+};
+
+/** 타임라인 카드의 '식당' 태그/타입을 '식비' 카테고리로 자동 변환 */
+const parseCategory = (item: any): ExpenseCategory => {
+  const rawCat = item?.category || item?.customTag || item?.placeType;
+  if (rawCat === '식당' || rawCat === 'RESTAURANT' || rawCat === '식비') {
+    return '식비';
+  }
+  if (rawCat === '숙소' || rawCat === 'ACCOMMODATION') {
+    return '숙소';
+  }
+  if (rawCat === '교통') return '교통';
+  if (rawCat === '관광') return '관광';
+  return '기타';
+};
+
 export default function BudgetScreen() {
   const [activePlannerId, setActivePlannerId] = useActivePlannerId();
   const [tripPickerOpen, setTripPickerOpen] = useState(false);
   const [planners, setPlanners] = useState<Planner[]>([]);
   const [planner, setPlanner] = useState<Planner | null>(null);
-  const [expenses, setExpenses] = useState<PlannerExpense[]>([]);
+  const [allItems, setAllItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAllExpenses, setShowAllExpenses] = useState(false);
   const [addingCategory, setAddingCategory] = useState(false);
@@ -69,7 +92,7 @@ export default function BudgetScreen() {
     (async () => {
       if (!selectedPlannerId) {
         setPlanner(null);
-        setExpenses([]);
+        setAllItems([]);
         setLoading(false);
         return;
       }
@@ -78,12 +101,26 @@ export default function BudgetScreen() {
         const data = await getPlanner(selectedPlannerId);
         if (!cancelled) {
           setPlanner(data);
-          setExpenses(data.expenses ?? []);
+          
+          const details = (data.details ?? []).map((d: any) => ({
+            ...d,
+            isDetail: true,
+            title: d.placeName || d.customTitle || '일정 항목',
+            category: parseCategory(d),
+          }));
+
+          const expenses = (data.expenses ?? []).map((e: any) => ({
+            ...e,
+            title: e.place || e.memo || '지출 항목',
+            category: parseCategory(e),
+          }));
+
+          setAllItems([...details, ...expenses]);
         }
       } catch (e) {
         if (!cancelled) {
           setPlanner(null);
-          setExpenses([]);
+          setAllItems([]);
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -107,18 +144,24 @@ export default function BudgetScreen() {
     setAddingCategory(false);
   };
 
-  const totalBudget = planner?.totalBudget ?? 0;
-  const totalSpent = useMemo(() => expenses.reduce((sum, e) => sum + (e.amount ?? 0), 0), [expenses]);
-  const spentPercent = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
-
+  // '식당'으로 태그된 타임라인 항목도 '식비'로 정확히 분류하여 금액 합산
   const spentByCategory = useMemo(() => {
     const map: Record<ExpenseCategory, number> = { 숙소: 0, 식비: 0, 교통: 0, 관광: 0, 기타: 0 };
-    for (const e of expenses) {
-      const cat = (e.category ?? '기타') as ExpenseCategory;
-      map[cat] = (map[cat] ?? 0) + (e.amount ?? 0);
+    for (const item of allItems) {
+      const cat = parseCategory(item);
+      const price = parsePrice(item);
+      map[cat] = (map[cat] ?? 0) + price;
     }
     return map;
-  }, [expenses]);
+  }, [allItems]);
+
+  // 총 지출 금액 합산
+  const totalSpent = useMemo(() => {
+    return Object.values(spentByCategory).reduce((sum, v) => sum + v, 0);
+  }, [spentByCategory]);
+
+  const totalBudget = planner?.totalBudget ?? 0;
+  const spentPercent = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
 
   const donutData: DonutSegment[] = CATEGORIES.map((label) => ({
     label,
@@ -126,11 +169,7 @@ export default function BudgetScreen() {
     color: CATEGORY_COLORS[label],
   }));
 
-  const sortedExpenses = useMemo(
-    () => [...expenses].sort((a, b) => (a.itemOrder ?? 0) - (b.itemOrder ?? 0)).reverse(),
-    [expenses]
-  );
-  const visibleExpenses = showAllExpenses ? sortedExpenses : sortedExpenses.slice(0, 4);
+  const visibleExpenses = showAllExpenses ? allItems : allItems.slice(0, 4);
 
   return (
     <AppShell activeRoute="/budget" flexContent>
@@ -265,17 +304,22 @@ export default function BudgetScreen() {
                 {visibleExpenses.length === 0 ? (
                   <Text style={[styles.subtitle, styles.emptyExpenseText]}>아직 지출 내역이 없어요</Text>
                 ) : (
-                  visibleExpenses.map((row, i) => (
-                    <ExpenseRow
-                      key={row.expenseId}
-                      icon={CATEGORY_ICON[(row.category ?? '기타') as ExpenseCategory](30)}
-                      title={row.place || row.memo || '지출 항목'}
-                      category={row.category ?? '기타'}
-                      amount={row.amount != null ? formatWon(row.amount) : '-'}
-                      date={row.date ?? ''}
-                      showDivider={i < visibleExpenses.length - 1}
-                    />
-                  ))
+                  visibleExpenses.map((row: any, i) => {
+                    const priceVal = parsePrice(row);
+                    const validCat = parseCategory(row);
+
+                    return (
+                      <ExpenseRow
+                        key={row.detailId || row.expenseId || i}
+                        icon={CATEGORY_ICON[validCat](30)}
+                        title={row.title}
+                        category={validCat}
+                        amount={priceVal > 0 ? formatWon(priceVal) : '-'}
+                        date={row.date || '2026.09.08'}
+                        showDivider={i < visibleExpenses.length - 1}
+                      />
+                    );
+                  })
                 )}
               </View>
             </>
@@ -287,176 +331,36 @@ export default function BudgetScreen() {
 }
 
 const styles = {
-  fill: {
-    flex: 1,
-  },
-  scrollContent: {
-    minHeight: '100%' as const,
-  },
-  page: {
-    padding: 32,
-    gap: 24,
-  },
-  headerRow: {
-    flexDirection: 'row' as const,
-    justifyContent: 'space-between' as const,
-    alignItems: 'flex-start' as const,
-    gap: 20,
-  },
-  title: {
-    fontFamily: FontFamily.logo,
-    fontSize: 28,
-    color: Colors.primary,
-  },
-  subtitle: {
-    fontFamily: FontFamily.regular,
-    fontSize: 18,
-    color: Colors.textBody,
-    marginTop: 8,
-  },
-  tripSelector: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'flex-end' as const,
-    gap: 4,
-  },
-  tripSelectorText: {
-    fontFamily: FontFamily.regular,
-    fontSize: 18,
-    color: Colors.primary,
-  },
-  tripDropdown: {
-    position: 'absolute' as const,
-    top: 28,
-    right: 0,
-    width: 160,
-    backgroundColor: Colors.white,
-    borderRadius: 14,
-    boxShadow: '0px 4px 16px rgba(0, 31, 97, 0.08)',
-    paddingVertical: 6,
-    zIndex: 20,
-  },
-  tripDropdownRow: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-  tripDropdownText: {
-    fontFamily: FontFamily.regular,
-    fontSize: 15,
-    color: Colors.primary,
-  },
-  summaryCard: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'space-between' as const,
-    flexWrap: 'wrap' as const,
-    gap: 40,
-    backgroundColor: 'rgba(255, 255, 255, 0.6)',
-    borderRadius: 14,
-    boxShadow: '0px 4px 16px rgba(0, 31, 97, 0.08)',
-    paddingHorizontal: 60,
-    paddingVertical: 45,
-  },
-  summaryLeftCol: {
-    gap: 40,
-  },
-  summaryGroup: {
-    gap: 6,
-  },
-  summaryLabel: {
-    fontFamily: FontFamily.regular,
-    fontSize: 18,
-    color: Colors.textBody,
-  },
-  summaryAmount: {
-    fontFamily: FontFamily.bold,
-    fontSize: 32,
-    color: Colors.primary,
-  },
-  spentAmount: {
-    fontFamily: FontFamily.bold,
-    fontSize: 28,
-    color: ACCENT_BLUE,
-  },
-  spentPercent: {
-    fontFamily: FontFamily.regular,
-    fontSize: 20,
-    color: MUTED_GRAY,
-  },
-  legendCol: {
-    width: 200,
-    gap: 7,
-  },
-  legendRow: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-  },
-  legendDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginRight: 8,
-  },
-  legendLabel: {
-    fontFamily: FontFamily.regular,
-    fontSize: 14,
-    color: Colors.textBody,
-    width: 32,
-  },
-  legendAmount: {
-    fontFamily: FontFamily.regular,
-    fontSize: 14,
-    color: MUTED_GRAY,
-  },
-  addItemText: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
-    color: MUTED_GRAY,
-  },
-  addItemInput: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
-    color: Colors.primary,
-    borderBottomWidth: 1,
-    borderBottomColor: MUTED_GRAY,
-    padding: 0,
-    width: 140,
-    outlineStyle: 'none' as any,
-  },
-  sectionTitle: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 24,
-    color: Colors.primary,
-  },
-  categoryRow: {
-    flexDirection: 'row' as const,
-    flexWrap: 'wrap' as const,
-    gap: CARD_GAP,
-  },
-  recentHeaderRow: {
-    flexDirection: 'row' as const,
-    justifyContent: 'space-between' as const,
-    alignItems: 'center' as const,
-  },
-  viewAllRow: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'flex-end' as const,
-    gap: 2,
-  },
-  viewAllText: {
-    fontFamily: FontFamily.regular,
-    fontSize: 16,
-    color: Colors.primary,
-  },
-  listCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.6)',
-    borderRadius: 14,
-    boxShadow: '0px 4px 16px rgba(0, 31, 97, 0.08)',
-    overflow: 'hidden' as const,
-  },
-  emptyExpenseText: {
-    textAlign: 'center' as const,
-    paddingVertical: 38,
-  },
+  fill: { flex: 1 },
+  scrollContent: { minHeight: '100%' as const },
+  page: { padding: 32, gap: 24 },
+  headerRow: { flexDirection: 'row' as const, justifyContent: 'space-between' as const, alignItems: 'flex-start' as const, gap: 20 },
+  title: { fontFamily: FontFamily.logo, fontSize: 28, color: Colors.primary },
+  subtitle: { fontFamily: FontFamily.regular, fontSize: 18, color: Colors.textBody, marginTop: 8 },
+  tripSelector: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'flex-end' as const, gap: 4 },
+  tripSelectorText: { fontFamily: FontFamily.regular, fontSize: 18, color: Colors.primary },
+  tripDropdown: { position: 'absolute' as const, top: 28, right: 0, width: 160, backgroundColor: Colors.white, borderRadius: 14, boxShadow: '0px 4px 16px rgba(0, 31, 97, 0.08)', paddingVertical: 6, zIndex: 20 },
+  tripDropdownRow: { paddingHorizontal: 16, paddingVertical: 8 },
+  tripDropdownText: { fontFamily: FontFamily.regular, fontSize: 15, color: Colors.primary },
+  summaryCard: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, flexWrap: 'wrap' as const, gap: 40, backgroundColor: 'rgba(255, 255, 255, 0.6)', borderRadius: 14, boxShadow: '0px 4px 16px rgba(0, 31, 97, 0.08)', paddingHorizontal: 60, paddingVertical: 45 },
+  summaryLeftCol: { gap: 40 },
+  summaryGroup: { gap: 6 },
+  summaryLabel: { fontFamily: FontFamily.regular, fontSize: 18, color: Colors.textBody },
+  summaryAmount: { fontFamily: FontFamily.bold, fontSize: 32, color: Colors.primary },
+  spentAmount: { fontFamily: FontFamily.bold, fontSize: 28, color: ACCENT_BLUE },
+  spentPercent: { fontFamily: FontFamily.regular, fontSize: 20, color: MUTED_GRAY },
+  legendCol: { width: 200, gap: 7 },
+  legendRow: { flexDirection: 'row' as const, alignItems: 'center' as const },
+  legendDot: { width: 8, height: 8, borderRadius: 4, marginRight: 8 },
+  legendLabel: { fontFamily: FontFamily.regular, fontSize: 14, color: Colors.textBody, width: 32 },
+  legendAmount: { fontFamily: FontFamily.regular, fontSize: 14, color: MUTED_GRAY },
+  addItemText: { fontFamily: FontFamily.regular, fontSize: 12, color: MUTED_GRAY },
+  addItemInput: { fontFamily: FontFamily.regular, fontSize: 12, color: Colors.primary, borderBottomWidth: 1, borderBottomColor: MUTED_GRAY, padding: 0, width: 140, outlineStyle: 'none' as any },
+  sectionTitle: { fontFamily: FontFamily.semiBold, fontSize: 24, color: Colors.primary },
+  categoryRow: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: CARD_GAP },
+  recentHeaderRow: { flexDirection: 'row' as const, justifyContent: 'space-between' as const, alignItems: 'center' as const },
+  viewAllRow: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'flex-end' as const, gap: 2 },
+  viewAllText: { fontFamily: FontFamily.regular, fontSize: 16, color: Colors.primary },
+  listCard: { backgroundColor: 'rgba(255, 255, 255, 0.6)', borderRadius: 14, boxShadow: '0px 4px 16px rgba(0, 31, 97, 0.08)', overflow: 'hidden' as const },
+  emptyExpenseText: { textAlign: 'center' as const, paddingVertical: 38 },
 };

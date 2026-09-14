@@ -1,107 +1,328 @@
-import { Pressable, Text, View, type ViewStyle } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type ViewStyle,
+} from 'react-native';
+import { useRouter } from 'expo-router';
 
+import { getMyPlanners, type Planner } from '@/api/planner';
 import { Colors, FontFamily } from '@/constants/theme';
-import type { Planner } from '@/lib/api/planner';
+import { setActivePlannerIdImmediate } from '@/hooks/useActivePlanner';
+import { PlusCircleIcon } from './icons';
 
 type Props = {
-  open: boolean;
-  onToggle: () => void;
-  planners: Planner[];
-  onSelect: (plannerId: number) => void;
-  onCreateNew: () => void;
+  onCreateNew?: () => void;
   style?: ViewStyle;
-  /** true면 자체 "⌄" 트리거 버튼을 안 그림 — 다른 버튼(예: note/data의 원형 버튼)이
-   * open을 대신 토글해줄 때, 트리거가 겹쳐 보이지 않게 쓴다. */
-  hideTrigger?: boolean;
 };
 
-/** 타임라인/노트/데이터 화면 제목 옆에 붙는 작은 "⌄" 버튼 — 누르면 내가 만든 플래너 목록이
- * 떠서 바로 다른 여행으로 바꿔볼 수 있고, 맨 아래 "+ 새 여행 만들기"로 바로 새로 만들 수도 있음. */
-export function TripSwitcher({ open, onToggle, planners, onSelect, onCreateNew, style, hideTrigger }: Props) {
+type DropdownPosition = {
+  top: number;
+  left: number;
+};
+
+/**
+ * 여러 플래너 화면에서 공통으로 사용하는 여행 전환 버튼.
+ *
+ * - + 버튼 클릭 → 여행 목록 열기
+ * - 여행 선택 → active planner 변경 후 닫기
+ * - 새 여행 만들기 → 닫은 뒤 이동
+ * - 스위처 바깥 아무 곳 클릭 → 자동으로 닫기
+ */
+export function TripSwitcher({
+  onCreateNew,
+  style,
+}: Props) {
+  const router = useRouter();
+
+  const triggerRef = useRef<any>(null);
+
+  const [open, setOpen] = useState(false);
+  const [planners, setPlanners] = useState<Planner[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const [dropdownPosition, setDropdownPosition] =
+    useState<DropdownPosition>({
+      top: 0,
+      left: 0,
+    });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadPlanners = async () => {
+      setLoading(true);
+
+      try {
+        const data = await getMyPlanners();
+
+        if (!cancelled) {
+          setPlanners(
+            Array.isArray(data) ? data : [],
+          );
+        }
+      } catch {
+        if (!cancelled) {
+          setPlanners([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void loadPlanners();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /**
+   * + 버튼의 실제 화면 위치를 구해서
+   * Modal 안의 dropdown을 바로 아래에 표시한다.
+   *
+   * 이렇게 하면 Modal의 바깥 영역 전체를 클릭 감지 영역으로
+   * 사용할 수 있어서 어느 화면에서든 바깥 클릭 닫기가 가능하다.
+   */
+  const openDropdown = () => {
+    const node = triggerRef.current;
+
+    if (!node?.measureInWindow) {
+      setOpen(true);
+      return;
+    }
+
+    node.measureInWindow(
+      (
+        x: number,
+        y: number,
+        width: number,
+        height: number,
+      ) => {
+        setDropdownPosition({
+          left: x,
+          top: y + height + 4,
+        });
+
+        setOpen(true);
+      },
+    );
+  };
+
+  const handleToggle = () => {
+    if (open) {
+      setOpen(false);
+      return;
+    }
+
+    openDropdown();
+  };
+
+  const handleSelect = async (
+    plannerId: number,
+  ) => {
+    setOpen(false);
+
+    await setActivePlannerIdImmediate(
+      plannerId,
+    );
+  };
+
+  const handleCreateNew = () => {
+    setOpen(false);
+
+    if (onCreateNew) {
+      onCreateNew();
+      return;
+    }
+
+    router.push('/planner/new');
+  };
+
   return (
-    <View style={[style, open && styles.openWrapper]}>
-      {!hideTrigger && (
-        <Pressable onPress={onToggle} hitSlop={8} style={styles.chevronButton}>
-          <Text style={styles.chevron}>{open ? '▲' : '⌄'}</Text>
-        </Pressable>
-      )}
-      {open && (
-        <View style={styles.dropdown}>
-          {planners.length === 0 ? (
-            <Text style={styles.emptyText}>만든 여행이 없어요</Text>
-          ) : (
-            planners.map((p) => (
-              <Pressable key={p.plannerId} style={styles.row} onPress={() => onSelect(p.plannerId)}>
-                <Text style={styles.rowText} numberOfLines={1}>
-                  {p.title}
-                </Text>
-              </Pressable>
-            ))
-          )}
-          <View style={styles.divider} />
-          <Pressable style={styles.row} onPress={onCreateNew}>
-            <Text style={styles.createText}>+ 새 여행 만들기</Text>
-          </Pressable>
+    <View style={[styles.container, style]}>
+      <Pressable
+        ref={triggerRef}
+        onPress={handleToggle}
+        hitSlop={8}
+        style={({ pressed }) => [
+          styles.trigger,
+          pressed && styles.triggerPressed,
+        ]}
+      >
+        <PlusCircleIcon size={26} />
+      </Pressable>
+
+      <Modal
+        visible={open}
+        transparent
+        animationType="none"
+        onRequestClose={() => setOpen(false)}
+      >
+        <View style={styles.modalRoot}>
+          {/* 바깥 아무 곳 클릭 시 닫힘 */}
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => setOpen(false)}
+          />
+
+          {/* 실제 스위처 목록 */}
+          <View
+            style={[
+              styles.dropdown,
+              {
+                top: dropdownPosition.top,
+                left: dropdownPosition.left,
+              },
+            ]}
+          >
+            {loading ? (
+              <Text style={styles.emptyText}>
+                여행 불러오는 중...
+              </Text>
+            ) : planners.length === 0 ? (
+              <Text style={styles.emptyText}>
+                만든 여행이 없어요
+              </Text>
+            ) : (
+              planners.map((planner) => (
+                <Pressable
+                  key={planner.plannerId}
+                  style={({ pressed }) => [
+                    styles.row,
+                    pressed &&
+                      styles.rowPressed,
+                  ]}
+                  onPress={() =>
+                    handleSelect(
+                      planner.plannerId,
+                    )
+                  }
+                >
+                  <Text
+                    style={styles.rowText}
+                    numberOfLines={1}
+                  >
+                    {planner.title}
+                  </Text>
+                </Pressable>
+              ))
+            )}
+
+            <View style={styles.divider} />
+
+            <Pressable
+              style={({ pressed }) => [
+                styles.row,
+                pressed &&
+                  styles.rowPressed,
+              ]}
+              onPress={handleCreateNew}
+            >
+              <Text style={styles.createText}>
+                + 새 여행 만들기
+              </Text>
+            </Pressable>
+          </View>
         </View>
-      )}
+      </Modal>
     </View>
   );
 }
 
-const styles = {
-  // 드롭다운 열렸을 때 타임라인 카드들 뒤로 가려지지 않게 이 컴포넌트 전체를 앞으로 올림
-  openWrapper: {
-    zIndex: 900,
+const styles = StyleSheet.create({
+  container: {
+    position: 'relative',
+    zIndex: 9999,
+    elevation: 9999,
   },
-  chevronButton: {
-    width: 24,
-    height: 24,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
+
+  trigger: {
+    width: 28,
+    height: 28,
+
+    alignItems: 'center',
+    justifyContent: 'center',
+
+    borderRadius: 14,
   },
-  chevron: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 14,
-    color: Colors.primary,
+
+  triggerPressed: {
+    backgroundColor: '#EAF2FF',
   },
+
+  modalRoot: {
+    flex: 1,
+  },
+
   dropdown: {
-    position: 'absolute' as const,
-    top: 28,
-    left: 0,
-    minWidth: 200,
-    maxHeight: 240,
-    backgroundColor: Colors.white,
+    position: 'absolute',
+
+    width: 250,
+
+    backgroundColor: '#FFFFFF',
+
     borderRadius: 10,
     borderWidth: 1,
     borderColor: Colors.primaryMuted,
-    boxShadow: '0px 4px 16px rgba(0, 31, 97, 0.12)',
+
     paddingVertical: 6,
-    zIndex: 900,
+
+    shadowColor: '#001F61',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+
+    elevation: 10000,
   },
+
   row: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    minHeight: 48,
+
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+
+    justifyContent: 'center',
+
+    backgroundColor: '#FFFFFF',
   },
+
+  rowPressed: {
+    backgroundColor: '#F5F8FF',
+  },
+
   rowText: {
     fontFamily: FontFamily.regular,
     fontSize: 14,
     color: Colors.primary,
   },
+
   emptyText: {
     fontFamily: FontFamily.regular,
     fontSize: 13,
     color: Colors.primaryMuted,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+
+    paddingHorizontal: 16,
+    paddingVertical: 14,
   },
+
   divider: {
     height: 1,
     backgroundColor: '#EEF1F6',
-    marginVertical: 4,
+    marginVertical: 2,
   },
+
   createText: {
     fontFamily: FontFamily.medium,
     fontSize: 14,
     color: Colors.primary,
   },
-};
+});

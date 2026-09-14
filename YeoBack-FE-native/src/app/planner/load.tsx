@@ -4,8 +4,8 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ModalCard } from '@/components/common/ModalCard';
 import { Colors, FontFamily } from '@/constants/theme';
-import { getMyPlanners, type Planner } from '@/lib/api/planner';
-import { setActivePlannerIdImmediate } from '@/lib/planner/activePlanner';
+import { getMyPlanners, type Planner } from '@/api/planner';
+import { setActivePlannerIdImmediate } from '@/hooks/useActivePlanner';
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
   position: 'absolute' as const,

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import { apiClient } from '@/lib/api/client';
-import type { PlaceType } from '@/lib/api/search';
+import { apiClient } from '@/api/client';
+import type { PlaceType } from '@/api/search';
 
 export type WishItem = {
   wishId: number;

@@ -8,7 +8,7 @@ import { ModalCard } from '@/components/common/ModalCard';
 import { Toast, useToast } from '@/components/common/Toast';
 import { LabeledInput } from '@/components/settings/LabeledInput';
 import { Colors, FontFamily } from '@/constants/theme';
-import { signup } from '@/lib/api/auth';
+import { signup } from '@/api/auth';
 
 export default function SignupScreen() {
   const router = useRouter();

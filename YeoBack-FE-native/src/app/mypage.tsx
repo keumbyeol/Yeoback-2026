@@ -7,8 +7,8 @@ import { AvatarPicker } from '@/components/common/AvatarPicker';
 import { IconBriefcase, IconFileText, IconGear, IconMoreHorizontal } from '@/components/common/Icons';
 import { GuideCard } from '@/components/mypage/GuideCard';
 import { Colors, FontFamily } from '@/constants/theme';
-import { getMyPlanners, type Planner } from '@/lib/api/planner';
-import { setActivePlannerIdImmediate, useActivePlannerId } from '@/lib/planner/activePlanner';
+import { getMyPlanners, type Planner } from '@/api/planner';
+import { setActivePlannerIdImmediate, useActivePlannerId } from '@/hooks/useActivePlanner';
 import { useAuth } from '@/lib/auth/AuthContext';
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
