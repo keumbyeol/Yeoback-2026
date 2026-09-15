@@ -2,7 +2,6 @@ import { useRouter } from 'expo-router';
 import {
   Image,
   Text,
-  useWindowDimensions,
   View,
 } from 'react-native';
 
@@ -13,31 +12,10 @@ import { Colors, FontFamily } from '@/constants/theme';
 export default function StartScreen() {
   const router = useRouter();
 
-  const { width: windowWidth } = useWindowDimensions();
-
-  /**
-   * 실제 브라우저 viewport 기준
-   *
-   * ScreenCanvas가 전체 캔버스를 scale하므로
-   * 여기서는 레이아웃 구조만 결정한다.
-   *
-   * Desktop : 1100 이상
-   * Compact : 600 ~ 1099
-   * Small   : 600 미만
-   */
-  const isCompact = windowWidth < 1100;
-  const isSmall = windowWidth < 600;
-
   return (
     <ScreenCanvas
       width={1655}
-      height={
-        isSmall
-          ? 1350
-          : isCompact
-            ? 1180
-            : 1050
-      }
+      height={1050}
     >
       {/* =====================================================
        * 좌측 상단 앱 아이콘
@@ -45,11 +23,7 @@ export default function StartScreen() {
 
       <Image
         source={require('../../assets/images/start/app-icon.png')}
-        style={[
-          styles.appIcon,
-          isCompact && styles.appIconCompact,
-          isSmall && styles.appIconSmall,
-        ]}
+        style={styles.appIcon}
         resizeMode="contain"
       />
 
@@ -57,64 +31,30 @@ export default function StartScreen() {
        * 전체 메인 콘텐츠
        * =================================================== */}
 
-      <View
-        style={[
-          styles.content,
-          isCompact && styles.contentCompact,
-          isSmall && styles.contentSmall,
-        ]}
-      >
+      <View style={styles.content}>
         {/* ===================================================
          * Hero
          * ================================================= */}
 
-        <View
-          style={[
-            styles.hero,
-            isCompact && styles.heroCompact,
-            isSmall && styles.heroSmall,
-          ]}
-        >
+        <View style={styles.hero}>
           {/* ===============================================
            * 왼쪽 소개 영역
            * ============================================= */}
 
-          <View
-            style={[
-              styles.heroText,
-              isCompact && styles.heroTextCompact,
-              isSmall && styles.heroTextSmall,
-            ]}
-          >
+          <View style={styles.heroText}>
             <View style={styles.miniBrandRow}>
-              <Text
-                style={[
-                  styles.yeoback,
-                  isSmall && styles.yeobackSmall,
-                ]}
-              >
+              <Text style={styles.yeoback}>
                 yeoback
               </Text>
 
               <View style={styles.brandLine} />
             </View>
 
-            <Text
-              style={[
-                styles.wordmark,
-                isCompact && styles.wordmarkCompact,
-                isSmall && styles.wordmarkSmall,
-              ]}
-            >
+            <Text style={styles.wordmark}>
               여백
             </Text>
 
-            <Text
-              style={[
-                styles.tagline,
-                isSmall && styles.taglineSmall,
-              ]}
-            >
+            <Text style={styles.tagline}>
               여행의 빈 공간을 채우는 기록
             </Text>
 
@@ -122,37 +62,18 @@ export default function StartScreen() {
              * 로그인 / 회원가입
              * =========================================== */}
 
-            <View
-              style={[
-                styles.authRow,
-                isSmall && styles.authRowSmall,
-              ]}
-            >
+            <View style={styles.authRow}>
               <AuthButton
                 label="로그인"
                 variant="filled"
-                style={
-                  isSmall
-                    ? {
-                        ...styles.authButton,
-                        ...styles.authButtonSmall,
-                      }
-                    : styles.authButton
-                }
+                style={styles.authButton}
                 onPress={() => router.push('/login')}
               />
 
               <AuthButton
                 label="회원가입"
                 variant="outline"
-                style={
-                  isSmall
-                    ? {
-                        ...styles.authButton,
-                        ...styles.authButtonSmall,
-                      }
-                    : styles.authButton
-                }
+                style={styles.authButton}
                 onPress={() => router.push('/signup')}
               />
             </View>
@@ -162,46 +83,28 @@ export default function StartScreen() {
            * 오른쪽 대표 이미지
            * ============================================= */}
 
-          <View
-            style={[
-              styles.photoArea,
-              isCompact && styles.photoAreaCompact,
-              isSmall && styles.photoAreaSmall,
-            ]}
-          >
+          <View style={styles.photoArea}>
             <Image
               source={require('../../assets/images/start/card-shadow-3.png')}
-              style={[
-                styles.shadow3,
-                isSmall && styles.shadow3Small,
-              ]}
+              style={styles.shadow3}
               resizeMode="contain"
             />
 
             <Image
               source={require('../../assets/images/start/card-shadow-2.png')}
-              style={[
-                styles.shadow2,
-                isSmall && styles.shadow2Small,
-              ]}
+              style={styles.shadow2}
               resizeMode="contain"
             />
 
             <Image
               source={require('../../assets/images/start/card-shadow-1.png')}
-              style={[
-                styles.shadow1,
-                isSmall && styles.shadow1Small,
-              ]}
+              style={styles.shadow1}
               resizeMode="contain"
             />
 
             <Image
               source={require('../../assets/images/start/photo-card.png')}
-              style={[
-                styles.photo,
-                isSmall && styles.photoSmall,
-              ]}
+              style={styles.photo}
               resizeMode="cover"
             />
           </View>
@@ -211,21 +114,10 @@ export default function StartScreen() {
          * 하단 기능 설명
          * ================================================= */}
 
-        <View
-          style={[
-            styles.featureSection,
-            isCompact && styles.featureSectionCompact,
-            isSmall && styles.featureSectionSmall,
-          ]}
-        >
+        <View style={styles.featureSection}>
           {/* Feature 1 */}
 
-          <View
-            style={[
-              styles.featureItem,
-              isSmall && styles.featureItemSmall,
-            ]}
-          >
+          <View style={styles.featureItem}>
             <Image
               source={require('../../assets/images/start/icon-pen.png')}
               style={styles.featureIcon}
@@ -245,12 +137,7 @@ export default function StartScreen() {
 
           {/* Feature 2 */}
 
-          <View
-            style={[
-              styles.featureItem,
-              isSmall && styles.featureItemSmall,
-            ]}
-          >
+          <View style={styles.featureItem}>
             <Image
               source={require('../../assets/images/start/icon-ai.png')}
               style={styles.featureIcon}
@@ -270,12 +157,7 @@ export default function StartScreen() {
 
           {/* Feature 3 */}
 
-          <View
-            style={[
-              styles.featureItem,
-              isSmall && styles.featureItemSmall,
-            ]}
-          >
+          <View style={styles.featureItem}>
             <Image
               source={require('../../assets/images/start/icon-share.png')}
               style={styles.featureIcon}
@@ -313,19 +195,6 @@ const styles = {
     height: 75,
   },
 
-  appIconCompact: {
-    left: 56,
-    top: 42,
-  },
-
-  appIconSmall: {
-    left: 40,
-    top: 36,
-
-    width: 72,
-    height: 68,
-  },
-
   /* =========================================================
    * Main content
    * ======================================================= */
@@ -340,22 +209,6 @@ const styles = {
     bottom: 130,
 
     justifyContent: 'space-between' as const,
-  },
-
-  contentCompact: {
-    left: 180,
-    right: 180,
-
-    top: 175,
-    bottom: 100,
-  },
-
-  contentSmall: {
-    left: 120,
-    right: 120,
-
-    top: 145,
-    bottom: 80,
   },
 
   /* =========================================================
@@ -374,25 +227,6 @@ const styles = {
     justifyContent: 'space-between' as const,
 
     gap: 80,
-  },
-
-  heroCompact: {
-    gap: 48,
-  },
-
-  /**
-   * 진짜 작은 화면에서만 세로 배치
-   */
-  heroSmall: {
-    minHeight: 750,
-
-    flexDirection: 'column' as const,
-
-    justifyContent: 'flex-start' as const,
-
-    alignItems: 'center' as const,
-
-    gap: 55,
   },
 
   /* =========================================================
@@ -415,38 +249,6 @@ const styles = {
     ],
   },
 
-  /**
-   * 중간 화면에서는 좌측 이동량을 줄여서
-   * 가운데 영역이 너무 좁아지는 것을 방지
-   */
-  heroTextCompact: {
-    maxWidth: 520,
-
-    transform: [
-      {
-        translateX: 60,
-      },
-    ],
-  },
-
-  /**
-   * small에서는 column 배치이므로
-   * translateX를 완전히 제거
-   */
-  heroTextSmall: {
-    width: '100%' as const,
-
-    maxWidth: 720,
-
-    alignItems: 'center' as const,
-
-    transform: [
-      {
-        translateX: 0,
-      },
-    ],
-  },
-
   miniBrandRow: {
     flexDirection: 'row' as const,
 
@@ -461,10 +263,6 @@ const styles = {
     fontSize: 34,
 
     color: Colors.primaryMuted,
-  },
-
-  yeobackSmall: {
-    fontSize: 31,
   },
 
   brandLine: {
@@ -486,18 +284,6 @@ const styles = {
     color: Colors.primary,
   },
 
-  wordmarkCompact: {
-    fontSize: 96,
-    lineHeight: 112,
-  },
-
-  wordmarkSmall: {
-    fontSize: 90,
-    lineHeight: 106,
-
-    textAlign: 'center' as const,
-  },
-
   tagline: {
     marginTop: 2,
 
@@ -506,12 +292,6 @@ const styles = {
     fontSize: 21,
 
     color: Colors.textBody,
-  },
-
-  taglineSmall: {
-    fontSize: 19,
-
-    textAlign: 'center' as const,
   },
 
   /* =========================================================
@@ -528,20 +308,9 @@ const styles = {
     marginTop: 34,
   },
 
-  authRowSmall: {
-    justifyContent: 'center' as const,
-
-    marginTop: 28,
-  },
-
   authButton: {
     width: 155,
     height: 43,
-  },
-
-  authButtonSmall: {
-    width: 145,
-    height: 42,
   },
 
   /* =========================================================
@@ -563,34 +332,6 @@ const styles = {
     transform: [
       {
         translateX: -45,
-      },
-    ],
-  },
-
-  /**
-   * compact에서는 사진의 좌측 이동량도 감소
-   */
-  photoAreaCompact: {
-    width: 320,
-    height: 370,
-
-    transform: [
-      {
-        translateX: -20,
-      },
-    ],
-  },
-
-  /**
-   * small에서는 가운데 정렬
-   */
-  photoAreaSmall: {
-    width: 330,
-    height: 390,
-
-    transform: [
-      {
-        translateX: 0,
       },
     ],
   },
@@ -625,28 +366,6 @@ const styles = {
     borderRadius: 118,
   },
 
-  shadow3Small: {
-    width: 250,
-    height: 335,
-  },
-
-  shadow2Small: {
-    width: 237,
-    height: 318,
-  },
-
-  shadow1Small: {
-    width: 225,
-    height: 302,
-  },
-
-  photoSmall: {
-    width: 205,
-    height: 282,
-
-    borderRadius: 108,
-  },
-
   /* =========================================================
    * Features
    * ======================================================= */
@@ -673,25 +392,6 @@ const styles = {
     gap: 32,
   },
 
-  featureSectionCompact: {
-    paddingHorizontal: 8,
-
-    gap: 20,
-  },
-
-  /**
-   * 진짜 작은 화면에서만 기능 설명을 세로 배치
-   */
-  featureSectionSmall: {
-    flexDirection: 'column' as const,
-
-    paddingTop: 32,
-
-    paddingHorizontal: 60,
-
-    gap: 24,
-  },
-
   featureItem: {
     flex: 1,
 
@@ -704,14 +404,6 @@ const styles = {
     justifyContent: 'center' as const,
 
     gap: 18,
-  },
-
-  featureItemSmall: {
-    width: '100%' as const,
-
-    flex: 0,
-
-    justifyContent: 'flex-start' as const,
   },
 
   featureIcon: {
