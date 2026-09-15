@@ -73,20 +73,9 @@ export function ListButton({
 
   return (
     <>
-      {open && (
-        <Pressable
-          style={styles.backdrop}
-          onPress={() =>
-            setOpen(false)
-          }
-        />
-      )}
-
-
       {/* =====================================================
-       * 접속자 프로필 + 기존 리스트 버튼
+       * 접속자 프로필 + 리스트 버튼
        * =================================================== */}
-
       <View style={styles.topRow}>
 
         <PlannerPresenceAvatars
@@ -96,10 +85,24 @@ export function ListButton({
 
         <View style={styles.wrapper}>
 
+          {/* =================================================
+           * 바깥 영역 클릭 감지
+           *
+           * 메뉴보다 아래 레이어에 둔다.
+           * ================================================= */}
+          {open && (
+            <Pressable
+              style={styles.backdrop}
+              onPress={() =>
+                setOpen(false)
+              }
+            />
+          )}
+
+
           {/* ===============================================
            * 펼쳐지는 메뉴
            * ============================================= */}
-
           {open && (
             <View style={styles.menu}>
 
@@ -167,7 +170,6 @@ export function ListButton({
           {/* ===============================================
            * 기존 리스트 버튼
            * ============================================= */}
-
           <Pressable
             style={({ pressed }) => [
               styles.trigger,
@@ -194,6 +196,9 @@ export function ListButton({
       </View>
 
 
+      {/* =====================================================
+       * 일행 추가 모달
+       * =================================================== */}
       <CompanionModal
         visible={
           companionModalOpen
@@ -242,6 +247,42 @@ function ListItem({
 
 
 const styles = {
+
+  // =========================================================
+  // 바깥쪽 한 줄
+  // =========================================================
+  topRow: {
+    flexDirection:
+      'row' as const,
+
+    alignItems:
+      'center' as const,
+
+    justifyContent:
+      'flex-end' as const,
+  },
+
+
+  // =========================================================
+  // 리스트 버튼 + 메뉴의 기준 영역
+  // =========================================================
+  wrapper: {
+    position:
+      'relative' as const,
+
+    zIndex:
+      2000,
+
+    elevation:
+      2000,
+  },
+
+
+  // =========================================================
+  // 메뉴 바깥 클릭 감지용
+  //
+  // 메뉴보다 낮은 레이어에 둔다.
+  // =========================================================
   backdrop: {
     position:
       'absolute' as const,
@@ -262,41 +303,16 @@ const styles = {
       'transparent',
 
     zIndex:
-      1999,
+      0,
 
     elevation:
-      1999,
+      0,
   },
 
 
-  /**
-   * Presence 프로필과 기존 메뉴 버튼을
-   * 한 줄로 배치한다.
-   */
-  topRow: {
-    flexDirection:
-      'row' as const,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'flex-end' as const,
-  },
-
-
-  wrapper: {
-    position:
-      'relative' as const,
-
-    zIndex:
-      2000,
-
-    elevation:
-      2000,
-  },
-
-
+  // =========================================================
+  // 리스트 버튼
+  // =========================================================
   trigger: {
     width:
       36,
@@ -324,6 +340,12 @@ const styles = {
 
     boxShadow:
       '0px 1px 4px rgba(0, 31, 97, 0.06)',
+
+    zIndex:
+      3,
+
+    elevation:
+      3,
   },
 
 
@@ -339,6 +361,9 @@ const styles = {
   },
 
 
+  // =========================================================
+  // 펼쳐지는 메뉴
+  // =========================================================
   menu: {
     position:
       'absolute' as const,
@@ -380,13 +405,16 @@ const styles = {
       '0px 2px 6px rgba(0, 31, 97, 0.06)',
 
     zIndex:
-      2001,
+      2,
 
     elevation:
-      2001,
+      2,
   },
 
 
+  // =========================================================
+  // 메뉴 항목
+  // =========================================================
   item: {
     width:
       58,
