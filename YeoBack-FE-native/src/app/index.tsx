@@ -13,21 +13,20 @@ import { Colors, FontFamily } from '@/constants/theme';
 export default function StartScreen() {
   const router = useRouter();
 
-  const {
-    width: windowWidth,
-  } = useWindowDimensions();
+  const { width: windowWidth } = useWindowDimensions();
 
   /**
-   * 실제 브라우저 너비 기준
+   * 실제 브라우저 viewport 기준
    *
-   * ScreenCanvas 자체가 한 번 더 scale을 적용하기 때문에
-   * 여기서는 "배치 방식"을 결정하는 용도로만 사용.
+   * ScreenCanvas가 전체 캔버스를 scale하므로
+   * 여기서는 레이아웃 구조만 결정한다.
+   *
+   * Desktop : 1100 이상
+   * Compact : 600 ~ 1099
+   * Small   : 600 미만
    */
-  const isCompact =
-    windowWidth < 1100;
-
-  const isSmall =
-    windowWidth < 760;
+  const isCompact = windowWidth < 1100;
+  const isSmall = windowWidth < 600;
 
   return (
     <ScreenCanvas
@@ -48,12 +47,8 @@ export default function StartScreen() {
         source={require('../../assets/images/start/app-icon.png')}
         style={[
           styles.appIcon,
-
-          isCompact &&
-            styles.appIconCompact,
-
-          isSmall &&
-            styles.appIconSmall,
+          isCompact && styles.appIconCompact,
+          isSmall && styles.appIconSmall,
         ]}
         resizeMode="contain"
       />
@@ -65,12 +60,8 @@ export default function StartScreen() {
       <View
         style={[
           styles.content,
-
-          isCompact &&
-            styles.contentCompact,
-
-          isSmall &&
-            styles.contentSmall,
+          isCompact && styles.contentCompact,
+          isSmall && styles.contentSmall,
         ]}
       >
         {/* ===================================================
@@ -80,12 +71,8 @@ export default function StartScreen() {
         <View
           style={[
             styles.hero,
-
-            isCompact &&
-              styles.heroCompact,
-
-            isSmall &&
-              styles.heroSmall,
+            isCompact && styles.heroCompact,
+            isSmall && styles.heroSmall,
           ]}
         >
           {/* ===============================================
@@ -95,46 +82,28 @@ export default function StartScreen() {
           <View
             style={[
               styles.heroText,
-
-              isCompact &&
-                styles.heroTextCompact,
-
-              isSmall &&
-                styles.heroTextSmall,
+              isCompact && styles.heroTextCompact,
+              isSmall && styles.heroTextSmall,
             ]}
           >
-            <View
-              style={
-                styles.miniBrandRow
-              }
-            >
+            <View style={styles.miniBrandRow}>
               <Text
                 style={[
                   styles.yeoback,
-
-                  isSmall &&
-                    styles.yeobackSmall,
+                  isSmall && styles.yeobackSmall,
                 ]}
               >
                 yeoback
               </Text>
 
-              <View
-                style={
-                  styles.brandLine
-                }
-              />
+              <View style={styles.brandLine} />
             </View>
 
             <Text
               style={[
                 styles.wordmark,
-
-                isCompact &&
-                  styles.wordmarkCompact,
-
-                isSmall &&
-                  styles.wordmarkSmall,
+                isCompact && styles.wordmarkCompact,
+                isSmall && styles.wordmarkSmall,
               ]}
             >
               여백
@@ -143,9 +112,7 @@ export default function StartScreen() {
             <Text
               style={[
                 styles.tagline,
-
-                isSmall &&
-                  styles.taglineSmall,
+                isSmall && styles.taglineSmall,
               ]}
             >
               여행의 빈 공간을 채우는 기록
@@ -158,42 +125,36 @@ export default function StartScreen() {
             <View
               style={[
                 styles.authRow,
-
-                isSmall &&
-                  styles.authRowSmall,
+                isSmall && styles.authRowSmall,
               ]}
             >
               <AuthButton
-  label="로그인"
-  variant="filled"
-  style={
-    isSmall
-      ? {
-          ...styles.authButton,
-          ...styles.authButtonSmall,
-        }
-      : styles.authButton
-  }
-  onPress={() =>
-    router.push('/login')
-  }
-/>
+                label="로그인"
+                variant="filled"
+                style={
+                  isSmall
+                    ? {
+                        ...styles.authButton,
+                        ...styles.authButtonSmall,
+                      }
+                    : styles.authButton
+                }
+                onPress={() => router.push('/login')}
+              />
 
-             <AuthButton
-  label="회원가입"
-  variant="outline"
-  style={
-    isSmall
-      ? {
-          ...styles.authButton,
-          ...styles.authButtonSmall,
-        }
-      : styles.authButton
-  }
-  onPress={() =>
-    router.push('/signup')
-  }
-/>
+              <AuthButton
+                label="회원가입"
+                variant="outline"
+                style={
+                  isSmall
+                    ? {
+                        ...styles.authButton,
+                        ...styles.authButtonSmall,
+                      }
+                    : styles.authButton
+                }
+                onPress={() => router.push('/signup')}
+              />
             </View>
           </View>
 
@@ -204,21 +165,15 @@ export default function StartScreen() {
           <View
             style={[
               styles.photoArea,
-
-              isCompact &&
-                styles.photoAreaCompact,
-
-              isSmall &&
-                styles.photoAreaSmall,
+              isCompact && styles.photoAreaCompact,
+              isSmall && styles.photoAreaSmall,
             ]}
           >
             <Image
               source={require('../../assets/images/start/card-shadow-3.png')}
               style={[
                 styles.shadow3,
-
-                isSmall &&
-                  styles.shadow3Small,
+                isSmall && styles.shadow3Small,
               ]}
               resizeMode="contain"
             />
@@ -227,9 +182,7 @@ export default function StartScreen() {
               source={require('../../assets/images/start/card-shadow-2.png')}
               style={[
                 styles.shadow2,
-
-                isSmall &&
-                  styles.shadow2Small,
+                isSmall && styles.shadow2Small,
               ]}
               resizeMode="contain"
             />
@@ -238,9 +191,7 @@ export default function StartScreen() {
               source={require('../../assets/images/start/card-shadow-1.png')}
               style={[
                 styles.shadow1,
-
-                isSmall &&
-                  styles.shadow1Small,
+                isSmall && styles.shadow1Small,
               ]}
               resizeMode="contain"
             />
@@ -249,9 +200,7 @@ export default function StartScreen() {
               source={require('../../assets/images/start/photo-card.png')}
               style={[
                 styles.photo,
-
-                isSmall &&
-                  styles.photoSmall,
+                isSmall && styles.photoSmall,
               ]}
               resizeMode="cover"
             />
@@ -265,138 +214,80 @@ export default function StartScreen() {
         <View
           style={[
             styles.featureSection,
-
-            isCompact &&
-              styles.featureSectionCompact,
-
-            isSmall &&
-              styles.featureSectionSmall,
+            isCompact && styles.featureSectionCompact,
+            isSmall && styles.featureSectionSmall,
           ]}
         >
-          {/* ===============================================
-           * Feature 1
-           * ============================================= */}
+          {/* Feature 1 */}
 
           <View
             style={[
               styles.featureItem,
-
-              isSmall &&
-                styles.featureItemSmall,
+              isSmall && styles.featureItemSmall,
             ]}
           >
             <Image
               source={require('../../assets/images/start/icon-pen.png')}
-              style={
-                styles.featureIcon
-              }
+              style={styles.featureIcon}
               resizeMode="contain"
             />
 
-            <View
-              style={
-                styles.featureText
-              }
-            >
-              <Text
-                style={
-                  styles.featureTitle
-                }
-              >
+            <View style={styles.featureText}>
+              <Text style={styles.featureTitle}>
                 자유로운 기록
               </Text>
 
-              <Text
-                style={
-                  styles.featureSubtitle
-                }
-              >
+              <Text style={styles.featureSubtitle}>
                 타임라인·노트·데이터로 자유롭게
               </Text>
             </View>
           </View>
 
-          {/* ===============================================
-           * Feature 2
-           * ============================================= */}
+          {/* Feature 2 */}
 
           <View
             style={[
               styles.featureItem,
-
-              isSmall &&
-                styles.featureItemSmall,
+              isSmall && styles.featureItemSmall,
             ]}
           >
             <Image
               source={require('../../assets/images/start/icon-ai.png')}
-              style={
-                styles.featureIcon
-              }
+              style={styles.featureIcon}
               resizeMode="contain"
             />
 
-            <View
-              style={
-                styles.featureText
-              }
-            >
-              <Text
-                style={
-                  styles.featureTitle
-                }
-              >
+            <View style={styles.featureText}>
+              <Text style={styles.featureTitle}>
                 AI 여행 추천
               </Text>
 
-              <Text
-                style={
-                  styles.featureSubtitle
-                }
-              >
+              <Text style={styles.featureSubtitle}>
                 취향과 일정에 맞춰 한 번에
               </Text>
             </View>
           </View>
 
-          {/* ===============================================
-           * Feature 3
-           * ============================================= */}
+          {/* Feature 3 */}
 
           <View
             style={[
               styles.featureItem,
-
-              isSmall &&
-                styles.featureItemSmall,
+              isSmall && styles.featureItemSmall,
             ]}
           >
             <Image
               source={require('../../assets/images/start/icon-share.png')}
-              style={
-                styles.featureIcon
-              }
+              style={styles.featureIcon}
               resizeMode="contain"
             />
 
-            <View
-              style={
-                styles.featureText
-              }
-            >
-              <Text
-                style={
-                  styles.featureTitle
-                }
-              >
+            <View style={styles.featureText}>
+              <Text style={styles.featureTitle}>
                 함께 만드는 여행
               </Text>
 
-              <Text
-                style={
-                  styles.featureSubtitle
-                }
-              >
+              <Text style={styles.featureSubtitle}>
                 일행과 계획을 공유하고 함께
               </Text>
             </View>
@@ -413,8 +304,7 @@ const styles = {
    * ======================================================= */
 
   appIcon: {
-    position:
-      'absolute' as const,
+    position: 'absolute' as const,
 
     left: 68,
     top: 45,
@@ -441,8 +331,7 @@ const styles = {
    * ======================================================= */
 
   content: {
-    position:
-      'absolute' as const,
+    position: 'absolute' as const,
 
     left: 260,
     right: 260,
@@ -450,8 +339,7 @@ const styles = {
     top: 210,
     bottom: 130,
 
-    justifyContent:
-      'space-between' as const,
+    justifyContent: 'space-between' as const,
   },
 
   contentCompact: {
@@ -475,19 +363,15 @@ const styles = {
    * ======================================================= */
 
   hero: {
-    width:
-      '100%' as const,
+    width: '100%' as const,
 
     minHeight: 410,
 
-    flexDirection:
-      'row' as const,
+    flexDirection: 'row' as const,
 
-    alignItems:
-      'center' as const,
+    alignItems: 'center' as const,
 
-    justifyContent:
-      'space-between' as const,
+    justifyContent: 'space-between' as const,
 
     gap: 80,
   },
@@ -497,19 +381,16 @@ const styles = {
   },
 
   /**
-   * 작은 화면에서는 위아래로 재배치
+   * 진짜 작은 화면에서만 세로 배치
    */
   heroSmall: {
     minHeight: 750,
 
-    flexDirection:
-      'column' as const,
+    flexDirection: 'column' as const,
 
-    justifyContent:
-      'flex-start' as const,
+    justifyContent: 'flex-start' as const,
 
-    alignItems:
-      'center' as const,
+    alignItems: 'center' as const,
 
     gap: 55,
   },
@@ -519,56 +400,67 @@ const styles = {
    * ======================================================= */
 
   heroText: {
-  flex: 1,
+    flex: 1,
 
-  maxWidth: 560,
+    maxWidth: 560,
 
-  justifyContent:
-    'center' as const,
+    justifyContent: 'center' as const,
 
-  alignItems:
-    'flex-start' as const,
+    alignItems: 'flex-start' as const,
 
-  
-  transform: [
-    {
-      translateX: 120,
-    },
-  ],
-},
-
-  heroTextCompact: {
-    maxWidth: 520,
+    transform: [
+      {
+        translateX: 120,
+      },
+    ],
   },
 
+  /**
+   * 중간 화면에서는 좌측 이동량을 줄여서
+   * 가운데 영역이 너무 좁아지는 것을 방지
+   */
+  heroTextCompact: {
+    maxWidth: 520,
+
+    transform: [
+      {
+        translateX: 60,
+      },
+    ],
+  },
+
+  /**
+   * small에서는 column 배치이므로
+   * translateX를 완전히 제거
+   */
   heroTextSmall: {
-    width:
-      '100%' as const,
+    width: '100%' as const,
 
     maxWidth: 720,
 
-    alignItems:
-      'center' as const,
+    alignItems: 'center' as const,
+
+    transform: [
+      {
+        translateX: 0,
+      },
+    ],
   },
 
   miniBrandRow: {
-    flexDirection:
-      'row' as const,
+    flexDirection: 'row' as const,
 
-    alignItems:
-      'center' as const,
+    alignItems: 'center' as const,
 
     gap: 22,
   },
 
   yeoback: {
-    fontFamily:
-      FontFamily.logo,
+    fontFamily: FontFamily.logo,
 
     fontSize: 34,
 
-    color:
-      Colors.primaryMuted,
+    color: Colors.primaryMuted,
   },
 
   yeobackSmall: {
@@ -579,22 +471,19 @@ const styles = {
     width: 115,
     height: 1,
 
-    backgroundColor:
-      Colors.primaryMuted,
+    backgroundColor: Colors.primaryMuted,
   },
 
   wordmark: {
     marginTop: 4,
 
-    fontFamily:
-      FontFamily.logo,
+    fontFamily: FontFamily.logo,
 
     fontSize: 108,
 
     lineHeight: 125,
 
-    color:
-      Colors.primary,
+    color: Colors.primary,
   },
 
   wordmarkCompact: {
@@ -606,27 +495,23 @@ const styles = {
     fontSize: 90,
     lineHeight: 106,
 
-    textAlign:
-      'center' as const,
+    textAlign: 'center' as const,
   },
 
   tagline: {
     marginTop: 2,
 
-    fontFamily:
-      FontFamily.thin,
+    fontFamily: FontFamily.thin,
 
     fontSize: 21,
 
-    color:
-      Colors.textBody,
+    color: Colors.textBody,
   },
 
   taglineSmall: {
     fontSize: 19,
 
-    textAlign:
-      'center' as const,
+    textAlign: 'center' as const,
   },
 
   /* =========================================================
@@ -634,11 +519,9 @@ const styles = {
    * ======================================================= */
 
   authRow: {
-    flexDirection:
-      'row' as const,
+    flexDirection: 'row' as const,
 
-    alignItems:
-      'center' as const,
+    alignItems: 'center' as const,
 
     gap: 18,
 
@@ -646,8 +529,7 @@ const styles = {
   },
 
   authRowSmall: {
-    justifyContent:
-      'center' as const,
+    justifyContent: 'center' as const,
 
     marginTop: 28,
   },
@@ -670,60 +552,72 @@ const styles = {
     width: 350,
     height: 400,
 
-    position:
-      'relative' as const,
+    position: 'relative' as const,
 
-    alignItems:
-      'center' as const,
+    alignItems: 'center' as const,
 
-    justifyContent:
-      'center' as const,
+    justifyContent: 'center' as const,
 
     flexShrink: 0,
-     transform: [
-    {
-      translateX: -45,
-    },
-  ],
+
+    transform: [
+      {
+        translateX: -45,
+      },
+    ],
   },
 
+  /**
+   * compact에서는 사진의 좌측 이동량도 감소
+   */
   photoAreaCompact: {
     width: 320,
     height: 370,
+
+    transform: [
+      {
+        translateX: -20,
+      },
+    ],
   },
 
+  /**
+   * small에서는 가운데 정렬
+   */
   photoAreaSmall: {
     width: 330,
     height: 390,
+
+    transform: [
+      {
+        translateX: 0,
+      },
+    ],
   },
 
   shadow3: {
-    position:
-      'absolute' as const,
+    position: 'absolute' as const,
 
     width: 275,
     height: 365,
   },
 
   shadow2: {
-    position:
-      'absolute' as const,
+    position: 'absolute' as const,
 
     width: 260,
     height: 348,
   },
 
   shadow1: {
-    position:
-      'absolute' as const,
+    position: 'absolute' as const,
 
     width: 247,
     height: 332,
   },
 
   photo: {
-    position:
-      'absolute' as const,
+    position: 'absolute' as const,
 
     width: 225,
     height: 310,
@@ -758,42 +652,38 @@ const styles = {
    * ======================================================= */
 
   featureSection: {
-    width:
-      '100%' as const,
+    width: '100%' as const,
 
     minHeight: 150,
 
     borderTopWidth: 1,
 
-    borderTopColor:
-      Colors.primaryMuted,
+    borderTopColor: Colors.primaryMuted,
 
     paddingTop: 38,
 
     paddingHorizontal: 24,
 
-    flexDirection:
-      'row' as const,
+    flexDirection: 'row' as const,
 
-    alignItems:
-      'flex-start' as const,
+    alignItems: 'flex-start' as const,
 
-    justifyContent:
-      'space-between' as const,
+    justifyContent: 'space-between' as const,
 
     gap: 32,
   },
 
   featureSectionCompact: {
     paddingHorizontal: 8,
+
+    gap: 20,
   },
 
   /**
-   * 작은 화면에서는 기능 설명도 세로 배치
+   * 진짜 작은 화면에서만 기능 설명을 세로 배치
    */
   featureSectionSmall: {
-    flexDirection:
-      'column' as const,
+    flexDirection: 'column' as const,
 
     paddingTop: 32,
 
@@ -807,26 +697,21 @@ const styles = {
 
     minWidth: 0,
 
-    flexDirection:
-      'row' as const,
+    flexDirection: 'row' as const,
 
-    alignItems:
-      'center' as const,
+    alignItems: 'center' as const,
 
-    justifyContent:
-      'center' as const,
+    justifyContent: 'center' as const,
 
     gap: 18,
   },
 
   featureItemSmall: {
-    width:
-      '100%' as const,
+    width: '100%' as const,
 
     flex: 0,
 
-    justifyContent:
-      'flex-start' as const,
+    justifyContent: 'flex-start' as const,
   },
 
   featureIcon: {
@@ -843,24 +728,20 @@ const styles = {
   },
 
   featureTitle: {
-    fontFamily:
-      FontFamily.medium,
+    fontFamily: FontFamily.medium,
 
     fontSize: 19,
 
-    color:
-      Colors.primary,
+    color: Colors.primary,
   },
 
   featureSubtitle: {
-    fontFamily:
-      FontFamily.extraLight,
+    fontFamily: FontFamily.extraLight,
 
     fontSize: 14,
 
     lineHeight: 20,
 
-    color:
-      Colors.primaryMuted,
+    color: Colors.primaryMuted,
   },
 };
