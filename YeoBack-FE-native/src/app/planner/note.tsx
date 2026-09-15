@@ -51,6 +51,10 @@ import {
 
 import { useActivePlannerId } from '@/hooks/useActivePlanner';
 
+import {
+  addPlannerChangeListener,
+} from '@/services/websocket';
+
 import type {
   WishItem,
 } from '@/api/wishlist';
@@ -989,6 +993,56 @@ export default function NoteScreen() {
     );
 
 
+  /**
+   * 로컬 Note 변경이 아직 서버에 저장되기 전인지 추적한다.
+   * 다른 사용자의 NOTE_CHANGED를 받더라도
+   * 내가 입력 중이면 서버 데이터로 덮어쓰지 않는다.
+   */
+  const localNoteDirtyRef =
+    useRef(
+      false,
+    );
+
+
+  /**
+   * 현재 Note 자동 저장 요청이 진행 중인지 추적한다.
+   */
+  const noteSavingRef =
+    useRef(
+      false,
+    );
+
+
+  /**
+   * 서버에서 받은 Note를 state에 넣을 때
+   * 다시 자동 저장이 발생하지 않도록 막는다.
+   */
+  const applyingRemoteNoteRef =
+    useRef(
+      false,
+    );
+
+
+  /**
+   * NOTE_CHANGED가 내가 입력/저장 중일 때 도착하면
+   * 이벤트를 버리지 않고 저장 완료 뒤 다시 조회하도록 보류한다.
+   */
+  const pendingRemoteNoteRef =
+    useRef(
+      false,
+    );
+
+
+  /**
+   * 이 클라이언트가 updateNote()를 호출해서 발생한
+   * NOTE_CHANGED 한 번은 자기 화면에서 다시 조회하지 않는다.
+   */
+  const ownNoteChangeExpectedRef =
+    useRef(
+      false,
+    );
+
+
   useEffect(() => {
 
     setSidePanel(
@@ -1104,9 +1158,17 @@ export default function NoteScreen() {
               );
 
 
+              applyingRemoteNoteRef.current =
+                true;
+
+
               setBlocks(
                 syncedBlocks,
               );
+
+
+              localNoteDirtyRef.current =
+                false;
 
 
               /*
@@ -1120,6 +1182,9 @@ export default function NoteScreen() {
                   ) {
                     hydratedRef.current =
                       true;
+
+                    applyingRemoteNoteRef.current =
+                      false;
                   }
                 },
                 0,
@@ -1174,6 +1239,194 @@ export default function NoteScreen() {
 
 
   // ===========================================================================
+  // 실시간 Note 동기화
+  // ===========================================================================
+
+  const refreshRemoteNote =
+    useCallback(
+      async () => {
+
+        if (
+          !plannerId
+        ) {
+          return;
+        }
+
+
+        try {
+
+          console.log(
+            '[Note] 원격 Note 조회',
+          );
+
+
+          const data =
+            await getPlanner(
+              plannerId,
+            );
+
+
+          /*
+           * 조회하는 사이 로컬 편집이 다시 시작됐다면
+           * 덮어쓰지 않고 다음 저장 완료 뒤 재조회한다.
+           */
+          if (
+            localNoteDirtyRef.current ||
+            noteSavingRef.current
+          ) {
+            pendingRemoteNoteRef.current =
+              true;
+
+            return;
+          }
+
+
+          const parsedBlocks =
+            parseNoteContent(
+              data.noteContent,
+            );
+
+
+          const syncedBlocks =
+            syncDetailBlocks(
+              parsedBlocks,
+              data.details,
+            );
+
+
+          applyingRemoteNoteRef.current =
+            true;
+
+
+          setPlanner(
+            data,
+          );
+
+
+          setBlocks(
+            syncedBlocks,
+          );
+
+
+          console.log(
+            '[Note] 원격 Note 반영',
+          );
+
+
+          /*
+           * setBlocks() 뒤 React effect가 실행될 때까지
+           * remote 적용 상태를 유지해서 원격 데이터를 다시 저장하는
+           * ping-pong 루프를 막는다.
+           */
+          setTimeout(
+            () => {
+              applyingRemoteNoteRef.current =
+                false;
+            },
+            100,
+          );
+
+        } catch (
+          error
+        ) {
+
+          console.error(
+            'Note 실시간 동기화 실패:',
+            error,
+          );
+        }
+      },
+      [
+        plannerId,
+      ],
+    );
+
+
+  useEffect(() => {
+
+    if (
+      !plannerIdReady ||
+      !plannerId
+    ) {
+      return;
+    }
+
+
+    const unsubscribe =
+      addPlannerChangeListener(
+        plannerId,
+
+        (
+          event,
+        ) => {
+
+          if (
+            event.type !==
+            'NOTE_CHANGED'
+          ) {
+            return;
+          }
+
+
+          console.log(
+            '[Note] NOTE_CHANGED 수신',
+          );
+
+
+          /*
+           * 내가 방금 updateNote()해서 서버가 보낸 이벤트라면
+           * 이미 내 화면에는 같은 내용이 있으므로 다시 조회하지 않는다.
+           */
+          if (
+            ownNoteChangeExpectedRef.current
+          ) {
+            ownNoteChangeExpectedRef.current =
+              false;
+
+            console.log(
+              '[Note] 자기 NOTE_CHANGED 무시',
+            );
+
+            return;
+          }
+
+
+          /*
+           * 다른 사용자의 변경이 로컬 입력/저장 중에 도착하면
+           * 현재 입력을 덮지 않고 저장 완료 뒤 한 번만 다시 조회한다.
+           */
+          if (
+            localNoteDirtyRef.current ||
+            noteSavingRef.current
+          ) {
+            pendingRemoteNoteRef.current =
+              true;
+
+            console.log(
+              '[Note] 원격 NOTE_CHANGED 보류',
+            );
+
+            return;
+          }
+
+
+          void refreshRemoteNote();
+        },
+      );
+
+
+    return () => {
+      unsubscribe();
+    };
+
+  }, [
+    plannerId,
+    plannerIdReady,
+    refreshRemoteNote,
+  ]);
+
+
+  // ===========================================================================
   // planner.details 변경 시 새 detail block 동기화
   // ===========================================================================
 
@@ -1216,6 +1469,17 @@ export default function NoteScreen() {
     }
 
 
+    if (
+      applyingRemoteNoteRef.current
+    ) {
+      return;
+    }
+
+
+    localNoteDirtyRef.current =
+      true;
+
+
     const timer =
       setTimeout(
         () => {
@@ -1225,9 +1489,21 @@ export default function NoteScreen() {
 
               try {
 
+                noteSavingRef.current =
+                  true;
+
+
                 setSaveState(
                   'saving',
                 );
+
+
+                /*
+                 * 이 저장으로 서버가 NOTE_CHANGED를 broadcast하므로
+                 * 수신되는 한 번의 이벤트를 자기 이벤트로 표시한다.
+                 */
+                ownNoteChangeExpectedRef.current =
+                  true;
 
 
                 await updateNote(
@@ -1239,6 +1515,10 @@ export default function NoteScreen() {
                       ),
                   },
                 );
+
+
+                localNoteDirtyRef.current =
+                  false;
 
 
                 setSaveState(
@@ -1255,9 +1535,28 @@ export default function NoteScreen() {
                 );
 
 
+                ownNoteChangeExpectedRef.current =
+                  false;
+
+
                 setSaveState(
                   'error',
                 );
+
+              } finally {
+
+                noteSavingRef.current =
+                  false;
+
+
+                if (
+                  pendingRemoteNoteRef.current
+                ) {
+                  pendingRemoteNoteRef.current =
+                    false;
+
+                  void refreshRemoteNote();
+                }
               }
             };
 
@@ -1279,6 +1578,7 @@ export default function NoteScreen() {
     plannerId,
     plannerIdReady,
     loading,
+    refreshRemoteNote,
   ]);
 
 

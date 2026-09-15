@@ -97,8 +97,10 @@ export async function login(
     );
 
 
-  await tokenStorage.set(
+  // Access Token + Refresh Token 둘 다 저장
+  await tokenStorage.setTokens(
     data.accessToken,
+    data.refreshToken,
   );
 
 

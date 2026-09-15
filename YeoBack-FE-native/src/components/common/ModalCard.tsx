@@ -20,6 +20,15 @@ type Props = {
   children?: React.ReactNode;
 
   style?: ViewStyle;
+
+  /**
+   * true일 경우
+   * 카드 영역 밖으로 나가는 요소를 잘라내지 않는다.
+   *
+   * 예:
+   * 드롭다운 / 팝오버
+   */
+  allowOverflow?: boolean;
 };
 
 
@@ -30,8 +39,7 @@ type Props = {
  * - 배경 반투명 dim
  * - Web에서는 backdrop blur 적용
  * - 바깥 영역 클릭 시 닫기
- *
- * 검색 필터 / AI 모달 등에서 공통 사용
+ * - allowOverflow=true이면 카드 밖 요소 표시 허용
  */
 export function ModalCard({
   width,
@@ -39,6 +47,7 @@ export function ModalCard({
   onRequestClose,
   children,
   style,
+  allowOverflow = false,
 }: Props) {
 
   return (
@@ -50,9 +59,6 @@ export function ModalCard({
     >
       {/* =====================================================
           배경 클릭 영역
-
-          기존처럼 단색 회색으로 덮지 않고
-          투명도가 있는 navy 계열 overlay 사용.
       ===================================================== */}
 
       <Pressable
@@ -69,11 +75,6 @@ export function ModalCard({
 
       {/* =====================================================
           Blur layer
-
-          React Native Web에서는 CSS backdrop-filter 사용.
-          native에서는 overlay만 적용된다.
-
-          pointerEvents none이라 클릭 방해 없음.
       ===================================================== */}
 
       {Platform.OS ===
@@ -106,6 +107,17 @@ export function ModalCard({
           {
             width,
             height,
+
+            /*
+             * 기본값은 기존과 동일하게 hidden.
+             *
+             * allowOverflow=true인 모달에서만
+             * dropdown/popover가 카드 밖으로 표시된다.
+             */
+            overflow:
+              allowOverflow
+                ? 'visible'
+                : 'hidden',
           },
 
           style,
@@ -156,9 +168,6 @@ const styles =
 
     /* =======================================================
        반투명 overlay
-
-       완전 회색이 아니라
-       여백 컬러 계열 navy를 아주 연하게 사용.
     ======================================================= */
 
     backdrop: {
@@ -226,9 +235,6 @@ const styles =
 
       borderColor:
         'rgba(0, 31, 97, 0.08)',
-
-      overflow:
-        'hidden',
 
       shadowColor:
         '#001F61',

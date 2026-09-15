@@ -61,7 +61,9 @@ import {
 } from '@/api/planner';
 
 import { useActivePlannerId } from '@/hooks/useActivePlanner';
-
+import {
+  addPlannerChangeListener,
+} from '@/services/websocket';
 import type {
   SearchResult,
 } from '@/api/search';
@@ -606,7 +608,75 @@ export default function TimelineScreen() {
         );
       }
     };
+  // ===========================================================================
+  // 실시간 Timeline 동기화
+  // ===========================================================================
 
+  useEffect(() => {
+
+    if (
+      !plannerIdReady ||
+      !plannerId
+    ) {
+
+      return;
+    }
+
+
+    console.log(
+      '[Timeline] planner change listener 등록:',
+      plannerId,
+    );
+
+
+    const unsubscribe =
+      addPlannerChangeListener(
+        plannerId,
+
+        (
+          event,
+        ) => {
+
+          console.log(
+            '[Timeline] 실시간 변경 수신:',
+            event,
+          );
+
+
+          if (
+            event.type !==
+            'DETAIL_CHANGED'
+          ) {
+
+            return;
+          }
+
+
+          console.log(
+            '[Timeline] DETAIL_CHANGED → 플래너 다시 조회',
+          );
+
+
+          void loadPlanner();
+        },
+      );
+
+
+    return () => {
+
+      console.log(
+        '[Timeline] planner change listener 해제:',
+        plannerId,
+      );
+
+
+      unsubscribe();
+    };
+
+  }, [
+    plannerId,
+    plannerIdReady,
+  ]);
 
   useEffect(() => {
 
@@ -989,6 +1059,25 @@ export default function TimelineScreen() {
     useState(
       false,
     );
+
+
+  // ===========================================================================
+  // 검색/DB 장소 수정 여부
+  // placeId가 있는 일정은 검색해서 추가한 장소이므로
+  // 장소 원본 정보인 제목/장소는 수정하지 못하게 잠근다.
+  // ===========================================================================
+
+  const editingItem =
+    editingIndex !== null &&
+    editingIndex !== -1
+      ? currentSchedule[
+          editingIndex
+        ]
+      : null;
+
+
+  const isDatabasePlace =
+    editingItem?.placeId != null;
 
 
   // ===========================================================================
@@ -3062,9 +3151,16 @@ export default function TimelineScreen() {
                   Colors.primaryMuted
                 }
 
-                style={
-                  styles.editInput
+                editable={
+                  !isDatabasePlace
                 }
+
+                style={[
+                  styles.editInput,
+
+                  isDatabasePlace &&
+                    styles.editInputLocked,
+                ]}
               />
 
 
@@ -3105,9 +3201,16 @@ export default function TimelineScreen() {
                   Colors.primaryMuted
                 }
 
-                style={
-                  styles.editInput
+                editable={
+                  !isDatabasePlace
                 }
+
+                style={[
+                  styles.editInput,
+
+                  isDatabasePlace &&
+                    styles.editInputLocked,
+                ]}
               />
 
 
@@ -4052,6 +4155,15 @@ const styles = {
 
     outlineStyle:
       'none' as any,
+  },
+
+
+  editInputLocked: {
+    backgroundColor:
+      '#F3F4F6',
+
+    opacity:
+      0.65,
   },
 
 

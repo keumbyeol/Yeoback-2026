@@ -22,6 +22,9 @@ import {
   AuthProvider,
 } from '@/lib/auth/AuthContext';
 
+import WebSocketManager
+  from '@/components/WebSocketManager';
+
 
 SplashScreen.preventAutoHideAsync();
 
@@ -98,6 +101,14 @@ export default function RootLayout() {
 
   return (
     <AuthProvider>
+
+      {/* ===================================================
+          로그인 상태에 따라 앱 전체 WebSocket 연결 관리
+      =================================================== */}
+
+      <WebSocketManager />
+
+
       <Stack
         screenOptions={{
           headerShown:
@@ -109,6 +120,7 @@ export default function RootLayout() {
           },
         }}
       >
+
         {/* ===================================================
             일반 화면
         =================================================== */}
@@ -200,7 +212,9 @@ export default function RootLayout() {
             },
           }}
         />
+
       </Stack>
+
     </AuthProvider>
   );
 }

@@ -42,6 +42,10 @@ import {
 
 import { useActivePlannerId } from '@/hooks/useActivePlanner';
 
+import {
+  addPlannerChangeListener,
+} from '@/services/websocket';
+
 import type {
   WishItem,
 } from '@/api/wishlist';
@@ -885,6 +889,60 @@ export default function DataScreen() {
         plannerId,
       ],
     );
+
+
+  // ===========================================================================
+  // 실시간 공동 편집
+  // Timeline / Note에서 TravelDetail이 변경되면
+  // 현재 Data 화면도 즉시 최신 데이터를 다시 조회한다.
+  // ===========================================================================
+
+  useEffect(() => {
+
+    if (
+      !plannerIdReady ||
+      !plannerId
+    ) {
+      return;
+    }
+
+
+    const unsubscribe =
+      addPlannerChangeListener(
+        plannerId,
+
+        (
+          event,
+        ) => {
+
+          if (
+            event.type !==
+            'DETAIL_CHANGED'
+          ) {
+            return;
+          }
+
+
+          console.log(
+            '[Data] DETAIL_CHANGED 수신',
+            event,
+          );
+
+
+          void loadPlanner();
+        },
+      );
+
+
+    return () => {
+      unsubscribe();
+    };
+
+  }, [
+    plannerId,
+    plannerIdReady,
+    loadPlanner,
+  ]);
 
 
   // ===========================================================================

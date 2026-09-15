@@ -27,6 +27,11 @@ public class NotificationService {
 
     private final UserRepository userRepository;
 
+    /*
+     * WebSocket 실시간 알림 전송 담당
+     */
+    private final NotificationSocketService notificationSocketService;
+
 
     // =========================================================================
     // 전체 알림 조회
@@ -165,6 +170,10 @@ public class NotificationService {
     //
     // FRIEND_ACCEPTED / PLANNER_INVITATION_ACCEPTED
     // -> NONE
+    //
+    // 알림 생성 후
+    // 1. DB 저장
+    // 2. WebSocket으로 해당 사용자에게 실시간 전송
     // =========================================================================
 
     @Transactional
@@ -192,9 +201,33 @@ public class NotificationService {
                         .build();
 
 
-        return notificationRepository.save(
-                notification
+        // =====================================================
+        // DB 저장
+        // =====================================================
+
+        Notification savedNotification =
+                notificationRepository.save(
+                        notification
+                );
+
+
+        // =====================================================
+        // WebSocket 실시간 전송
+        //
+        // 해당 사용자가 현재 접속 중이라면
+        // /user/queue/notifications 로 즉시 전달된다.
+        //
+        // 접속 중이 아니더라도 DB에는 이미 저장되어 있으므로
+        // 나중에 REST API로 알림을 조회할 수 있다.
+        // =====================================================
+
+        notificationSocketService.sendNotification(
+                user.getEmail(),
+                toResponse(savedNotification)
         );
+
+
+        return savedNotification;
     }
 
 
@@ -214,6 +247,15 @@ public class NotificationService {
                 findUser(userEmail);
 
 
+        /*
+         * 위의 createNotification(User, ...)을 호출하므로
+         *
+         * DB 저장
+         * +
+         * WebSocket 실시간 전송
+         *
+         * 둘 다 자동으로 처리된다.
+         */
         return createNotification(
                 user,
                 type,

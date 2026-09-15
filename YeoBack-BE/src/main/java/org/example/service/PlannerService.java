@@ -25,6 +25,9 @@ public class PlannerService {
     // 플래너 멤버 관리
     private final PlannerMemberRepository plannerMemberRepository;
 
+    // 실시간 공동 편집 변경 알림
+    private final PlannerRealtimeService plannerRealtimeService;
+
 
     // -------------------------------------------------------------------------
     // Planner
@@ -503,7 +506,9 @@ public class PlannerService {
         planner.updateNoteContent(
                 noteContent
         );
-
+        plannerRealtimeService.sendNoteChanged(
+                plannerId
+        );
 
         return new PlannerDto.NoteResponse(
                 planner.getPlannerId(),
@@ -683,6 +688,16 @@ public class PlannerService {
         );
 
 
+        // ---------------------------------------------------------------------
+        // 실시간 공동 편집
+        // 일정이 추가되었음을 다른 클라이언트에게 알림
+        // ---------------------------------------------------------------------
+
+        plannerRealtimeService.sendDetailChanged(
+                plannerId
+        );
+
+
         return toDetailResponse(
                 detail
         );
@@ -724,6 +739,26 @@ public class PlannerService {
         );
 
 
+        // ---------------------------------------------------------------------
+        // 해당 일정이 속한 plannerId 확인
+        // ---------------------------------------------------------------------
+
+        Long plannerId =
+                detail
+                        .getPlanner()
+                        .getPlannerId();
+
+
+        // ---------------------------------------------------------------------
+        // 실시간 공동 편집
+        // 일정 수정 / 이동 / 순서 변경 등을 다른 클라이언트에게 알림
+        // ---------------------------------------------------------------------
+
+        plannerRealtimeService.sendDetailChanged(
+                plannerId
+        );
+
+
         return toDetailResponse(
                 detail
         );
@@ -747,8 +782,28 @@ public class PlannerService {
                         );
 
 
+        // ---------------------------------------------------------------------
+        // 삭제 전에 plannerId 확보
+        // ---------------------------------------------------------------------
+
+        Long plannerId =
+                detail
+                        .getPlanner()
+                        .getPlannerId();
+
+
         travelDetailRepository.delete(
                 detail
+        );
+
+
+        // ---------------------------------------------------------------------
+        // 실시간 공동 편집
+        // 일정 삭제를 다른 클라이언트에게 알림
+        // ---------------------------------------------------------------------
+
+        plannerRealtimeService.sendDetailChanged(
+                plannerId
         );
     }
 
