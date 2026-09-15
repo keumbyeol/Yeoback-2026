@@ -3400,42 +3400,32 @@ export default function NoteScreen() {
 
 
                   <ListButton
-                    onAddCompanion={() =>
-                      console.log(
-                        '일행 추가',
-                      )
-                    }
+  plannerId={plannerId}
 
-                    onWishlist={() =>
-                      setSidePanel(
-                        (
-                          current,
-                        ) =>
-                          current ===
-                          'wishlist'
-                            ? null
-                            : 'wishlist',
-                      )
-                    }
+  onWishlist={() =>
+    setSidePanel(
+      (current) =>
+        current === 'wishlist'
+          ? null
+          : 'wishlist',
+    )
+  }
 
-                    onMapPlace={() =>
-                      setSidePanel(
-                        (
-                          current,
-                        ) =>
-                          current ===
-                          'map'
-                            ? null
-                            : 'map',
-                      )
-                    }
+  onMapPlace={() =>
+    setSidePanel(
+      (current) =>
+        current === 'map'
+          ? null
+          : 'map',
+    )
+  }
 
-                    onShare={() =>
-                      console.log(
-                        '여행 공유하기',
-                      )
-                    }
-                  />
+  onShare={() =>
+    console.log(
+      '여행 공유하기',
+    )
+  }
+/>
                 </View>
 
 

@@ -35,6 +35,7 @@ public class FriendDto {
         // 상대방 사용자 정보
         private String email;
         private String nickname;
+        private String profileImage;
 
         // PENDING / ACCEPTED / REJECTED
         private String status;

@@ -22,6 +22,9 @@ public class PlannerService {
     private final AccommodationRepository accommodationRepository;
     private final PlannerExpenseRepository plannerExpenseRepository;
 
+    // 플래너 멤버 관리
+    private final PlannerMemberRepository plannerMemberRepository;
+
 
     // -------------------------------------------------------------------------
     // Planner
@@ -79,6 +82,29 @@ public class PlannerService {
         );
 
 
+        // ---------------------------------------------------------------------
+        // 플래너를 생성한 사용자를 OWNER 멤버로 자동 등록
+        // ---------------------------------------------------------------------
+
+        PlannerMember ownerMember =
+                PlannerMember.builder()
+                        .planner(
+                                planner
+                        )
+                        .user(
+                                user
+                        )
+                        .role(
+                                PlannerMemberRole.OWNER
+                        )
+                        .build();
+
+
+        plannerMemberRepository.save(
+                ownerMember
+        );
+
+
         return toPlannerResponse(
                 planner
         );
@@ -89,9 +115,12 @@ public class PlannerService {
     public List<PlannerDto.PlannerResponse> getMyPlanners(
             String email
     ) {
-        return plannerRepository
-                .findByOwner_Email(email)
+        return plannerMemberRepository
+                .findByUser_Email(email)
                 .stream()
+                .map(
+                        PlannerMember::getPlanner
+                )
                 .map(
                         this::toPlannerResponse
                 )
@@ -196,6 +225,29 @@ public class PlannerService {
 
         plannerRepository.save(
                 newPlanner
+        );
+
+
+        // ---------------------------------------------------------------------
+        // 복사한 사용자를 새 플래너의 OWNER 멤버로 자동 등록
+        // ---------------------------------------------------------------------
+
+        PlannerMember ownerMember =
+                PlannerMember.builder()
+                        .planner(
+                                newPlanner
+                        )
+                        .user(
+                                user
+                        )
+                        .role(
+                                PlannerMemberRole.OWNER
+                        )
+                        .build();
+
+
+        plannerMemberRepository.save(
+                ownerMember
         );
 
 
@@ -348,7 +400,7 @@ public class PlannerService {
                 ),
                 details,
 
-                // 멤버 기능은 새로 구현 예정
+                // 멤버 목록은 별도 Member API에서 조회
                 List.of(),
 
                 expenses
@@ -1202,7 +1254,8 @@ public class PlannerService {
         List<Place> places =
                 placeRepository.search(
                         name,
-                        null, null
+                        null,
+                        null
                 );
 
 

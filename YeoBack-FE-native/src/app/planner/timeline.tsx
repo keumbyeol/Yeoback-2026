@@ -2370,30 +2370,26 @@ export default function TimelineScreen() {
 
 
                 <ListButton
-                  onWishlist={() =>
-                    setSidePanel(
-                      (
-                        current,
-                      ) =>
-                        current ===
-                        'wishlist'
-                          ? null
-                          : 'wishlist',
-                    )
-                  }
+  plannerId={plannerId}
 
-                  onMapPlace={() =>
-                    setSidePanel(
-                      (
-                        current,
-                      ) =>
-                        current ===
-                        'map'
-                          ? null
-                          : 'map',
-                    )
-                  }
-                />
+  onWishlist={() =>
+    setSidePanel(
+      (current) =>
+        current === 'wishlist'
+          ? null
+          : 'wishlist',
+    )
+  }
+
+  onMapPlace={() =>
+    setSidePanel(
+      (current) =>
+        current === 'map'
+          ? null
+          : 'map',
+    )
+  }
+/>
 
               </View>
 

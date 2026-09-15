@@ -23,6 +23,10 @@ export type Friend = {
   nickname:
     string;
 
+  // User의 프로필 이미지
+  profileImage:
+    string | null;
+
   status:
     FriendStatus;
 

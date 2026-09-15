@@ -20,6 +20,10 @@ import {
 } from '@/api/auth';
 
 import {
+  getUnreadNotificationCount,
+} from '@/api/notification';
+
+import {
   Colors,
   FontFamily,
 } from '@/constants/theme';
@@ -65,8 +69,19 @@ export function Header({
     );
 
 
+  // ===========================================================================
+  // 안 읽은 알림 개수
+  // ===========================================================================
+
+  const [
+    unreadCount,
+    setUnreadCount,
+  ] =
+    useState(0);
+
+
   /* =========================================================
-   * 최신 사용자 닉네임 동기화
+   * 최신 사용자 닉네임 + 알림 개수 동기화
    * ======================================================= */
 
   useFocusEffect(
@@ -76,6 +91,10 @@ export function Header({
         let cancelled =
           false;
 
+
+        // -----------------------------------------------------
+        // 사용자 정보
+        // -----------------------------------------------------
 
         const loadUser =
           async () => {
@@ -134,7 +153,68 @@ export function Header({
           };
 
 
+        // -----------------------------------------------------
+        // 읽지 않은 알림 개수
+        // -----------------------------------------------------
+
+        const loadUnreadCount =
+          async () => {
+
+            // 로그인하지 않은 경우
+            if (
+              !user
+            ) {
+
+              setUnreadCount(
+                0,
+              );
+
+              return;
+            }
+
+
+            try {
+
+              const count =
+                await getUnreadNotificationCount();
+
+
+              if (
+                cancelled
+              ) {
+                return;
+              }
+
+
+              setUnreadCount(
+                count,
+              );
+
+            } catch (
+              error
+            ) {
+
+              console.warn(
+                '읽지 않은 알림 개수 조회 실패:',
+                error,
+              );
+
+
+              if (
+                !cancelled
+              ) {
+
+                setUnreadCount(
+                  0,
+                );
+              }
+            }
+          };
+
+
         void loadUser();
+
+        void loadUnreadCount();
 
 
         return () => {
@@ -160,6 +240,11 @@ export function Header({
       await logout();
 
 
+      setUnreadCount(
+        0,
+      );
+
+
       router.replace(
         '/',
       );
@@ -174,7 +259,7 @@ export function Header({
     () => {
 
       router.push(
-        '/notifications' as never,
+        '/notification',
       );
     };
 
@@ -185,6 +270,7 @@ export function Header({
         styles.root
       }
     >
+
       {/* =====================================================
           Left
       ===================================================== */}
@@ -194,6 +280,7 @@ export function Header({
           styles.left
         }
       >
+
         {/* Sidebar menu */}
 
         <Pressable
@@ -210,6 +297,7 @@ export function Header({
               : '사이드바 열기'
           }
         >
+
           <Image
             source={require(
               '../../../assets/images/nav/icon-menu.png'
@@ -219,6 +307,7 @@ export function Header({
             }
             resizeMode="contain"
           />
+
         </Pressable>
 
 
@@ -234,6 +323,7 @@ export function Header({
             styles.brand
           }
         >
+
           <Image
             source={require(
               '../../../assets/images/start/app-icon.png'
@@ -252,7 +342,9 @@ export function Header({
           >
             여백
           </Text>
+
         </Pressable>
+
       </View>
 
 
@@ -265,6 +357,7 @@ export function Header({
           styles.right
         }
       >
+
         {/* Notification */}
 
         <Pressable
@@ -275,8 +368,13 @@ export function Header({
             styles.notificationButton
           }
           accessibilityRole="button"
-          accessibilityLabel="알림"
+          accessibilityLabel={
+            unreadCount > 0
+              ? `알림 ${unreadCount}개`
+              : '알림'
+          }
         >
+
           <IconBell
             size={
               27
@@ -286,15 +384,19 @@ export function Header({
             }
           />
 
-          {/*
-          추후 안 읽은 알림 있을 때 사용
 
-          <View
-            style={
-              styles.notificationBadge
-            }
-          />
-          */}
+          {/* 안 읽은 알림이 있을 때만 빨간 점 */}
+
+          {unreadCount > 0 && (
+
+            <View
+              style={
+                styles.notificationBadge
+              }
+            />
+
+          )}
+
         </Pressable>
 
 
@@ -310,6 +412,7 @@ export function Header({
             styles.userInfo
           }
         >
+
           <Text
             style={
               styles.userName
@@ -330,12 +433,14 @@ export function Header({
             }
             resizeMode="contain"
           />
+
         </Pressable>
 
 
         {/* Login / Logout */}
 
         {user ? (
+
           <Pressable
             onPress={
               handleLogout
@@ -344,6 +449,7 @@ export function Header({
               styles.authButton
             }
           >
+
             <Text
               style={
                 styles.authLink
@@ -351,8 +457,11 @@ export function Header({
             >
               로그아웃
             </Text>
+
           </Pressable>
+
         ) : (
+
           <Pressable
             onPress={() =>
               router.push(
@@ -363,6 +472,7 @@ export function Header({
               styles.authButton
             }
           >
+
             <Text
               style={
                 styles.authLink
@@ -370,8 +480,11 @@ export function Header({
             >
               로그인
             </Text>
+
           </Pressable>
+
         )}
+
       </View>
 
 
@@ -384,6 +497,7 @@ export function Header({
           styles.bottomLine
         }
       />
+
     </View>
   );
 }
@@ -493,6 +607,10 @@ const styles = {
   },
 
 
+  // ===========================================================================
+  // Notification
+  // ===========================================================================
+
   notificationButton: {
     width:
       34,
@@ -511,31 +629,40 @@ const styles = {
   },
 
 
-  /*
   notificationBadge: {
     position:
       'absolute' as const,
 
     right:
-      2,
+      1,
 
     top:
       1,
 
     width:
-      7,
+      8,
 
     height:
-      7,
+      8,
 
     borderRadius:
       4,
 
     backgroundColor:
       '#F06C6C',
-  },
-  */
 
+    // 흰색 테두리로 종 아이콘과 분리
+    borderWidth:
+      1.5,
+
+    borderColor:
+      '#FFFFFF',
+  },
+
+
+  // ===========================================================================
+  // User
+  // ===========================================================================
 
   userInfo: {
     flexDirection:

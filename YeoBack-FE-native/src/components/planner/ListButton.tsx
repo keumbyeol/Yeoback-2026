@@ -10,6 +10,8 @@ import {
   FontFamily,
 } from '@/constants/theme';
 
+import CompanionModal from '@/components/planner/panels/CompanionModal';
+
 import {
   CompanionAddIcon,
   HeartIcon,
@@ -18,12 +20,22 @@ import {
   ShareIcon,
 } from './icons';
 
+
 type Props = {
-  onAddCompanion?: () => void;
+  /**
+   * 현재 선택되어 있는 플래너 ID
+   *
+   * CompanionModal에서
+   * 현재 플래너의 일행을 조회하거나
+   * 친구를 초대할 때 사용한다.
+   */
+  plannerId: number;
+
   onWishlist?: () => void;
   onMapPlace?: () => void;
   onShare?: () => void;
 };
+
 
 type ListItemProps = {
   label: string;
@@ -31,45 +43,70 @@ type ListItemProps = {
   children: ReactNode;
 };
 
+
 /**
  * 타임라인 / 노트 / 데이터 페이지에서 공통으로 사용하는 부가기능 버튼.
  *
  * - 리스트 버튼 클릭 → 메뉴 열기/닫기
+ * - 일행 추가 클릭 → CompanionModal 열기
  * - 메뉴 항목 클릭 → 메뉴 닫기 + 해당 기능 실행
  * - 메뉴 바깥 클릭 → 메뉴 닫기
  */
 export function ListButton({
-  onAddCompanion,
+  plannerId,
   onWishlist,
   onMapPlace,
   onShare,
 }: Props) {
-  const [open, setOpen] = useState(false);
+  const [
+    open,
+    setOpen,
+  ] = useState(false);
+
+
+  /**
+   * 일행 추가 모달
+   */
+  const [
+    companionModalOpen,
+    setCompanionModalOpen,
+  ] = useState(false);
+
 
   const handlePress = (
     callback?: () => void,
   ) => {
     setOpen(false);
+
     callback?.();
   };
+
+
+  /**
+   * 일행 추가
+   */
+  const handleAddCompanion = () => {
+    setOpen(false);
+
+    setCompanionModalOpen(true);
+  };
+
 
   return (
     <>
       {/* =====================================================
        * 바깥 영역 클릭 감지
-       *
-       * 메뉴가 열렸을 때 화면 전체에 투명한 레이어를 만든다.
-       * 메뉴보다 아래에 있기 때문에
-       * 메뉴 내부 클릭은 정상적으로 동작하고,
-       * 나머지 공간을 클릭하면 메뉴가 닫힌다.
        * =================================================== */}
 
       {open && (
         <Pressable
           style={styles.backdrop}
-          onPress={() => setOpen(false)}
+          onPress={() =>
+            setOpen(false)
+          }
         />
       )}
+
 
       <View style={styles.wrapper}>
         {/* =================================================
@@ -80,8 +117,8 @@ export function ListButton({
           <View style={styles.menu}>
             <ListItem
               label="일행 추가"
-              onPress={() =>
-                handlePress(onAddCompanion)
+              onPress={
+                handleAddCompanion
               }
             >
               <CompanionAddIcon
@@ -90,10 +127,13 @@ export function ListButton({
               />
             </ListItem>
 
+
             <ListItem
               label="찜 목록"
               onPress={() =>
-                handlePress(onWishlist)
+                handlePress(
+                  onWishlist,
+                )
               }
             >
               <HeartIcon
@@ -102,10 +142,13 @@ export function ListButton({
               />
             </ListItem>
 
+
             <ListItem
               label="지도 & 장소"
               onPress={() =>
-                handlePress(onMapPlace)
+                handlePress(
+                  onMapPlace,
+                )
               }
             >
               <MapIcon
@@ -114,10 +157,13 @@ export function ListButton({
               />
             </ListItem>
 
+
             <ListItem
               label="여행 공유하기"
               onPress={() =>
-                handlePress(onShare)
+                handlePress(
+                  onShare,
+                )
               }
             >
               <ShareIcon
@@ -128,6 +174,7 @@ export function ListButton({
           </View>
         )}
 
+
         {/* =================================================
          * 리스트 버튼
          * =============================================== */}
@@ -135,7 +182,10 @@ export function ListButton({
         <Pressable
           style={({ pressed }) => [
             styles.trigger,
-            open && styles.triggerOpen,
+
+            open &&
+              styles.triggerOpen,
+
             pressed &&
               styles.triggerPressed,
           ]}
@@ -151,9 +201,31 @@ export function ListButton({
           />
         </Pressable>
       </View>
+
+
+      {/* =====================================================
+       * 일행 추가 모달
+       *
+       * 현재 플래너 ID를 CompanionModal에 전달
+       * =================================================== */}
+
+      <CompanionModal
+        visible={
+          companionModalOpen
+        }
+        onClose={() =>
+          setCompanionModalOpen(
+            false,
+          )
+        }
+        plannerId={
+          plannerId
+        }
+      />
     </>
   );
 }
+
 
 function ListItem({
   label,
@@ -164,55 +236,86 @@ function ListItem({
     <Pressable
       style={({ pressed }) => [
         styles.item,
+
         pressed &&
           styles.itemPressed,
       ]}
-      onPress={onPress}
+      onPress={
+        onPress
+      }
     >
-      <View style={styles.iconCircle}>
+      <View
+        style={
+          styles.iconCircle
+        }
+      >
         {children}
       </View>
 
-      <Text style={styles.label}>
+      <Text
+        style={
+          styles.label
+        }
+      >
         {label}
       </Text>
     </Pressable>
   );
 }
 
+
 const styles = {
   /**
    * 메뉴가 열렸을 때 화면 전체를 덮는 투명 레이어.
-   *
-   * 메뉴보다 zIndex를 낮게 두기 때문에
-   * 메뉴 클릭은 방해하지 않는다.
    */
   backdrop: {
-    position: 'absolute' as const,
+    position:
+      'absolute' as const,
 
-    top: -10000,
-    left: -10000,
-    right: -10000,
-    bottom: -10000,
+    top:
+      -10000,
+
+    left:
+      -10000,
+
+    right:
+      -10000,
+
+    bottom:
+      -10000,
 
     backgroundColor:
       'transparent',
 
-    zIndex: 1999,
-    elevation: 1999,
+    zIndex:
+      1999,
+
+    elevation:
+      1999,
   },
+
 
   wrapper: {
-    position: 'relative' as const,
+    position:
+      'relative' as const,
 
-    zIndex: 2000,
-    elevation: 2000,
+    zIndex:
+      2000,
+
+    elevation:
+      2000,
   },
 
+
   trigger: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width:
+      48,
+
+    height:
+      48,
+
+    borderRadius:
+      24,
 
     alignItems:
       'center' as const,
@@ -223,7 +326,9 @@ const styles = {
     backgroundColor:
       Colors.white,
 
-    borderWidth: 1,
+    borderWidth:
+      1,
+
     borderColor:
       Colors.primary,
 
@@ -231,21 +336,28 @@ const styles = {
       '0px 2px 8px rgba(0, 31, 97, 0.10)',
   },
 
+
   triggerOpen: {
     backgroundColor:
       '#F4F8FF',
   },
 
+
   triggerPressed: {
-    opacity: 0.75,
+    opacity:
+      0.75,
   },
+
 
   menu: {
     position:
       'absolute' as const,
 
-    top: 58,
-    right: 0,
+    top:
+      58,
+
+    right:
+      0,
 
     flexDirection:
       'row' as const,
@@ -253,45 +365,63 @@ const styles = {
     alignItems:
       'flex-start' as const,
 
-    gap: 18,
+    gap:
+      18,
 
     backgroundColor:
       Colors.white,
 
-    borderRadius: 14,
+    borderRadius:
+      14,
 
-    paddingVertical: 14,
-    paddingHorizontal: 18,
+    paddingVertical:
+      14,
+
+    paddingHorizontal:
+      18,
 
     boxShadow:
       '0px 3px 14px rgba(0, 31, 97, 0.12)',
 
-    /**
-     * backdrop보다 위
-     */
-    zIndex: 2001,
-    elevation: 2001,
+    zIndex:
+      2001,
+
+    elevation:
+      2001,
   },
 
+
   item: {
-    width: 76,
+    width:
+      76,
 
     alignItems:
       'center' as const,
 
-    gap: 6,
+    gap:
+      6,
   },
+
 
   itemPressed: {
-    opacity: 0.6,
+    opacity:
+      0.6,
   },
 
-  iconCircle: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
 
-    borderWidth: 2,
+  iconCircle: {
+    width:
+      62,
+
+    height:
+      62,
+
+    borderRadius:
+      31,
+
+    borderWidth:
+      2,
+
     borderColor:
       Colors.primary,
 
@@ -302,11 +432,13 @@ const styles = {
       'center' as const,
   },
 
+
   label: {
     fontFamily:
       FontFamily.regular,
 
-    fontSize: 13,
+    fontSize:
+      13,
 
     color:
       Colors.primary,
