@@ -17,21 +17,25 @@ import {
   leavePlannerPresence,
 } from '@/services/websocket';
 
+import PlannerCursorOverlay
+  from '@/components/planner/PlannerCursorOverlay';
+
 
 // =============================================================================
 // Presence를 유지할 플래너 화면
 //
-// 이 세 화면은 같은 "플래너 협업 공간"으로 취급한다.
+// Timeline / Note / Data는 하나의 플래너 협업 공간으로 취급한다.
 //
 // Timeline -> Note -> Data 이동에서는
-// LEAVE / JOIN이 발생하지 않아야 한다.
+// WebSocket LEAVE / JOIN을 다시 하지 않는다.
 // =============================================================================
 
-const PRESENCE_ROUTES = new Set([
-  '/planner/timeline',
-  '/planner/note',
-  '/planner/data',
-]);
+const PRESENCE_ROUTES =
+  new Set([
+    '/planner/timeline',
+    '/planner/note',
+    '/planner/data',
+  ]);
 
 
 export default function PlannerLayout() {
@@ -80,6 +84,7 @@ export default function PlannerLayout() {
       if (
         !plannerIdReady
       ) {
+
         return;
       }
 
@@ -90,14 +95,6 @@ export default function PlannerLayout() {
 
       // -----------------------------------------------------------------------
       // Timeline / Note / Data가 아닌 planner 화면
-      //
-      // 예:
-      // /planner/new
-      // /planner/self-plan
-      // /planner/load
-      // /planner/setting
-      //
-      // 기존 JOIN이 있다면 해당 planner에서 LEAVE.
       // -----------------------------------------------------------------------
 
       if (
@@ -165,8 +162,7 @@ export default function PlannerLayout() {
       // -----------------------------------------------------------------------
       // 이미 같은 planner에 JOIN되어 있음
       //
-      // Timeline -> Note -> Data 이동이 여기에 해당한다.
-      // 아무 작업도 하지 않는다.
+      // Timeline -> Note -> Data 이동
       // -----------------------------------------------------------------------
 
       if (
@@ -180,8 +176,6 @@ export default function PlannerLayout() {
 
       // -----------------------------------------------------------------------
       // 다른 planner로 전환
-      //
-      // 기존 planner LEAVE
       // -----------------------------------------------------------------------
 
       if (
@@ -230,16 +224,6 @@ export default function PlannerLayout() {
 
   // ===========================================================================
   // planner layout 자체가 사라질 때 정리
-  //
-  // 예:
-  // /planner/timeline
-  //       ↓
-  // /main
-  //
-  // 이 경우 현재 planner에서 LEAVE한다.
-  //
-  // pathname 변경마다 cleanup되면 안 되므로
-  // 별도의 [] effect로 둔다.
   // ===========================================================================
 
   useEffect(
@@ -255,6 +239,7 @@ export default function PlannerLayout() {
           joinedPlannerId ===
           null
         ) {
+
           return;
         }
 
@@ -280,10 +265,24 @@ export default function PlannerLayout() {
 
 
   // ===========================================================================
-  // planner 하위 route 표시
+  // planner 하위 route + 실시간 cursor
   // ===========================================================================
 
   return (
-    <Slot />
+    <>
+      <Slot />
+
+      {(
+        plannerIdReady &&
+        isPresenceRoute &&
+        plannerId
+      ) ? (
+        <PlannerCursorOverlay
+          plannerId={
+            plannerId
+          }
+        />
+      ) : null}
+    </>
   );
 }

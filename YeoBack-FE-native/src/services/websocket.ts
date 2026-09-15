@@ -4,7 +4,9 @@ import {
   type StompSubscription,
 } from '@stomp/stompjs';
 
-import { tokenStorage } from '@/lib/auth/tokenStorage';
+import {
+  tokenStorage,
+} from '@/lib/auth/tokenStorage';
 
 
 // =============================================================================
@@ -13,26 +15,34 @@ import { tokenStorage } from '@/lib/auth/tokenStorage';
 
 export type WebSocketNotification = {
   notificationId: number;
+
   type:
     | 'FRIEND_REQUEST'
     | 'FRIEND_ACCEPTED'
     | 'PLANNER_INVITATION'
     | 'PLANNER_INVITATION_ACCEPTED';
+
   message: string;
+
   referenceId: number | null;
+
   actionStatus:
     | 'NONE'
     | 'PENDING'
     | 'ACCEPTED'
     | 'REJECTED';
+
   read: boolean;
+
   createdAt: string;
 };
 
 
 export type PlannerPresenceUser = {
   userId: number;
+
   nickname: string;
+
   profileImage: string | null;
 };
 
@@ -44,31 +54,63 @@ export type PlannerChangeType =
 
 export type PlannerChangeEvent = {
   type: PlannerChangeType;
+
   plannerId: number;
+
   detailId?: number | null;
+
   actorEmail?: string | null;
 };
 
 
 // =============================================================================
-// Listener types
+// Cursor
+// =============================================================================
+
+export type PlannerCursorEvent = {
+  clientId: string;
+
+  userId: number;
+
+  nickname: string;
+
+  x: number;
+
+  y: number;
+
+  route: string | null;
+};
+
+
+// =============================================================================
+// Listener Types
 // =============================================================================
 
 type NotificationListener =
   (
-    notification: WebSocketNotification,
+    notification:
+      WebSocketNotification,
   ) => void;
 
 
 type PlannerPresenceListener =
   (
-    users: PlannerPresenceUser[],
+    users:
+      PlannerPresenceUser[],
   ) => void;
 
 
 type PlannerChangeListener =
   (
-    event: PlannerChangeEvent,
+    event:
+      PlannerChangeEvent,
+  ) => void;
+
+
+type PlannerCursorListener =
+  (
+    event:
+      PlannerCursorEvent,
   ) => void;
 
 
@@ -89,13 +131,30 @@ let connectionVersion =
   0;
 
 
+// =============================================================================
+// Cursor Client ID
+//
+// 브라우저 탭 하나당 하나의 ID를 만든다.
+//
+// 서버에서 이 값이 그대로 돌아오면
+// "내가 보낸 Cursor"라는 뜻이므로 렌더링하지 않는다.
+// =============================================================================
+
+const CURSOR_CLIENT_ID =
+  `cursor-${Date.now()}-${Math.random()
+    .toString(36)
+    .slice(2)}`;
+
+
 // 알림 listener
 
 const notificationListeners =
-  new Set<NotificationListener>();
+  new Set<
+    NotificationListener
+  >();
 
 
-// presence listener
+// Presence listener
 
 const plannerPresenceListeners =
   new Map<
@@ -104,7 +163,7 @@ const plannerPresenceListeners =
   >();
 
 
-// planner change listener
+// Planner Change listener
 
 const plannerChangeListeners =
   new Map<
@@ -113,13 +172,24 @@ const plannerChangeListeners =
   >();
 
 
-// 현재 들어가 있는 planner
+// Cursor listener
+
+const plannerCursorListeners =
+  new Map<
+    number,
+    Set<PlannerCursorListener>
+  >();
+
+
+// 현재 들어가 있는 Planner
 
 const joinedPlannerIds =
   new Set<number>();
 
 
-// subscription
+// =============================================================================
+// Subscriptions
+// =============================================================================
 
 const plannerPresenceSubscriptions =
   new Map<
@@ -135,8 +205,14 @@ const plannerChangeSubscriptions =
   >();
 
 
-// 마지막 presence 상태 캐시
-// listener가 broadcast 이후 등록돼도 바로 화면에 보여주기 위함
+const plannerCursorSubscriptions =
+  new Map<
+    number,
+    StompSubscription
+  >();
+
+
+// 마지막 Presence 상태 캐시
 
 const latestPlannerPresence =
   new Map<
@@ -146,7 +222,7 @@ const latestPlannerPresence =
 
 
 // =============================================================================
-// URL
+// WebSocket URL
 // =============================================================================
 
 function getWebSocketUrl() {
@@ -179,10 +255,13 @@ function getWebSocketUrl() {
     )
   ) {
 
-    return normalized.replace(
-      'https://',
-      'wss://',
-    ) + '/ws';
+    return (
+      normalized.replace(
+        'https://',
+        'wss://',
+      ) +
+      '/ws'
+    );
   }
 
 
@@ -192,10 +271,13 @@ function getWebSocketUrl() {
     )
   ) {
 
-    return normalized.replace(
-      'http://',
-      'ws://',
-    ) + '/ws';
+    return (
+      normalized.replace(
+        'http://',
+        'ws://',
+      ) +
+      '/ws'
+    );
   }
 
 
@@ -215,7 +297,9 @@ function emitNotification(
 ) {
 
   notificationListeners.forEach(
-    (listener) => {
+    (
+      listener,
+    ) => {
 
       listener(
         notification,
@@ -269,7 +353,9 @@ function emitPlannerPresence(
 
 
   listeners?.forEach(
-    (listener) => {
+    (
+      listener,
+    ) => {
 
       listener(
         users,
@@ -312,9 +398,6 @@ export function addPlannerPresenceListener(
     listener,
   );
 
-
-  // 이미 받은 presence가 있다면
-  // 새 listener에게 즉시 전달
 
   const cached =
     latestPlannerPresence.get(
@@ -377,7 +460,9 @@ function emitPlannerChange(
 
 
   listeners?.forEach(
-    (listener) => {
+    (
+      listener,
+    ) => {
 
       listener(
         event,
@@ -448,7 +533,159 @@ export function addPlannerChangeListener(
 
 
 // =============================================================================
-// Subscribe - notification
+// Planner Cursor
+// =============================================================================
+
+function emitPlannerCursor(
+  plannerId:
+    number,
+
+  event:
+    PlannerCursorEvent,
+) {
+
+  // ---------------------------------------------------------------------------
+  // 내가 보낸 Cursor면 무시
+  //
+  // 따라서 내 브라우저에는
+  // 운영체제/브라우저의 원래 마우스 Cursor만 보인다.
+  // ---------------------------------------------------------------------------
+
+  if (
+    event.clientId ===
+    CURSOR_CLIENT_ID
+  ) {
+
+    return;
+  }
+
+
+  const listeners =
+    plannerCursorListeners.get(
+      plannerId,
+    );
+
+
+  listeners?.forEach(
+    (
+      listener,
+    ) => {
+
+      listener(
+        event,
+      );
+    },
+  );
+}
+
+
+export function addPlannerCursorListener(
+  plannerId:
+    number,
+
+  listener:
+    PlannerCursorListener,
+) {
+
+  let listeners =
+    plannerCursorListeners.get(
+      plannerId,
+    );
+
+
+  if (
+    !listeners
+  ) {
+
+    listeners =
+      new Set();
+
+
+    plannerCursorListeners.set(
+      plannerId,
+      listeners,
+    );
+  }
+
+
+  listeners.add(
+    listener,
+  );
+
+
+  return () => {
+
+    const current =
+      plannerCursorListeners.get(
+        plannerId,
+      );
+
+
+    current?.delete(
+      listener,
+    );
+
+
+    if (
+      current &&
+      current.size === 0
+    ) {
+
+      plannerCursorListeners.delete(
+        plannerId,
+      );
+    }
+  };
+}
+
+
+// =============================================================================
+// Cursor Send
+// =============================================================================
+
+export function sendPlannerCursor(
+  plannerId:
+    number,
+
+  x:
+    number,
+
+  y:
+    number,
+
+  route:
+    string,
+) {
+
+  if (
+    !stompClient?.connected
+  ) {
+
+    return;
+  }
+
+
+  stompClient.publish({
+    destination:
+      `/app/planners/${plannerId}/cursor`,
+
+    body:
+      JSON.stringify({
+        clientId:
+          CURSOR_CLIENT_ID,
+
+        x,
+
+        y,
+
+        route,
+      }),
+  });
+}
+
+
+// =============================================================================
+// Subscribe - Notification
 // =============================================================================
 
 function subscribeNotification() {
@@ -503,7 +740,7 @@ function subscribeNotification() {
 
 
 // =============================================================================
-// Subscribe - planner presence
+// Subscribe - Planner Presence
 // =============================================================================
 
 function subscribePlannerPresence(
@@ -586,7 +823,7 @@ function subscribePlannerPresence(
 
 
 // =============================================================================
-// Subscribe - planner changes
+// Subscribe - Planner Change
 // =============================================================================
 
 function subscribePlannerChanges(
@@ -668,6 +905,82 @@ function subscribePlannerChanges(
 
 
 // =============================================================================
+// Subscribe - Planner Cursor
+// =============================================================================
+
+function subscribePlannerCursor(
+  plannerId:
+    number,
+) {
+
+  if (
+    !stompClient?.connected
+  ) {
+
+    return;
+  }
+
+
+  if (
+    plannerCursorSubscriptions.has(
+      plannerId,
+    )
+  ) {
+
+    return;
+  }
+
+
+  console.log(
+    '[PlannerCursor] 구독:',
+    plannerId,
+  );
+
+
+  const subscription =
+    stompClient.subscribe(
+      `/topic/planners/${plannerId}/cursor`,
+
+      (
+        message:
+          IMessage,
+      ) => {
+
+        try {
+
+          const event:
+            PlannerCursorEvent =
+            JSON.parse(
+              message.body,
+            );
+
+
+          emitPlannerCursor(
+            plannerId,
+            event,
+          );
+
+        } catch (
+          error
+        ) {
+
+          console.error(
+            '[PlannerCursor] 파싱 실패:',
+            error,
+          );
+        }
+      },
+    );
+
+
+  plannerCursorSubscriptions.set(
+    plannerId,
+    subscription,
+  );
+}
+
+
+// =============================================================================
 // JOIN
 // =============================================================================
 
@@ -724,7 +1037,8 @@ export function joinPlannerPresence(
   }
 
 
-  // 먼저 구독해야 JOIN broadcast를 놓치지 않는다.
+  // JOIN보다 먼저 subscribe해서
+  // 첫 Presence broadcast를 놓치지 않는다.
 
   subscribePlannerPresence(
     plannerId,
@@ -732,6 +1046,11 @@ export function joinPlannerPresence(
 
 
   subscribePlannerChanges(
+    plannerId,
+  );
+
+
+  subscribePlannerCursor(
     plannerId,
   );
 
@@ -804,6 +1123,20 @@ export function leavePlannerPresence(
   );
 
 
+  const cursorSubscription =
+    plannerCursorSubscriptions.get(
+      plannerId,
+    );
+
+
+  cursorSubscription?.unsubscribe();
+
+
+  plannerCursorSubscriptions.delete(
+    plannerId,
+  );
+
+
   latestPlannerPresence.delete(
     plannerId,
   );
@@ -811,7 +1144,7 @@ export function leavePlannerPresence(
 
 
 // =============================================================================
-// reconnect 복구
+// Reconnect 복구
 // =============================================================================
 
 function restorePlannerSubscriptions() {
@@ -827,6 +1160,11 @@ function restorePlannerSubscriptions() {
 
 
     subscribePlannerChanges(
+      plannerId,
+    );
+
+
+    subscribePlannerCursor(
       plannerId,
     );
 
@@ -947,11 +1285,14 @@ export async function connectNotificationSocket(
         false;
 
 
-      // reconnect 시 기존 subscription 객체는 유효하지 않으므로 초기화
+      // reconnect 이후 기존 subscription 객체는
+      // 더 이상 유효하지 않으므로 초기화
 
       plannerPresenceSubscriptions.clear();
 
       plannerChangeSubscriptions.clear();
+
+      plannerCursorSubscriptions.clear();
 
 
       subscribeNotification();
@@ -1007,6 +1348,8 @@ export async function connectNotificationSocket(
       plannerPresenceSubscriptions.clear();
 
       plannerChangeSubscriptions.clear();
+
+      plannerCursorSubscriptions.clear();
     };
 
 
@@ -1032,6 +1375,8 @@ export async function disconnectNotificationSocket() {
   plannerPresenceSubscriptions.clear();
 
   plannerChangeSubscriptions.clear();
+
+  plannerCursorSubscriptions.clear();
 
   latestPlannerPresence.clear();
 
