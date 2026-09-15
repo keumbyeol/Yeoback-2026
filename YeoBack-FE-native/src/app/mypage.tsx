@@ -43,6 +43,10 @@ import {
 } from '@/components/common/Icons';
 
 import {
+  FriendModal,
+} from '@/components/mypage/FriendModal';
+
+import {
   GuideCard,
 } from '@/components/mypage/GuideCard';
 
@@ -55,6 +59,10 @@ import {
   setActivePlannerIdImmediate,
   useActivePlannerId,
 } from '@/hooks/useActivePlanner';
+
+import {
+  useFriends,
+} from '@/hooks/useFriends';
 
 
 const abs = (
@@ -99,11 +107,6 @@ const TRIP_SCROLL_W =
     TRIP_CARD_GAP;
 
 
-/**
- * "2026-07-11"
- * ->
- * "2026.07.11"
- */
 const dot = (
   iso?: string | null,
 ) =>
@@ -115,9 +118,6 @@ const dot = (
     : '';
 
 
-/**
- * 로컬 날짜 기준 오늘
- */
 const getTodayString =
   () => {
 
@@ -147,11 +147,6 @@ const getTodayString =
   };
 
 
-/**
- * Planner 타입에 따라
- * coverImageUrl / coverImage
- * 둘 중 있는 값을 사용.
- */
 const getPlannerCoverImage =
   (
     planner: Planner,
@@ -173,9 +168,6 @@ const getPlannerCoverImage =
 
 /* =========================================================
  * Settings Gear SVG
- *
- * 별도 이미지 파일 없이
- * mypage.tsx 내부에서 직접 렌더링.
  * ======================================================= */
 
 type SettingsGearIconProps = {
@@ -185,18 +177,14 @@ type SettingsGearIconProps = {
 
 
 function SettingsGearIcon({
-  size = 38,
+  size = 23,
   color = Colors.primary,
 }: SettingsGearIconProps) {
 
   return (
     <Svg
-      width={
-        size
-      }
-      height={
-        size
-      }
+      width={size}
+      height={size}
       viewBox="0 0 64 64"
       fill="none"
     >
@@ -262,12 +250,8 @@ function SettingsGearIcon({
 
           Z
         "
-        stroke={
-          color
-        }
-        strokeWidth={
-          5.2
-        }
+        stroke={color}
+        strokeWidth={4.4}
         strokeLinejoin="round"
         strokeLinecap="round"
       />
@@ -276,12 +260,8 @@ function SettingsGearIcon({
         cx="32"
         cy="32"
         r="10"
-        stroke={
-          color
-        }
-        strokeWidth={
-          5.2
-        }
+        stroke={color}
+        strokeWidth={4.4}
       />
     </Svg>
   );
@@ -292,7 +272,6 @@ export default function MyPageScreen() {
 
   const router =
     useRouter();
-
 
   const [
     activePlannerId,
@@ -325,7 +304,6 @@ export default function MyPageScreen() {
       [],
     );
 
-
   const [
     loading,
     setLoading,
@@ -343,9 +321,7 @@ export default function MyPageScreen() {
     menuOpenId,
     setMenuOpenId,
   ] =
-    useState<
-      number | null
-    >(
+    useState<number | null>(
       null,
     );
 
@@ -355,12 +331,71 @@ export default function MyPageScreen() {
    * ======================================================= */
 
   const [
-    friendPanelOpen,
-    setFriendPanelOpen,
+    friendModalOpen,
+    setFriendModalOpen,
   ] =
     useState(
       false,
     );
+
+  const [
+    focusFriendInput,
+    setFocusFriendInput,
+  ] =
+    useState(
+      false,
+    );
+
+  const {
+    friends,
+    friendCount,
+    loading: friendsLoading,
+    actionLoading: friendActionLoading,
+    error: friendError,
+    loadFriends,
+    sendRequest,
+    removeFriend,
+  } =
+    useFriends();
+
+
+  const openFriendList =
+    () => {
+
+      setFocusFriendInput(
+        false,
+      );
+
+      setFriendModalOpen(
+        true,
+      );
+    };
+
+
+  const openFriendAdd =
+    () => {
+
+      setFocusFriendInput(
+        true,
+      );
+
+      setFriendModalOpen(
+        true,
+      );
+    };
+
+
+  const closeFriendModal =
+    () => {
+
+      setFriendModalOpen(
+        false,
+      );
+
+      setFocusFriendInput(
+        false,
+      );
+    };
 
 
   /* =========================================================
@@ -371,7 +406,6 @@ export default function MyPageScreen() {
     useRef<ScrollView>(
       null,
     );
-
 
   const [
     tripScrollX,
@@ -393,14 +427,12 @@ export default function MyPageScreen() {
         let cancelled =
           false;
 
-
         const load =
           async () => {
 
             setLoading(
               true,
             );
-
 
             try {
 
@@ -628,176 +660,36 @@ export default function MyPageScreen() {
           }
         >
           {/* ===================================================
-              Header
+              Header + Settings
           =================================================== */}
 
           <View
             style={
-              styles.headerBlock
-            }
-          >
-            <Text
-              style={
-                styles.title
-              }
-            >
-              마이 페이지
-            </Text>
-
-            <Text
-              style={
-                styles.subtitle
-              }
-            >
-              그동안의 내 기록을 확인해 보세요
-            </Text>
-          </View>
-
-
-          {/* ===================================================
-              Profile
-          =================================================== */}
-
-          <View
-            style={
-              styles.profileRow
+              styles.headerRow
             }
           >
             <View
               style={
-                styles.profileLeft
+                styles.headerBlock
               }
             >
-              <View
+              <Text
                 style={
-                  styles.profileAvatar
+                  styles.title
                 }
               >
-                {me?.profileImage ? (
-                  <Image
-                    source={{
-                      uri:
-                        me.profileImage,
-                    }}
-                    style={
-                      styles.profileImage
-                    }
-                    resizeMode="cover"
-                  />
-                ) : (
-                  <Text
-                    style={
-                      styles.profileInitial
-                    }
-                  >
-                    {
-                      profileInitial
-                    }
-                  </Text>
-                )}
-              </View>
+                마이 페이지
+              </Text>
 
-
-              <View
+              <Text
                 style={
-                  styles.userInfoCol
+                  styles.subtitle
                 }
               >
-                <View
-                  style={
-                    styles.userNameRow
-                  }
-                >
-                  <Text
-                    style={
-                      styles.userName
-                    }
-                  >
-                    {
-                      nickname
-                    }
-                  </Text>
-
-                  {me?.email && (
-                    <Text
-                      style={
-                        styles.userEmail
-                      }
-                    >
-                      {
-                        me.email
-                      }
-                    </Text>
-                  )}
-                </View>
-
-
-                <View
-                  style={
-                    styles.statsRow
-                  }
-                >
-                  <View
-                    style={
-                      styles.statGroup
-                    }
-                  >
-                    <Text
-                      style={
-                        styles.statNumber
-                      }
-                    >
-                      {
-                        planners.length
-                      }
-                    </Text>
-
-                    <Text
-                      style={
-                        styles.statLabel
-                      }
-                    >
-                      여행 계획
-                    </Text>
-                  </View>
-
-
-                  <View
-                    style={
-                      styles.statDivider
-                    }
-                  />
-
-
-                  <View
-                    style={
-                      styles.statGroup
-                    }
-                  >
-                    <Text
-                      style={
-                        styles.statNumber
-                      }
-                    >
-                      {
-                        completedCount
-                      }
-                    </Text>
-
-                    <Text
-                      style={
-                        styles.statLabel
-                      }
-                    >
-                      여행 완료
-                    </Text>
-                  </View>
-                </View>
-              </View>
+                그동안의 내 기록을 확인해 보세요
+              </Text>
             </View>
 
-
-            {/* 설정 버튼 */}
 
             <Pressable
               onPress={() =>
@@ -821,13 +713,260 @@ export default function MyPageScreen() {
             >
               <SettingsGearIcon
                 size={
-                  38
+                  23
                 }
                 color={
                   Colors.primary
                 }
               />
             </Pressable>
+          </View>
+
+
+          {/* ===================================================
+              Profile
+          =================================================== */}
+
+          <View
+            style={
+              styles.profileRow
+            }
+          >
+            {/* 프로필 이미지 - 기존 유지 */}
+
+            <View
+              style={
+                styles.profileAvatar
+              }
+            >
+              {me?.profileImage ? (
+                <Image
+                  source={{
+                    uri:
+                      me.profileImage,
+                  }}
+                  style={
+                    styles.profileImage
+                  }
+                  resizeMode="cover"
+                />
+              ) : (
+                <Text
+                  style={
+                    styles.profileInitial
+                  }
+                >
+                  {
+                    profileInitial
+                  }
+                </Text>
+              )}
+            </View>
+
+
+            {/* 사용자 정보 */}
+
+            <View
+              style={
+                styles.userInfoCol
+              }
+            >
+              <View
+                style={
+                  styles.userNameRow
+                }
+              >
+                <Text
+                  style={
+                    styles.userName
+                  }
+                >
+                  {
+                    nickname
+                  }
+                </Text>
+
+                {me?.email && (
+                  <Text
+                    style={
+                      styles.userEmail
+                    }
+                  >
+                    {
+                      me.email
+                    }
+                  </Text>
+                )}
+              </View>
+
+
+              {/* ===============================================
+                  여행 계획 / 여행 완료 / 친구
+              =============================================== */}
+
+              <View
+                style={
+                  styles.statsRow
+                }
+              >
+                {/* 여행 계획 */}
+
+                <View
+                  style={
+                    styles.statGroup
+                  }
+                >
+                  <Text
+                    style={
+                      styles.statNumber
+                    }
+                  >
+                    {
+                      planners.length
+                    }
+                  </Text>
+
+                  <Text
+                    style={
+                      styles.statLabel
+                    }
+                  >
+                    여행 계획
+                  </Text>
+                </View>
+
+
+                <View
+                  style={
+                    styles.statDivider
+                  }
+                />
+
+
+                {/* 여행 완료 */}
+
+                <View
+                  style={
+                    styles.statGroup
+                  }
+                >
+                  <Text
+                    style={
+                      styles.statNumber
+                    }
+                  >
+                    {
+                      completedCount
+                    }
+                  </Text>
+
+                  <Text
+                    style={
+                      styles.statLabel
+                    }
+                  >
+                    여행 완료
+                  </Text>
+                </View>
+
+
+                <View
+                  style={
+                    styles.statDivider
+                  }
+                />
+
+
+                {/* 친구 */}
+
+                <View
+                  style={
+                    styles.statGroup
+                  }
+                >
+                  <Pressable
+                    onPress={
+                      openFriendList
+                    }
+                    style={({
+                      pressed,
+                    }) => [
+                      styles.friendCountButton,
+
+                      pressed &&
+                        styles.profileActionPressed,
+                    ]}
+                    accessibilityRole="button"
+                    accessibilityLabel={`친구 ${friendCount}명`}
+                  >
+                    <Text
+                      style={
+                        styles.statNumber
+                      }
+                    >
+                      {
+                        friendCount
+                      }
+                    </Text>
+                  </Pressable>
+
+
+                  <View
+                    style={
+                      styles.friendLabelRow
+                    }
+                  >
+                    <Pressable
+                      onPress={
+                        openFriendList
+                      }
+                      style={({
+                        pressed,
+                      }) => [
+                        pressed &&
+                          styles.profileActionPressed,
+                      ]}
+                    >
+                      <Text
+                        style={
+                          styles.statLabel
+                        }
+                      >
+                        친구
+                      </Text>
+                    </Pressable>
+
+
+                    <Pressable
+                      onPress={
+                        openFriendAdd
+                      }
+                      hitSlop={
+                        8
+                      }
+                      style={({
+                        pressed,
+                      }) => [
+                        styles.friendAddButton,
+
+                        pressed &&
+                          styles.profileActionPressed,
+                      ]}
+                      accessibilityRole="button"
+                      accessibilityLabel="친구 추가"
+                    >
+                      <Text
+                        style={
+                          styles.friendAddText
+                        }
+                      >
+                        +
+                      </Text>
+                    </Pressable>
+                  </View>
+                </View>
+              </View>
+            </View>
           </View>
 
 
@@ -1040,8 +1179,6 @@ export default function MyPageScreen() {
                             )
                           }
                         >
-                          {/* 여행 대표 이미지 */}
-
                           {coverImage ? (
                             <Image
                               source={{
@@ -1081,8 +1218,6 @@ export default function MyPageScreen() {
                           )}
 
 
-                          {/* 제목 */}
-
                           <Text
                             style={[
                               abs(
@@ -1103,8 +1238,6 @@ export default function MyPageScreen() {
                             }
                           </Text>
 
-
-                          {/* 메뉴 버튼 */}
 
                           <Pressable
                             style={abs(
@@ -1142,8 +1275,6 @@ export default function MyPageScreen() {
                           </Pressable>
 
 
-                          {/* 메뉴 */}
-
                           {menuOpenId ===
                             trip.plannerId && (
                             <View
@@ -1168,16 +1299,13 @@ export default function MyPageScreen() {
 
                                   event.stopPropagation();
 
-
                                   setMenuOpenId(
                                     null,
                                   );
 
-
                                   await setActivePlannerIdImmediate(
                                     trip.plannerId,
                                   );
-
 
                                   router.push(
                                     '/planner/timeline',
@@ -1204,16 +1332,13 @@ export default function MyPageScreen() {
 
                                   event.stopPropagation();
 
-
                                   setMenuOpenId(
                                     null,
                                   );
 
-
                                   await setActivePlannerIdImmediate(
                                     trip.plannerId,
                                   );
-
 
                                   router.push(
                                     '/map',
@@ -1231,8 +1356,6 @@ export default function MyPageScreen() {
                             </View>
                           )}
 
-
-                          {/* 날짜 */}
 
                           <Text
                             style={[
@@ -1257,8 +1380,6 @@ export default function MyPageScreen() {
                             )}
                           </Text>
 
-
-                          {/* 보는 중 배지 */}
 
                           {isSelected && (
                             <View
@@ -1318,289 +1439,6 @@ export default function MyPageScreen() {
                     </Text>
                   </Pressable>
                 )}
-              </View>
-            )}
-          </View>
-
-
-          {/* ===================================================
-              Friends
-          =================================================== */}
-
-          <View
-            style={
-              styles.section
-            }
-          >
-            <View
-              style={
-                styles.sectionHeaderRow
-              }
-            >
-              <View
-                style={
-                  styles.friendSectionIcon
-                }
-              >
-                <Text
-                  style={
-                    styles.friendSectionIconText
-                  }
-                >
-                  ♡
-                </Text>
-              </View>
-
-              <Text
-                style={
-                  styles.sectionTitle
-                }
-              >
-                친구 관리
-              </Text>
-            </View>
-
-
-            <Pressable
-              style={
-                styles.friendCard
-              }
-              onPress={() =>
-                setFriendPanelOpen(
-                  (
-                    current,
-                  ) =>
-                    !current,
-                )
-              }
-            >
-              <View
-                style={
-                  styles.friendCardLeft
-                }
-              >
-                <View
-                  style={
-                    styles.friendAvatarStack
-                  }
-                >
-                  <View
-                    style={[
-                      styles.friendAvatar,
-                      {
-                        left:
-                          0,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={
-                        styles.friendAvatarText
-                      }
-                    >
-                      +
-                    </Text>
-                  </View>
-
-                  <View
-                    style={[
-                      styles.friendAvatar,
-                      {
-                        left:
-                          24,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={
-                        styles.friendAvatarText
-                      }
-                    >
-                      +
-                    </Text>
-                  </View>
-
-                  <View
-                    style={[
-                      styles.friendAvatar,
-                      {
-                        left:
-                          48,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={
-                        styles.friendAvatarText
-                      }
-                    >
-                      +
-                    </Text>
-                  </View>
-                </View>
-
-
-                <View
-                  style={
-                    styles.friendTextArea
-                  }
-                >
-                  <Text
-                    style={
-                      styles.friendTitle
-                    }
-                  >
-                    친구 목록 관리
-                  </Text>
-
-                  <Text
-                    style={
-                      styles.friendDescription
-                    }
-                  >
-                    친구 추가와 여행 초대를 한 곳에서 관리해요.
-                  </Text>
-                </View>
-              </View>
-
-
-              <Text
-                style={
-                  styles.friendArrow
-                }
-              >
-                {friendPanelOpen
-                  ? '⌃'
-                  : '›'}
-              </Text>
-            </Pressable>
-
-
-            {friendPanelOpen && (
-              <View
-                style={
-                  styles.friendPanel
-                }
-              >
-                <View
-                  style={
-                    styles.friendPanelRow
-                  }
-                >
-                  <View>
-                    <Text
-                      style={
-                        styles.friendPanelTitle
-                      }
-                    >
-                      내 친구
-                    </Text>
-
-                    <Text
-                      style={
-                        styles.friendPanelDescription
-                      }
-                    >
-                      친구 API 연결 후 친구 목록이 표시돼요.
-                    </Text>
-                  </View>
-
-                  <View
-                    style={
-                      styles.friendPreparingBadge
-                    }
-                  >
-                    <Text
-                      style={
-                        styles.friendPreparingText
-                      }
-                    >
-                      준비 중
-                    </Text>
-                  </View>
-                </View>
-
-
-                <View
-                  style={
-                    styles.friendPanelDivider
-                  }
-                />
-
-
-                <View
-                  style={
-                    styles.friendFutureActions
-                  }
-                >
-                  <View
-                    style={
-                      styles.friendFutureItem
-                    }
-                  >
-                    <Text
-                      style={
-                        styles.friendFutureTitle
-                      }
-                    >
-                      친구 추가
-                    </Text>
-
-                    <Text
-                      style={
-                        styles.friendFutureText
-                      }
-                    >
-                      이메일 또는 닉네임으로 친구 찾기
-                    </Text>
-                  </View>
-
-
-                  <View
-                    style={
-                      styles.friendFutureItem
-                    }
-                  >
-                    <Text
-                      style={
-                        styles.friendFutureTitle
-                      }
-                    >
-                      친구 요청
-                    </Text>
-
-                    <Text
-                      style={
-                        styles.friendFutureText
-                      }
-                    >
-                      받은 요청과 보낸 요청 관리
-                    </Text>
-                  </View>
-
-
-                  <View
-                    style={
-                      styles.friendFutureItem
-                    }
-                  >
-                    <Text
-                      style={
-                        styles.friendFutureTitle
-                      }
-                    >
-                      여행 초대
-                    </Text>
-
-                    <Text
-                      style={
-                        styles.friendFutureText
-                      }
-                    >
-                      플래너에 친구를 바로 초대
-                    </Text>
-                  </View>
-                </View>
               </View>
             )}
           </View>
@@ -1676,6 +1514,44 @@ export default function MyPageScreen() {
           </View>
         </View>
       </ScrollView>
+
+
+      {/* =====================================================
+          Friend Modal
+      ===================================================== */}
+
+      <FriendModal
+        visible={
+          friendModalOpen
+        }
+        focusInput={
+          focusFriendInput
+        }
+        friends={
+          friends
+        }
+        loading={
+          friendsLoading
+        }
+        actionLoading={
+          friendActionLoading
+        }
+        error={
+          friendError
+        }
+        onClose={
+          closeFriendModal
+        }
+        onSendRequest={
+          sendRequest
+        }
+        onRemoveFriend={
+          removeFriend
+        }
+        onRefresh={
+          loadFriends
+        }
+      />
     </AppShell>
   );
 }
@@ -1708,6 +1584,18 @@ const styles = {
    * Header
    * ======================================================= */
 
+  headerRow: {
+    flexDirection:
+      'row' as const,
+
+    alignItems:
+      'flex-start' as const,
+
+    justifyContent:
+      'space-between' as const,
+  },
+
+
   headerBlock: {
     gap:
       8,
@@ -1739,22 +1627,45 @@ const styles = {
 
 
   /* =========================================================
+   * Settings
+   * ======================================================= */
+
+  settingsButton: {
+    width:
+      34,
+
+    height:
+      34,
+
+    alignItems:
+      'center' as const,
+
+    justifyContent:
+      'center' as const,
+
+    marginTop:
+      1,
+  },
+
+
+  settingsButtonPressed: {
+    opacity:
+      0.5,
+
+    transform: [
+      {
+        scale:
+          0.95,
+      },
+    ],
+  },
+
+
+  /* =========================================================
    * Profile
    * ======================================================= */
 
   profileRow: {
-    flexDirection:
-      'row' as const,
-
-    justifyContent:
-      'space-between' as const,
-
-    alignItems:
-      'center' as const,
-  },
-
-
-  profileLeft: {
     flexDirection:
       'row' as const,
 
@@ -1819,13 +1730,13 @@ const styles = {
 
   userInfoCol: {
     gap:
-      15,
+      14,
   },
 
 
   userNameRow: {
     gap:
-      4,
+      3,
   },
 
 
@@ -1853,6 +1764,10 @@ const styles = {
   },
 
 
+  /* =========================================================
+   * Stats
+   * ======================================================= */
+
   statsRow: {
     flexDirection:
       'row' as const,
@@ -1860,14 +1775,29 @@ const styles = {
     alignItems:
       'center' as const,
 
+    height:
+      42,
+
     gap:
-      15,
+      18,
   },
 
 
   statGroup: {
+    width:
+      68,
+
+    height:
+      42,
+
+    alignItems:
+      'center' as const,
+
+    justifyContent:
+      'center' as const,
+
     gap:
-      4,
+      3,
   },
 
 
@@ -1876,10 +1806,10 @@ const styles = {
       1,
 
     height:
-      30,
+      32,
 
     backgroundColor:
-      Colors.primaryMuted,
+      'rgba(0, 31, 97, 0.18)',
   },
 
 
@@ -1888,10 +1818,16 @@ const styles = {
       FontFamily.bold,
 
     fontSize:
+      18,
+
+    lineHeight:
       20,
 
     color:
       Colors.primary,
+
+    textAlign:
+      'center' as const,
   },
 
 
@@ -1900,27 +1836,24 @@ const styles = {
       FontFamily.regular,
 
     fontSize:
-      12,
+      11,
+
+    lineHeight:
+      14,
 
     color:
-      MUTED_GRAY,
+      Colors.primary,
+
+    textAlign:
+      'center' as const,
   },
 
 
   /* =========================================================
-   * Settings
+   * Friend stat
    * ======================================================= */
 
-  settingsButton: {
-    width:
-      52,
-
-    height:
-      52,
-
-    borderRadius:
-      26,
-
+  friendCountButton: {
     alignItems:
       'center' as const,
 
@@ -1929,16 +1862,58 @@ const styles = {
   },
 
 
-  settingsButtonPressed: {
-    opacity:
-      0.55,
+  friendLabelRow: {
+    flexDirection:
+      'row' as const,
 
-    transform: [
-      {
-        scale:
-          0.96,
-      },
-    ],
+    alignItems:
+      'center' as const,
+
+    justifyContent:
+      'center' as const,
+
+    gap:
+      4,
+  },
+
+
+  friendAddButton: {
+  alignItems:
+    'center' as const,
+
+  justifyContent:
+    'center' as const,
+
+  paddingHorizontal:
+    1,
+
+  // + 위치 살짝 위로
+  transform: [
+    {
+      translateY: 0,
+    },
+  ],
+},
+
+friendAddText: {
+  // 기존 medium보다 얇게
+  fontFamily:
+    FontFamily.regular,
+
+  fontSize:
+    13,
+
+  lineHeight:
+    13,
+
+  color:
+    Colors.primary,
+},
+
+
+  profileActionPressed: {
+    opacity:
+      0.5,
   },
 
 
@@ -2290,358 +2265,6 @@ const styles = {
 
     fontSize:
       13,
-
-    color:
-      MUTED_GRAY,
-  },
-
-
-  /* =========================================================
-   * Friends
-   * ======================================================= */
-
-  friendSectionIcon: {
-    width:
-      22,
-
-    height:
-      22,
-
-    borderRadius:
-      11,
-
-    borderWidth:
-      1.5,
-
-    borderColor:
-      Colors.primary,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'center' as const,
-  },
-
-
-  friendSectionIconText: {
-    fontFamily:
-      FontFamily.regular,
-
-    fontSize:
-      12,
-
-    color:
-      Colors.primary,
-  },
-
-
-  friendCard: {
-    maxWidth:
-      650,
-
-    minHeight:
-      92,
-
-    paddingHorizontal:
-      20,
-
-    paddingVertical:
-      16,
-
-    borderRadius:
-      12,
-
-    backgroundColor:
-      'rgba(255, 255, 255, 0.75)',
-
-    borderWidth:
-      1,
-
-    borderColor:
-      'rgba(0, 31, 97, 0.10)',
-
-    boxShadow:
-      '0px 3px 12px rgba(0, 31, 97, 0.08)',
-
-    flexDirection:
-      'row' as const,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'space-between' as const,
-  },
-
-
-  friendCardLeft: {
-    flex:
-      1,
-
-    flexDirection:
-      'row' as const,
-
-    alignItems:
-      'center' as const,
-
-    gap:
-      22,
-  },
-
-
-  friendAvatarStack: {
-    width:
-      86,
-
-    height:
-      42,
-
-    position:
-      'relative' as const,
-  },
-
-
-  friendAvatar: {
-    position:
-      'absolute' as const,
-
-    top:
-      2,
-
-    width:
-      38,
-
-    height:
-      38,
-
-    borderRadius:
-      19,
-
-    backgroundColor:
-      '#EEF3FA',
-
-    borderWidth:
-      2,
-
-    borderColor:
-      Colors.white,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'center' as const,
-  },
-
-
-  friendAvatarText: {
-    fontFamily:
-      FontFamily.medium,
-
-    fontSize:
-      17,
-
-    color:
-      Colors.primaryMuted,
-  },
-
-
-  friendTextArea: {
-    flex:
-      1,
-
-    gap:
-      5,
-  },
-
-
-  friendTitle: {
-    fontFamily:
-      FontFamily.semiBold,
-
-    fontSize:
-      16,
-
-    color:
-      Colors.primary,
-  },
-
-
-  friendDescription: {
-    fontFamily:
-      FontFamily.regular,
-
-    fontSize:
-      13,
-
-    color:
-      MUTED_GRAY,
-  },
-
-
-  friendArrow: {
-    fontFamily:
-      FontFamily.semiBold,
-
-    fontSize:
-      22,
-
-    color:
-      Colors.primaryMuted,
-  },
-
-
-  friendPanel: {
-    maxWidth:
-      650,
-
-    padding:
-      18,
-
-    borderRadius:
-      12,
-
-    backgroundColor:
-      'rgba(247, 250, 255, 0.9)',
-
-    borderWidth:
-      1,
-
-    borderColor:
-      'rgba(0, 31, 97, 0.08)',
-
-    gap:
-      14,
-  },
-
-
-  friendPanelRow: {
-    flexDirection:
-      'row' as const,
-
-    justifyContent:
-      'space-between' as const,
-
-    alignItems:
-      'center' as const,
-  },
-
-
-  friendPanelTitle: {
-    fontFamily:
-      FontFamily.semiBold,
-
-    fontSize:
-      15,
-
-    color:
-      Colors.primary,
-  },
-
-
-  friendPanelDescription: {
-    marginTop:
-      4,
-
-    fontFamily:
-      FontFamily.regular,
-
-    fontSize:
-      12,
-
-    color:
-      MUTED_GRAY,
-  },
-
-
-  friendPreparingBadge: {
-    paddingHorizontal:
-      10,
-
-    paddingVertical:
-      5,
-
-    borderRadius:
-      12,
-
-    backgroundColor:
-      'rgba(0, 31, 97, 0.07)',
-  },
-
-
-  friendPreparingText: {
-    fontFamily:
-      FontFamily.medium,
-
-    fontSize:
-      11,
-
-    color:
-      Colors.primary,
-  },
-
-
-  friendPanelDivider: {
-    height:
-      1,
-
-    backgroundColor:
-      'rgba(0, 31, 97, 0.08)',
-  },
-
-
-  friendFutureActions: {
-    flexDirection:
-      'row' as const,
-
-    gap:
-      12,
-  },
-
-
-  friendFutureItem: {
-    flex:
-      1,
-
-    minHeight:
-      76,
-
-    padding:
-      12,
-
-    borderRadius:
-      9,
-
-    backgroundColor:
-      Colors.white,
-
-    gap:
-      5,
-  },
-
-
-  friendFutureTitle: {
-    fontFamily:
-      FontFamily.semiBold,
-
-    fontSize:
-      13,
-
-    color:
-      Colors.primary,
-  },
-
-
-  friendFutureText: {
-    fontFamily:
-      FontFamily.regular,
-
-    fontSize:
-      11,
-
-    lineHeight:
-      16,
 
     color:
       MUTED_GRAY,

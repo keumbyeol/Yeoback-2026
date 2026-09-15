@@ -137,7 +137,7 @@ public class Planner {
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
-    private List<TravelGroup> travelGroups;
+    private List<PlannerMember> travelGroups;
 
 
     @OneToMany(

@@ -50,17 +50,6 @@ public class PlannerController {
         );
     }
 
-    @GetMapping("/joined")
-    public ResponseEntity<List<PlannerDto.PlannerResponse>> getJoinedPlanners(
-            @RequestHeader("Authorization") String authHeader
-    ) {
-        return ResponseEntity.ok(
-                plannerService.getJoinedPlanners(
-                        getEmail(authHeader)
-                )
-        );
-    }
-
     @GetMapping("/shared")
     public ResponseEntity<List<PlannerDto.PlannerResponse>> getSharedPlanners() {
         return ResponseEntity.ok(
@@ -146,51 +135,6 @@ public class PlannerController {
                         request
                 )
         );
-    }
-
-    // -------------------------------------------------------------------------
-    // Member / sharing
-    // -------------------------------------------------------------------------
-
-    @PostMapping("/join")
-    public ResponseEntity<PlannerDto.PlannerResponse> joinPlanner(
-            @RequestHeader("Authorization") String authHeader,
-            @RequestBody PlannerDto.JoinRequest request
-    ) {
-        return ResponseEntity.ok(
-                plannerService.joinPlanner(
-                        getEmail(authHeader),
-                        request
-                )
-        );
-    }
-
-    @DeleteMapping("/{plannerId}/members/{targetEmail}")
-    public ResponseEntity<String> removeMember(
-            @RequestHeader("Authorization") String authHeader,
-            @PathVariable Long plannerId,
-            @PathVariable String targetEmail
-    ) {
-        plannerService.removeMember(
-                plannerId,
-                getEmail(authHeader),
-                targetEmail
-        );
-
-        return ResponseEntity.ok("일행을 추방했습니다.");
-    }
-
-    @DeleteMapping("/{plannerId}/leave")
-    public ResponseEntity<String> leavePlanner(
-            @RequestHeader("Authorization") String authHeader,
-            @PathVariable Long plannerId
-    ) {
-        plannerService.leavePlanner(
-                plannerId,
-                getEmail(authHeader)
-        );
-
-        return ResponseEntity.ok("플래너에서 나왔습니다.");
     }
 
     // -------------------------------------------------------------------------

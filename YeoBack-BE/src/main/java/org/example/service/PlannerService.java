@@ -2,10 +2,8 @@ package org.example.service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.dto.PlannerDto;
-import org.example.dto.PlannerEventDto;
 import org.example.entity.*;
 import org.example.repository.*;
-import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,28 +16,11 @@ public class PlannerService {
 
     private final PlannerRepository plannerRepository;
     private final TravelDetailRepository travelDetailRepository;
-    private final TravelGroupRepository travelGroupRepository;
     private final UserRepository userRepository;
     private final PlaceRepository placeRepository;
     private final RestaurantRepository restaurantRepository;
     private final AccommodationRepository accommodationRepository;
     private final PlannerExpenseRepository plannerExpenseRepository;
-    private final SimpMessagingTemplate messagingTemplate;
-
-
-    private void broadcast(
-            Long plannerId,
-            String type,
-            Object payload
-    ) {
-        messagingTemplate.convertAndSend(
-                "/sub/planners/" + plannerId,
-                new PlannerEventDto(
-                        type,
-                        payload
-                )
-        );
-    }
 
 
     // -------------------------------------------------------------------------
@@ -98,19 +79,6 @@ public class PlannerService {
         );
 
 
-        TravelGroup group =
-                TravelGroup.builder()
-                        .planner(planner)
-                        .user(user)
-                        .role("Owner")
-                        .build();
-
-
-        travelGroupRepository.save(
-                group
-        );
-
-
         return toPlannerResponse(
                 planner
         );
@@ -126,25 +94,6 @@ public class PlannerService {
                 .stream()
                 .map(
                         this::toPlannerResponse
-                )
-                .collect(
-                        Collectors.toList()
-                );
-    }
-
-
-    @Transactional(readOnly = true)
-    public List<PlannerDto.PlannerResponse> getJoinedPlanners(
-            String email
-    ) {
-        return travelGroupRepository
-                .findByUser_Email(email)
-                .stream()
-                .map(
-                        group ->
-                                toPlannerResponse(
-                                        group.getPlanner()
-                                )
                 )
                 .collect(
                         Collectors.toList()
@@ -247,21 +196,6 @@ public class PlannerService {
 
         plannerRepository.save(
                 newPlanner
-        );
-
-
-        TravelGroup group =
-                TravelGroup.builder()
-                        .planner(
-                                newPlanner
-                        )
-                        .user(user)
-                        .role("Owner")
-                        .build();
-
-
-        travelGroupRepository.save(
-                group
         );
 
 
@@ -382,26 +316,6 @@ public class PlannerService {
                         );
 
 
-        List<PlannerDto.MemberResponse> members =
-                travelGroupRepository
-                        .findByPlanner_PlannerId(
-                                plannerId
-                        )
-                        .stream()
-                        .map(
-                                group ->
-                                        new PlannerDto.MemberResponse(
-                                                group.getMemberId(),
-                                                group.getUser().getEmail(),
-                                                group.getUser().getNickname(),
-                                                group.getRole()
-                                        )
-                        )
-                        .collect(
-                                Collectors.toList()
-                        );
-
-
         List<PlannerDto.ExpenseResponse> expenses =
                 plannerExpenseRepository
                         .findByPlanner_PlannerIdOrderByItemOrderAsc(
@@ -433,7 +347,10 @@ public class PlannerService {
                         planner.getNoteContent()
                 ),
                 details,
-                members,
+
+                // 멤버 기능은 새로 구현 예정
+                List.of(),
+
                 expenses
         );
     }
@@ -491,20 +408,9 @@ public class PlannerService {
         );
 
 
-        PlannerDto.PlannerResponse response =
-                toPlannerResponse(
-                        planner
-                );
-
-
-        broadcast(
-                plannerId,
-                "PLANNER_UPDATED",
-                response
+        return toPlannerResponse(
+                planner
         );
-
-
-        return response;
     }
 
 
@@ -547,21 +453,10 @@ public class PlannerService {
         );
 
 
-        PlannerDto.NoteResponse response =
-                new PlannerDto.NoteResponse(
-                        planner.getPlannerId(),
-                        planner.getNoteContent()
-                );
-
-
-        broadcast(
-                plannerId,
-                "NOTE_UPDATED",
-                response
+        return new PlannerDto.NoteResponse(
+                planner.getPlannerId(),
+                planner.getNoteContent()
         );
-
-
-        return response;
     }
 
 
@@ -599,228 +494,6 @@ public class PlannerService {
 
         plannerRepository.delete(
                 planner
-        );
-
-
-        broadcast(
-                plannerId,
-                "PLANNER_DELETED",
-                plannerId
-        );
-    }
-
-
-    // -------------------------------------------------------------------------
-    // Member / sharing
-    // -------------------------------------------------------------------------
-
-    @Transactional
-    public PlannerDto.PlannerResponse joinPlanner(
-            String email,
-            PlannerDto.JoinRequest request
-    ) {
-        User user =
-                userRepository
-                        .findByEmail(
-                                email
-                        )
-                        .orElseThrow(
-                                () ->
-                                        new RuntimeException(
-                                                "사용자를 찾을 수 없습니다."
-                                        )
-                        );
-
-
-        Planner planner =
-                plannerRepository
-                        .findByInviteCode(
-                                request.getInviteCode()
-                        )
-                        .orElseThrow(
-                                () ->
-                                        new RuntimeException(
-                                                "존재하지 않는 초대 코드입니다."
-                                        )
-                        );
-
-
-        if (
-                travelGroupRepository
-                        .existsByPlanner_PlannerIdAndUser_Email(
-                                planner.getPlannerId(),
-                                email
-                        )
-        ) {
-            throw new RuntimeException(
-                    "이미 참여 중인 플래너입니다."
-            );
-        }
-
-
-        TravelGroup group =
-                TravelGroup.builder()
-                        .planner(planner)
-                        .user(user)
-                        .role("Member")
-                        .build();
-
-
-        travelGroupRepository.save(
-                group
-        );
-
-
-        PlannerDto.MemberResponse memberResponse =
-                new PlannerDto.MemberResponse(
-                        group.getMemberId(),
-                        user.getEmail(),
-                        user.getNickname(),
-                        group.getRole()
-                );
-
-
-        broadcast(
-                planner.getPlannerId(),
-                "MEMBER_JOINED",
-                memberResponse
-        );
-
-
-        return toPlannerResponse(
-                planner
-        );
-    }
-
-
-    @Transactional
-    public void removeMember(
-            Long plannerId,
-            String ownerEmail,
-            String targetEmail
-    ) {
-        Planner planner =
-                plannerRepository
-                        .findById(
-                                plannerId
-                        )
-                        .orElseThrow(
-                                () ->
-                                        new RuntimeException(
-                                                "플래너를 찾을 수 없습니다."
-                                        )
-                        );
-
-
-        if (
-                !planner
-                        .getOwner()
-                        .getEmail()
-                        .equals(
-                                ownerEmail
-                        )
-        ) {
-            throw new RuntimeException(
-                    "추방 권한이 없습니다."
-            );
-        }
-
-
-        if (
-                ownerEmail.equals(
-                        targetEmail
-                )
-        ) {
-            throw new RuntimeException(
-                    "방장은 추방할 수 없습니다."
-            );
-        }
-
-
-        if (
-                !travelGroupRepository
-                        .existsByPlanner_PlannerIdAndUser_Email(
-                                plannerId,
-                                targetEmail
-                        )
-        ) {
-            throw new RuntimeException(
-                    "해당 일행을 찾을 수 없습니다."
-            );
-        }
-
-
-        travelGroupRepository
-                .deleteByPlanner_PlannerIdAndUser_Email(
-                        plannerId,
-                        targetEmail
-                );
-
-
-        broadcast(
-                plannerId,
-                "MEMBER_REMOVED",
-                targetEmail
-        );
-    }
-
-
-    @Transactional
-    public void leavePlanner(
-            Long plannerId,
-            String email
-    ) {
-        Planner planner =
-                plannerRepository
-                        .findById(
-                                plannerId
-                        )
-                        .orElseThrow(
-                                () ->
-                                        new RuntimeException(
-                                                "플래너를 찾을 수 없습니다."
-                                        )
-                        );
-
-
-        if (
-                planner
-                        .getOwner()
-                        .getEmail()
-                        .equals(
-                                email
-                        )
-        ) {
-            throw new RuntimeException(
-                    "방장은 플래너를 나갈 수 없습니다. 플래너를 삭제해주세요."
-            );
-        }
-
-
-        if (
-                !travelGroupRepository
-                        .existsByPlanner_PlannerIdAndUser_Email(
-                                plannerId,
-                                email
-                        )
-        ) {
-            throw new RuntimeException(
-                    "참여 중인 플래너가 아닙니다."
-            );
-        }
-
-
-        travelGroupRepository
-                .deleteByPlanner_PlannerIdAndUser_Email(
-                        plannerId,
-                        email
-                );
-
-
-        broadcast(
-                plannerId,
-                "MEMBER_LEFT",
-                email
         );
     }
 
@@ -958,20 +631,9 @@ public class PlannerService {
         );
 
 
-        PlannerDto.DetailResponse response =
-                toDetailResponse(
-                        detail
-                );
-
-
-        broadcast(
-                plannerId,
-                "DETAIL_ADDED",
-                response
+        return toDetailResponse(
+                detail
         );
-
-
-        return response;
     }
 
 
@@ -1010,22 +672,9 @@ public class PlannerService {
         );
 
 
-        PlannerDto.DetailResponse response =
-                toDetailResponse(
-                        detail
-                );
-
-
-        broadcast(
+        return toDetailResponse(
                 detail
-                        .getPlanner()
-                        .getPlannerId(),
-                "DETAIL_UPDATED",
-                response
         );
-
-
-        return response;
     }
 
 
@@ -1046,21 +695,8 @@ public class PlannerService {
                         );
 
 
-        Long plannerId =
-                detail
-                        .getPlanner()
-                        .getPlannerId();
-
-
         travelDetailRepository.delete(
                 detail
-        );
-
-
-        broadcast(
-                plannerId,
-                "DETAIL_DELETED",
-                detailId
         );
     }
 
@@ -1129,20 +765,9 @@ public class PlannerService {
         );
 
 
-        PlannerDto.ExpenseResponse response =
-                toExpenseResponse(
-                        expense
-                );
-
-
-        broadcast(
-                plannerId,
-                "EXPENSE_ADDED",
-                response
+        return toExpenseResponse(
+                expense
         );
-
-
-        return response;
     }
 
 
@@ -1175,26 +800,9 @@ public class PlannerService {
         );
 
 
-        Long plannerId =
+        return toExpenseResponse(
                 expense
-                        .getPlanner()
-                        .getPlannerId();
-
-
-        PlannerDto.ExpenseResponse response =
-                toExpenseResponse(
-                        expense
-                );
-
-
-        broadcast(
-                plannerId,
-                "EXPENSE_UPDATED",
-                response
         );
-
-
-        return response;
     }
 
 
@@ -1215,21 +823,8 @@ public class PlannerService {
                         );
 
 
-        Long plannerId =
-                expense
-                        .getPlanner()
-                        .getPlannerId();
-
-
         plannerExpenseRepository.delete(
                 expense
-        );
-
-
-        broadcast(
-                plannerId,
-                "EXPENSE_DELETED",
-                expenseId
         );
     }
 
