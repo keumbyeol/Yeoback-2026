@@ -544,13 +544,7 @@ function emitPlannerCursor(
     PlannerCursorEvent,
 ) {
 
-  // ---------------------------------------------------------------------------
   // 내가 보낸 Cursor면 무시
-  //
-  // 따라서 내 브라우저에는
-  // 운영체제/브라우저의 원래 마우스 Cursor만 보인다.
-  // ---------------------------------------------------------------------------
-
   if (
     event.clientId ===
     CURSOR_CLIENT_ID
@@ -1204,12 +1198,16 @@ export async function connectNotificationSocket(
   }
 
 
-  const token =
+  // 최초 연결 전에 토큰이 존재하는지만 확인한다.
+  // 실제 CONNECT에 사용할 토큰은 beforeConnect에서
+  // 매번 tokenStorage에서 새로 읽는다.
+
+  const initialToken =
     await tokenStorage.get();
 
 
   if (
-    !token
+    !initialToken
   ) {
 
     console.log(
@@ -1234,10 +1232,12 @@ export async function connectNotificationSocket(
       brokerURL:
         getWebSocketUrl(),
 
-      connectHeaders: {
-        Authorization:
-          `Bearer ${token}`,
-      },
+      // 중요:
+      // 여기에는 고정 connectHeaders를 넣지 않는다.
+      //
+      // reconnectDelay에 의해 자동 재연결될 때도
+      // beforeConnect가 다시 실행되면서
+      // 최신 Access Token을 읽도록 한다.
 
       reconnectDelay:
         5000,
@@ -1258,6 +1258,48 @@ export async function connectNotificationSocket(
         );
       },
     });
+
+
+  // ===========================================================================
+  // 핵심 수정
+  //
+  // 최초 연결뿐 아니라 자동 reconnect 직전에도 실행된다.
+  // 따라서 REST refresh/reissue로 Access Token이 갱신되어 있으면
+  // tokenStorage에서 최신 Access Token을 다시 읽어 CONNECT한다.
+  // ===========================================================================
+
+  client.beforeConnect =
+    async () => {
+
+      const latestToken =
+        await tokenStorage.get();
+
+
+      if (
+        !latestToken
+      ) {
+
+        console.log(
+          '[WebSocket] CONNECT 직전 access token 없음',
+        );
+
+
+        throw new Error(
+          'WebSocket 연결에 사용할 Access Token이 없습니다.',
+        );
+      }
+
+
+      client.connectHeaders = {
+        Authorization:
+          `Bearer ${latestToken}`,
+      };
+
+
+      console.log(
+        '[WebSocket] CONNECT 직전 최신 access token 적용',
+      );
+    };
 
 
   stompClient =
