@@ -256,8 +256,7 @@ export default function AccommodationScreen() {
     ) => {
 
       /*
-       * 네이버 검색 정확도를 위해
-       * 괄호 안 영문 이름은 제거.
+       * 괄호 안 영문 이름 제거
        *
        * 예:
        * 강남스테이힐(Gangnam Stay Hill)
@@ -273,9 +272,30 @@ export default function AccommodationScreen() {
           .trim();
 
 
+      /*
+       * 네이버 지도 검색 정확도를 위해
+       * 숙소 이름 + 주소를 함께 검색
+       *
+       * 예:
+       * 롯데호텔 서울 서울특별시 중구 을지로 30
+       */
+      const searchQuery =
+        [
+          cleanHotelName,
+          hotel.address,
+        ]
+          .filter(
+            Boolean,
+          )
+          .join(
+            ' ',
+          )
+          .trim();
+
+
       const encodedQuery =
         encodeURIComponent(
-          cleanHotelName,
+          searchQuery,
         );
 
 
