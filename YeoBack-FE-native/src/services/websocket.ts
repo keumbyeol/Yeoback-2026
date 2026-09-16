@@ -133,11 +133,6 @@ let connectionVersion =
 
 // =============================================================================
 // Cursor Client ID
-//
-// 브라우저 탭 하나당 하나의 ID를 만든다.
-//
-// 서버에서 이 값이 그대로 돌아오면
-// "내가 보낸 Cursor"라는 뜻이므로 렌더링하지 않는다.
 // =============================================================================
 
 const CURSOR_CLIENT_ID =
@@ -232,6 +227,19 @@ function getWebSocketUrl() {
       .EXPO_PUBLIC_API_BASE_URL;
 
 
+  // ---------------------------------------------------------------------------
+  // 배포 환경에서 실제로 어떤 값이 번들에 들어왔는지 확인
+  // JSON.stringify를 사용하면 앞뒤 공백/줄바꿈도 확인하기 쉽다.
+  // ---------------------------------------------------------------------------
+
+  console.log(
+    '[WebSocket] 실제 API URL:',
+    JSON.stringify(
+      apiBaseUrl,
+    ),
+  );
+
+
   if (
     !apiBaseUrl
   ) {
@@ -242,12 +250,29 @@ function getWebSocketUrl() {
   }
 
 
-  const normalized =
-    apiBaseUrl.replace(
-      /\/$/,
-      '',
-    );
+  // ---------------------------------------------------------------------------
+  // Vercel 환경변수에 실수로 앞뒤 공백/줄바꿈이 들어가더라도 제거
+  // 마지막 "/"도 제거
+  // ---------------------------------------------------------------------------
 
+  const normalized =
+    apiBaseUrl
+      .trim()
+      .replace(
+        /\/$/,
+        '',
+      );
+
+
+  console.log(
+    '[WebSocket] 정규화 API URL:',
+    JSON.stringify(
+      normalized,
+    ),
+  );
+
+
+  // HTTPS -> WSS
 
   if (
     normalized.startsWith(
@@ -255,15 +280,25 @@ function getWebSocketUrl() {
     )
   ) {
 
-    return (
+    const webSocketUrl =
       normalized.replace(
         'https://',
         'wss://',
       ) +
-      '/ws'
+      '/ws';
+
+
+    console.log(
+      '[WebSocket] 최종 WebSocket URL:',
+      webSocketUrl,
     );
+
+
+    return webSocketUrl;
   }
 
+
+  // HTTP -> WS
 
   if (
     normalized.startsWith(
@@ -271,18 +306,26 @@ function getWebSocketUrl() {
     )
   ) {
 
-    return (
+    const webSocketUrl =
       normalized.replace(
         'http://',
         'ws://',
       ) +
-      '/ws'
+      '/ws';
+
+
+    console.log(
+      '[WebSocket] 최종 WebSocket URL:',
+      webSocketUrl,
     );
+
+
+    return webSocketUrl;
   }
 
 
   throw new Error(
-    '올바르지 않은 API URL입니다.',
+    `올바르지 않은 API URL입니다: ${normalized}`,
   );
 }
 
@@ -545,6 +588,7 @@ function emitPlannerCursor(
 ) {
 
   // 내가 보낸 Cursor면 무시
+
   if (
     event.clientId ===
     CURSOR_CLIENT_ID
@@ -1198,9 +1242,8 @@ export async function connectNotificationSocket(
   }
 
 
-  // 최초 연결 전에 토큰이 존재하는지만 확인한다.
-  // 실제 CONNECT에 사용할 토큰은 beforeConnect에서
-  // 매번 tokenStorage에서 새로 읽는다.
+  // 최초 연결 전에 Access Token 존재 여부만 확인
+  // 실제 CONNECT에 사용할 토큰은 beforeConnect에서 다시 읽는다.
 
   const initialToken =
     await tokenStorage.get();
@@ -1227,17 +1270,25 @@ export async function connectNotificationSocket(
     ++connectionVersion;
 
 
+  // URL을 여기서 생성한다.
+  // 배포 환경에서는 콘솔에 실제 API URL과 최종 WSS URL이 찍힌다.
+
+  const brokerURL =
+    getWebSocketUrl();
+
+
+  console.log(
+    '[WebSocket] 연결 대상:',
+    brokerURL,
+  );
+
+
   const client =
     new Client({
-      brokerURL:
-        getWebSocketUrl(),
+      brokerURL,
 
-      // 중요:
-      // 여기에는 고정 connectHeaders를 넣지 않는다.
-      //
-      // reconnectDelay에 의해 자동 재연결될 때도
-      // beforeConnect가 다시 실행되면서
-      // 최신 Access Token을 읽도록 한다.
+      // connectHeaders를 여기서 고정하지 않는다.
+      // reconnect마다 beforeConnect에서 최신 토큰으로 갱신한다.
 
       reconnectDelay:
         5000,
@@ -1261,11 +1312,11 @@ export async function connectNotificationSocket(
 
 
   // ===========================================================================
-  // 핵심 수정
+  // 중요
   //
-  // 최초 연결뿐 아니라 자동 reconnect 직전에도 실행된다.
-  // 따라서 REST refresh/reissue로 Access Token이 갱신되어 있으면
-  // tokenStorage에서 최신 Access Token을 다시 읽어 CONNECT한다.
+  // 최초 연결 + 자동 reconnect 직전에 항상 실행된다.
+  // REST에서 Access Token이 재발급되었다면
+  // tokenStorage의 최신 토큰으로 CONNECT한다.
   // ===========================================================================
 
   client.beforeConnect =
