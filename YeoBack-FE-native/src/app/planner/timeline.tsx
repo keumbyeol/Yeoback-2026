@@ -425,8 +425,6 @@ export default function TimelineScreen() {
     ) => {
 
       if (
-        Platform.OS ===
-          'web' ||
         draggedDetailRef.current ==
           null
       ) {
@@ -537,6 +535,84 @@ export default function TimelineScreen() {
         event.pageY,
       );
     };
+
+
+  // ===========================================================================
+  // WEB 날짜 드롭 좌표 추적
+  // ===========================================================================
+
+  useEffect(() => {
+
+    if (
+      Platform.OS !==
+        'web' ||
+      draggingDetailId ===
+        null
+    ) {
+
+      return;
+    }
+
+
+    const handleWebPointerMove =
+      (
+        event:
+          PointerEvent,
+      ) => {
+
+        handleNativeDragMove(
+          event.clientX,
+          event.clientY,
+        );
+      };
+
+
+    const handleWebMouseMove =
+      (
+        event:
+          MouseEvent,
+      ) => {
+
+        handleNativeDragMove(
+          event.clientX,
+          event.clientY,
+        );
+      };
+
+
+    window.addEventListener(
+      'pointermove',
+      handleWebPointerMove,
+      true,
+    );
+
+
+    window.addEventListener(
+      'mousemove',
+      handleWebMouseMove,
+      true,
+    );
+
+
+    return () => {
+
+      window.removeEventListener(
+        'pointermove',
+        handleWebPointerMove,
+        true,
+      );
+
+
+      window.removeEventListener(
+        'mousemove',
+        handleWebMouseMove,
+        true,
+      );
+    };
+
+  }, [
+    draggingDetailId,
+  ]);
 
 
   const clearDragState =

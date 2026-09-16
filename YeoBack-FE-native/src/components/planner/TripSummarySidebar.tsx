@@ -65,7 +65,7 @@ type Props = {
   ) => void;
 
   /**
-   * 모바일 드롭 판정을 위해
+   * 웹/모바일 드롭 판정을 위해
    * 날짜 row의 화면 절대 좌표를 TimelineScreen에 전달.
    */
   onDayMeasured?: (
@@ -303,7 +303,7 @@ export function TripSummarySidebar({
                    * WEB
                    * ================================
                    *
-                   * 기존 hover 드롭 그대로 유지.
+                   * 좌표 충돌 판정을 기본으로 사용하고 hover는 보조로 유지.
                    */
                   onHoverIn={() => {
 
@@ -318,20 +318,6 @@ export function TripSummarySidebar({
                     }
                   }}
 
-                  onHoverOut={() => {
-
-                    if (
-                      Platform.OS ===
-                        'web' &&
-                      dragActive &&
-                      dropTargetDay ===
-                        index
-                    ) {
-                      onDropTargetChange?.(
-                        null,
-                      );
-                    }
-                  }}
 
                   style={[
                     styles.dayItem,
