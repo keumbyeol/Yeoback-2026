@@ -1,3 +1,4 @@
+
 import {
   NanumBrushScript_400Regular,
 } from '@expo-google-fonts/nanum-brush-script';
@@ -22,199 +23,184 @@ import {
   AuthProvider,
 } from '@/lib/auth/AuthContext';
 
-import WebSocketManager
-  from '@/components/WebSocketManager';
+import WebSocketManager from '@/common/providers/WebSocketManager';
 
+/* =========================================================
+ * Splash screen
+ * ======================================================= */
 
-SplashScreen.preventAutoHideAsync();
+void SplashScreen.preventAutoHideAsync();
 
+/* =========================================================
+ * Root layout
+ * ======================================================= */
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    NanumBrushScript:
+      NanumBrushScript_400Regular,
 
-  const [
-    fontsLoaded,
-  ] =
-    useFonts({
-      NanumBrushScript:
-        NanumBrushScript_400Regular,
+    'Pretendard-Thin':
+      require('@/assets/fonts/Pretendard-Thin.ttf'),
 
-      'Pretendard-Thin':
-        require(
-          '../../assets/fonts/Pretendard-Thin.ttf'
-        ),
+    'Pretendard-ExtraLight':
+      require('@/assets/fonts/Pretendard-ExtraLight.ttf'),
 
-      'Pretendard-ExtraLight':
-        require(
-          '../../assets/fonts/Pretendard-ExtraLight.ttf'
-        ),
+    'Pretendard-Light':
+      require('@/assets/fonts/Pretendard-Light.ttf'),
 
-      'Pretendard-Light':
-        require(
-          '../../assets/fonts/Pretendard-Light.ttf'
-        ),
+    'Pretendard-Regular':
+      require('@/assets/fonts/Pretendard-Regular.ttf'),
 
-      'Pretendard-Regular':
-        require(
-          '../../assets/fonts/Pretendard-Regular.ttf'
-        ),
+    'Pretendard-Medium':
+      require('@/assets/fonts/Pretendard-Medium.ttf'),
 
-      'Pretendard-Medium':
-        require(
-          '../../assets/fonts/Pretendard-Medium.ttf'
-        ),
+    'Pretendard-SemiBold':
+      require('@/assets/fonts/Pretendard-SemiBold.ttf'),
 
-      'Pretendard-SemiBold':
-        require(
-          '../../assets/fonts/Pretendard-SemiBold.ttf'
-        ),
+    'Pretendard-Bold':
+      require('@/assets/fonts/Pretendard-Bold.ttf'),
+  });
 
-      'Pretendard-Bold':
-        require(
-          '../../assets/fonts/Pretendard-Bold.ttf'
-        ),
-    });
+  /* =========================================================
+   * Font loading
+   * ======================================================= */
 
+  useEffect(() => {
+    if (fontsLoaded || fontError) {
+      void SplashScreen.hideAsync();
+    }
+  }, [fontsLoaded, fontError]);
 
-  useEffect(
-    () => {
-
-      if (
-        fontsLoaded
-      ) {
-
-        SplashScreen.hideAsync();
-      }
-    },
-    [
-      fontsLoaded,
-    ],
-  );
-
-
-  if (
-    !fontsLoaded
-  ) {
-
+  if (!fontsLoaded && !fontError) {
     return null;
   }
 
+  /* =========================================================
+   * Providers & navigation
+   * ======================================================= */
 
   return (
     <AuthProvider>
-
-      {/* ===================================================
-          로그인 상태에 따라 앱 전체 WebSocket 연결 관리
-      =================================================== */}
-
       <WebSocketManager />
-
 
       <Stack
         screenOptions={{
-          headerShown:
-            false,
-
+          headerShown: false,
           contentStyle: {
-            backgroundColor:
-              'transparent',
+            backgroundColor: 'transparent',
           },
         }}
       >
+        {/* ===================================================
+            Entry screens
+        =================================================== */}
+
+        <Stack.Screen name="index" />
+
+        <Stack.Screen name="main" />
 
         {/* ===================================================
-            일반 화면
+            Authentication
+        =================================================== */}
+
+        <Stack.Screen name="auth/login" />
+
+        <Stack.Screen name="auth/signup" />
+
+        {/* ===================================================
+            Global screens
+        =================================================== */}
+
+        <Stack.Screen name="global/dashboard" />
+
+        <Stack.Screen name="global/trips/index" />
+
+        <Stack.Screen name="global/trips/import" />
+
+        <Stack.Screen name="global/wishlist/index" />
+
+        <Stack.Screen name="global/challenge/index" />
+
+        <Stack.Screen name="global/account/mypage" />
+
+        <Stack.Screen name="global/account/notification" />
+
+        <Stack.Screen name="global/account/settings" />
+
+        {/* ===================================================
+            Planner navigation
+        =================================================== */}
+
+        <Stack.Screen name="planner" />
+
+        {/* ===================================================
+            Search filter modals
         =================================================== */}
 
         <Stack.Screen
-          name="index"
+          name="search/attraction/attractions-filter"
+          options={{
+            presentation: 'transparentModal',
+            animation: 'fade',
+            contentStyle: {
+              backgroundColor: 'transparent',
+            },
+          }}
         />
 
         <Stack.Screen
-          name="main"
+          name="search/restaurant/restaurant-filter"
+          options={{
+            presentation: 'transparentModal',
+            animation: 'fade',
+            contentStyle: {
+              backgroundColor: 'transparent',
+            },
+          }}
         />
 
         <Stack.Screen
-          name="mypage"
+          name="search/accommodation/accommodation-filter"
+          options={{
+            presentation: 'transparentModal',
+            animation: 'fade',
+            contentStyle: {
+              backgroundColor: 'transparent',
+            },
+          }}
         />
-
-        <Stack.Screen
-          name="settings"
-        />
-
 
         {/* ===================================================
-            Search Filter Modals
+            Wishlist filter modal
         =================================================== */}
 
         <Stack.Screen
-          name="search/attractions-filter"
+          name="global/wishlist/filter"
           options={{
-            presentation:
-              'transparentModal',
-
-            animation:
-              'fade',
-
+            presentation: 'transparentModal',
+            animation: 'fade',
             contentStyle: {
-              backgroundColor:
-                'transparent',
+              backgroundColor: 'transparent',
             },
           }}
         />
 
+        {/* ===================================================
+            Trip template filter modal
+        =================================================== */}
 
         <Stack.Screen
-          name="search/restaurant-filter"
+          name="global/trips/templates/filter"
           options={{
-            presentation:
-              'transparentModal',
-
-            animation:
-              'fade',
-
+            presentation: 'transparentModal',
+            animation: 'fade',
             contentStyle: {
-              backgroundColor:
-                'transparent',
+              backgroundColor: 'transparent',
             },
           }}
         />
-
-
-        <Stack.Screen
-          name="search/accommodation-filter"
-          options={{
-            presentation:
-              'transparentModal',
-
-            animation:
-              'fade',
-
-            contentStyle: {
-              backgroundColor:
-                'transparent',
-            },
-          }}
-        />
-
-
-        <Stack.Screen
-          name="like-filter"
-          options={{
-            presentation:
-              'transparentModal',
-
-            animation:
-              'fade',
-
-            contentStyle: {
-              backgroundColor:
-                'transparent',
-            },
-          }}
-        />
-
       </Stack>
-
     </AuthProvider>
   );
 }

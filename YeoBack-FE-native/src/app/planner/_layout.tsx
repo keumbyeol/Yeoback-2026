@@ -1,3 +1,4 @@
+
 import {
   Slot,
   usePathname,
@@ -10,7 +11,7 @@ import {
 
 import {
   useActivePlannerId,
-} from '@/hooks/useActivePlanner';
+} from '@/features/planner/hooks/useActivePlanner';
 
 import {
   joinPlannerPresence,
@@ -18,7 +19,7 @@ import {
 } from '@/services/websocket';
 
 import PlannerCursorOverlay
-  from '@/components/planner/PlannerCursorOverlay';
+  from '@/features/planner/collaboration/components/PlannerCursorOverlay';
 
 
 // =============================================================================
@@ -32,9 +33,9 @@ import PlannerCursorOverlay
 
 const PRESENCE_ROUTES =
   new Set([
-    '/planner/timeline',
-    '/planner/note',
-    '/planner/data',
+    '/planner/schedule/timeline',
+    '/planner/schedule/note',
+    '/planner/schedule/data',
   ]);
 
 

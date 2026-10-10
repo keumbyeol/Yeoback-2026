@@ -1,7 +1,7 @@
 package org.example.config;
 
 import lombok.RequiredArgsConstructor;
-
+import jakarta.annotation.PostConstruct;
 import org.example.config.oauth.OAuth2SuccessHandler;
 import org.example.service.CustomOAuth2UserService;
 
@@ -42,6 +42,12 @@ public class SecurityConfig {
     @Value("${cors.allowed-origin}")
     private String allowedOrigin;
 
+    @PostConstruct
+    public void printCorsOrigin() {
+        System.out.println("========== CORS ALLOWED ORIGIN ==========");
+        System.out.println(allowedOrigin);
+        System.out.println("=========================================");
+    }
 
     @Bean
     public SecurityFilterChain filterChain(

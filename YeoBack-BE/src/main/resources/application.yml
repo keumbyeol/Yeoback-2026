@@ -1,3 +1,6 @@
+server:
+  forward-headers-strategy: framework
+
 spring:
   servlet:
     multipart:
@@ -87,7 +90,7 @@ jwt:
   secret: ${JWT_SECRET_KEY:jwtkey}
 
 cors:
-  allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:8081,http://localhost:5177}
+  allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:8081,http://localhost:5177,https://yeoback-2026-six.vercel.app,https://yeoback-2026-git-dev-parkgeumbyeols-projects.vercel.app}
 
 external-api:
   tourapi:

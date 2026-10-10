@@ -91,6 +91,10 @@ public class WebSocketAuthInterceptor
             );
 
 
+            // =================================================
+            // Authorization 헤더 확인
+            // =================================================
+
             if (
                     authorization == null ||
                             !authorization.startsWith(
@@ -98,21 +102,72 @@ public class WebSocketAuthInterceptor
                             )
             ) {
 
+                System.out.println(
+                        "[WebSocket] Authorization 헤더 오류"
+                );
+
                 throw new IllegalArgumentException(
                         "WebSocket 인증 토큰이 없습니다."
                 );
             }
 
 
+            // =================================================
+            // Bearer 제거
+            // =================================================
+
             String token =
                     authorization.substring(7);
 
 
-            if (
-                    !jwtUtil.validateToken(
-                            token
-                    )
-            ) {
+            System.out.println(
+                    "[WebSocket] JWT 검증 시작"
+            );
+
+
+            // =================================================
+            // JWT 유효성 검사
+            // =================================================
+
+            boolean valid;
+
+            try {
+
+                valid =
+                        jwtUtil.validateToken(
+                                token
+                        );
+
+                System.out.println(
+                        "[WebSocket] JWT 검증 결과 = "
+                                + valid
+                );
+
+            } catch (Exception e) {
+
+                System.out.println(
+                        "[WebSocket] JWT 검증 중 예외 발생"
+                );
+
+                System.out.println(
+                        "[WebSocket] JWT 검증 예외 타입 = "
+                                + e.getClass().getName()
+                );
+
+                System.out.println(
+                        "[WebSocket] JWT 검증 예외 메시지 = "
+                                + e.getMessage()
+                );
+
+                throw e;
+            }
+
+
+            if (!valid) {
+
+                System.out.println(
+                        "[WebSocket] JWT가 유효하지 않음"
+                );
 
                 throw new IllegalArgumentException(
                         "유효하지 않은 WebSocket 인증 토큰입니다."
@@ -120,11 +175,52 @@ public class WebSocketAuthInterceptor
             }
 
 
-            String email =
-                    jwtUtil.extractEmail(
-                            token
-                    );
+            // =================================================
+            // 이메일 추출
+            // =================================================
 
+            System.out.println(
+                    "[WebSocket] email 추출 시작"
+            );
+
+
+            String email;
+
+            try {
+
+                email =
+                        jwtUtil.extractEmail(
+                                token
+                        );
+
+                System.out.println(
+                        "[WebSocket] email 추출 성공 = "
+                                + email
+                );
+
+            } catch (Exception e) {
+
+                System.out.println(
+                        "[WebSocket] email 추출 중 예외 발생"
+                );
+
+                System.out.println(
+                        "[WebSocket] email 추출 예외 타입 = "
+                                + e.getClass().getName()
+                );
+
+                System.out.println(
+                        "[WebSocket] email 추출 예외 메시지 = "
+                                + e.getMessage()
+                );
+
+                throw e;
+            }
+
+
+            // =================================================
+            // Principal 생성
+            // =================================================
 
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(

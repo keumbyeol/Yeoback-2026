@@ -1,0 +1,1 @@
+export { default } from '@/features/search/transport/screens/TransitScreen';

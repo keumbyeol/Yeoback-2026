@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, Text } from 'react-native';
 
-import { AppShell } from '@/components/common/AppShell';
+import { AppShell } from '@/common/components/layout/AppShell';
 import { FontFamily, Colors } from '@/constants/theme';
 
 export default function MainScreen() {

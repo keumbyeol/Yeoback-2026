@@ -1,0 +1,1 @@
+export { default } from '@/features/planner/creation/ai/screens/AiRecommendPlanScreen';
