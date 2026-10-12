@@ -1,9 +1,5 @@
-import {
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
 
+import { useEffect, useMemo, useState } from 'react';
 import {
   Image,
   Pressable,
@@ -13,343 +9,140 @@ import {
   View,
 } from 'react-native';
 
-import {
-  Colors,
-  FontFamily,
-} from '@/constants/theme';
-
+import { Colors } from '@/constants/theme';
 import {
   getMyWishlist,
   removeWish,
   type WishItem,
 } from '@/api/wishlist';
-
 import {
   HeartIcon,
   PinIcon,
 } from '@/common/components/icon/SharedIcons';
 
-
 type Props = {
   onClose: () => void;
-
-  onAddToPlanner?: (
-    wish: WishItem,
-  ) => void | Promise<void>;
+  onAddToPlanner?: (wish: WishItem) => void | Promise<void>;
 };
-
 
 export function WishlistPanel({
   onClose,
   onAddToPlanner,
 }: Props) {
-
-  const [
-    wishes,
-    setWishes,
-  ] =
-    useState<
-      WishItem[]
-    >(
-      [],
-    );
-
-
-  const [
-    keyword,
-    setKeyword,
-  ] =
-    useState(
-      '',
-    );
-
-
-  const [
-    loading,
-    setLoading,
-  ] =
-    useState(
-      true,
-    );
-
-
-  const [
-    addingWishId,
-    setAddingWishId,
-  ] =
-    useState<
-      number | null
-    >(
-      null,
-    );
-
+  const [wishes, setWishes] = useState<WishItem[]>([]);
+  const [keyword, setKeyword] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [addingWishId, setAddingWishId] = useState<number | null>(null);
 
   // ===========================================================================
   // Load wishlist
   // ===========================================================================
 
   useEffect(() => {
+    let cancelled = false;
 
-    let cancelled =
-      false;
+    (async () => {
+      try {
+        setLoading(true);
 
+        const data = await getMyWishlist();
 
-    (
-      async () => {
+        if (cancelled) {
+          return;
+        }
 
-        try {
+        setWishes(Array.isArray(data) ? data : []);
+      } catch (error) {
+        console.error('찜 패널 목록 조회 실패:', error);
 
-          setLoading(
-            true,
-          );
-
-
-          const data =
-            await getMyWishlist();
-
-
-          if (
-            cancelled
-          ) {
-            return;
-          }
-
-
-          setWishes(
-            Array.isArray(
-              data,
-            )
-              ? data
-              : [],
-          );
-
-        } catch (
-          error
-        ) {
-
-          console.error(
-            '찜 패널 목록 조회 실패:',
-            error,
-          );
-
-
-          if (
-            !cancelled
-          ) {
-
-            setWishes(
-              [],
-            );
-          }
-
-        } finally {
-
-          if (
-            !cancelled
-          ) {
-
-            setLoading(
-              false,
-            );
-          }
+        if (!cancelled) {
+          setWishes([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
         }
       }
-    )();
-
+    })();
 
     return () => {
-
-      cancelled =
-        true;
+      cancelled = true;
     };
-
   }, []);
-
 
   // ===========================================================================
   // Search
   // ===========================================================================
 
-  const visibleWishes =
-    useMemo(
-      () => {
+  const visibleWishes = useMemo(() => {
+    const q = keyword.trim().toLowerCase();
 
-        const q =
-          keyword
-            .trim()
-            .toLowerCase();
+    if (q === '') {
+      return wishes;
+    }
 
+    return wishes.filter((wish) => {
+      const name = wish.placeName?.toLowerCase() ?? '';
+      const address = wish.placeAddress?.toLowerCase() ?? '';
 
-        if (
-          q ===
-          ''
-        ) {
-
-          return wishes;
-        }
-
-
-        return wishes.filter(
-          (
-            wish,
-          ) => {
-
-            const name =
-              wish.placeName
-                ?.toLowerCase() ??
-              '';
-
-
-            const address =
-              wish.placeAddress
-                ?.toLowerCase() ??
-              '';
-
-
-            return (
-              name.includes(
-                q,
-              ) ||
-              address.includes(
-                q,
-              )
-            );
-          },
-        );
-
-      },
-      [
-        wishes,
-        keyword,
-      ],
-    );
-
+      return name.includes(q) || address.includes(q);
+    });
+  }, [wishes, keyword]);
 
   // ===========================================================================
   // Unlike
   // ===========================================================================
 
-  const handleUnlike =
-    async (
-      wish:
-        WishItem,
-    ) => {
+  const handleUnlike = async (wish: WishItem) => {
+    const previous = wishes;
 
-      const previous =
-        wishes;
+    setWishes((current) =>
+      current.filter((item) => item.wishId !== wish.wishId),
+    );
 
-
-      setWishes(
-        (
-          current,
-        ) =>
-          current.filter(
-            (
-              item,
-            ) =>
-              item.wishId !==
-              wish.wishId,
-          ),
-      );
-
-
-      try {
-
-        await removeWish(
-          wish.wishId,
-        );
-
-      } catch (
-        error
-      ) {
-
-        console.error(
-          '찜 패널 삭제 실패:',
-          error,
-        );
-
-
-        setWishes(
-          previous,
-        );
-      }
-    };
-
+    try {
+      await removeWish(wish.wishId);
+    } catch (error) {
+      console.error('찜 패널 삭제 실패:', error);
+      setWishes(previous);
+    }
+  };
 
   // ===========================================================================
   // Add planner
   // ===========================================================================
 
-  const handleAdd =
-    async (
-      wish:
-        WishItem,
-    ) => {
+  const handleAdd = async (wish: WishItem) => {
+    if (!onAddToPlanner) {
+      return;
+    }
 
-      if (
-        !onAddToPlanner
-      ) {
-        return;
-      }
-
-
-      try {
-
-        setAddingWishId(
-          wish.wishId,
-        );
-
-
-        await onAddToPlanner(
-          wish,
-        );
-
-      } catch (
-        error
-      ) {
-
-        console.error(
-          '찜 패널 플래너 추가 실패:',
-          error,
-        );
-
-      } finally {
-
-        setAddingWishId(
-          null,
-        );
-      }
-    };
-
+    try {
+      setAddingWishId(wish.wishId);
+      await onAddToPlanner(wish);
+    } catch (error) {
+      console.error('찜 패널 플래너 추가 실패:', error);
+    } finally {
+      setAddingWishId(null);
+    }
+  };
 
   // ===========================================================================
   // Category label
   // ===========================================================================
 
-  const getCategoryLabel =
-    (
-      wish:
-        WishItem,
-    ) => {
-
-      switch (
-        wish.placeType
-      ) {
-
-        case 'PLACE':
-          return '관광지';
-
-        case 'RESTAURANT':
-          return '식당';
-
-        case 'ACCOMMODATION':
-          return '숙소';
-
-        default:
-          return '장소';
-      }
-    };
-
+  const getCategoryLabel = (wish: WishItem) => {
+    switch (wish.placeType) {
+      case 'PLACE':
+        return '관광지';
+      case 'RESTAURANT':
+        return '식당';
+      case 'ACCOMMODATION':
+        return '숙소';
+      default:
+        return '장소';
+    }
+  };
 
   // ===========================================================================
   // Render
@@ -357,888 +150,153 @@ export function WishlistPanel({
 
   return (
     <View
-      style={
-        styles.panel
-      }
+      className="w-full max-w-[320px] shrink-0 self-stretch gap-3 rounded-[10px] border border-[#D8DDE8] p-3.5 shadow-sm"
+      style={{ backgroundColor: 'rgba(255, 255, 255, 0.5)' }}
     >
-
-      {/* ============================================================= */}
       {/* Header */}
-      {/* ============================================================= */}
-
-      <View
-        style={
-          styles.header
-        }
-      >
-
-        <View
-          style={
-            styles.titleRow
-          }
-        >
-
-          <View
-            style={
-              styles.titleIconBox
-            }
-          >
-            <HeartIcon
-              size={
-                18
-              }
-
-              color={
-                Colors.primary
-              }
-            />
+      <View className="flex-row items-center justify-between">
+        <View className="flex-row items-center gap-[7px]">
+          <View className="h-6 w-6 items-center justify-center">
+            <HeartIcon size={18} color={Colors.primary} />
           </View>
 
-
-          <Text
-            style={
-              styles.title
-            }
-          >
+          <Text className="font-pretendard-semibold text-[15px] text-text">
             찜 목록
           </Text>
-
         </View>
 
-
         <Pressable
-          onPress={
-            onClose
-          }
-
-          hitSlop={
-            8
-          }
-
-          style={({
-            pressed,
-          }) => [
-            styles.closeButton,
-
-            pressed &&
-              styles.closeButtonPressed,
-          ]}
+          onPress={onClose}
+          hitSlop={8}
+          className="h-[26px] w-[26px] items-center justify-center rounded-full active:bg-[#F1F4F8]"
         >
-
-          <Text
-            style={
-              styles.closeButtonText
-            }
-          >
+          <Text className="font-pretendard text-[20px] leading-[21px] text-text-muted">
             ×
           </Text>
-
         </Pressable>
-
       </View>
 
-
-      {/* ============================================================= */}
       {/* Search */}
-      {/* ============================================================= */}
-
-      <View
-        style={
-          styles.searchRow
-        }
-      >
-
+      <View className="flex-row items-center gap-1.5">
         <TextInput
-          value={
-            keyword
-          }
-
-          onChangeText={
-            setKeyword
-          }
-
+          value={keyword}
+          onChangeText={setKeyword}
           placeholder="찜한 장소를 검색해 보세요"
-
-          placeholderTextColor={
-            Colors.primaryMuted
-          }
-
-          style={
-            styles.searchInput
-          }
+          placeholderTextColor={Colors.primaryMuted}
+          className="h-[34px] min-w-0 flex-1 rounded-[7px] border border-[#B9CAE7] px-[9px] font-pretendard text-[11px] text-text"
+          style={{ outlineStyle: 'none' } as any}
         />
 
-
-        <View
-          style={
-            styles.searchButton
-          }
-        >
-          <Text
-            style={
-              styles.searchButtonText
-            }
-          >
+        <View className="h-[34px] w-12 items-center justify-center rounded-[7px] bg-[#8FB0DE]">
+          <Text className="font-pretendard-medium text-[11px] text-white">
             검색
           </Text>
         </View>
-
       </View>
 
-
-      <Text
-        style={
-          styles.helperText
-        }
-      >
+      <Text className="font-pretendard text-[10px] text-text-muted">
         찜한 장소를 확인하고 플래너에 바로 추가해 보세요.
       </Text>
 
-
-      {/* ============================================================= */}
       {/* List */}
-      {/* ============================================================= */}
-
       <ScrollView
-        style={
-          styles.list
-        }
-
-        contentContainerStyle={
-          styles.listContent
-        }
-
+        className="min-h-0 flex-1"
+        contentContainerClassName="pb-1"
         showsVerticalScrollIndicator
       >
-
         {loading ? (
-
-          <Text
-            style={
-              styles.emptyText
-            }
-          >
+          <Text className="py-6 text-center font-pretendard text-[12px] text-text-muted">
             불러오는 중...
           </Text>
-
-        ) : visibleWishes.length ===
-          0 ? (
-
-          <Text
-            style={
-              styles.emptyText
-            }
-          >
-            {wishes.length ===
-            0
+        ) : visibleWishes.length === 0 ? (
+          <Text className="py-6 text-center font-pretendard text-[12px] text-text-muted">
+            {wishes.length === 0
               ? '아직 찜한 장소가 없어요.'
               : '검색 결과가 없어요.'}
           </Text>
-
         ) : (
+          visibleWishes.map((wish) => {
+            const isAdding = addingWishId === wish.wishId;
 
-          visibleWishes.map(
-            (
-              wish,
-            ) => {
-
-              const isAdding =
-                addingWishId ===
-                wish.wishId;
-
-
-              return (
-                <View
-                  key={
-                    wish.wishId
-                  }
-
-                  style={
-                    styles.item
-                  }
-                >
-
-                  <View
-                    style={
-                      styles.itemTopRow
-                    }
-                  >
-
-                    <View
-                      style={
-                        styles.itemInfo
-                      }
-                    >
-
-                      <View
-                        style={
-                          styles.itemTitleRow
-                        }
+            return (
+              <View
+                key={wish.wishId}
+                className="gap-[7px] border-b border-[#D9E2F0] py-2.5"
+              >
+                <View className="flex-row items-center gap-2.5">
+                  <View className="min-w-0 flex-1 gap-[5px]">
+                    <View className="flex-row items-center gap-[5px]">
+                      <Text
+                        className="min-w-0 flex-1 font-pretendard-medium text-[13px] text-text"
+                        numberOfLines={1}
                       >
+                        {wish.placeName}
+                      </Text>
 
-                        <Text
-                          style={
-                            styles.itemTitle
-                          }
-
-                          numberOfLines={
-                            1
-                          }
-                        >
-                          {wish.placeName}
-                        </Text>
-
-
-                        <Text
-                          style={
-                            styles.categoryText
-                          }
-                        >
-                          {getCategoryLabel(
-                            wish,
-                          )}
-                        </Text>
-
-                      </View>
-
-
-                      <View
-                        style={
-                          styles.addressRow
-                        }
-                      >
-
-                        <PinIcon
-                          size={
-                            11
-                          }
-
-                          color={
-                            Colors.primaryMuted
-                          }
-                        />
-
-
-                        <Text
-                          style={
-                            styles.itemAddress
-                          }
-
-                          numberOfLines={
-                            1
-                          }
-                        >
-                          {wish.placeAddress}
-                        </Text>
-
-                      </View>
-
+                      <Text className="shrink-0 font-pretendard text-[9px] text-text-muted">
+                        {getCategoryLabel(wish)}
+                      </Text>
                     </View>
 
-
-                    {wish.imageUrl ? (
-
-                      <Image
-                        source={{
-                          uri:
-                            wish.imageUrl,
-                        }}
-
-                        style={
-                          styles.itemImage
-                        }
-
-                        resizeMode="cover"
-                      />
-
-                    ) : (
-
-                      <View
-                        style={[
-                          styles.itemImage,
-
-                          styles.itemImagePlaceholder,
-                        ]}
-                      />
-
-                    )}
-
-                  </View>
-
-
-                  <View
-                    style={
-                      styles.itemActionRow
-                    }
-                  >
-
-                    <Pressable
-                      onPress={() =>
-                        handleUnlike(
-                          wish,
-                        )
-                      }
-
-                      style={({
-                        pressed,
-                      }) => [
-                        styles.unlikeButton,
-
-                        pressed &&
-                          styles.actionPressed,
-                      ]}
-                    >
-                      <HeartIcon
-                        size={
-                          14
-                        }
-
-                        color={
-                          Colors.primary
-                        }
-
-                        filled
-                      />
-
+                    <View className="flex-row items-center gap-[3px]">
+                      <PinIcon size={11} color={Colors.primaryMuted} />
 
                       <Text
-                        style={
-                          styles.unlikeButtonText
-                        }
+                        className="min-w-0 flex-1 font-pretendard text-[10px] text-text-muted"
+                        numberOfLines={1}
                       >
-                        찜 해제
+                        {wish.placeAddress}
                       </Text>
-
-                    </Pressable>
-
-
-                    <Pressable
-                      onPress={() =>
-                        handleAdd(
-                          wish,
-                        )
-                      }
-
-                      disabled={
-                        isAdding
-                      }
-
-                      style={({
-                        pressed,
-                      }) => [
-                        styles.addButton,
-
-                        pressed &&
-                          styles.actionPressed,
-
-                        isAdding &&
-                          styles.addButtonDisabled,
-                      ]}
-                    >
-
-                      <Text
-                        style={
-                          styles.addButtonText
-                        }
-                      >
-                        {isAdding
-                          ? '추가 중...'
-                          : '+ 플래너에 추가'}
-                      </Text>
-
-                    </Pressable>
-
+                    </View>
                   </View>
 
+                  {wish.imageUrl ? (
+                    <Image
+                      source={{ uri: wish.imageUrl }}
+                      className="h-[42px] w-[58px] shrink-0 rounded"
+                      resizeMode="cover"
+                    />
+                  ) : (
+                    <View
+                      className="h-[42px] w-[58px] shrink-0 rounded"
+                      style={{ backgroundColor: Colors.placeholder }}
+                    />
+                  )}
                 </View>
-              );
-            },
-          )
+
+                <View className="flex-row items-center justify-between gap-2">
+                  <Pressable
+                    onPress={() => handleUnlike(wish)}
+                    className="min-h-[26px] flex-row items-center gap-1 active:opacity-60"
+                  >
+                    <HeartIcon
+                      size={14}
+                      color={Colors.primary}
+                      filled
+                    />
+
+                    <Text className="font-pretendard text-[10px] text-text-muted">
+                      찜 해제
+                    </Text>
+                  </Pressable>
+
+                  <Pressable
+                    onPress={() => handleAdd(wish)}
+                    disabled={isAdding}
+                    className={`min-h-[26px] items-center justify-center rounded-md border border-[#B9CAE7] px-2 active:opacity-60 ${
+                      isAdding ? 'opacity-50' : ''
+                    }`}
+                  >
+                    <Text className="font-pretendard-medium text-[10px] text-text">
+                      {isAdding ? '추가 중...' : '+ 플래너에 추가'}
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
+            );
+          })
         )}
-
       </ScrollView>
-
     </View>
   );
 }
-
-
-// =============================================================================
-// Styles
-// =============================================================================
-
-const styles = {
-
-  panel: {
-    width:
-      320,
-
-    flexShrink:
-      0,
-
-    alignSelf:
-      'stretch' as const,
-
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
-    borderWidth:
-      1,
-
-    borderColor:
-      '#D8DDE8',
-
-    borderRadius:
-      10,
-
-    padding:
-      14,
-
-    gap:
-      12,
-
-    boxShadow:
-      '0px 3px 12px rgba(0, 31, 97, 0.10)',
-  },
-
-
-  // =========================================================================
-  // Header
-  // =========================================================================
-
-  header: {
-    flexDirection:
-      'row' as const,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'space-between' as const,
-  },
-
-
-  titleRow: {
-    flexDirection:
-      'row' as const,
-
-    alignItems:
-      'center' as const,
-
-    gap:
-      7,
-  },
-
-
-  titleIconBox: {
-    width:
-      24,
-
-    height:
-      24,
-
-   
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'center' as const,
-  },
-
-
-  title: {
-    fontFamily:
-      FontFamily.semiBold,
-
-    fontSize:
-      15,
-
-    color:
-      Colors.primary,
-  },
-
-
-  closeButton: {
-    width:
-      26,
-
-    height:
-      26,
-
-    borderRadius:
-      13,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'center' as const,
-  },
-
-
-  closeButtonPressed: {
-    backgroundColor:
-      '#F1F4F8',
-  },
-
-
-  closeButtonText: {
-    fontFamily:
-      FontFamily.regular,
-
-    fontSize:
-      20,
-
-    lineHeight:
-      21,
-
-    color:
-      Colors.primaryMuted,
-  },
-
-
-  // =========================================================================
-  // Search
-  // =========================================================================
-
-  searchRow: {
-    flexDirection:
-      'row' as const,
-
-    alignItems:
-      'center' as const,
-
-    gap:
-      6,
-  },
-
-
-  searchInput: {
-    flex:
-      1,
-
-    height:
-      34,
-
-    borderWidth:
-      1,
-
-    borderColor:
-      '#B9CAE7',
-
-    borderRadius:
-      7,
-
-    paddingHorizontal:
-      9,
-
-    fontFamily:
-      FontFamily.regular,
-
-    fontSize:
-      11,
-
-    color:
-      Colors.primary,
-
-    outlineStyle:
-      'none' as any,
-  },
-
-
-  searchButton: {
-    width:
-      48,
-
-    height:
-      34,
-
-    borderRadius:
-      7,
-
-    backgroundColor:
-      '#8FB0DE',
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'center' as const,
-  },
-
-
-  searchButtonText: {
-    fontFamily:
-      FontFamily.medium,
-
-    fontSize:
-      11,
-
-    color:
-      Colors.white,
-  },
-
-
-  helperText: {
-    fontFamily:
-      FontFamily.regular,
-
-    fontSize:
-      10,
-
-    color:
-      Colors.primaryMuted,
-  },
-
-
-  // =========================================================================
-  // List
-  // =========================================================================
-
-  list: {
-    flex:
-      1,
-  },
-
-
-  listContent: {
-    paddingBottom:
-      4,
-  },
-
-
-  emptyText: {
-    paddingVertical:
-      24,
-
-    fontFamily:
-      FontFamily.regular,
-
-    fontSize:
-      12,
-
-    textAlign:
-      'center' as const,
-
-    color:
-      Colors.primaryMuted,
-  },
-
-
-  item: {
-    paddingVertical:
-      10,
-
-    borderBottomWidth:
-      1,
-
-    borderBottomColor:
-      '#D9E2F0',
-
-    gap:
-      7,
-  },
-
-
-  itemTopRow: {
-    flexDirection:
-      'row' as const,
-
-    alignItems:
-      'center' as const,
-
-    gap:
-      10,
-  },
-
-
-  itemInfo: {
-    flex:
-      1,
-
-    minWidth:
-      0,
-
-    gap:
-      5,
-  },
-
-
-  itemTitleRow: {
-    flexDirection:
-      'row' as const,
-
-    alignItems:
-      'center' as const,
-
-    gap:
-      5,
-  },
-
-
-  itemTitle: {
-    flex:
-      1,
-
-    fontFamily:
-      FontFamily.medium,
-
-    fontSize:
-      13,
-
-    color:
-      Colors.primary,
-  },
-
-
-  categoryText: {
-    flexShrink:
-      0,
-
-    fontFamily:
-      FontFamily.regular,
-
-    fontSize:
-      9,
-
-    color:
-      Colors.primaryMuted,
-  },
-
-
-  addressRow: {
-    flexDirection:
-      'row' as const,
-
-    alignItems:
-      'center' as const,
-
-    gap:
-      3,
-  },
-
-
-  itemAddress: {
-    flex:
-      1,
-
-    fontFamily:
-      FontFamily.regular,
-
-    fontSize:
-      10,
-
-    color:
-      Colors.primaryMuted,
-  },
-
-
-  itemImage: {
-    width:
-      58,
-
-    height:
-      42,
-
-    borderRadius:
-      4,
-
-    flexShrink:
-      0,
-  },
-
-
-  itemImagePlaceholder: {
-    backgroundColor:
-      Colors.placeholder,
-  },
-
-
-  itemActionRow: {
-    flexDirection:
-      'row' as const,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'space-between' as const,
-
-    gap:
-      8,
-  },
-
-
-  unlikeButton: {
-    flexDirection:
-      'row' as const,
-
-    alignItems:
-      'center' as const,
-
-    gap:
-      4,
-
-    minHeight:
-      26,
-  },
-
-
-  unlikeButtonText: {
-    fontFamily:
-      FontFamily.regular,
-
-    fontSize:
-      10,
-
-    color:
-      Colors.primaryMuted,
-  },
-
-
-  addButton: {
-    minHeight:
-      26,
-
-    paddingHorizontal:
-      8,
-
-    borderRadius:
-      6,
-
-    borderWidth:
-      1,
-
-    borderColor:
-      '#B9CAE7',
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'center' as const,
-  },
-
-
-  addButtonDisabled: {
-    opacity:
-      0.5,
-  },
-
-
-  addButtonText: {
-    fontFamily:
-      FontFamily.medium,
-
-    fontSize:
-      10,
-
-    color:
-      Colors.primary,
-  },
-
-
-  actionPressed: {
-    opacity:
-      0.6,
-  },
-};

@@ -1,6 +1,5 @@
-import { Pressable, Text, type ViewStyle } from 'react-native';
 
-import { Colors, FontFamily } from '@/constants/theme';
+import { Pressable, Text, type ViewStyle } from 'react-native';
 
 type Props = {
   index: number;
@@ -10,16 +9,25 @@ type Props = {
   onPress?: () => void;
 };
 
-/** One numbered row in the restaurant "location picker" popover list. */
-export function LocationResultRow({ index, label, style, selected, onPress }: Props) {
+export function LocationResultRow({
+  index,
+  label,
+  style,
+  selected = false,
+  onPress,
+}: Props) {
   return (
-    <Pressable style={style} onPress={onPress}>
+    <Pressable
+      style={style}
+      onPress={onPress}
+      className="w-full justify-center py-2"
+    >
       <Text
-        style={{
-          fontFamily: selected ? FontFamily.bold : FontFamily.medium,
-          fontSize: 18,
-          color: selected ? '#3B6FD4' : Colors.primary,
-        }}
+        className={`text-[18px] ${
+          selected
+            ? 'font-pretendard-semibold text-[#3B6FD4]'
+            : 'font-pretendard-medium text-text'
+        }`}
       >
         {index}. {label}
       </Text>

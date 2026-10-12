@@ -1,13 +1,18 @@
+
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 
-import { AuthButton } from '@/features/auth/components/AuthButton';
 import { ModalCard } from '@/common/components/modal/ModalCard';
-import { RefreshIcon } from '@/common/components/icon/SharedIcons';
 import { ModalCloseButton } from '@/features/search/common/components/ModalCloseButton';
+import { RefreshIcon } from '@/common/components/icon/SharedIcons';
 import { FireIcon } from '@/features/search/common/components/icons';
-import { Colors, FontFamily } from '@/constants/theme';
 import type { SearchSort } from '@/api/search';
 
 type IconComponent = (props: {
@@ -15,32 +20,19 @@ type IconComponent = (props: {
   color?: string;
 }) => React.ReactElement;
 
-const abs = (
-  left: number,
-  top: number,
-  width?: number,
-  height?: number,
-) => ({
-  position: 'absolute' as const,
-  left,
-  top,
-  ...(width !== undefined ? { width } : {}),
-  ...(height !== undefined ? { height } : {}),
-});
-
 const REGIONS = ['전체', '서울', '부산', '인천', '강원'];
 
 function NameSortIcon({
   size = 14,
-  color = Colors.primary,
+  color = '#173C76',
 }: {
   size?: number;
   color?: string;
 }) {
   return (
     <Text
+      className="font-pretendard-semibold"
       style={{
-        fontFamily: FontFamily.bold,
         fontSize: Math.max(10, size - 2),
         color,
       }}
@@ -80,37 +72,26 @@ function RegionChip({
   label,
   active,
   onPress,
-  style,
 }: {
   label: string;
   active: boolean;
   onPress: () => void;
-  style: object;
 }) {
   return (
     <Pressable
       onPress={onPress}
-      style={[
-        {
-          width: 68,
-          height: 40,
-          borderRadius: 10,
-          borderWidth: 1,
-          borderColor: active ? Colors.primary : '#D8E0EC',
-          backgroundColor: active ? '#EAF2FF' : Colors.white,
-          alignItems: 'center',
-          justifyContent: 'center',
-        },
-        style,
-      ]}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      className={`h-10 min-w-[68px] items-center justify-center rounded-xl border px-3 ${
+        active
+          ? 'border-[#173C76] bg-[#EAF2FF]'
+          : 'border-[#D8E0EC] bg-white'
+      }`}
+      style={({ pressed }) => ({
+        opacity: pressed ? 0.7 : 1,
+      })}
     >
-      <Text
-        style={{
-          fontFamily: FontFamily.medium,
-          fontSize: 13,
-          color: Colors.primary,
-        }}
-      >
+      <Text className="font-pretendard-medium text-[13px] text-text">
         {label}
       </Text>
     </Pressable>
@@ -123,66 +104,41 @@ function SortOptionTile({
   caption,
   active,
   onPress,
-  style,
 }: {
   icon: IconComponent;
   label: string;
   caption: string;
   active: boolean;
   onPress: () => void;
-  style: object;
 }) {
   return (
     <Pressable
       onPress={onPress}
-      style={[
-        {
-          width: 88,
-          height: 66,
-          borderRadius: 10,
-          borderWidth: 1,
-          borderColor: active ? Colors.primary : '#D8E0EC',
-          backgroundColor: active ? '#EAF2FF' : Colors.white,
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 4,
-        },
-        style,
-      ]}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      className={`min-h-[72px] min-w-[84px] flex-1 items-center justify-center gap-1 rounded-xl border px-2 py-2 ${
+        active
+          ? 'border-[#173C76] bg-[#EAF2FF]'
+          : 'border-[#D8E0EC] bg-white'
+      }`}
+      style={({ pressed }) => ({
+        opacity: pressed ? 0.7 : 1,
+      })}
     >
       <View
-        style={{
-          width: 22,
-          height: 22,
-          borderRadius: 11,
-          backgroundColor: active ? Colors.primary : 'transparent',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
+        className={`h-[22px] w-[22px] items-center justify-center rounded-full ${
+          active ? 'bg-[#173C76]' : 'bg-transparent'
+        }`}
       >
         <Icon
           size={14}
-          color={active ? Colors.white : Colors.primary}
+          color={active ? '#FFFFFF' : '#173C76'}
         />
       </View>
-
-      <Text
-        style={{
-          fontFamily: FontFamily.medium,
-          fontSize: 12,
-          color: Colors.primary,
-        }}
-      >
+      <Text className="font-pretendard-medium text-[12px] text-text">
         {label}
       </Text>
-
-      <Text
-        style={{
-          fontFamily: FontFamily.regular,
-          fontSize: 8,
-          color: '#8A8A8A',
-        }}
-      >
+      <Text className="font-pretendard-regular text-[10px] text-text-secondary">
         {caption}
       </Text>
     </Pressable>
@@ -191,16 +147,20 @@ function SortOptionTile({
 
 export default function AccommodationFilterScreen() {
   const router = useRouter();
+  const { width, height } = useWindowDimensions();
+  const isMobile = width < 768;
+
+  const modalWidth = Math.min(558, Math.max(1, width - 32));
+  const modalHeight = Math.min(
+    isMobile ? 650 : 540,
+    Math.max(1, height - 32),
+  );
 
   const params = useLocalSearchParams<{
     region?: string;
     imageOnly?: string;
     sort?: string;
   }>();
-
-  // ===========================================================================
-  // Initial values
-  // ===========================================================================
 
   const initialRegion =
     typeof params.region === 'string' && params.region.trim() !== ''
@@ -214,27 +174,15 @@ export default function AccommodationFilterScreen() {
       ? params.sort
       : 'default';
 
-  // ===========================================================================
-  // State
-  // ===========================================================================
-
   const [selectedRegion, setSelectedRegion] = useState(initialRegion);
   const [imageOnly, setImageOnly] = useState(initialImageOnly);
   const [sort, setSort] = useState<SearchSort>(initialSort);
-
-  // ===========================================================================
-  // Reset
-  // ===========================================================================
 
   const handleReset = () => {
     setSelectedRegion('전체');
     setImageOnly(false);
     setSort('default');
   };
-
-  // ===========================================================================
-  // Apply
-  // ===========================================================================
 
   const handleApply = () => {
     router.replace({
@@ -247,261 +195,190 @@ export default function AccommodationFilterScreen() {
     });
   };
 
-  // ===========================================================================
-  // Render
-  // ===========================================================================
-
   return (
     <ModalCard
-      width={558}
-      height={489}
+      width={modalWidth}
+      height={modalHeight}
       onRequestClose={() => router.back()}
     >
-      <ModalCloseButton
-        onPress={() => router.back()}
-        style={abs(518, 24)}
-      />
-
-      {/* =============================================================== */}
-      {/* Header */}
-      {/* =============================================================== */}
-
-      <Text style={[abs(32, 40, 380, 28), styles.title]}>
-        숙소를 더 편하게 찾아보세요
-      </Text>
-
-      <Text style={[abs(32, 70, 420, 20), styles.subtitle]}>
-        원하는 지역과 조건을 선택해 보세요.
-      </Text>
-
-      {/* =============================================================== */}
-      {/* 01 Region */}
-      {/* =============================================================== */}
-
-      <Text style={[abs(32, 118, 30, 20), styles.stepNumber]}>
-        01
-      </Text>
-
-      <Text style={[abs(32, 136, 160, 24), styles.sectionLabel]}>
-        지역
-      </Text>
-
-      <Text style={[abs(32, 160, 120, 34), styles.sectionDesc]}>
-        숙소를 찾을 지역을{'\n'}
-        선택하세요.
-      </Text>
-
-      {REGIONS.map((region, index) => (
-        <RegionChip
-          key={region}
-          label={region}
-          active={selectedRegion === region}
-          onPress={() => setSelectedRegion(region)}
-          style={abs(
-            170 + (index % 4) * 78,
-            120 + Math.floor(index / 4) * 48,
-          )}
+      <View className="h-full w-full">
+        <ModalCloseButton
+          onPress={() => router.back()}
+          style={{
+            position: 'absolute',
+            top: 16,
+            right: 16,
+            zIndex: 20,
+          }}
         />
-      ))}
 
-      <View
-        style={[
-          abs(32, 214, 494, 1),
-          { backgroundColor: '#E5E9EF' },
-        ]}
-      />
-
-      {/* =============================================================== */}
-      {/* 02 Image */}
-      {/* =============================================================== */}
-
-      <Text style={[abs(32, 232, 30, 20), styles.stepNumber]}>
-        02
-      </Text>
-
-      <Text style={[abs(32, 250, 180, 24), styles.sectionLabel]}>
-        사진
-      </Text>
-
-      <Text style={[abs(32, 274, 130, 34), styles.sectionDesc]}>
-        사진이 있는 숙소만{'\n'}
-        확인할 수 있어요.
-      </Text>
-
-      <Pressable
-        onPress={() => setImageOnly((current) => !current)}
-        style={[
-          abs(192, 254, 230, 48),
-          styles.imageOnlyBox,
-          imageOnly && styles.imageOnlyBoxActive,
-        ]}
-      >
-        <View
-          style={[
-            styles.checkbox,
-            imageOnly && styles.checkboxActive,
-          ]}
+        <ScrollView
+          className="min-h-0 flex-1"
+          contentContainerStyle={{
+            paddingHorizontal: isMobile ? 20 : 32,
+            paddingTop: 36,
+            paddingBottom: 20,
+          }}
+          showsVerticalScrollIndicator={false}
         >
-          {imageOnly && (
-            <Text style={styles.checkText}>✓</Text>
-          )}
+          <View className="mb-7 pr-7">
+            <Text
+              className={`font-pretendard-semibold text-text ${
+                isMobile ? 'text-[18px]' : 'text-[20px]'
+              }`}
+            >
+              숙소를 더 편하게 찾아보세요
+            </Text>
+            <Text className="mt-2 font-pretendard-regular text-[13px] text-text-secondary">
+              원하는 지역과 조건을 선택해 보세요.
+            </Text>
+          </View>
+
+          <View
+            className={`gap-4 ${
+              isMobile ? 'flex-col' : 'flex-row'
+            }`}
+          >
+            <View className={isMobile ? 'gap-1' : 'w-[122px] gap-1'}>
+              <Text className="font-pretendard-semibold text-[13px] text-text">
+                01
+              </Text>
+              <Text className="font-pretendard-semibold text-[17px] text-text">
+                지역
+              </Text>
+              <Text className="font-pretendard-regular text-[11px] leading-[16px] text-text-secondary">
+                숙소를 찾을 지역을 선택하세요.
+              </Text>
+            </View>
+
+            <View className="min-w-0 flex-1 flex-row flex-wrap gap-2">
+              {REGIONS.map((region) => (
+                <RegionChip
+                  key={region}
+                  label={region}
+                  active={selectedRegion === region}
+                  onPress={() => setSelectedRegion(region)}
+                />
+              ))}
+            </View>
+          </View>
+
+          <View className="my-5 h-px w-full bg-[#E5E9EF]" />
+
+          <View
+            className={`gap-4 ${
+              isMobile ? 'flex-col' : 'flex-row'
+            }`}
+          >
+            <View className={isMobile ? 'gap-1' : 'w-[122px] gap-1'}>
+              <Text className="font-pretendard-semibold text-[13px] text-text">
+                02
+              </Text>
+              <Text className="font-pretendard-semibold text-[17px] text-text">
+                사진
+              </Text>
+              <Text className="font-pretendard-regular text-[11px] leading-[16px] text-text-secondary">
+                사진이 있는 숙소만 확인할 수 있어요.
+              </Text>
+            </View>
+
+            <Pressable
+              onPress={() => setImageOnly((current) => !current)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: imageOnly }}
+              className={`min-h-12 min-w-0 flex-1 flex-row items-center gap-3 rounded-xl border px-3 py-2 ${
+                imageOnly
+                  ? 'border-[#173C76] bg-[#EAF2FF]'
+                  : 'border-[#D8E0EC] bg-white'
+              }`}
+            >
+              <View
+                className={`h-[18px] w-[18px] shrink-0 items-center justify-center rounded border ${
+                  imageOnly
+                    ? 'border-[#173C76] bg-[#173C76]'
+                    : 'border-[#9FB2CC] bg-white'
+                }`}
+              >
+                {imageOnly && (
+                  <Text className="font-pretendard-semibold text-[11px] text-white">
+                    ✓
+                  </Text>
+                )}
+              </View>
+
+              <View className="min-w-0 flex-1">
+                <Text className="font-pretendard-medium text-[13px] text-text">
+                  사진 있는 숙소만 보기
+                </Text>
+                <Text className="mt-0.5 font-pretendard-regular text-[10px] text-text-secondary">
+                  이미지가 등록된 결과만 표시
+                </Text>
+              </View>
+            </Pressable>
+          </View>
+
+          <View className="my-5 h-px w-full bg-[#E5E9EF]" />
+
+          <View
+            className={`gap-4 ${
+              isMobile ? 'flex-col' : 'flex-row'
+            }`}
+          >
+            <View className={isMobile ? 'gap-1' : 'w-[122px] gap-1'}>
+              <Text className="font-pretendard-semibold text-[13px] text-text">
+                03
+              </Text>
+              <Text className="font-pretendard-semibold text-[17px] text-text">
+                정렬 기준
+              </Text>
+              <Text className="font-pretendard-regular text-[11px] leading-[16px] text-text-secondary">
+                결과를 어떤 순서로 볼지 선택하세요.
+              </Text>
+            </View>
+
+            <View className="min-w-0 flex-1 flex-row gap-2">
+              {SORT_OPTIONS.map((option) => (
+                <SortOptionTile
+                  key={option.value}
+                  icon={option.icon}
+                  label={option.label}
+                  caption={option.caption}
+                  active={sort === option.value}
+                  onPress={() => setSort(option.value)}
+                />
+              ))}
+            </View>
+          </View>
+        </ScrollView>
+
+        <View className="flex-row items-center justify-between gap-3 border-t border-[#E5E9EF] bg-white px-5 py-3">
+          <Pressable
+            onPress={handleReset}
+            accessibilityRole="button"
+            className="min-h-10 flex-row items-center gap-1.5 px-2"
+          >
+            <RefreshIcon size={14} color="#173C76" />
+            <Text className="font-pretendard-medium text-[14px] text-text">
+              초기화
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={handleApply}
+            accessibilityRole="button"
+            className={`min-h-10 items-center justify-center rounded-xl bg-[#173C76] px-5 ${
+              isMobile ? 'min-w-[120px]' : 'min-w-[176px]'
+            }`}
+            style={({ pressed }) => ({
+              opacity: pressed ? 0.75 : 1,
+            })}
+          >
+            <Text className="font-pretendard-semibold text-[14px] text-white">
+              적용하기
+            </Text>
+          </Pressable>
         </View>
-
-        <View>
-          <Text style={styles.imageOnlyTitle}>
-            사진 있는 숙소만 보기
-          </Text>
-
-          <Text style={styles.imageOnlyDesc}>
-            이미지가 등록된 결과만 표시
-          </Text>
-        </View>
-      </Pressable>
-
-      <View
-        style={[
-          abs(32, 320, 494, 1),
-          { backgroundColor: '#E5E9EF' },
-        ]}
-      />
-
-      {/* =============================================================== */}
-      {/* 03 Sort */}
-      {/* =============================================================== */}
-
-      <Text style={[abs(32, 338, 30, 20), styles.stepNumber]}>
-        03
-      </Text>
-
-      <Text style={[abs(32, 356, 160, 24), styles.sectionLabel]}>
-        정렬 기준
-      </Text>
-
-      <Text style={[abs(32, 380, 120, 34), styles.sectionDesc]}>
-        결과를 어떤 순서로{'\n'}
-        볼지 선택하세요.
-      </Text>
-
-      {SORT_OPTIONS.map((option, index) => (
-        <SortOptionTile
-          key={option.value}
-          icon={option.icon}
-          label={option.label}
-          caption={option.caption}
-          active={sort === option.value}
-          onPress={() => setSort(option.value)}
-          style={abs(192 + index * 98, 340)}
-        />
-      ))}
-
-      {/* =============================================================== */}
-      {/* Bottom */}
-      {/* =============================================================== */}
-
-      <Pressable
-        style={[
-          abs(32, 445, 90, 22),
-          {
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 4,
-          },
-        ]}
-        onPress={handleReset}
-      >
-        <RefreshIcon size={13} color={Colors.primary} />
-
-        <Text style={styles.resetLabel}>
-          초기화
-        </Text>
-      </Pressable>
-
-      <AuthButton
-        label="적용하기"
-        variant="filled"
-        onPress={handleApply}
-        style={{
-          ...abs(350, 438, 176, 36),
-          borderRadius: 10,
-        }}
-      />
+      </View>
     </ModalCard>
   );
 }
-
-const styles = {
-  title: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 20,
-    color: Colors.primary,
-  },
-  subtitle: {
-    fontFamily: FontFamily.regular,
-    fontSize: 13,
-    color: '#8A8A8A',
-  },
-  stepNumber: {
-    fontFamily: FontFamily.bold,
-    fontSize: 13,
-    color: Colors.primary,
-  },
-  sectionLabel: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 17,
-    color: Colors.primary,
-  },
-  sectionDesc: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    color: '#8A8A8A',
-    lineHeight: 15,
-  },
-  imageOnlyBox: {
-    borderWidth: 1,
-    borderColor: '#D8E0EC',
-    borderRadius: 10,
-    backgroundColor: Colors.white,
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    paddingHorizontal: 14,
-    gap: 12,
-  },
-  imageOnlyBoxActive: {
-    borderColor: Colors.primary,
-    backgroundColor: '#EAF2FF',
-  },
-  checkbox: {
-    width: 18,
-    height: 18,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: Colors.primaryMuted,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
-  checkboxActive: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.primary,
-  },
-  checkText: {
-    fontFamily: FontFamily.bold,
-    fontSize: 11,
-    color: Colors.white,
-  },
-  imageOnlyTitle: {
-    fontFamily: FontFamily.medium,
-    fontSize: 13,
-    color: Colors.primary,
-  },
-  imageOnlyDesc: {
-    marginTop: 2,
-    fontFamily: FontFamily.regular,
-    fontSize: 9,
-    color: '#8A8A8A',
-  },
-  resetLabel: {
-    fontFamily: FontFamily.medium,
-    fontSize: 14,
-    color: Colors.primary,
-  },
-};

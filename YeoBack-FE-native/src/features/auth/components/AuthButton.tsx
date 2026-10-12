@@ -1,6 +1,9 @@
-import { Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
 
-import { Colors, FontFamily } from '@/constants/theme';
+import {
+  Pressable,
+  Text,
+  type ViewStyle,
+} from 'react-native';
 
 type Props = {
   label: string;
@@ -10,44 +13,41 @@ type Props = {
   disabled?: boolean;
 };
 
-export function AuthButton({ label, variant, onPress, style, disabled }: Props) {
+export function AuthButton({
+  label,
+  variant,
+  onPress,
+  style,
+  disabled = false,
+}: Props) {
   const isFilled = variant === 'filled';
+
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      style={[
-        styles.base,
-        isFilled ? styles.filled : styles.outline,
-        style,
-        disabled && styles.disabled,
-      ]}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      className={`
+        h-[22px] min-w-0 items-center justify-center rounded-[10px]
+        ${isFilled
+          ? 'bg-primary-deepdark'
+          : 'border-[3px] border-primary-deepdark bg-transparent'
+        }
+        ${disabled ? 'opacity-50' : ''}
+      `}
+      style={style}
     >
-      <Text style={[styles.label, { color: isFilled ? Colors.white : Colors.primary }]}>{label}</Text>
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        className={`
+          text-center font-pretendard-light text-[20px] tracking-[1.2px]
+          ${isFilled ? 'text-white' : 'text-primary-deepdark'}
+        `}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  base: {
-    height: 22,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  filled: {
-    backgroundColor: Colors.primary,
-  },
-  outline: {
-    borderWidth: 3,
-    borderColor: Colors.primary,
-  },
-  disabled: {
-    opacity: 0.5,
-  },
-  label: {
-    fontFamily: FontFamily.light,
-    fontSize: 20,
-    letterSpacing: 1.2,
-  },
-});

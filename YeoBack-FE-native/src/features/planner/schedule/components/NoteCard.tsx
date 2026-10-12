@@ -1,18 +1,19 @@
+
 import React, { useState } from 'react';
 import {
   Image,
   Pressable,
-  StyleSheet,
   Text,
   View,
-  ViewStyle,
+  type ViewStyle,
 } from 'react-native';
 
 import {
   NoteCardCollapseIcon,
   NoteCardExpandIcon,
 } from '@/features/planner/tool/components/icons';
-import { Colors, FontFamily } from '@/constants/theme';
+
+import { Colors } from '@/constants/theme';
 
 type Props = {
   imageUrl?: string | null;
@@ -31,47 +32,46 @@ export function NoteCard({
   defaultExpanded = false,
   onHide,
 }: Props) {
-  const [expanded, setExpanded] =
-    useState(defaultExpanded);
+  const [expanded, setExpanded] = useState(defaultExpanded);
 
   return (
     <Pressable
-      onPress={() =>
-        setExpanded((prev) => !prev)
-      }
-      style={({ pressed }) => [
-        styles.card,
+      onPress={() => setExpanded(prev => !prev)}
+      className={`w-[270px] max-w-full overflow-hidden rounded-[14px] border border-[#E2E7EE] bg-white shadow-sm active:opacity-95 ${
         expanded
-          ? styles.expandedCard
-          : styles.collapsedCard,
-        pressed && styles.pressed,
-        style,
-      ]}
+          ? 'p-3 pb-[15px]'
+          : 'min-h-[56px] justify-center py-[10px] pl-[18px] pr-3'
+      }`}
+      style={style}
     >
       {!expanded ? (
-        <View style={styles.collapsedRow}>
+        <View className="min-w-0 flex-row items-center justify-between gap-3">
           <Text
-            style={styles.collapsedTitle}
             numberOfLines={1}
+            className="min-w-0 flex-1 font-pretendard-semibold text-[15px]"
+            style={{
+              color: Colors.primary,
+            }}
           >
             {title || '장소명'}
           </Text>
 
-          <View style={styles.cardActions}>
+          <View className="shrink-0 flex-row items-center gap-[6px]">
             {!!onHide && (
               <Pressable
-                onPress={(event) => {
+                onPress={event => {
                   event.stopPropagation();
                   onHide();
                 }}
                 hitSlop={6}
-                style={({ pressed }) => [
-                  styles.hideButton,
-                  pressed &&
-                    styles.hideButtonPressed,
-                ]}
+                className="min-h-[26px] items-center justify-center rounded-[7px] px-2 active:bg-[#F1F4F8]"
               >
-                <Text style={styles.hideButtonText}>
+                <Text
+                  className="font-pretendard text-[10px]"
+                  style={{
+                    color: Colors.primaryMuted,
+                  }}
+                >
                   숨기기
                 </Text>
               </Pressable>
@@ -81,52 +81,54 @@ export function NoteCard({
           </View>
         </View>
       ) : (
-        <View style={styles.expandedContent}>
+        <View className="gap-3">
           {imageUrl ? (
             <Image
-              source={{
-                uri: imageUrl,
-              }}
-              style={styles.image}
+              source={{ uri: imageUrl }}
               resizeMode="cover"
+              className="aspect-[1.35] w-full rounded-[10px] bg-[#F3F5F7]"
             />
           ) : (
-            <View
-              style={[
-                styles.image,
-                styles.imagePlaceholder,
-              ]}
-            >
-              <Text style={styles.placeholderText}>
+            <View className="aspect-[1.35] w-full items-center justify-center rounded-[10px] bg-[#F3F5F7]">
+              <Text
+                className="font-pretendard text-[11px]"
+                style={{
+                  color: Colors.primaryMuted,
+                }}
+              >
                 No image
               </Text>
             </View>
           )}
 
-          <View style={styles.info}>
-            <View style={styles.expandedTitleRow}>
+          <View className="gap-[5px] px-[2px]">
+            <View className="min-w-0 flex-row items-center justify-between gap-3">
               <Text
-                style={styles.title}
                 numberOfLines={1}
+                className="min-w-0 flex-1 font-pretendard-semibold text-[15px]"
+                style={{
+                  color: Colors.primary,
+                }}
               >
                 {title || '장소명'}
               </Text>
 
-              <View style={styles.cardActions}>
+              <View className="shrink-0 flex-row items-center gap-[6px]">
                 {!!onHide && (
                   <Pressable
-                    onPress={(event) => {
+                    onPress={event => {
                       event.stopPropagation();
                       onHide();
                     }}
                     hitSlop={6}
-                    style={({ pressed }) => [
-                      styles.hideButton,
-                      pressed &&
-                        styles.hideButtonPressed,
-                    ]}
+                    className="min-h-[26px] items-center justify-center rounded-[7px] px-2 active:bg-[#F1F4F8]"
                   >
-                    <Text style={styles.hideButtonText}>
+                    <Text
+                      className="font-pretendard text-[10px]"
+                      style={{
+                        color: Colors.primaryMuted,
+                      }}
+                    >
                       숨기기
                     </Text>
                   </Pressable>
@@ -138,8 +140,11 @@ export function NoteCard({
 
             {!!location && (
               <Text
-                style={styles.location}
                 numberOfLines={2}
+                className="pr-[34px] font-pretendard text-[12px] leading-[18px]"
+                style={{
+                  color: Colors.primaryMuted,
+                }}
               >
                 {location}
               </Text>
@@ -150,135 +155,5 @@ export function NoteCard({
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: Colors.white,
-    borderWidth: 1,
-    borderColor: '#E2E7EE',
-    borderRadius: 14,
-
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-    shadowOpacity: 0.055,
-    shadowRadius: 8,
-
-    elevation: 2,
-  },
-
-  pressed: {
-    opacity: 0.94,
-  },
-
-  collapsedCard: {
-    width: 270,
-    minHeight: 56,
-
-    paddingLeft: 18,
-    paddingRight: 12,
-    paddingVertical: 10,
-
-    justifyContent: 'center',
-  },
-
-  collapsedRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 14,
-  },
-
-  collapsedTitle: {
-    flex: 1,
-
-    fontFamily: FontFamily.semiBold,
-    fontSize: 15,
-    color: Colors.primary,
-  },
-
-  expandedCard: {
-    width: 270,
-    padding: 12,
-    paddingBottom: 15,
-  },
-
-  cardActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-
-  hideButton: {
-    minHeight: 26,
-    paddingHorizontal: 8,
-    borderRadius: 7,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  hideButtonPressed: {
-    backgroundColor: '#F1F4F8',
-  },
-
-  hideButtonText: {
-    fontFamily: FontFamily.regular,
-    fontSize: 10,
-    color: Colors.primaryMuted,
-  },
-
-  expandedContent: {
-    gap: 12,
-  },
-
-  image: {
-    width: '100%',
-    aspectRatio: 1.35,
-
-    borderRadius: 10,
-    backgroundColor: '#F3F5F7',
-  },
-
-  imagePlaceholder: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  placeholderText: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    color: Colors.primaryMuted,
-  },
-
-  info: {
-    gap: 5,
-  },
-
-  expandedTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-
-  title: {
-    flex: 1,
-
-    fontFamily: FontFamily.semiBold,
-    fontSize: 15,
-    color: Colors.primary,
-  },
-
-  location: {
-    paddingRight: 34,
-
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
-    lineHeight: 18,
-    color: Colors.primaryMuted,
-  },
-});
 
 export default NoteCard;

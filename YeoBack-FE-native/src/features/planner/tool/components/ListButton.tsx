@@ -1,18 +1,9 @@
-import { useState, type ReactNode } from 'react';
-import {
-  Pressable,
-  Text,
-  View,
-} from 'react-native';
 
-import {
-  Colors,
-  FontFamily,
-} from '@/constants/theme';
+import { useState, type ReactNode } from 'react';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 
 import CompanionModal from '@/features/planner/creation/modals/CompanionModal';
 import PlannerPresenceAvatars from '@/features/planner/collaboration/components/PlannerPresenceAvatars';
-
 import {
   CompanionAddIcon,
   HeartIcon,
@@ -21,456 +12,165 @@ import {
   ShareIcon,
 } from './icons';
 
+type PanelType = 'wishlist' | 'map' | null;
 
 type Props = {
   plannerId: number;
-
+  activePanel?: PanelType;
+  onClosePanel?: () => void;
   onWishlist?: () => void;
   onMapPlace?: () => void;
   onShare?: () => void;
 };
 
-
 type ListItemProps = {
   label: string;
   onPress?: () => void;
   children: ReactNode;
+  compact?: boolean;
 };
-
 
 export function ListButton({
   plannerId,
+  activePanel = null,
+  onClosePanel,
   onWishlist,
   onMapPlace,
   onShare,
 }: Props) {
-  const [
-    open,
-    setOpen,
-  ] = useState(false);
+  const { width } = useWindowDimensions();
+  const isMobile = width < 768;
+  const [open, setOpen] = useState(false);
+  const [companionModalOpen, setCompanionModalOpen] = useState(false);
 
-  const [
-    companionModalOpen,
-    setCompanionModalOpen,
-  ] = useState(false);
+  const handleTriggerPress = () => {
+    if (activePanel !== null) {
+      setOpen(false);
+      onClosePanel?.();
+      return;
+    }
 
+    setOpen((current) => !current);
+  };
 
-  const handlePress = (
-    callback?: () => void,
-  ) => {
+  const handlePress = (callback?: () => void) => {
     setOpen(false);
-
     callback?.();
   };
 
-
   const handleAddCompanion = () => {
     setOpen(false);
-
     setCompanionModalOpen(true);
   };
 
-
   return (
     <>
-      {/* =====================================================
-       * 접속자 프로필 + 리스트 버튼
-       * =================================================== */}
-      <View style={styles.topRow}>
+      <View className="flex-row items-center justify-end gap-2">
+        <PlannerPresenceAvatars plannerId={plannerId} />
 
-        <PlannerPresenceAvatars
-          plannerId={plannerId}
-        />
-
-
-        <View style={styles.wrapper}>
-
-          {/* =================================================
-           * 바깥 영역 클릭 감지
-           *
-           * 메뉴보다 아래 레이어에 둔다.
-           * ================================================= */}
+        <View className="relative z-[2000]">
           {open && (
             <Pressable
-              style={styles.backdrop}
-              onPress={() =>
-                setOpen(false)
-              }
+              className="absolute z-0"
+              style={{
+                top: -10000,
+                left: -10000,
+                right: -10000,
+                bottom: -10000,
+              }}
+              onPress={() => setOpen(false)}
             />
           )}
 
-
-          {/* ===============================================
-           * 펼쳐지는 메뉴
-           * ============================================= */}
           {open && (
-            <View style={styles.menu}>
-
+            <View
+              className={`absolute right-0 z-[2] flex-row items-center rounded-xl border border-border bg-white/95 shadow-sm ${
+                isMobile ? 'top-11 gap-0.5 px-1 py-1.5' : 'top-12 gap-1 px-2 py-2'
+              }`}
+            >
               <ListItem
                 label="일행 추가"
-                onPress={
-                  handleAddCompanion
-                }
+                compact={isMobile}
+                onPress={handleAddCompanion}
               >
-                <CompanionAddIcon
-                  size={24}
-                  color={Colors.primary}
-                />
+                <CompanionAddIcon size={isMobile ? 21 : 24} />
               </ListItem>
-
 
               <ListItem
                 label="찜 목록"
-                onPress={() =>
-                  handlePress(
-                    onWishlist,
-                  )
-                }
+                compact={isMobile}
+                onPress={() => handlePress(onWishlist)}
               >
-                <HeartIcon
-                  size={24}
-                  color={Colors.primary}
-                />
+                <HeartIcon size={isMobile ? 21 : 24} />
               </ListItem>
-
 
               <ListItem
                 label="지도 & 장소"
-                onPress={() =>
-                  handlePress(
-                    onMapPlace,
-                  )
-                }
+                compact={isMobile}
+                onPress={() => handlePress(onMapPlace)}
               >
-                <MapIcon
-                  size={24}
-                  color={Colors.primary}
-                />
+                <MapIcon size={isMobile ? 21 : 24} />
               </ListItem>
-
 
               <ListItem
                 label="여행 공유하기"
-                onPress={() =>
-                  handlePress(
-                    onShare,
-                  )
-                }
+                compact={isMobile}
+                onPress={() => handlePress(onShare)}
               >
-                <ShareIcon
-                  size={24}
-                  color={Colors.primary}
-                />
+                <ShareIcon size={isMobile ? 21 : 24} />
               </ListItem>
-
             </View>
           )}
 
-
-          {/* ===============================================
-           * 기존 리스트 버튼
-           * ============================================= */}
           <Pressable
-            style={({ pressed }) => [
-              styles.trigger,
-
-              open &&
-                styles.triggerOpen,
-
-              pressed &&
-                styles.triggerPressed,
-            ]}
-            onPress={() =>
-              setOpen(
-                (value) => !value,
-              )
-            }
+            onPress={handleTriggerPress}
+            className={`z-[3] items-center justify-center rounded-full border border-border bg-white/80 shadow-sm ${
+              isMobile ? 'h-9 w-9' : 'h-10 w-10'
+            } ${open || activePanel !== null ? 'bg-surface' : ''}`}
+            style={({ pressed }) => ({
+              opacity: pressed ? 0.7 : 1,
+            })}
           >
-            <ListIcon
-              size={21}
-              color={Colors.primary}
-            />
+            <ListIcon size={isMobile ? 20 : 21} />
           </Pressable>
-
         </View>
       </View>
 
-
-      {/* =====================================================
-       * 일행 추가 모달
-       * =================================================== */}
       <CompanionModal
-        visible={
-          companionModalOpen
-        }
-        onClose={() =>
-          setCompanionModalOpen(
-            false,
-          )
-        }
-        plannerId={
-          plannerId
-        }
+        visible={companionModalOpen}
+        onClose={() => setCompanionModalOpen(false)}
+        plannerId={plannerId}
       />
     </>
   );
 }
 
-
 function ListItem({
   label,
   onPress,
   children,
+  compact = false,
 }: ListItemProps) {
   return (
     <Pressable
-      style={({ pressed }) => [
-        styles.item,
-
-        pressed &&
-          styles.itemPressed,
-      ]}
-      onPress={
-        onPress
-      }
+      onPress={onPress}
+      className={`items-center justify-center gap-1 rounded-lg ${
+        compact ? 'min-h-11 w-14' : 'min-h-12 w-16'
+      }`}
+      style={({ pressed }) => ({
+        backgroundColor: pressed ? 'rgba(0, 47, 120, 0.06)' : 'transparent',
+        opacity: pressed ? 0.7 : 1,
+      })}
     >
-      <View style={styles.iconArea}>
+      <View className="h-6 items-center justify-center">
         {children}
       </View>
-
-      <Text style={styles.label}>
+      <Text
+        className="font-pretendard text-[10px] text-text"
+        numberOfLines={1}
+      >
         {label}
       </Text>
     </Pressable>
   );
 }
-
-
-const styles = {
-
-  // =========================================================
-  // 바깥쪽 한 줄
-  // =========================================================
-  topRow: {
-    flexDirection:
-      'row' as const,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'flex-end' as const,
-  },
-
-
-  // =========================================================
-  // 리스트 버튼 + 메뉴의 기준 영역
-  // =========================================================
-  wrapper: {
-    position:
-      'relative' as const,
-
-    zIndex:
-      2000,
-
-    elevation:
-      2000,
-  },
-
-
-  // =========================================================
-  // 메뉴 바깥 클릭 감지용
-  //
-  // 메뉴보다 낮은 레이어에 둔다.
-  // =========================================================
-  backdrop: {
-    position:
-      'absolute' as const,
-
-    top:
-      -10000,
-
-    left:
-      -10000,
-
-    right:
-      -10000,
-
-    bottom:
-      -10000,
-
-    backgroundColor:
-      'transparent',
-
-    zIndex:
-      0,
-
-    elevation:
-      0,
-  },
-
-
-  // =========================================================
-  // 리스트 버튼
-  // =========================================================
-  trigger: {
-    width:
-      36,
-
-    height:
-      36,
-
-    borderRadius:
-      18,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'center' as const,
-
-    backgroundColor:
-      'rgba(255, 255, 255, 0.72)',
-
-    borderWidth:
-      1,
-
-    borderColor:
-      Colors.primary,
-
-    boxShadow:
-      '0px 1px 4px rgba(0, 31, 97, 0.06)',
-
-    zIndex:
-      3,
-
-    elevation:
-      3,
-  },
-
-
-  triggerOpen: {
-    backgroundColor:
-      'rgba(244, 248, 255, 0.82)',
-  },
-
-
-  triggerPressed: {
-    opacity:
-      0.7,
-  },
-
-
-  // =========================================================
-  // 펼쳐지는 메뉴
-  // =========================================================
-  menu: {
-    position:
-      'absolute' as const,
-
-    top:
-      44,
-
-    right:
-      0,
-
-    flexDirection:
-      'row' as const,
-
-    alignItems:
-      'center' as const,
-
-    gap:
-      4,
-
-    backgroundColor:
-      'rgba(255, 255, 255, 0.82)',
-
-    borderWidth:
-      1,
-
-    borderColor:
-      'rgba(0, 47, 120, 0.18)',
-
-    borderRadius:
-      9,
-
-    paddingVertical:
-      9,
-
-    paddingHorizontal:
-      8,
-
-    boxShadow:
-      '0px 2px 6px rgba(0, 31, 97, 0.06)',
-
-    zIndex:
-      2,
-
-    elevation:
-      2,
-  },
-
-
-  // =========================================================
-  // 메뉴 항목
-  // =========================================================
-  item: {
-    width:
-      58,
-
-    minHeight:
-      45,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'center' as const,
-
-    gap:
-      5,
-
-    borderRadius:
-      7,
-  },
-
-
-  itemPressed: {
-    backgroundColor:
-      'rgba(0, 47, 120, 0.06)',
-
-    opacity:
-      0.7,
-  },
-
-
-  iconArea: {
-    height:
-      25,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'center' as const,
-  },
-
-
-  label: {
-    fontFamily:
-      FontFamily.regular,
-
-    fontSize:
-      10,
-
-    color:
-      Colors.primary,
-
-    textAlign:
-      'center' as const,
-
-    whiteSpace:
-      'nowrap' as const,
-  },
-};

@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import {
   Image,
@@ -10,17 +11,14 @@ import {
   type PlannerPresenceUser,
 } from '@/services/websocket';
 
-
 type Props = {
   plannerId: number;
 };
-
 
 export default function PlannerPresenceAvatars({
   plannerId,
 }: Props) {
   const [users, setUsers] = useState<PlannerPresenceUser[]>([]);
-
 
   useEffect(() => {
     if (!plannerId) {
@@ -33,19 +31,18 @@ export default function PlannerPresenceAvatars({
       plannerId,
     );
 
-    const unsubscribe =
-      addPlannerPresenceListener(
-        plannerId,
-        (onlineUsers) => {
-          console.log(
-            '[PlannerPresenceAvatars] 접속자 변경:',
-            plannerId,
-            onlineUsers,
-          );
+    const unsubscribe = addPlannerPresenceListener(
+      plannerId,
+      (onlineUsers) => {
+        console.log(
+          '[PlannerPresenceAvatars] 접속자 변경:',
+          plannerId,
+          onlineUsers,
+        );
 
-          setUsers(onlineUsers);
-        },
-      );
+        setUsers(onlineUsers);
+      },
+    );
 
     return () => {
       console.log(
@@ -57,44 +54,35 @@ export default function PlannerPresenceAvatars({
     };
   }, [plannerId]);
 
-
   if (users.length === 0) {
     return null;
   }
 
-
   const visibleUsers = users.slice(0, 4);
   const hiddenCount = users.length - visibleUsers.length;
 
-
   return (
-    <View style={styles.container}>
+    <View className="mr-2 flex-row items-center">
       {visibleUsers.map((user, index) => (
         <View
           key={user.userId}
-          style={[
-            styles.avatar,
-            {
-              marginLeft:
-                index === 0
-                  ? 0
-                  : -8,
-
-              zIndex:
-                visibleUsers.length - index,
-            },
-          ]}
+          className="h-8 w-8 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-white"
+          style={{
+            marginLeft: index === 0 ? 0 : -8,
+            zIndex: visibleUsers.length - index,
+            boxShadow: '0px 1px 4px rgba(0, 31, 97, 0.10)',
+          }}
         >
           {user.profileImage ? (
             <Image
               source={{
                 uri: user.profileImage,
               }}
-              style={styles.image}
+              className="h-full w-full rounded-full"
             />
           ) : (
-            <View style={styles.fallback}>
-              <Text style={styles.fallbackText}>
+            <View className="h-full w-full items-center justify-center bg-[#EEF4FF]">
+              <Text className="text-[12px] font-semibold text-[#003078]">
                 {getInitial(user.nickname)}
               </Text>
             </View>
@@ -102,18 +90,15 @@ export default function PlannerPresenceAvatars({
         </View>
       ))}
 
-
       {hiddenCount > 0 && (
         <View
-          style={[
-            styles.avatar,
-            styles.moreAvatar,
-            {
-              marginLeft: -8,
-            },
-          ]}
+          className="h-8 w-8 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-[#EEF4FF]"
+          style={{
+            marginLeft: -8,
+            boxShadow: '0px 1px 4px rgba(0, 31, 97, 0.10)',
+          }}
         >
-          <Text style={styles.moreText}>
+          <Text className="text-[10px] font-semibold text-[#003078]">
             +{hiddenCount}
           </Text>
         </View>
@@ -122,123 +107,10 @@ export default function PlannerPresenceAvatars({
   );
 }
 
-
-function getInitial(
-  nickname?: string,
-) {
+function getInitial(nickname?: string) {
   if (!nickname) {
     return '?';
   }
 
   return nickname.trim().charAt(0);
 }
-
-
-const styles = {
-  container: {
-    flexDirection:
-      'row' as const,
-
-    alignItems:
-      'center' as const,
-
-    marginRight:
-      8,
-  },
-
-
-  avatar: {
-    width:
-      32,
-
-    height:
-      32,
-
-    borderRadius:
-      16,
-
-    backgroundColor:
-      '#FFFFFF',
-
-    borderWidth:
-      2,
-
-    borderColor:
-      '#FFFFFF',
-
-    overflow:
-      'hidden' as const,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'center' as const,
-
-    boxShadow:
-      '0px 1px 4px rgba(0, 31, 97, 0.10)',
-  },
-
-
-  image: {
-    width:
-      '100%' as const,
-
-    height:
-      '100%' as const,
-
-    borderRadius:
-      16,
-  },
-
-
-  fallback: {
-    width:
-      '100%' as const,
-
-    height:
-      '100%' as const,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'center' as const,
-
-    backgroundColor:
-      '#EEF4FF',
-  },
-
-
-  fallbackText: {
-    fontSize:
-      12,
-
-    fontWeight:
-      '600' as const,
-
-    color:
-      '#003078',
-  },
-
-
-  moreAvatar: {
-    backgroundColor:
-      '#EEF4FF',
-
-    borderColor:
-      '#FFFFFF',
-  },
-
-
-  moreText: {
-    fontSize:
-      10,
-
-    fontWeight:
-      '600' as const,
-
-    color:
-      '#003078',
-  },
-};

@@ -1,15 +1,12 @@
+
 import {
   Image,
   Pressable,
   Text,
   View,
+  useWindowDimensions,
   type ViewStyle,
 } from 'react-native';
-
-import {
-  Colors,
-  FontFamily,
-} from '@/constants/theme';
 
 import {
   ChevronRightIcon,
@@ -17,501 +14,167 @@ import {
   PinIcon,
 } from '@/common/components/icon/SharedIcons';
 
-
 type Props = {
   width: number;
   height: number;
-
   title: string;
   location: string;
-
   placeholderColor?: string;
   imageUrl?: string;
-
   style?: ViewStyle;
-
   liked?: boolean;
   onToggleLike?: () => void;
-
   onNaverMapPress?: () => void;
-
   onPress?: () => void;
 };
-
 
 export function HotelCard({
   width,
   height,
-
   title,
   location,
-
-  placeholderColor =
-    '#9FB2CC',
-
+  placeholderColor = '#9FB2CC',
   imageUrl,
-
   style,
-
   liked,
   onToggleLike,
-
   onNaverMapPress,
-
   onPress,
 }: Props) {
+  const { width: screenWidth } = useWindowDimensions();
+  const isMobile = screenWidth < 768;
+  const isCompact = isMobile || width < 560;
+
+  const cardWidth = isMobile
+    ? Math.min(width, Math.max(0, screenWidth - 32))
+    : width;
+
+  const imageWidth = isCompact
+    ? Math.min(150, cardWidth * 0.36)
+    : Math.min(228, cardWidth * 0.38);
 
   return (
     <View
+      className={`overflow-hidden rounded-xl bg-white shadow-md ${
+        isCompact ? 'flex-col' : 'flex-row'
+      }`}
       style={[
         {
-          width,
-          height,
-
-          flexDirection:
-            'row',
-
-          backgroundColor:
-            Colors.white,
-
-          borderRadius:
-            10,
-
-          overflow:
-            'hidden',
-
-          boxShadow:
-            '0px 2px 12px rgba(0, 31, 97, 0.08)',
+          width: cardWidth,
+          minHeight: height,
         },
-
         style,
       ]}
     >
-
-      {/* =============================================================== */}
-      {/* 이미지 */}
-      {/* =============================================================== */}
-
       <View
-        style={{
-          width:
-            228,
-
-          height:
-            '100%',
-
-          position:
-            'relative',
-        }}
+        className="relative overflow-hidden"
+        style={
+          isCompact
+            ? { width: '100%', height: Math.min(180, Math.max(120, height * 0.48)) }
+            : { width: imageWidth, height: '100%' }
+        }
       >
         {imageUrl ? (
-
           <Image
-            source={{
-              uri:
-                imageUrl,
-            }}
-
-            style={{
-              width:
-                '100%',
-
-              height:
-                '100%',
-            }}
-
+            source={{ uri: imageUrl }}
+            className="h-full w-full"
             resizeMode="cover"
           />
-
         ) : (
-
           <View
-            style={{
-              width:
-                '100%',
-
-              height:
-                '100%',
-
-              backgroundColor:
-                placeholderColor,
-            }}
+            className="h-full w-full"
+            style={{ backgroundColor: placeholderColor }}
           />
         )}
 
-
-        {/* ============================================================= */}
-        {/* 찜 */}
-        {/* ============================================================= */}
-
         <Pressable
-          onPress={(
-            event,
-          ) => {
-
+          onPress={(event) => {
             event.stopPropagation?.();
-
-
             onToggleLike?.();
           }}
-
-          hitSlop={
-            8
-          }
-
-          style={({
-            pressed,
-          }) => [
-            {
-              position:
-                'absolute',
-
-              left:
-                10,
-
-              top:
-                10,
-
-              width:
-                30,
-
-              height:
-                30,
-
-              borderRadius:
-                15,
-
-              backgroundColor:
-                'rgba(255, 255, 255, 0.94)',
-
-              alignItems:
-                'center',
-
-              justifyContent:
-                'center',
-
-              zIndex:
-                20,
-
-              elevation:
-                20,
-            },
-
-            pressed && {
-              backgroundColor:
-                '#EAF2FF',
-
-              transform: [
-                {
-                  scale:
-                    0.96,
-                },
-              ],
-            },
-          ]}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={liked ? '찜 취소' : '찜하기'}
+          className="absolute left-2.5 top-2.5 z-20 h-8 w-8 items-center justify-center rounded-full bg-white/95 shadow-sm"
+          style={({ pressed }) => ({
+            opacity: pressed ? 0.7 : 1,
+            transform: [{ scale: pressed ? 0.96 : 1 }],
+          })}
         >
-          <HeartIcon
-            size={
-              15
-            }
-
-            color={
-              Colors.primary
-            }
-
-            filled={
-              liked
-            }
-          />
+          <HeartIcon size={15} filled={liked} />
         </Pressable>
       </View>
 
-
-      {/* =============================================================== */}
-      {/* 숙소 정보 */}
-      {/* =============================================================== */}
-
       <View
-        style={{
-          flex:
-            1,
-
-          paddingHorizontal:
-            22,
-
-          paddingVertical:
-            18,
-
-          justifyContent:
-            'center',
-        }}
+        className={`min-w-0 flex-1 justify-center ${
+          isCompact ? 'px-4 py-4' : 'px-5 py-4'
+        }`}
       >
-
         <Text
-          style={{
-            fontFamily:
-              FontFamily.semiBold,
-
-            fontSize:
-              19,
-
-            color:
-              Colors.primary,
-          }}
-
-          numberOfLines={
-            1
-          }
+          className={`font-pretendard-semibold text-text ${
+            isCompact ? 'text-[16px]' : 'text-[19px]'
+          }`}
+          numberOfLines={1}
         >
           {title}
         </Text>
 
-
-        <View
-          style={{
-            flexDirection:
-              'row',
-
-            alignItems:
-              'flex-start',
-
-            gap:
-              6,
-
-            marginTop:
-              10,
-          }}
-        >
-          <PinIcon
-            size={
-              14
-            }
-
-            color={
-              Colors.primaryMuted
-            }
-          />
-
-
+        <View className="mt-2.5 flex-row items-start gap-1.5">
+          <PinIcon size={14} color="#7B8EA8" />
           <Text
-            style={{
-              flex:
-                1,
-
-              fontFamily:
-                FontFamily.regular,
-
-              fontSize:
-                13,
-
-              lineHeight:
-                19,
-
-              color:
-                '#707070',
-            }}
-
-            numberOfLines={
-              2
-            }
+            className="min-w-0 flex-1 font-pretendard text-[13px] leading-[19px] text-text-secondary"
+            numberOfLines={2}
           >
             {location}
           </Text>
         </View>
 
-
-        {/* ============================================================= */}
-        {/* 네이버 지도 */}
-        {/* ============================================================= */}
-
         <Pressable
-          onPress={(
-            event,
-          ) => {
-
+          onPress={(event) => {
             event.stopPropagation?.();
-
-
             onNaverMapPress?.();
           }}
-
-          style={({
-            pressed,
-          }) => [
-            {
-              alignSelf:
-                'flex-start',
-
-              flexDirection:
-                'row',
-
-              alignItems:
-                'center',
-
-              justifyContent:
-                'center',
-
-              gap:
-                5,
-
-              marginTop:
-                16,
-
-              height:
-                32,
-
-              paddingHorizontal:
-                12,
-
-              borderRadius:
-                8,
-
-              borderWidth:
-                1,
-
-              borderColor:
-                '#CAD5E5',
-
-              backgroundColor:
-                Colors.white,
-            },
-
-            pressed && {
-              backgroundColor:
-                '#EAF2FF',
-
-              borderColor:
-                Colors.primary,
-            },
-          ]}
+          accessibilityRole="link"
+          accessibilityLabel={`${title} 네이버 지도에서 보기`}
+          className="mt-4 min-h-8 self-start flex-row items-center justify-center gap-1.5 rounded-lg border border-[#CAD5E5] bg-white px-3"
+          style={({ pressed }) => ({
+            backgroundColor: pressed ? '#EAF2FF' : '#FFFFFF',
+          })}
         >
-          <PinIcon
-            size={
-              13
-            }
-
-            color={
-              Colors.primary
-            }
-          />
-
-
-          <Text
-            style={{
-              fontFamily:
-                FontFamily.medium,
-
-              fontSize:
-                12,
-
-              color:
-                Colors.primary,
-            }}
-          >
+          <PinIcon size={13} color="#315F9E" />
+          <Text className="font-pretendard-medium text-[12px] text-text">
             네이버 지도에서 보기
           </Text>
         </Pressable>
-
       </View>
 
-
-      {/* =============================================================== */}
-      {/* 구분선 */}
-      {/* =============================================================== */}
-
       <View
-        style={{
-          width:
-            1,
-
-          height:
-            '68%',
-
-          backgroundColor:
-            Colors.primaryMuted,
-
-          opacity:
-            0.35,
-
-          alignSelf:
-            'center',
-        }}
+        className={`bg-[#DCE5F0] ${
+          isCompact ? 'mx-4 h-px' : 'my-4 w-px'
+        }`}
       />
 
-
-      {/* =============================================================== */}
-      {/* 플래너 추가 */}
-      {/* =============================================================== */}
-
       <Pressable
-        onPress={(
-          event,
-        ) => {
-
+        onPress={(event) => {
           event.stopPropagation?.();
-
-
           onPress?.();
         }}
-
-        style={({
-          pressed,
-        }) => [
-          {
-            width:
-              92,
-
-            alignItems:
-              'center',
-
-            justifyContent:
-              'center',
-
-            gap:
-              4,
-          },
-
-          pressed && {
-            backgroundColor:
-              '#F5F8FC',
-          },
-        ]}
+        accessibilityRole="button"
+        accessibilityLabel={`${title} 플래너에 추가`}
+        className={`items-center justify-center gap-1 ${
+          isCompact ? 'min-h-12 flex-row px-4 py-2' : 'w-[92px]'
+        }`}
+        style={({ pressed }) => ({
+          backgroundColor: pressed ? '#F5F8FC' : 'transparent',
+        })}
       >
-
         <Text
-          style={{
-            fontFamily:
-              FontFamily.regular,
-
-            fontSize:
-              13,
-
-            lineHeight:
-              18,
-
-            color:
-              Colors.primary,
-
-            textAlign:
-              'center',
-          }}
+          className="text-center font-pretendard text-[13px] leading-[18px] text-text"
         >
-          플래너{'\n'}추가
+          {isCompact ? '플래너 추가' : '플래너\n추가'}
         </Text>
-
-
-        <ChevronRightIcon
-          size={
-            14
-          }
-
-          color={
-            Colors.primary
-          }
-        />
-
+        <ChevronRightIcon size={14} color="#315F9E" />
       </Pressable>
-
     </View>
   );
 }

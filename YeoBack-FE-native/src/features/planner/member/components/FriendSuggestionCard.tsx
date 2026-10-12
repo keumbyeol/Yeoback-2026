@@ -1,6 +1,12 @@
-import { Pressable, Text, View, type ViewStyle } from 'react-native';
 
-import { Colors, FontFamily } from '@/constants/theme';
+import {
+  Pressable,
+  Text,
+  View,
+  type ViewStyle,
+} from 'react-native';
+
+import { Colors } from '@/constants/theme';
 
 type Props = {
   name: string;
@@ -11,46 +17,73 @@ type Props = {
   style?: ViewStyle;
 };
 
-/** Recent-friend suggestion card used in the Add Friends modal's "최근 일행"
- * row: avatar + name + email, with a small "추가" action button below. */
-export function FriendSuggestionCard({ name, email, avatarColor = '#D9D9D9', width, onPress, style }: Props) {
+export function FriendSuggestionCard({
+  name,
+  email,
+  avatarColor = '#D9D9D9',
+  width,
+  onPress,
+  style,
+}: Props) {
   return (
     <View
+      className="min-w-0 rounded-[10px] border border-[#BBD1F5] bg-white p-[10px]"
       style={[
         {
           width,
-          borderRadius: 10,
-          borderWidth: 1,
-          borderColor: '#BBD1F5',
-          padding: 10,
+          maxWidth: '100%',
         },
         style,
       ]}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: avatarColor }} />
-        <View style={{ flex: 1 }}>
-          <Text numberOfLines={1} style={{ fontFamily: FontFamily.semiBold, fontSize: 13, color: Colors.primary }}>
+      <View className="min-w-0 flex-row items-center gap-2">
+        <View
+          className="h-7 w-7 shrink-0 rounded-full"
+          style={{
+            backgroundColor: avatarColor,
+          }}
+        />
+
+        <View className="min-w-0 flex-1">
+          <Text
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            className="font-pretendard-semibold text-[13px]"
+            style={{
+              color: Colors.primary,
+            }}
+          >
             {name}
           </Text>
-          <Text numberOfLines={1} style={{ fontFamily: FontFamily.regular, fontSize: 10, color: Colors.primaryMuted }}>
+
+          <Text
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            className="font-pretendard text-[10px]"
+            style={{
+              color: Colors.primaryMuted,
+            }}
+          >
             {email}
           </Text>
         </View>
       </View>
+
       <Pressable
         onPress={onPress}
+        className="mt-2 h-6 w-full items-center justify-center rounded-[6px] border bg-white active:opacity-70"
         style={{
-          marginTop: 8,
-          height: 24,
-          borderRadius: 6,
-          borderWidth: 1,
           borderColor: Colors.primary,
-          alignItems: 'center',
-          justifyContent: 'center',
         }}
       >
-        <Text style={{ fontFamily: FontFamily.medium, fontSize: 12, color: Colors.primary }}>추가</Text>
+        <Text
+          className="font-pretendard-medium text-[12px]"
+          style={{
+            color: Colors.primary,
+          }}
+        >
+          추가
+        </Text>
       </Pressable>
     </View>
   );

@@ -1,9 +1,17 @@
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { Colors, FontFamily } from '@/constants/theme';
+import type { ReactNode } from 'react';
+
+import {
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
+
+import { Colors } from '@/constants/theme';
 
 type Props = {
-  icon: React.ReactNode;
+  icon: ReactNode;
   label: string;
   amount: string;
   sub: string;
@@ -11,74 +19,62 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** One of the 5 repeated "항목별 예산" cards (숙소/식비/교통/관광/기타). */
-export function CategoryCard({ icon, label, amount, sub, percent, style }: Props) {
+export function CategoryCard({
+  icon,
+  label,
+  amount,
+  sub,
+  percent,
+  style,
+}: Props) {
+  const fillWidth = `${Math.min(100, Math.max(0, percent))}%` as `${number}%`;
+
   return (
-    <View style={[styles.card, style]}>
-      <View style={styles.iconWrap}>{icon}</View>
-      <Text style={styles.label}>{label}</Text>
-      <Text style={styles.amount}>{amount}</Text>
-      <Text style={styles.sub}>{sub}</Text>
-      <View style={styles.track}>
-        <View style={[styles.fill, { width: `${Math.min(100, Math.max(0, percent))}%` }]}>
-          <Text style={styles.percentText}>{percent}%</Text>
+    <View
+      className="h-[277px] w-[176px] items-center rounded-[10px] border pt-[44px]"
+      style={[
+        {
+          borderColor: 'rgba(0, 31, 97, 0.18)',
+          backgroundColor: 'rgba(255, 255, 255, 0.55)',
+        },
+        style,
+      ]}
+    >
+      <View className="mb-6">
+        {icon}
+      </View>
+
+      <Text
+        className="mb-4 font-pretendard-semibold text-[20px]"
+        style={{ color: Colors.primary }}
+      >
+        {label}
+      </Text>
+
+      <Text
+        className="mb-1 font-pretendard-bold text-[18px]"
+        style={{ color: Colors.primary }}
+      >
+        {amount}
+      </Text>
+
+      <Text className="font-pretendard-regular text-[13px] text-[#9C9C9C]">
+        {sub}
+      </Text>
+
+      <View className="absolute bottom-6 left-5 right-5 h-[9px] overflow-hidden rounded-[5px] bg-[#EDF3FF]">
+        <View
+          className="h-full items-center justify-center rounded-[5px]"
+          style={{
+            width: fillWidth,
+            backgroundColor: Colors.primary,
+          }}
+        >
+          <Text className="font-pretendard-regular text-[8px] text-white">
+            {percent}%
+          </Text>
         </View>
       </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    width: 176,
-    height: 277,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 31, 97, 0.18)',
-    borderRadius: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.55)',
-    alignItems: 'center',
-    paddingTop: 44,
-  },
-  iconWrap: {
-    marginBottom: 24,
-  },
-  label: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 20,
-    color: Colors.primary,
-    marginBottom: 16,
-  },
-  amount: {
-    fontFamily: FontFamily.bold,
-    fontSize: 18,
-    color: Colors.primary,
-    marginBottom: 4,
-  },
-  sub: {
-    fontFamily: FontFamily.regular,
-    fontSize: 13,
-    color: '#9C9C9C',
-  },
-  track: {
-    position: 'absolute',
-    bottom: 24,
-    left: 20,
-    right: 20,
-    height: 9,
-    borderRadius: 5,
-    backgroundColor: '#EDF3FF',
-    overflow: 'hidden',
-  },
-  fill: {
-    height: '100%',
-    borderRadius: 5,
-    backgroundColor: Colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  percentText: {
-    fontFamily: FontFamily.regular,
-    fontSize: 8,
-    color: Colors.white,
-  },
-});

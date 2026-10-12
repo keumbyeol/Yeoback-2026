@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-
 import {
   Image,
   Pressable,
@@ -7,329 +6,127 @@ import {
   View,
   type ViewStyle,
 } from 'react-native';
+import { Colors, FontFamily } from '@/constants/theme';
 
-import {
-  Colors,
-  FontFamily,
-} from '@/constants/theme';
-
-type Props = {
-  title: string;
-  dateRange: string;
-  description: string;
-
-  imageUrl?: string | null;
-
+type BaseProps = {
   onPress?: () => void;
-  onMenuPress?: () => void;
-
-  menuContent?: ReactNode;
-
   style?: ViewStyle;
 };
 
-const CARD_WIDTH = 788;
-const CARD_HEIGHT = 125;
-const PHOTO_WIDTH = 285;
+type TripProps = BaseProps & {
+  variant?: 'trip';
+  title: string;
+  dateRange: string;
+  description: string;
+  imageUrl?: string | null;
+  onMenuPress?: () => void;
+  menuContent?: ReactNode;
+};
 
-export function TripCard({
-  title,
-  dateRange,
-  description,
-  imageUrl,
-  onPress,
-  onMenuPress,
-  menuContent,
-  style,
-}: Props) {
-  const hasImage =
-    Boolean(
-      imageUrl &&
-        imageUrl.trim(),
+type AddProps = BaseProps & {
+  variant: 'add';
+};
+
+type Props = TripProps | AddProps;
+
+export function TripCard(props: Props) {
+  const isAdd = props.variant === 'add';
+
+  if (isAdd) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="여행 추가"
+        onPress={props.onPress}
+        className="h-[125px] w-full items-center justify-center rounded-md border-2 border-dashed border-[#173C76] bg-transparent"
+        style={props.style}
+      >
+        <Text className="font-pretendard-semibold text-[17px] text-[#173C76]">
+          + 여행 추가
+        </Text>
+      </Pressable>
     );
+  }
+
+  const {
+    title,
+    dateRange,
+    description,
+    imageUrl,
+    onPress,
+    onMenuPress,
+    menuContent,
+    style,
+  } = props;
+  const hasImage = Boolean(imageUrl?.trim());
 
   return (
     <Pressable
       onPress={onPress}
-      style={[
-        {
-          width:
-            CARD_WIDTH,
-
-          height:
-            CARD_HEIGHT,
-
-          flexDirection:
-            'row',
-
-          borderWidth:
-            1,
-
-          borderColor:
-            Colors.border,
-
-          borderRadius:
-            6,
-
-          backgroundColor:
-            Colors.white,
-
-          overflow:
-            'visible',
-
-          position:
-            'relative',
-
-          zIndex:
-            menuContent
-              ? 20
-              : 1,
-        },
-
-        style,
-      ]}
+      className="relative z-[1] h-[125px] w-full flex-row rounded-md border border-[#A5B7D4] bg-white"
+      style={[{ overflow: 'visible', zIndex: menuContent ? 20 : 1 }, style]}
     >
-      {/* =====================================================
-          대표 이미지
-      ====================================================== */}
-
-      <View
-        style={{
-          width:
-            PHOTO_WIDTH,
-
-          height:
-            '100%',
-
-          backgroundColor:
-            Colors.placeholder,
-
-          overflow:
-            'hidden',
-
-          borderTopLeftRadius:
-            6,
-
-          borderBottomLeftRadius:
-            6,
-        }}
-      >
+      <View className="h-full w-[36%] overflow-hidden rounded-l-md bg-[#D9D9D9]">
         {hasImage ? (
           <Image
-            source={{
-              uri:
-                imageUrl as string,
-            }}
+            source={{ uri: imageUrl as string }}
             resizeMode="cover"
-            style={{
-              width:
-                '100%',
-
-              height:
-                '100%',
-            }}
+            className="h-full w-full"
           />
         ) : (
-          <View
-            style={{
-              flex:
-                1,
-
-              alignItems:
-                'center',
-
-              justifyContent:
-                'center',
-            }}
-          >
-            <Text
-              style={{
-                fontFamily:
-                  FontFamily.regular,
-
-                fontSize:
-                  14,
-
-                color:
-                  Colors.primaryMuted,
-              }}
-            >
+          <View className="flex-1 items-center justify-center">
+            <Text className="font-pretendard text-[14px] text-[#7A91B3]">
               대표 사진 없음
             </Text>
           </View>
         )}
       </View>
 
-      {/* =====================================================
-          여행 정보
-      ====================================================== */}
-
-      <View
-        style={{
-          flex:
-            1,
-
-          paddingLeft:
-            24,
-
-          paddingTop:
-            22,
-
-          paddingRight:
-            48,
-        }}
-      >
+      <View className="min-w-0 flex-1 pb-2 pl-6 pr-12 pt-[22px]">
         <Text
           numberOfLines={1}
-          style={{
-            fontFamily:
-              FontFamily.semiBold,
-
-            fontSize:
-              20,
-
-            color:
-              Colors.primary,
-          }}
+          style={{ fontFamily: FontFamily.semiBold, color: Colors.primary }}
+          className="text-[20px]"
         >
           {title}
         </Text>
-
         <Text
-          style={{
-            fontFamily:
-              FontFamily.regular,
-
-            fontSize:
-              15,
-
-            color:
-              Colors.textBody,
-
-            marginTop:
-              6,
-          }}
+          className="mt-1.5 text-[15px]"
+          style={{ fontFamily: FontFamily.regular, color: Colors.textBody }}
         >
           {dateRange}
         </Text>
-
-        {Boolean(
-          description &&
-            description.trim(),
-        ) && (
+        {Boolean(description?.trim()) && (
           <Text
             numberOfLines={1}
-            style={{
-              fontFamily:
-                FontFamily.regular,
-
-              fontSize:
-                15,
-
-              color:
-                Colors.textBody,
-
-              marginTop:
-                22,
-            }}
+            className="mt-4 text-[15px]"
+            style={{ fontFamily: FontFamily.regular, color: Colors.textBody }}
           >
             {description}
           </Text>
         )}
       </View>
 
-      {/* =====================================================
-          메뉴 버튼
-      ====================================================== */}
-
       <Pressable
         onPress={(event) => {
           event.stopPropagation?.();
-
           onMenuPress?.();
         }}
         hitSlop={10}
-        style={{
-          position:
-            'absolute',
-
-          right:
-            14,
-
-          top:
-            16,
-
-          width:
-            32,
-
-          height:
-            32,
-
-          alignItems:
-            'center',
-
-          justifyContent:
-            'center',
-
-          zIndex:
-            100,
-        }}
+        className="absolute right-[14px] top-4 z-[100] h-8 w-8 items-center justify-center"
       >
-        <Text
-          style={{
-            fontSize:
-              22,
-
-            lineHeight:
-              22,
-
-            color:
-              Colors.primaryMuted,
-          }}
-        >
+        <Text className="text-[22px] leading-[22px]" style={{ color: Colors.primaryMuted }}>
           ⋮
         </Text>
       </Pressable>
 
-      {/* =====================================================
-          메뉴 팝업
-      ====================================================== */}
-
       {menuContent && (
         <Pressable
-          onPress={(event) => {
-            event.stopPropagation?.();
-          }}
+          onPress={(event) => event.stopPropagation?.()}
+          className="absolute right-[14px] top-12 z-[200] min-w-[130px] rounded-lg border bg-white"
           style={{
-            position:
-              'absolute',
-
-            right:
-              14,
-
-            top:
-              48,
-
-            minWidth:
-              130,
-
-            backgroundColor:
-              Colors.white,
-
-            borderRadius:
-              8,
-
-            borderWidth:
-              1,
-
-            borderColor:
-              Colors.border,
-
-            boxShadow:
-              '0px 4px 14px rgba(0, 31, 97, 0.15)',
-
-            zIndex:
-              200,
+            borderColor: Colors.border,
+            ...({ boxShadow: '0px 4px 14px rgba(0, 31, 97, 0.15)' } as ViewStyle),
           }}
         >
           {menuContent}

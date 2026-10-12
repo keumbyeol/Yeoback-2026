@@ -1,3 +1,4 @@
+
 import {
   useEffect,
   useMemo,
@@ -27,44 +28,18 @@ import type {
   PlannerWithDetails,
 } from '@/api/planner';
 
-
 const KAKAO_JS_KEY =
   process.env.EXPO_PUBLIC_KAKAO_JS_KEY;
 
-
-// =============================================================================
-// Props
-// =============================================================================
-
 type Props = {
-  planner:
-    PlannerWithDetails;
-
-  onClose:
-    () => void;
+  planner: PlannerWithDetails;
+  onClose: () => void;
 };
 
-
-// =============================================================================
-// Date helpers
-// =============================================================================
-
-function parseIsoDate(
-  iso:
-    string,
-) {
-
-  const [
-    year,
-    month,
-    day,
-  ] =
-    iso
-      .split('-')
-      .map(
-        Number,
-      );
-
+function parseIsoDate(iso: string) {
+  const [year, month, day] = iso
+    .split('-')
+    .map(Number);
 
   return new Date(
     year,
@@ -73,2060 +48,756 @@ function parseIsoDate(
   );
 }
 
+function formatShortDate(date: Date) {
+  const month = String(
+    date.getMonth() + 1,
+  ).padStart(2, '0');
 
-function formatShortDate(
-  date:
-    Date,
-) {
-
-  const month =
-    String(
-      date.getMonth() + 1,
-    ).padStart(
-      2,
-      '0',
-    );
-
-
-  const day =
-    String(
-      date.getDate(),
-    ).padStart(
-      2,
-      '0',
-    );
-
+  const day = String(
+    date.getDate(),
+  ).padStart(2, '0');
 
   return `${month}.${day}`;
 }
 
-
 type DayOption = {
-  dayNumber:
-    number;
-
-  label:
-    string;
+  dayNumber: number;
+  label: string;
 };
 
-
 function buildDayOptions(
-  startDate:
-    string | null,
-
-  endDate:
-    string | null,
+  startDate: string | null,
+  endDate: string | null,
 ): DayOption[] {
-
-  if (
-    !startDate ||
-    !endDate
-  ) {
-
+  if (!startDate || !endDate) {
     return [];
   }
 
+  const start = parseIsoDate(startDate);
+  const end = parseIsoDate(endDate);
+  const result: DayOption[] = [];
+  const cursor = new Date(start);
 
-  const start =
-    parseIsoDate(
-      startDate,
-    );
+  let dayNumber = 1;
 
-
-  const end =
-    parseIsoDate(
-      endDate,
-    );
-
-
-  const result:
-    DayOption[] =
-      [];
-
-
-  const cursor =
-    new Date(
-      start,
-    );
-
-
-  let dayNumber =
-    1;
-
-
-  while (
-    cursor <=
-    end
-  ) {
-
+  while (cursor <= end) {
     result.push({
       dayNumber,
-
-      label:
-        `${dayNumber}일차 · ${formatShortDate(
-          cursor,
-        )}`,
+      label: `${dayNumber}일차 · ${formatShortDate(cursor)}`,
     });
 
-
-    cursor.setDate(
-      cursor.getDate() +
-        1,
-    );
-
-
-    dayNumber +=
-      1;
+    cursor.setDate(cursor.getDate() + 1);
+    dayNumber += 1;
   }
-
 
   return result;
 }
 
-
-// =============================================================================
-// Distance
-// =============================================================================
-
 function distanceKm(
   a: {
-    latitude:
-      number;
-
-    longitude:
-      number;
+    latitude: number;
+    longitude: number;
   },
-
   b: {
-    latitude:
-      number;
-
-    longitude:
-      number;
+    latitude: number;
+    longitude: number;
   },
 ) {
-
-  const R =
-    6371;
-
+  const R = 6371;
 
   const dLat =
-    (
-      (
-        b.latitude -
-        a.latitude
-      ) *
-      Math.PI
-    ) /
-    180;
-
+    ((b.latitude - a.latitude) * Math.PI) / 180;
 
   const dLng =
-    (
-      (
-        b.longitude -
-        a.longitude
-      ) *
-      Math.PI
-    ) /
-    180;
+    ((b.longitude - a.longitude) * Math.PI) / 180;
 
-
-  const lat1 =
-    (
-      a.latitude *
-      Math.PI
-    ) /
-    180;
-
-
-  const lat2 =
-    (
-      b.latitude *
-      Math.PI
-    ) /
-    180;
-
+  const lat1 = (a.latitude * Math.PI) / 180;
+  const lat2 = (b.latitude * Math.PI) / 180;
 
   const h =
-    Math.sin(
-      dLat /
-        2,
-    ) **
-      2 +
-    Math.cos(
-      lat1,
-    ) *
-      Math.cos(
-        lat2,
-      ) *
-      Math.sin(
-        dLng /
-          2,
-      ) **
-        2;
-
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1) *
+      Math.cos(lat2) *
+      Math.sin(dLng / 2) ** 2;
 
   return (
     R *
     2 *
     Math.atan2(
-      Math.sqrt(
-        h,
-      ),
-
-      Math.sqrt(
-        1 -
-          h,
-      ),
+      Math.sqrt(h),
+      Math.sqrt(1 - h),
     )
   );
 }
 
-
-// =============================================================================
-// Kakao Maps SDK
-// =============================================================================
-
 function useKakaoMapsSdk(
-  onReady:
-    () => void,
+  onReady: () => void,
 ) {
+  useEffect(() => {
+    if (
+      Platform.OS !== 'web' ||
+      typeof document === 'undefined' ||
+      !KAKAO_JS_KEY
+    ) {
+      return;
+    }
 
-  useEffect(
-    () => {
+    const w = window as any;
 
-      if (
-        Platform.OS !==
-          'web' ||
-        typeof document ===
-          'undefined' ||
-        !KAKAO_JS_KEY
-      ) {
+    if (w.kakao?.maps) {
+      w.kakao.maps.load(onReady);
+      return;
+    }
 
-        return;
-      }
+    const existing = document.getElementById(
+      'kakao-maps-sdk',
+    ) as HTMLScriptElement | null;
 
+    if (existing) {
+      const handleLoad = () => {
+        if (w.kakao?.maps) {
+          w.kakao.maps.load(onReady);
+        }
+      };
 
-      const w =
-        window as any;
+      existing.addEventListener(
+        'load',
+        handleLoad,
+      );
 
-
-      if (
-        w.kakao?.maps
-      ) {
-
-        w.kakao.maps.load(
-          onReady,
-        );
-
-
-        return;
-      }
-
-
-      const existing =
-        document.getElementById(
-          'kakao-maps-sdk',
-        ) as
-          | HTMLScriptElement
-          | null;
-
-
-      if (
-        existing
-      ) {
-
-        const handleLoad =
-          () => {
-
-            if (
-              w.kakao?.maps
-            ) {
-
-              w.kakao.maps.load(
-                onReady,
-              );
-            }
-          };
-
-
-        existing.addEventListener(
+      return () => {
+        existing.removeEventListener(
           'load',
           handleLoad,
         );
+      };
+    }
 
+    const script = document.createElement('script');
 
-        return () => {
+    script.id = 'kakao-maps-sdk';
+    script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KAKAO_JS_KEY}&autoload=false`;
+    script.async = true;
 
-          existing.removeEventListener(
-            'load',
-            handleLoad,
-          );
-        };
+    script.onload = () => {
+      if (w.kakao?.maps) {
+        w.kakao.maps.load(onReady);
       }
+    };
 
-
-      const script =
-        document.createElement(
-          'script',
-        );
-
-
-      script.id =
-        'kakao-maps-sdk';
-
-
-      script.src =
-        `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KAKAO_JS_KEY}&autoload=false`;
-
-
-      script.async =
-        true;
-
-
-      script.onload =
-        () => {
-
-          if (
-            w.kakao?.maps
-          ) {
-
-            w.kakao.maps.load(
-              onReady,
-            );
-          }
-        };
-
-
-      document.head.appendChild(
-        script,
-      );
-
-    },
-    [
-      onReady,
-    ],
-  );
+    document.head.appendChild(script);
+  }, [onReady]);
 }
 
-
-// =============================================================================
-// Pin
-// =============================================================================
-
 function createPinElement(
-  order:
-    number,
-
-  selected:
-    boolean,
-
-  onClick:
-    () => void,
+  order: number,
+  selected: boolean,
+  onClick: () => void,
 ) {
+  const size = selected ? 30 : 27;
 
-  const size =
-    selected
-      ? 30
-      : 27;
+  const background = selected
+    ? '#C0392B'
+    : Colors.primary;
 
+  const element = document.createElement('div');
 
-  const background =
-    selected
-      ? '#C0392B'
-      : Colors.primary;
+  element.style.cursor = 'pointer';
 
-
-  const element =
-    document.createElement(
-      'div',
-    );
-
-
-  element.style.cursor =
-    'pointer';
-
-
-  element.innerHTML =
-    `
-      <div
+  element.innerHTML = `
+    <div
+      style="
+        width:${size}px;
+        height:${size}px;
+        border-radius:${size / 2}px;
+        background:${background};
+        border:2px solid #ffffff;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        box-shadow:0 2px 7px rgba(0,0,0,0.28);
+        transition:0.15s;
+      "
+    >
+      <span
         style="
-          width:${size}px;
-          height:${size}px;
-          border-radius:${size / 2}px;
-          background:${background};
-          border:2px solid #ffffff;
-          display:flex;
-          align-items:center;
-          justify-content:center;
-          box-shadow:0 2px 7px rgba(0,0,0,0.28);
-          transition:0.15s;
+          font-family:${FontFamily.semiBold};
+          font-size:12px;
+          color:#ffffff;
         "
       >
-        <span
-          style="
-            font-family:${FontFamily.semiBold};
-            font-size:12px;
-            color:#ffffff;
-          "
-        >
-          ${order}
-        </span>
-      </div>
-    `;
+        ${order}
+      </span>
+    </div>
+  `;
 
-
-  element.onclick =
-    onClick;
-
+  element.onclick = onClick;
 
   return element;
 }
-
-
-// =============================================================================
-// Component
-// =============================================================================
 
 export function MapPlacePanel({
   planner,
   onClose,
 }: Props) {
+  const [selectedDay, setSelectedDay] =
+    useState<number | null>(null);
 
-  // ===========================================================================
-  // State
-  // ===========================================================================
+  const [filterOpen, setFilterOpen] =
+    useState(false);
 
-  /**
-   * null = 전체 경로
-   * number = 선택된 일차
-   */
-  const [
-    selectedDay,
-    setSelectedDay,
-  ] =
-    useState<
-      number | null
-    >(
-      null,
+  const [selectedDetailId, setSelectedDetailId] =
+    useState<number | null>(null);
+
+  const [sdkReady, setSdkReady] =
+    useState(false);
+
+  const mapContainerRef = useRef<View>(null);
+  const kakaoMapRef = useRef<any>(null);
+  const overlaysRef = useRef<any[]>([]);
+  const polylineRef = useRef<any>(null);
+
+  useKakaoMapsSdk(() => {
+    setSdkReady(true);
+  });
+
+  const allStops = useMemo(() => {
+    return [...(planner.details ?? [])].sort(
+      (a, b) =>
+        (a.dayNumber ?? 1) -
+          (b.dayNumber ?? 1) ||
+        (a.travelOrder ?? 1) -
+          (b.travelOrder ?? 1),
     );
+  }, [planner.details]);
 
-
-  const [
-    filterOpen,
-    setFilterOpen,
-  ] =
-    useState(
-      false,
-    );
-
-
-  const [
-    selectedDetailId,
-    setSelectedDetailId,
-  ] =
-    useState<
-      number | null
-    >(
-      null,
-    );
-
-
-  const [
-    sdkReady,
-    setSdkReady,
-  ] =
-    useState(
-      false,
-    );
-
-
-  // ===========================================================================
-  // Kakao refs
-  // ===========================================================================
-
-  const mapContainerRef =
-    useRef<View>(
-      null,
-    );
-
-
-  const kakaoMapRef =
-    useRef<any>(
-      null,
-    );
-
-
-  const overlaysRef =
-    useRef<any[]>(
-      [],
-    );
-
-
-  const polylineRef =
-    useRef<any>(
-      null,
-    );
-
-
-  useKakaoMapsSdk(
-    () => {
-
-      setSdkReady(
-        true,
-      );
-    },
-  );
-
-
-  // ===========================================================================
-  // 전체 일정
-  // ===========================================================================
-
-  const allStops =
-    useMemo(
-      () => {
-
-        return [
-          ...(
-            planner.details ??
-            []
-          ),
-        ].sort(
-          (
-            a,
-            b,
-          ) =>
-            (
-              a.dayNumber ??
-              1
-            ) -
-              (
-                b.dayNumber ??
-                1
-              ) ||
-            (
-              a.travelOrder ??
-              1
-            ) -
-              (
-                b.travelOrder ??
-                1
-              ),
-        );
-
-      },
-      [
-        planner.details,
-      ],
-    );
-
-
-  // ===========================================================================
-  // 날짜 옵션
-  // ===========================================================================
-
-  const dayOptions =
-    useMemo(
-      () =>
-        buildDayOptions(
-          planner.startDate,
-          planner.endDate,
-        ),
-      [
+  const dayOptions = useMemo(
+    () =>
+      buildDayOptions(
         planner.startDate,
         planner.endDate,
-      ],
-    );
-
-
-  // ===========================================================================
-  // 보이는 일정
-  // ===========================================================================
-
-  const visibleStops =
-    useMemo(
-      () => {
-
-        if (
-          selectedDay ===
-          null
-        ) {
-
-          return allStops;
-        }
-
-
-        return allStops.filter(
-          (
-            stop,
-          ) =>
-            stop.dayNumber ===
-            selectedDay,
-        );
-
-      },
-      [
-        allStops,
-        selectedDay,
-      ],
-    );
-
-
-  // ===========================================================================
-  // 필터 라벨
-  // ===========================================================================
-
-  const filterLabel =
-    useMemo(
-      () => {
-
-        if (
-          selectedDay ===
-          null
-        ) {
-
-          return '전체 경로';
-        }
-
-
-        return (
-          dayOptions.find(
-            (
-              item,
-            ) =>
-              item.dayNumber ===
-              selectedDay,
-          )?.label ??
-          `${selectedDay}일차`
-        );
-
-      },
-      [
-        dayOptions,
-        selectedDay,
-      ],
-    );
-
-
-  // ===========================================================================
-  // 날짜 선택
-  // ===========================================================================
-
-  const selectDay =
-    (
-      dayNumber:
-        number | null,
-    ) => {
-
-      setSelectedDay(
-        dayNumber,
-      );
-
-
-      setSelectedDetailId(
-        null,
-      );
-
-
-      setFilterOpen(
-        false,
-      );
-    };
-
-
-  // ===========================================================================
-  // 지도 표시
-  // ===========================================================================
-
-  useEffect(
-    () => {
-
-      if (
-        !sdkReady ||
-        Platform.OS !==
-          'web'
-      ) {
-
-        return;
-      }
-
-
-      const w =
-        window as any;
-
-
-      const container =
-        mapContainerRef.current as
-          unknown as
-          HTMLElement | null;
-
-
-      if (
-        !container
-      ) {
-
-        return;
-      }
-
-
-      try {
-
-        // ---------------------------------------------------------------------
-        // 지도 생성
-        // ---------------------------------------------------------------------
-
-        if (
-          !kakaoMapRef.current
-        ) {
-
-          kakaoMapRef.current =
-            new w.kakao.maps.Map(
-              container,
-              {
-                center:
-                  new w.kakao.maps.LatLng(
-                    37.5665,
-                    126.978,
-                  ),
-
-                level:
-                  8,
-              },
-            );
-        }
-
-
-        const map =
-          kakaoMapRef.current;
-
-
-        map.relayout();
-
-
-        // ---------------------------------------------------------------------
-        // 기존 핀 제거
-        // ---------------------------------------------------------------------
-
-        overlaysRef.current.forEach(
-          (
-            overlay,
-          ) => {
-
-            overlay.setMap(
-              null,
-            );
-          },
-        );
-
-
-        overlaysRef.current =
-          [];
-
-
-        // ---------------------------------------------------------------------
-        // 기존 경로 제거
-        // ---------------------------------------------------------------------
-
-        if (
-          polylineRef.current
-        ) {
-
-          polylineRef.current.setMap(
-            null,
-          );
-
-
-          polylineRef.current =
-            null;
-        }
-
-
-        // ---------------------------------------------------------------------
-        // 좌표 있는 장소
-        // ---------------------------------------------------------------------
-
-        const withCoords =
-          visibleStops.filter(
-            (
-              stop,
-            ) =>
-              stop.latitude !=
-                null &&
-              stop.longitude !=
-                null,
-          );
-
-
-        if (
-          withCoords.length ===
-          0
-        ) {
-
-          return;
-        }
-
-
-        const bounds =
-          new w.kakao.maps.LatLngBounds();
-
-
-        const path:
-          any[] =
-            [];
-
-
-        withCoords.forEach(
-          (
-            stop,
-            index,
-          ) => {
-
-            const position =
-              new w.kakao.maps.LatLng(
-                stop.latitude!,
-                stop.longitude!,
-              );
-
-
-            bounds.extend(
-              position,
-            );
-
-
-            path.push(
-              position,
-            );
-
-
-            const element =
-              createPinElement(
-                index +
-                  1,
-
-                selectedDetailId ===
-                  stop.detailId,
-
-                () => {
-
-                  setSelectedDetailId(
-                    (
-                      current,
-                    ) =>
-                      current ===
-                      stop.detailId
-                        ? null
-                        : stop.detailId,
-                  );
-
-
-                  map.panTo(
-                    position,
-                  );
-                },
-              );
-
-
-            const overlay =
-              new w.kakao.maps.CustomOverlay({
-                position,
-
-                content:
-                  element,
-
-                xAnchor:
-                  0.5,
-
-                yAnchor:
-                  0.5,
-              });
-
-
-            overlay.setMap(
-              map,
-            );
-
-
-            overlaysRef.current.push(
-              overlay,
-            );
-          },
-        );
-
-
-        // ---------------------------------------------------------------------
-        // 경로선
-        // ---------------------------------------------------------------------
-
-        if (
-          path.length >
-          1
-        ) {
-
-          polylineRef.current =
-            new w.kakao.maps.Polyline({
-              path,
-
-              strokeWeight:
-                3,
-
-              strokeColor:
-                Colors.primary,
-
-              strokeOpacity:
-                0.78,
-
-              strokeStyle:
-                'solid',
-            });
-
-
-          polylineRef.current.setMap(
-            map,
-          );
-        }
-
-
-        // ---------------------------------------------------------------------
-        // 자동 범위
-        // ---------------------------------------------------------------------
-
-        map.setBounds(
-          bounds,
-        );
-
-      } catch (
-        error
-      ) {
-
-        console.error(
-          '지도 패널 렌더링 실패:',
-          error,
-        );
-      }
-
-    },
-    [
-      sdkReady,
-      visibleStops,
-      selectedDetailId,
-    ],
+      ),
+    [planner.startDate, planner.endDate],
   );
 
+  const visibleStops = useMemo(() => {
+    if (selectedDay === null) {
+      return allStops;
+    }
 
-  // ===========================================================================
-  // 확대 / 축소
-  // ===========================================================================
+    return allStops.filter(
+      (stop) => stop.dayNumber === selectedDay,
+    );
+  }, [allStops, selectedDay]);
 
-  const zoomBy =
-    (
-      delta:
-        number,
-    ) => {
+  const filterLabel = useMemo(() => {
+    if (selectedDay === null) {
+      return '전체 경로';
+    }
 
-      const map =
-        kakaoMapRef.current;
+    return (
+      dayOptions.find(
+        (item) => item.dayNumber === selectedDay,
+      )?.label ?? `${selectedDay}일차`
+    );
+  }, [dayOptions, selectedDay]);
 
+  const selectDay = (
+    dayNumber: number | null,
+  ) => {
+    setSelectedDay(dayNumber);
+    setSelectedDetailId(null);
+    setFilterOpen(false);
+  };
 
-      if (
-        !map
-      ) {
+  useEffect(() => {
+    if (
+      !sdkReady ||
+      Platform.OS !== 'web'
+    ) {
+      return;
+    }
 
+    const w = window as any;
+
+    const container =
+      mapContainerRef.current as unknown as
+        | HTMLElement
+        | null;
+
+    if (!container) {
+      return;
+    }
+
+    try {
+      if (!kakaoMapRef.current) {
+        kakaoMapRef.current =
+          new w.kakao.maps.Map(container, {
+            center: new w.kakao.maps.LatLng(
+              37.5665,
+              126.978,
+            ),
+            level: 8,
+          });
+      }
+
+      const map = kakaoMapRef.current;
+
+      map.relayout();
+
+      overlaysRef.current.forEach((overlay) => {
+        overlay.setMap(null);
+      });
+
+      overlaysRef.current = [];
+
+      if (polylineRef.current) {
+        polylineRef.current.setMap(null);
+        polylineRef.current = null;
+      }
+
+      const withCoords = visibleStops.filter(
+        (stop) =>
+          stop.latitude != null &&
+          stop.longitude != null,
+      );
+
+      if (withCoords.length === 0) {
         return;
       }
 
+      const bounds =
+        new w.kakao.maps.LatLngBounds();
 
-      const nextLevel =
-        Math.min(
-          14,
+      const path: any[] = [];
 
-          Math.max(
-            1,
-
-            map.getLevel() +
-              delta,
-          ),
-        );
-
-
-      map.setLevel(
-        nextLevel,
-      );
-    };
-
-
-  // ===========================================================================
-  // 총 거리
-  // ===========================================================================
-
-  const totalDistance =
-    useMemo(
-      () => {
-
-        const withCoords =
-          visibleStops.filter(
-            (
-              stop,
-            ) =>
-              stop.latitude !=
-                null &&
-              stop.longitude !=
-                null,
+      withCoords.forEach((stop, index) => {
+        const position =
+          new w.kakao.maps.LatLng(
+            stop.latitude!,
+            stop.longitude!,
           );
 
+        bounds.extend(position);
+        path.push(position);
 
-        let total =
-          0;
-
-
-        for (
-          let index =
-            1;
-
-          index <
-          withCoords.length;
-
-          index++
-        ) {
-
-          total +=
-            distanceKm(
-              {
-                latitude:
-                  withCoords[
-                    index - 1
-                  ].latitude!,
-
-                longitude:
-                  withCoords[
-                    index - 1
-                  ].longitude!,
-              },
-
-              {
-                latitude:
-                  withCoords[
-                    index
-                  ].latitude!,
-
-                longitude:
-                  withCoords[
-                    index
-                  ].longitude!,
-              },
+        const element = createPinElement(
+          index + 1,
+          selectedDetailId === stop.detailId,
+          () => {
+            setSelectedDetailId((current) =>
+              current === stop.detailId
+                ? null
+                : stop.detailId,
             );
-        }
 
+            map.panTo(position);
+          },
+        );
 
-        return total;
+        const overlay =
+          new w.kakao.maps.CustomOverlay({
+            position,
+            content: element,
+            xAnchor: 0.5,
+            yAnchor: 0.5,
+          });
 
-      },
-      [
-        visibleStops,
-      ],
+        overlay.setMap(map);
+        overlaysRef.current.push(overlay);
+      });
+
+      if (path.length > 1) {
+        polylineRef.current =
+          new w.kakao.maps.Polyline({
+            path,
+            strokeWeight: 3,
+            strokeColor: Colors.primary,
+            strokeOpacity: 0.78,
+            strokeStyle: 'solid',
+          });
+
+        polylineRef.current.setMap(map);
+      }
+
+      map.setBounds(bounds);
+    } catch (error) {
+      console.error(
+        '지도 패널 렌더링 실패:',
+        error,
+      );
+    }
+  }, [
+    sdkReady,
+    visibleStops,
+    selectedDetailId,
+  ]);
+
+  const zoomBy = (delta: number) => {
+    const map = kakaoMapRef.current;
+
+    if (!map) {
+      return;
+    }
+
+    const nextLevel = Math.min(
+      14,
+      Math.max(
+        1,
+        map.getLevel() + delta,
+      ),
     );
 
+    map.setLevel(nextLevel);
+  };
 
-  const hasCoordinates =
-    visibleStops.some(
-      (
-        stop,
-      ) =>
-        stop.latitude !=
-          null &&
-        stop.longitude !=
-          null,
+  const totalDistance = useMemo(() => {
+    const withCoords = visibleStops.filter(
+      (stop) =>
+        stop.latitude != null &&
+        stop.longitude != null,
     );
 
+    let total = 0;
 
-  // ===========================================================================
-  // Render
-  // ===========================================================================
+    for (
+      let index = 1;
+      index < withCoords.length;
+      index++
+    ) {
+      total += distanceKm(
+        {
+          latitude:
+            withCoords[index - 1].latitude!,
+          longitude:
+            withCoords[index - 1].longitude!,
+        },
+        {
+          latitude: withCoords[index].latitude!,
+          longitude: withCoords[index].longitude!,
+        },
+      );
+    }
+
+    return total;
+  }, [visibleStops]);
+
+  const hasCoordinates = visibleStops.some(
+    (stop) =>
+      stop.latitude != null &&
+      stop.longitude != null,
+  );
 
   return (
     <View
-      style={
-        styles.panel
-      }
+      className="h-[520px] w-[360px] gap-3 rounded-[12px] border p-[14px]"
+      style={{
+        backgroundColor: 'rgba(255, 255, 255, 0.52)',
+        borderColor: 'rgba(0, 31, 97, 0.10)',
+        boxShadow:
+          '0px 4px 16px rgba(0, 31, 97, 0.10)',
+      }}
     >
-
-      {/* ============================================================= */}
-      {/* Header */}
-      {/* ============================================================= */}
-
-      <View
-        style={
-          styles.header
-        }
-      >
-
+      <View className="flex-row items-center justify-between">
         <Text
-          style={
-            styles.title
-          }
+          className="font-pretendard-semibold text-[15px]"
+          style={{ color: Colors.primary }}
         >
           지도 & 장소
         </Text>
 
-
         <Pressable
-          onPress={
-            onClose
+          onPress={onClose}
+          hitSlop={8}
+          className="h-[26px] w-[26px] items-center justify-center rounded-full"
+          style={({ pressed }) =>
+            pressed
+              ? {
+                  backgroundColor:
+                    'rgba(234, 242, 255, 0.72)',
+                }
+              : undefined
           }
-
-          hitSlop={
-            8
-          }
-
-          style={({
-            pressed,
-          }) => [
-            styles.closeButton,
-
-            pressed &&
-              styles.closeButtonPressed,
-          ]}
         >
-
           <Text
-            style={
-              styles.closeButtonText
-            }
+            className="font-pretendard text-[20px] leading-[21px]"
+            style={{
+              color: Colors.primaryMuted,
+            }}
           >
             ×
           </Text>
-
         </Pressable>
-
       </View>
 
-
-      {/* ============================================================= */}
-      {/* 날짜 필터 */}
-      {/* ============================================================= */}
-
       <View
-        style={
-          styles.filterArea
-        }
+        className="relative z-[100]"
+        style={{ elevation: 100 }}
       >
-
         <Pressable
           onPress={() =>
-            setFilterOpen(
-              (
-                current,
-              ) =>
-                !current,
-            )
+            setFilterOpen((current) => !current)
           }
-
-          style={[
-            styles.filterButton,
-
-            filterOpen &&
-              styles.filterButtonOpen,
-          ]}
+          className="h-[34px] w-full flex-row items-center justify-between gap-2 rounded-[8px] border pl-3 pr-2"
+          style={{
+            borderColor: filterOpen
+              ? Colors.primaryMuted
+              : 'rgba(0, 31, 97, 0.16)',
+            backgroundColor: filterOpen
+              ? 'rgba(248, 250, 253, 0.88)'
+              : 'rgba(255, 255, 255, 0.68)',
+          }}
         >
-
           <Text
-            style={
-              styles.filterButtonText
-            }
-
-            numberOfLines={
-              1
-            }
+            className="flex-1 font-pretendard-medium text-[11px]"
+            style={{ color: Colors.primary }}
+            numberOfLines={1}
           >
             {filterLabel}
           </Text>
 
-
           {filterOpen ? (
-
-            <NoteCardCollapseIcon
-              size={
-                20
-              }
-            />
-
+            <NoteCardCollapseIcon size={20} />
           ) : (
-
-            <NoteCardExpandIcon
-              size={
-                20
-              }
-            />
-
+            <NoteCardExpandIcon size={20} />
           )}
-
         </Pressable>
 
-
         {filterOpen && (
-
           <View
-            style={
-              styles.dropdown
-            }
+            className="absolute left-0 right-0 top-10 z-[101] max-h-[220px] overflow-hidden rounded-[9px] border"
+            style={{
+              backgroundColor:
+                'rgba(255, 255, 255, 0.94)',
+              borderColor:
+                'rgba(0, 31, 97, 0.12)',
+              boxShadow:
+                '0px 5px 16px rgba(0, 31, 97, 0.14)',
+              elevation: 101,
+            }}
           >
-
             <ScrollView
-              style={
-                styles.dropdownScroll
-              }
-
-              showsVerticalScrollIndicator={
-                false
-              }
+              className="max-h-[220px]"
+              showsVerticalScrollIndicator={false}
             >
-
               <Pressable
-                onPress={() =>
-                  selectDay(
-                    null,
-                  )
-                }
-
-                style={[
-                  styles.dropdownItem,
-
-                  selectedDay ===
-                    null &&
-                    styles.dropdownItemActive,
-                ]}
+                onPress={() => selectDay(null)}
+                className="min-h-[38px] justify-center border-b px-3"
+                style={{
+                  borderBottomColor:
+                    'rgba(0, 31, 97, 0.06)',
+                  backgroundColor:
+                    selectedDay === null
+                      ? 'rgba(234, 242, 255, 0.86)'
+                      : undefined,
+                }}
               >
-
                 <Text
-                  style={[
-                    styles.dropdownItemText,
-
-                    selectedDay ===
-                      null &&
-                      styles.dropdownItemTextActive,
-                  ]}
+                  className={`text-[11px] ${
+                    selectedDay === null
+                      ? 'font-pretendard-semibold'
+                      : 'font-pretendard'
+                  }`}
+                  style={{
+                    color:
+                      selectedDay === null
+                        ? Colors.primary
+                        : Colors.textBody,
+                  }}
                 >
                   전체 경로
                 </Text>
-
               </Pressable>
 
+              {dayOptions.map((option) => {
+                const active =
+                  option.dayNumber === selectedDay;
 
-              {dayOptions.map(
-                (
-                  option,
-                ) => {
-
-                  const active =
-                    option.dayNumber ===
-                    selectedDay;
-
-
-                  return (
-                    <Pressable
-                      key={
-                        option.dayNumber
-                      }
-
-                      onPress={() =>
-                        selectDay(
-                          option.dayNumber,
-                        )
-                      }
-
-                      style={[
-                        styles.dropdownItem,
-
-                        active &&
-                          styles.dropdownItemActive,
-                      ]}
+                return (
+                  <Pressable
+                    key={option.dayNumber}
+                    onPress={() =>
+                      selectDay(option.dayNumber)
+                    }
+                    className="min-h-[38px] justify-center border-b px-3"
+                    style={{
+                      borderBottomColor:
+                        'rgba(0, 31, 97, 0.06)',
+                      backgroundColor: active
+                        ? 'rgba(234, 242, 255, 0.86)'
+                        : undefined,
+                    }}
+                  >
+                    <Text
+                      className={`text-[11px] ${
+                        active
+                          ? 'font-pretendard-semibold'
+                          : 'font-pretendard'
+                      }`}
+                      style={{
+                        color: active
+                          ? Colors.primary
+                          : Colors.textBody,
+                      }}
                     >
-
-                      <Text
-                        style={[
-                          styles.dropdownItemText,
-
-                          active &&
-                            styles.dropdownItemTextActive,
-                        ]}
-                      >
-                        {option.label}
-                      </Text>
-
-                    </Pressable>
-                  );
-                },
-              )}
-
+                      {option.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </ScrollView>
-
           </View>
         )}
-
       </View>
 
-
-      {/* ============================================================= */}
-      {/* Map */}
-      {/* ============================================================= */}
-
       <View
-        style={
-          styles.mapArea
-        }
+        className="relative min-h-[300px] flex-1 overflow-hidden rounded-[9px] border bg-[#E7ECEF]"
+        style={{
+          borderColor: 'rgba(0, 31, 97, 0.10)',
+        }}
       >
-
         {!KAKAO_JS_KEY ? (
-
-          <View
-            style={
-              styles.mapMessage
-            }
-          >
-
+          <View className="flex-1 items-center justify-center p-4">
             <Text
-              style={
-                styles.mapMessageText
-              }
+              className="text-center font-pretendard text-[11px]"
+              style={{ color: Colors.primaryMuted }}
             >
               지도 키가 설정되지 않았어요.
             </Text>
-
           </View>
-
-        ) : Platform.OS !==
-          'web' ? (
-
-          <View
-            style={
-              styles.mapMessage
-            }
-          >
-
+        ) : Platform.OS !== 'web' ? (
+          <View className="flex-1 items-center justify-center p-4">
             <Text
-              style={
-                styles.mapMessageText
-              }
+              className="text-center font-pretendard text-[11px]"
+              style={{ color: Colors.primaryMuted }}
             >
               현재 지도 패널은 웹에서 지원돼요.
             </Text>
-
           </View>
-
         ) : (
-
           <>
-
             <View
-              ref={
-                mapContainerRef
-              }
-
-              style={
-                styles.mapContainer
-              }
+              ref={mapContainerRef}
+              className="h-full w-full"
             />
 
-
-            {/* 확대 / 축소 */}
-
             <View
-              style={
-                styles.zoomControls
-              }
+              className="absolute left-[10px] top-[10px] w-[30px] overflow-hidden rounded-[7px] border"
+              style={{
+                borderColor:
+                  'rgba(0, 31, 97, 0.16)',
+                backgroundColor:
+                  'rgba(255, 255, 255, 0.65)',
+                boxShadow:
+                  '0px 2px 8px rgba(0, 31, 97, 0.12)',
+              }}
             >
-
               <Pressable
-                onPress={() =>
-                  zoomBy(
-                    -1,
-                  )
-                }
-
-                style={
-                  styles.zoomButton
-                }
+                onPress={() => zoomBy(-1)}
+                className="h-[30px] w-[30px] items-center justify-center"
               >
-
                 <Text
-                  style={
-                    styles.zoomLabel
-                  }
+                  className="font-pretendard-medium text-[17px]"
+                  style={{ color: Colors.primary }}
                 >
                   +
                 </Text>
-
               </Pressable>
 
-
               <View
-                style={
-                  styles.zoomDivider
-                }
+                className="h-px"
+                style={{
+                  backgroundColor:
+                    'rgba(0, 31, 97, 0.12)',
+                }}
               />
 
-
               <Pressable
-                onPress={() =>
-                  zoomBy(
-                    1,
-                  )
-                }
-
-                style={
-                  styles.zoomButton
-                }
+                onPress={() => zoomBy(1)}
+                className="h-[30px] w-[30px] items-center justify-center"
               >
-
                 <Text
-                  style={
-                    styles.zoomLabel
-                  }
+                  className="font-pretendard-medium text-[17px]"
+                  style={{ color: Colors.primary }}
                 >
                   −
                 </Text>
-
               </Pressable>
-
             </View>
 
-
             {!hasCoordinates && (
-
               <View
-                style={
-                  styles.mapMessageOverlay
-                }
-
                 pointerEvents="none"
+                className="absolute inset-0 items-center justify-center"
+                style={{
+                  backgroundColor:
+                    'rgba(255,255,255,0.68)',
+                }}
               >
-
                 <Text
-                  style={
-                    styles.mapMessageText
-                  }
+                  className="text-center font-pretendard text-[11px]"
+                  style={{
+                    color: Colors.primaryMuted,
+                  }}
                 >
-                  {visibleStops.length ===
-                  0
+                  {visibleStops.length === 0
                     ? '이 날짜에는 일정이 없어요.'
                     : '위치 정보가 있는 일정이 없어요.'}
                 </Text>
-
               </View>
             )}
-
           </>
         )}
-
       </View>
 
-
-      {/* ============================================================= */}
-      {/* Summary */}
-      {/* ============================================================= */}
-
       <View
-        style={
-          styles.summaryBar
-        }
+        className="min-h-[44px] flex-row items-stretch overflow-hidden rounded-[8px] border"
+        style={{
+          borderColor: 'rgba(0, 31, 97, 0.10)',
+          backgroundColor:
+            'rgba(255, 255, 255, 0.52)',
+        }}
       >
-
-        <View
-          style={
-            styles.summaryItem
-          }
-        >
-
+        <View className="flex-1 items-center justify-center gap-px">
           <Text
-            style={
-              styles.summaryCaption
-            }
+            className="font-pretendard text-[9px]"
+            style={{ color: Colors.primaryMuted }}
           >
             장소
           </Text>
 
-
           <Text
-            style={
-              styles.summaryValue
-            }
+            className="font-pretendard-semibold text-[11px]"
+            style={{ color: Colors.primary }}
           >
             {visibleStops.length}곳
           </Text>
-
         </View>
 
-
         <View
-          style={
-            styles.summaryDivider
-          }
+          className="w-px"
+          style={{
+            backgroundColor:
+              'rgba(0, 31, 97, 0.10)',
+          }}
         />
 
-
-        <View
-          style={
-            styles.summaryItem
-          }
-        >
-
+        <View className="flex-1 items-center justify-center gap-px">
           <Text
-            style={
-              styles.summaryCaption
-            }
+            className="font-pretendard text-[9px]"
+            style={{ color: Colors.primaryMuted }}
           >
             예상 이동거리
           </Text>
 
-
           <Text
-            style={
-              styles.summaryValue
-            }
+            className="font-pretendard-semibold text-[11px]"
+            style={{ color: Colors.primary }}
           >
-            {totalDistance.toFixed(
-              1,
-            )}{' '}
-            km
+            {totalDistance.toFixed(1)} km
           </Text>
-
         </View>
-
       </View>
-
     </View>
   );
 }
-
-
-// =============================================================================
-// Styles
-// =============================================================================
-
-const styles = {
-
-  // =========================================================================
-  // Panel
-  // =========================================================================
-
-  panel: {
-    width:
-      360,
-
-    height:
-       520,
-
-    /**
-     * 완전한 흰색 대신 약 70% 투명도.
-     */
-    backgroundColor:
-      'rgba(255, 255, 255, 0.52)',
-
-    borderWidth:
-      1,
-
-    borderColor:
-      'rgba(0, 31, 97, 0.10)',
-
-    borderRadius:
-      12,
-
-    padding:
-      14,
-
-    gap:
-      12,
-
-    boxShadow:
-      '0px 4px 16px rgba(0, 31, 97, 0.10)',
-  },
-
-
-  // =========================================================================
-  // Header
-  // =========================================================================
-
-  header: {
-    flexDirection:
-      'row' as const,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'space-between' as const,
-  },
-
-
-  title: {
-    fontFamily:
-      FontFamily.semiBold,
-
-    fontSize:
-      15,
-
-    color:
-      Colors.primary,
-  },
-
-
-  closeButton: {
-    width:
-      26,
-
-    height:
-      26,
-
-    borderRadius:
-      13,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'center' as const,
-  },
-
-
-  closeButtonPressed: {
-    backgroundColor:
-      'rgba(234, 242, 255, 0.72)',
-  },
-
-
-  closeButtonText: {
-    fontFamily:
-      FontFamily.regular,
-
-    fontSize:
-      20,
-
-    lineHeight:
-      21,
-
-    color:
-      Colors.primaryMuted,
-  },
-
-
-  // =========================================================================
-  // Filter
-  // =========================================================================
-
-  filterArea: {
-    position:
-      'relative' as const,
-
-    zIndex:
-      100,
-
-    elevation:
-      100,
-  },
-
-
-  filterButton: {
-    width:
-      '100%' as const,
-
-    height:
-      34,
-
-    paddingLeft:
-      12,
-
-    paddingRight:
-      8,
-
-    borderWidth:
-      1,
-
-    borderColor:
-      'rgba(0, 31, 97, 0.16)',
-
-    borderRadius:
-      8,
-
-    backgroundColor:
-      'rgba(255, 255, 255, 0.68)',
-
-    flexDirection:
-      'row' as const,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'space-between' as const,
-
-    gap:
-      8,
-  },
-
-
-  filterButtonOpen: {
-    borderColor:
-      Colors.primaryMuted,
-
-    backgroundColor:
-      'rgba(248, 250, 253, 0.88)',
-  },
-
-
-  filterButtonText: {
-    flex:
-      1,
-
-    fontFamily:
-      FontFamily.medium,
-
-    fontSize:
-      11,
-
-    color:
-      Colors.primary,
-  },
-
-
-  dropdown: {
-    position:
-      'absolute' as const,
-
-    left:
-      0,
-
-    right:
-      0,
-
-    top:
-      40,
-
-    maxHeight:
-      220,
-
-    backgroundColor:
-      'rgba(255, 255, 255, 0.94)',
-
-    borderWidth:
-      1,
-
-    borderColor:
-      'rgba(0, 31, 97, 0.12)',
-
-    borderRadius:
-      9,
-
-    overflow:
-      'hidden' as const,
-
-    boxShadow:
-      '0px 5px 16px rgba(0, 31, 97, 0.14)',
-
-    zIndex:
-      101,
-
-    elevation:
-      101,
-  },
-
-
-  dropdownScroll: {
-    maxHeight:
-      220,
-  },
-
-
-  dropdownItem: {
-    minHeight:
-      38,
-
-    paddingHorizontal:
-      12,
-
-    justifyContent:
-      'center' as const,
-
-    borderBottomWidth:
-      1,
-
-    borderBottomColor:
-      'rgba(0, 31, 97, 0.06)',
-  },
-
-
-  dropdownItemActive: {
-    backgroundColor:
-      'rgba(234, 242, 255, 0.86)',
-  },
-
-
-  dropdownItemText: {
-    fontFamily:
-      FontFamily.regular,
-
-    fontSize:
-      11,
-
-    color:
-      Colors.textBody,
-  },
-
-
-  dropdownItemTextActive: {
-    fontFamily:
-      FontFamily.semiBold,
-
-    color:
-      Colors.primary,
-  },
-
-
-  // =========================================================================
-  // Map
-  // =========================================================================
-
-  mapArea: {
-    flex:
-      1,
-
-    minHeight:
-      300,
-
-    position:
-      'relative' as const,
-
-    borderRadius:
-      9,
-
-    overflow:
-      'hidden' as const,
-
-    backgroundColor:
-      '#E7ECEF',
-
-    borderWidth:
-      1,
-
-    borderColor:
-      'rgba(0, 31, 97, 0.10)',
-  },
-
-
-  mapContainer: {
-    width:
-      '100%' as const,
-
-    height:
-      '100%' as const,
-  },
-
-
-  mapMessage: {
-    flex:
-      1,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'center' as const,
-
-    padding:
-      16,
-  },
-
-
-  mapMessageOverlay: {
-    position:
-      'absolute' as const,
-
-    top:
-      0,
-
-    left:
-      0,
-
-    right:
-      0,
-
-    bottom:
-      0,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'center' as const,
-
-    backgroundColor:
-      'rgba(255,255,255,0.68)',
-  },
-
-
-  mapMessageText: {
-    fontFamily:
-      FontFamily.regular,
-
-    fontSize:
-      11,
-
-    textAlign:
-      'center' as const,
-
-    color:
-      Colors.primaryMuted,
-  },
-
-
-  // =========================================================================
-  // Zoom
-  // =========================================================================
-
-  zoomControls: {
-    position:
-      'absolute' as const,
-
-    top:
-      10,
-
-    left:
-      10,
-
-    width:
-      30,
-
-    borderWidth:
-      1,
-
-    borderColor:
-      'rgba(0, 31, 97, 0.16)',
-
-    borderRadius:
-      7,
-
-    overflow:
-      'hidden' as const,
-
-    backgroundColor:
-      'rgba(255, 255, 255, 0.65)',
-
-    boxShadow:
-      '0px 2px 8px rgba(0, 31, 97, 0.12)',
-  },
-
-
-  zoomButton: {
-    width:
-      30,
-
-    height:
-      30,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'center' as const,
-  },
-
-
-  zoomDivider: {
-    height:
-      1,
-
-    backgroundColor:
-      'rgba(0, 31, 97, 0.12)',
-  },
-
-
-  zoomLabel: {
-    fontFamily:
-      FontFamily.medium,
-
-    fontSize:
-      17,
-
-    color:
-      Colors.primary,
-  },
-
-
-  // =========================================================================
-  // Summary
-  // =========================================================================
-
-  summaryBar: {
-    minHeight:
-      44,
-
-    flexDirection:
-      'row' as const,
-
-    alignItems:
-      'stretch' as const,
-
-    borderWidth:
-      1,
-
-    borderColor:
-      'rgba(0, 31, 97, 0.10)',
-
-    borderRadius:
-      8,
-
-    backgroundColor:
-      'rgba(255, 255, 255, 0.52)',
-
-    overflow:
-      'hidden' as const,
-  },
-
-
-  summaryItem: {
-    flex:
-      1,
-
-    alignItems:
-      'center' as const,
-
-    justifyContent:
-      'center' as const,
-
-    gap:
-      1,
-  },
-
-
-  summaryCaption: {
-    fontFamily:
-      FontFamily.regular,
-
-    fontSize:
-      9,
-
-    color:
-      Colors.primaryMuted,
-  },
-
-
-  summaryValue: {
-    fontFamily:
-      FontFamily.semiBold,
-
-    fontSize:
-      11,
-
-    color:
-      Colors.primary,
-  },
-
-
-  summaryDivider: {
-    width:
-      1,
-
-    backgroundColor:
-      'rgba(0, 31, 97, 0.10)',
-  },
-};

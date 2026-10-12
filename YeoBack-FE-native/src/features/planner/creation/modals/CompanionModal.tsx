@@ -1,3 +1,4 @@
+
 import React, {
   useCallback,
   useEffect,
@@ -13,24 +14,22 @@ import {
   Modal,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
 
 import {
-  Friend,
+  type Friend,
   getFriends,
 } from '@/api/friends';
 
 import {
   getPlannerMembers,
   inviteFriendToPlanner,
-  PlannerMember,
+  type PlannerMember,
   removePlannerMember,
 } from '@/api/companion';
-
 
 type CompanionModalProps = {
   visible: boolean;
@@ -38,547 +37,239 @@ type CompanionModalProps = {
   plannerId: number;
 };
 
-
 export default function CompanionModal({
   visible,
   onClose,
   plannerId,
 }: CompanionModalProps) {
+  const [email, setEmail] = useState('');
+  const [searchText, setSearchText] = useState('');
+  const [friends, setFriends] = useState<Friend[]>([]);
+  const [companions, setCompanions] = useState<PlannerMember[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [invitingEmail, setInvitingEmail] = useState<string | null>(null);
+  const [removingMemberId, setRemovingMemberId] = useState<number | null>(null);
+  const [hoveredFriendId, setHoveredFriendId] = useState<number | null>(null);
 
-  const [email, setEmail] =
-    useState('');
+  const [toastMessage, setToastMessage] = useState('');
 
-  const [searchText, setSearchText] =
-    useState('');
+  const toastOpacity = useRef(new Animated.Value(0)).current;
+  const toastTranslateY = useRef(new Animated.Value(-8)).current;
 
-  const [friends, setFriends] =
-    useState<Friend[]>([]);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
 
-  const [companions, setCompanions] =
-    useState<PlannerMember[]>([]);
-
-  const [loading, setLoading] =
-    useState(false);
-
-  const [invitingEmail, setInvitingEmail] =
-    useState<string | null>(null);
-
-  const [removingMemberId, setRemovingMemberId] =
-    useState<number | null>(null);
-
-  const [
-    hoveredFriendId,
-    setHoveredFriendId,
-  ] = useState<number | null>(null);
-
-
-  // ---------------------------------------------------------------------------
-  // Toast
-  // ---------------------------------------------------------------------------
-
-  const [toastMessage, setToastMessage] =
-    useState('');
-
-  const toastOpacity =
-    useRef(
-      new Animated.Value(0),
-    ).current;
-
-  const toastTranslateY =
-    useRef(
-      new Animated.Value(-8),
-    ).current;
-
-  const toastTimerRef =
-    useRef<ReturnType<typeof setTimeout> | null>(
-      null,
-    );
-
-
-  const showToast =
-    useCallback(
-      (message: string) => {
-
-        if (toastTimerRef.current) {
-          clearTimeout(
-            toastTimerRef.current,
-          );
-        }
-
-        setToastMessage(message);
-
-        toastOpacity.setValue(0);
-        toastTranslateY.setValue(-8);
-
-
-        Animated.parallel([
-          Animated.timing(
-            toastOpacity,
-            {
-              toValue: 1,
-              duration: 180,
-              useNativeDriver: true,
-            },
-          ),
-
-          Animated.timing(
-            toastTranslateY,
-            {
-              toValue: 0,
-              duration: 180,
-              useNativeDriver: true,
-            },
-          ),
-        ]).start();
-
-
-        toastTimerRef.current =
-          setTimeout(
-            () => {
-
-              Animated.parallel([
-                Animated.timing(
-                  toastOpacity,
-                  {
-                    toValue: 0,
-                    duration: 180,
-                    useNativeDriver: true,
-                  },
-                ),
-
-                Animated.timing(
-                  toastTranslateY,
-                  {
-                    toValue: -5,
-                    duration: 180,
-                    useNativeDriver: true,
-                  },
-                ),
-              ]).start(
-                () => {
-                  setToastMessage('');
-                },
-              );
-
-            },
-            2500,
-          );
-      },
-      [
-        toastOpacity,
-        toastTranslateY,
-      ],
-    );
-
-
-  useEffect(() => {
-
-    return () => {
-
+  const showToast = useCallback(
+    (message: string) => {
       if (toastTimerRef.current) {
-        clearTimeout(
-          toastTimerRef.current,
-        );
+        clearTimeout(toastTimerRef.current);
       }
 
-    };
+      setToastMessage(message);
+      toastOpacity.setValue(0);
+      toastTranslateY.setValue(-8);
 
-  }, []);
+      Animated.parallel([
+        Animated.timing(toastOpacity, {
+          toValue: 1,
+          duration: 180,
+          useNativeDriver: true,
+        }),
+        Animated.timing(toastTranslateY, {
+          toValue: 0,
+          duration: 180,
+          useNativeDriver: true,
+        }),
+      ]).start();
 
-
-  // ---------------------------------------------------------------------------
-  // 친구 + 플래너 멤버 조회
-  // ---------------------------------------------------------------------------
-
-  const loadData =
-    useCallback(
-      async () => {
-
-        setLoading(true);
-
-
-        // 친구 목록
-        try {
-
-          const friendData =
-            await getFriends();
-
-          setFriends(
-            friendData,
-          );
-
-        } catch (error) {
-
-          console.error(
-            '친구 목록 조회 실패:',
-            error,
-          );
-
-          setFriends([]);
-
-          showToast(
-            '친구 목록을 불러오지 못했습니다.',
-          );
-        }
-
-
-        // plannerId가 없는 경우
-        if (!plannerId) {
-
-          setCompanions([]);
-          setLoading(false);
-
-          return;
-        }
-
-
-        // 플래너 멤버
-        try {
-
-          const memberData =
-            await getPlannerMembers(
-              plannerId,
-            );
-
-          setCompanions(
-            memberData,
-          );
-
-        } catch (error) {
-
-          console.error(
-            '플래너 멤버 조회 실패:',
-            error,
-          );
-
-          setCompanions([]);
-
-          showToast(
-            '플래너 멤버를 불러오지 못했습니다.',
-          );
-
-        } finally {
-
-          setLoading(false);
-
-        }
-
-      },
-      [
-        plannerId,
-        showToast,
-      ],
-    );
-
-
-  // ---------------------------------------------------------------------------
-  // 모달 열릴 때 초기화
-  // ---------------------------------------------------------------------------
+      toastTimerRef.current = setTimeout(() => {
+        Animated.parallel([
+          Animated.timing(toastOpacity, {
+            toValue: 0,
+            duration: 180,
+            useNativeDriver: true,
+          }),
+          Animated.timing(toastTranslateY, {
+            toValue: -5,
+            duration: 180,
+            useNativeDriver: true,
+          }),
+        ]).start(() => {
+          setToastMessage('');
+        });
+      }, 2500);
+    },
+    [toastOpacity, toastTranslateY],
+  );
 
   useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
+  const loadData = useCallback(async () => {
+    setLoading(true);
+
+    try {
+      const friendData = await getFriends();
+      setFriends(friendData);
+    } catch (error) {
+      console.error('친구 목록 조회 실패:', error);
+      setFriends([]);
+      showToast('친구 목록을 불러오지 못했습니다.');
+    }
+
+    if (!plannerId) {
+      setCompanions([]);
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const memberData = await getPlannerMembers(plannerId);
+      setCompanions(memberData);
+    } catch (error) {
+      console.error('플래너 멤버 조회 실패:', error);
+      setCompanions([]);
+      showToast('플래너 멤버를 불러오지 못했습니다.');
+    } finally {
+      setLoading(false);
+    }
+  }, [plannerId, showToast]);
+
+  useEffect(() => {
     if (!visible) {
       return;
     }
 
-
     setSearchText('');
     setEmail('');
-
-    setHoveredFriendId(
-      null,
-    );
-
+    setHoveredFriendId(null);
     setToastMessage('');
-
     toastOpacity.setValue(0);
 
     loadData();
+  }, [visible, loadData, toastOpacity]);
 
-  }, [
-    visible,
-    loadData,
-    toastOpacity,
-  ]);
+  const availableFriends = useMemo(() => {
+    return friends.filter((friend) => {
+      const alreadyMember = companions.some(
+        (member) =>
+          member.email.toLowerCase() ===
+          friend.email.toLowerCase(),
+      );
 
+      return !alreadyMember;
+    });
+  }, [friends, companions]);
 
-  // ---------------------------------------------------------------------------
-  // 이미 플래너 멤버인 친구 제외
-  // ---------------------------------------------------------------------------
+  const filteredFriends = useMemo(() => {
+    const keyword = searchText.trim().toLowerCase();
 
-  const availableFriends =
-    useMemo(
-      () => {
+    if (!keyword) {
+      return availableFriends;
+    }
 
-        return friends.filter(
-          friend => {
+    return availableFriends.filter((friend) => {
+      const nickname = friend.nickname?.toLowerCase() ?? '';
+      const emailValue = friend.email?.toLowerCase() ?? '';
 
-            const alreadyMember =
-              companions.some(
-                member =>
-                  member.email
-                    .toLowerCase() ===
-                  friend.email
-                    .toLowerCase(),
-              );
+      return (
+        nickname.includes(keyword) ||
+        emailValue.includes(keyword)
+      );
+    });
+  }, [availableFriends, searchText]);
 
-            return !alreadyMember;
-          },
-        );
+  const handleInviteFriend = async (friend: Friend) => {
+    if (!plannerId) {
+      showToast('플래너 정보를 찾을 수 없습니다.');
+      return;
+    }
 
-      },
-      [
-        friends,
-        companions,
-      ],
-    );
+    try {
+      setInvitingEmail(friend.email);
 
+      await inviteFriendToPlanner(
+        plannerId,
+        friend.email,
+      );
 
-  // ---------------------------------------------------------------------------
-  // 친구 검색
-  // ---------------------------------------------------------------------------
+      showToast(`${friend.nickname}님에게 초대를 보냈습니다.`);
+    } catch (error: any) {
+      console.error('플래너 친구 초대 실패:', error);
 
-  const filteredFriends =
-    useMemo(
-      () => {
-
-        const keyword =
-          searchText
-            .trim()
-            .toLowerCase();
-
-
-        if (!keyword) {
-          return availableFriends;
-        }
-
-
-        return availableFriends.filter(
-          friend => {
-
-            const nickname =
-              friend.nickname
-                ?.toLowerCase() ?? '';
-
-            const emailValue =
-              friend.email
-                ?.toLowerCase() ?? '';
-
-
-            return (
-              nickname.includes(
-                keyword,
-              ) ||
-              emailValue.includes(
-                keyword,
-              )
-            );
-          },
-        );
-
-      },
-      [
-        availableFriends,
-        searchText,
-      ],
-    );
-
-
-  // ---------------------------------------------------------------------------
-  // 친구 플래너 초대
-  // ---------------------------------------------------------------------------
-
-  const handleInviteFriend =
-    async (
-      friend: Friend,
-    ) => {
-
-      if (!plannerId) {
-
-        showToast(
-          '플래너 정보를 찾을 수 없습니다.',
-        );
-
-        return;
-      }
-
-
-      try {
-
-        setInvitingEmail(
-          friend.email,
-        );
-
-
-        await inviteFriendToPlanner(
-          plannerId,
-          friend.email,
-        );
-
-
-        showToast(
-          `${friend.nickname}님에게 초대를 보냈습니다.`,
-        );
-
-      } catch (error: any) {
-
-        console.error(
-          '플래너 친구 초대 실패:',
-          error,
-        );
-
-
-        const message =
-          error?.response
-            ?.data
-            ?.message;
-
-
-        // 이미 PENDING 초대가 존재하는 경우
-        if (
-          message ===
-          '이미 초대 요청을 보낸 사용자입니다.'
-        ) {
-
-          showToast(
-            '이미 초대 요청을 보냈습니다.',
-          );
-
-          return;
-        }
-
-
-        // 백엔드에서 내려온 다른 오류 메시지
-        if (message) {
-
-          showToast(
-            message,
-          );
-
-          return;
-        }
-
-
-        // 서버 응답 자체가 없는 경우
-        showToast(
-          '친구 초대 중 오류가 발생했습니다.',
-        );
-
-      } finally {
-
-        setInvitingEmail(
-          null,
-        );
-
-      }
-    };
-
-
-  // ---------------------------------------------------------------------------
-  // 이메일 초대
-  //
-  // 현재 UI만 존재
-  // EMAIL 초대 백엔드는 아직 연결하지 않음
-  // ---------------------------------------------------------------------------
-
-  const handleEmailInvite =
-    () => {
-
-      // 아직 기능 연결하지 않음
-
-    };
-
-
-  // ---------------------------------------------------------------------------
-  // 플래너 멤버 삭제
-  // ---------------------------------------------------------------------------
-
-  const handleRemoveMember =
-    async (
-      member: PlannerMember,
-    ) => {
-
-      if (!plannerId) {
-
-        showToast(
-          '플래너 정보를 찾을 수 없습니다.',
-        );
-
-        return;
-      }
-
+      const message = error?.response?.data?.message;
 
       if (
-        member.role === 'OWNER'
+        message === '이미 초대 요청을 보낸 사용자입니다.'
       ) {
-
-        showToast(
-          '플래너 소유자는 삭제할 수 없습니다.',
-        );
-
+        showToast('이미 초대 요청을 보냈습니다.');
         return;
       }
 
-
-      try {
-
-        setRemovingMemberId(
-          member.memberId,
-        );
-
-
-        await removePlannerMember(
-          plannerId,
-          member.memberId,
-        );
-
-
-        setCompanions(
-          prev =>
-            prev.filter(
-              item =>
-                item.memberId !==
-                member.memberId,
-            ),
-        );
-
-
-        showToast(
-          `${member.nickname}님을 플래너에서 제외했습니다.`,
-        );
-
-      } catch (error: any) {
-
-        console.error(
-          '플래너 멤버 삭제 실패:',
-          error,
-        );
-
-
-        const message =
-          error?.response
-            ?.data
-            ?.message;
-
-
-        showToast(
-          message ??
-          '일행을 삭제하는 중 오류가 발생했습니다.',
-        );
-
-      } finally {
-
-        setRemovingMemberId(
-          null,
-        );
-
+      if (message) {
+        showToast(message);
+        return;
       }
-    };
 
+      showToast('친구 초대 중 오류가 발생했습니다.');
+    } finally {
+      setInvitingEmail(null);
+    }
+  };
 
-  // ---------------------------------------------------------------------------
-  // 프로필 이미지
-  // ---------------------------------------------------------------------------
+  const handleEmailInvite = () => {
+    // 이메일 초대 백엔드 미연결: 기존 동작 유지
+  };
+
+  const handleRemoveMember = async (
+    member: PlannerMember,
+  ) => {
+    if (!plannerId) {
+      showToast('플래너 정보를 찾을 수 없습니다.');
+      return;
+    }
+
+    if (member.role === 'OWNER') {
+      showToast('플래너 소유자는 삭제할 수 없습니다.');
+      return;
+    }
+
+    try {
+      setRemovingMemberId(member.memberId);
+
+      await removePlannerMember(
+        plannerId,
+        member.memberId,
+      );
+
+      setCompanions((prev) =>
+        prev.filter(
+          (item) => item.memberId !== member.memberId,
+        ),
+      );
+
+      showToast(
+        `${member.nickname}님을 플래너에서 제외했습니다.`,
+      );
+    } catch (error: any) {
+      console.error('플래너 멤버 삭제 실패:', error);
+
+      const message = error?.response?.data?.message;
+
+      showToast(
+        message ??
+          '일행을 삭제하는 중 오류가 발생했습니다.',
+      );
+    } finally {
+      setRemovingMemberId(null);
+    }
+  };
 
   const ProfileAvatar = ({
     image,
@@ -589,1362 +280,390 @@ export default function CompanionModal({
     nickname: string;
     size?: number;
   }) => {
-
     if (image) {
-
       return (
         <Image
-          source={{
-            uri: image,
-          }}
+          source={{ uri: image }}
           style={{
             width: size,
             height: size,
-            borderRadius:
-              size / 2,
+            borderRadius: size / 2,
           }}
         />
       );
     }
 
-
     return (
       <View
-        style={[
-          styles.avatarFallback,
-          {
-            width: size,
-            height: size,
-            borderRadius:
-              size / 2,
-          },
-        ]}
+        className="items-center justify-center bg-[#E6EEF9]"
+        style={{
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+        }}
       >
-        <Text
-          style={
-            styles.avatarFallbackText
-          }
-        >
-          {nickname
-            ?.charAt(0)
-            ?.toUpperCase() ||
-            '?'}
+        <Text className="text-[12px] font-bold text-[#6482AD]">
+          {nickname?.charAt(0)?.toUpperCase() || '?'}
         </Text>
       </View>
     );
   };
-
-
-  // ---------------------------------------------------------------------------
-  // 화면
-  // ---------------------------------------------------------------------------
 
   return (
     <Modal
       visible={visible}
       transparent
       animationType="fade"
-      onRequestClose={
-        onClose
-      }
+      onRequestClose={onClose}
     >
-
       <View
-        style={
-          styles.overlay
-        }
+        className="flex-1 items-center justify-center px-5"
+        style={{
+          backgroundColor: 'rgba(28, 39, 56, 0.28)',
+        }}
       >
-
         <Pressable
-          style={
-            StyleSheet.absoluteFill
-          }
-          onPress={
-            onClose
-          }
+          className="absolute inset-0"
+          onPress={onClose}
         />
 
-
         <View
-          style={
-            styles.modal
-          }
+          className="relative w-full max-w-[565px] max-h-[86%] overflow-hidden rounded-[16px] bg-white"
+          style={{
+            shadowColor: '#243750',
+            shadowOffset: {
+              width: 0,
+              height: 10,
+            },
+            shadowOpacity: 0.18,
+            shadowRadius: 24,
+            elevation: 15,
+          }}
         >
-
-          {/* --------------------------------------------------------------- */}
-          {/* Toast */}
-          {/* --------------------------------------------------------------- */}
-
           {toastMessage !== '' && (
-
             <Animated.View
               pointerEvents="none"
-              style={[
-                styles.toast,
-                {
-                  opacity:
-                    toastOpacity,
-
-                  transform: [
-                    {
-                      translateY:
-                        toastTranslateY,
-                    },
-                  ],
+              className="absolute left-[90px] right-[90px] top-[18px] z-[100] min-h-[42px] flex-row items-center justify-center rounded-[10px] border border-[#B5C9EA] bg-[#F5F8FE] px-[14px] py-[9px]"
+              style={{
+                opacity: toastOpacity,
+                transform: [
+                  { translateY: toastTranslateY },
+                ],
+                shadowColor: '#6E8FBD',
+                shadowOffset: {
+                  width: 0,
+                  height: 3,
                 },
-              ]}
+                shadowOpacity: 0.13,
+                shadowRadius: 7,
+                elevation: 20,
+              }}
             >
-
-              <View
-                style={
-                  styles.toastCheck
-                }
-              >
-                <Text
-                  style={
-                    styles.toastCheckText
-                  }
-                >
+              <View className="mr-2 h-5 w-5 items-center justify-center rounded-full bg-[#B5C9EA]">
+                <Text className="text-[11px] font-bold text-white">
                   ✓
                 </Text>
               </View>
 
-
               <Text
-                style={
-                  styles.toastText
-                }
                 numberOfLines={2}
+                className="shrink text-center text-[11px] font-semibold text-[#45648F]"
               >
                 {toastMessage}
               </Text>
-
             </Animated.View>
-
           )}
 
-
-          {/* --------------------------------------------------------------- */}
-          {/* Header */}
-          {/* --------------------------------------------------------------- */}
-
-          <View
-            style={
-              styles.header
-            }
-          >
-
-            <Text
-              style={
-                styles.title
-              }
-            >
+          <View className="h-[66px] flex-row items-center justify-between px-[30px]">
+            <Text className="text-[20px] font-bold text-[#173C76]">
               + 일행 추가
             </Text>
 
-
             <Pressable
-              style={
-                styles.closeButton
-              }
-              onPress={
-                onClose
-              }
+              className="h-8 w-8 items-center justify-center"
+              onPress={onClose}
             >
-              <Text
-                style={
-                  styles.closeText
-                }
-              >
+              <Text className="text-[26px] font-light text-[#536985]">
                 ×
               </Text>
             </Pressable>
-
           </View>
 
-
-          <View
-            style={
-              styles.divider
-            }
-          />
-
-
-          {/* --------------------------------------------------------------- */}
-          {/* Content */}
-          {/* --------------------------------------------------------------- */}
+          <View className="mx-[30px] h-px bg-[#D5E0F0]" />
 
           <ScrollView
-            style={
-              styles.scroll
-            }
-            contentContainerStyle={
-              styles.scrollContent
-            }
-            showsVerticalScrollIndicator={
-              false
-            }
+            style={{ flexGrow: 0 }}
+            contentContainerStyle={{
+              paddingHorizontal: 30,
+              paddingTop: 30,
+              paddingBottom: 32,
+            }}
+            showsVerticalScrollIndicator={false}
           >
-
-            {/* 이메일 초대 */}
-
-            <View
-              style={
-                styles.emailRow
-              }
-            >
-
+            <View className="flex-row items-center gap-3">
               <TextInput
-                value={
-                  email
-                }
-                onChangeText={
-                  setEmail
-                }
+                value={email}
+                onChangeText={setEmail}
                 placeholder="이메일로 일행을 추가해 보세요"
                 placeholderTextColor="#9AA8BC"
-                style={
-                  styles.emailInput
-                }
                 autoCapitalize="none"
+                style={{
+                  flex: 1,
+                  height: 60,
+                  paddingHorizontal: 16,
+                  borderWidth: 1,
+                  borderColor: '#8CB2F0',
+                  borderRadius: 13,
+                  color: '#253C5C',
+                  fontSize: 13,
+                }}
               />
 
-
               <Pressable
-                style={
-                  styles.emailAddButton
-                }
-                onPress={
-                  handleEmailInvite
-                }
+                className="h-[60px] w-[90px] items-center justify-center rounded-[13px] bg-[#AFC8EC]"
+                onPress={handleEmailInvite}
               >
-                <Text
-                  style={
-                    styles.emailAddButtonText
-                  }
-                >
+                <Text className="text-[16px] font-bold text-white">
                   추가
                 </Text>
               </Pressable>
-
             </View>
 
-
-            {/* ------------------------------------------------------------- */}
-            {/* 친구 */}
-            {/* ------------------------------------------------------------- */}
-
-            <View
-              style={
-                styles.sectionHeader
-              }
-            >
-
-              <Text
-                style={
-                  styles.sectionTitle
-                }
-              >
+            <View className="mb-[14px] mt-[34px] flex-row items-center justify-between">
+              <Text className="text-[16px] font-bold text-[#173C76]">
                 친구
               </Text>
 
-
-              <Text
-                style={
-                  styles.sectionCount
-                }
-              >
+              <Text className="text-[11px] text-[#617899]">
                 {availableFriends.length}명
               </Text>
-
             </View>
 
-
             <TextInput
-              value={
-                searchText
-              }
-              onChangeText={
-                setSearchText
-              }
+              value={searchText}
+              onChangeText={setSearchText}
               placeholder="닉네임 또는 이메일로 친구 검색"
               placeholderTextColor="#9AA8BC"
-              style={
-                styles.searchInput
-              }
               autoCapitalize="none"
+              style={{
+                height: 48,
+                paddingHorizontal: 15,
+                borderWidth: 1,
+                borderColor: '#C7D7ED',
+                borderRadius: 10,
+                backgroundColor: '#FBFCFF',
+                color: '#2A405F',
+                fontSize: 11,
+              }}
             />
 
-
             {loading ? (
-
-              <View
-                style={
-                  styles.loadingBox
-                }
-              >
+              <View className="min-h-[90px] items-center justify-center">
                 <ActivityIndicator
                   size="small"
                   color="#7EA4DF"
                 />
               </View>
-
             ) : filteredFriends.length === 0 ? (
-
-              <View
-                style={
-                  styles.emptyBox
-                }
-              >
-                <Text
-                  style={
-                    styles.emptyText
-                  }
-                >
+              <View className="min-h-[70px] items-center justify-center py-[14px]">
+                <Text className="text-[10px] text-[#8A9AB0]">
                   초대할 수 있는 친구가 없습니다.
                 </Text>
               </View>
-
             ) : (
-
               <ScrollView
                 horizontal
-                showsHorizontalScrollIndicator={
-                  false
-                }
-                contentContainerStyle={
-                  styles.friendList
-                }
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{
+                  paddingTop: 16,
+                  paddingBottom: 4,
+                  gap: 10,
+                }}
               >
+                {filteredFriends.map((friend) => {
+                  const isInviting =
+                    invitingEmail === friend.email;
 
-                {filteredFriends.map(
-                  friend => {
+                  const isHovered =
+                    hoveredFriendId === friend.friendId;
 
-                    const isInviting =
-                      invitingEmail ===
-                      friend.email;
-
-                    const isHovered =
-                      hoveredFriendId ===
-                      friend.friendId;
-
-
-                    return (
-                      <View
-                        key={
-                          friend.friendId
-                        }
-                        style={
-                          styles.friendCard
-                        }
-                      >
-
-                        <View
-                          style={
-                            styles.friendInfoRow
-                          }
-                        >
-
-                          <ProfileAvatar
-                            image={
-                              friend.profileImage
-                            }
-                            nickname={
-                              friend.nickname
-                            }
-                            size={34}
-                          />
-
-
-                          <View
-                            style={
-                              styles.friendTextArea
-                            }
-                          >
-
-                            <Text
-                              style={
-                                styles.friendName
-                              }
-                              numberOfLines={1}
-                            >
-                              {friend.nickname}
-                            </Text>
-
-
-                            <Text
-                              style={
-                                styles.friendEmail
-                              }
-                              numberOfLines={1}
-                            >
-                              {friend.email}
-                            </Text>
-
-                          </View>
-
-                        </View>
-
-
-                        <Pressable
-                          disabled={
-                            invitingEmail !==
-                            null
-                          }
-                          onHoverIn={() =>
-                            setHoveredFriendId(
-                              friend.friendId,
-                            )
-                          }
-                          onHoverOut={() =>
-                            setHoveredFriendId(
-                              null,
-                            )
-                          }
-                          style={({
-                            pressed,
-                          }) => [
-                            styles.inviteButton,
-
-                            isHovered &&
-                              styles.inviteButtonHover,
-
-                            pressed &&
-                              styles.inviteButtonPressed,
-
-                            invitingEmail !==
-                              null &&
-                              styles.disabledInviteButton,
-                          ]}
-                          onPress={() =>
-                            handleInviteFriend(
-                              friend,
-                            )
-                          }
-                        >
-
-                          {isInviting ? (
-
-                            <ActivityIndicator
-                              size="small"
-                              color={
-                                isHovered
-                                  ? '#FFFFFF'
-                                  : '#7EA4DF'
-                              }
-                            />
-
-                          ) : (
-
-                            <Text
-                              style={[
-                                styles.inviteButtonText,
-
-                                isHovered &&
-                                  styles.inviteButtonTextHover,
-                              ]}
-                            >
-                              초대
-                            </Text>
-
-                          )}
-
-                        </Pressable>
-
-                      </View>
-                    );
-                  },
-                )}
-
-              </ScrollView>
-
-            )}
-
-
-            {/* ------------------------------------------------------------- */}
-            {/* 현재 플래너 멤버 */}
-            {/* ------------------------------------------------------------- */}
-
-            <View
-              style={[
-                styles.sectionHeader,
-                styles.memberSectionHeader,
-              ]}
-            >
-
-              <Text
-                style={
-                  styles.sectionTitle
-                }
-              >
-                플래너 멤버
-              </Text>
-
-
-              <Text
-                style={
-                  styles.sectionCount
-                }
-              >
-                {companions.length}명
-              </Text>
-
-            </View>
-
-
-            <View
-              style={
-                styles.memberList
-              }
-            >
-
-              {companions.length === 0 ? (
-
-                <View
-                  style={
-                    styles.emptyBox
-                  }
-                >
-                  <Text
-                    style={
-                      styles.emptyText
-                    }
-                  >
-                    현재 플래너 멤버가 없습니다.
-                  </Text>
-                </View>
-
-              ) : (
-
-                companions.map(
-                  member => {
-
-                    const isRemoving =
-                      removingMemberId ===
-                      member.memberId;
-
-
-                    return (
-                      <View
-                        key={
-                          member.memberId
-                        }
-                        style={
-                          styles.memberRow
-                        }
-                      >
-
+                  return (
+                    <View
+                      key={friend.friendId}
+                      className="min-h-[92px] w-[155px] rounded-[9px] border border-[#C5D6EF] bg-white p-3"
+                    >
+                      <View className="flex-row items-center">
                         <ProfileAvatar
-                          image={
-                            member.profileImage
-                          }
-                          nickname={
-                            member.nickname
-                          }
+                          image={friend.profileImage}
+                          nickname={friend.nickname}
                           size={34}
                         />
 
-
-                        <View
-                          style={
-                            styles.memberInfo
-                          }
-                        >
-
+                        <View className="ml-2 min-w-0 flex-1">
                           <Text
-                            style={
-                              styles.memberName
-                            }
+                            className="text-[10px] font-bold text-[#233D62]"
                             numberOfLines={1}
                           >
-                            {member.nickname}
+                            {friend.nickname}
                           </Text>
-
 
                           <Text
-                            style={
-                              styles.memberEmail
-                            }
+                            className="mt-[3px] text-[7px] text-[#8A9AB0]"
                             numberOfLines={1}
                           >
-                            {member.email}
+                            {friend.email}
                           </Text>
-
                         </View>
-
-
-                        {member.role ===
-                        'OWNER' ? (
-
-                          <View
-                            style={
-                              styles.ownerArea
-                            }
-                          >
-
-                            <Text
-                              style={
-                                styles.crown
-                              }
-                            >
-                              ♛
-                            </Text>
-
-
-                            <Text
-                              style={
-                                styles.ownerText
-                              }
-                            >
-                              소유자
-                            </Text>
-
-                          </View>
-
-                        ) : (
-
-                          <Pressable
-                            disabled={
-                              removingMemberId !==
-                              null
-                            }
-                            style={[
-                              styles.removeButton,
-
-                              removingMemberId !==
-                                null &&
-                                styles.disabledRemoveButton,
-                            ]}
-                            onPress={() =>
-                              handleRemoveMember(
-                                member,
-                              )
-                            }
-                          >
-
-                            {isRemoving ? (
-
-                              <ActivityIndicator
-                                size="small"
-                                color="#7B96C0"
-                              />
-
-                            ) : (
-
-                              <Text
-                                style={
-                                  styles.removeButtonText
-                                }
-                              >
-                                삭제
-                              </Text>
-
-                            )}
-
-                          </Pressable>
-
-                        )}
-
                       </View>
-                    );
-                  },
-                )
 
-              )}
+                      <Pressable
+                        disabled={invitingEmail !== null}
+                        onHoverIn={() =>
+                          setHoveredFriendId(friend.friendId)
+                        }
+                        onHoverOut={() =>
+                          setHoveredFriendId(null)
+                        }
+                        className={`ml-[42px] mt-[6px] h-5 min-w-[40px] self-start items-center justify-center rounded-[3px] border px-[10px] ${
+                          isHovered
+                            ? 'border-[#9FB8DF] bg-[#9FB8DF]'
+                            : 'border-[#B5C9EA] bg-white'
+                        } ${
+                          invitingEmail !== null
+                            ? 'opacity-50'
+                            : ''
+                        }`}
+                        style={({ pressed }) =>
+                          pressed
+                            ? {
+                                backgroundColor: '#8DAAD5',
+                                borderColor: '#8DAAD5',
+                                transform: [{ scale: 0.98 }],
+                              }
+                            : undefined
+                        }
+                        onPress={() =>
+                          handleInviteFriend(friend)
+                        }
+                      >
+                        {isInviting ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={
+                              isHovered
+                                ? '#FFFFFF'
+                                : '#7EA4DF'
+                            }
+                          />
+                        ) : (
+                          <Text
+                            className={`text-[8px] font-semibold ${
+                              isHovered
+                                ? 'text-white'
+                                : 'text-[#7B96C0]'
+                            }`}
+                          >
+                            초대
+                          </Text>
+                        )}
+                      </Pressable>
+                    </View>
+                  );
+                })}
+              </ScrollView>
+            )}
 
+            <View className="mb-[14px] mt-8 flex-row items-center justify-between">
+              <Text className="text-[16px] font-bold text-[#173C76]">
+                플래너 멤버
+              </Text>
+
+              <Text className="text-[11px] text-[#617899]">
+                {companions.length}명
+              </Text>
             </View>
 
+            <View className="gap-2">
+              {companions.length === 0 ? (
+                <View className="min-h-[70px] items-center justify-center py-[14px]">
+                  <Text className="text-[10px] text-[#8A9AB0]">
+                    현재 플래너 멤버가 없습니다.
+                  </Text>
+                </View>
+              ) : (
+                companions.map((member) => {
+                  const isRemoving =
+                    removingMemberId === member.memberId;
+
+                  return (
+                    <View
+                      key={member.memberId}
+                      className="min-h-[66px] flex-row items-center rounded-[9px] border border-[#C5D6EF] bg-white px-[14px] py-[10px]"
+                    >
+                      <ProfileAvatar
+                        image={member.profileImage}
+                        nickname={member.nickname}
+                        size={34}
+                      />
+
+                      <View className="ml-[10px] min-w-0 flex-1">
+                        <Text
+                          className="text-[11px] font-bold text-[#233D62]"
+                          numberOfLines={1}
+                        >
+                          {member.nickname}
+                        </Text>
+
+                        <Text
+                          className="mt-[3px] text-[8px] text-[#8A9AB0]"
+                          numberOfLines={1}
+                        >
+                          {member.email}
+                        </Text>
+                      </View>
+
+                      {member.role === 'OWNER' ? (
+                        <View className="w-[42px] items-center justify-center gap-px">
+                          <Text className="text-[18px] leading-[20px] text-[#163B78]">
+                            ♛
+                          </Text>
+
+                          <Text className="text-[8px] text-[#637696]">
+                            소유자
+                          </Text>
+                        </View>
+                      ) : (
+                        <Pressable
+                          disabled={removingMemberId !== null}
+                          className={`h-6 min-w-[44px] items-center justify-center rounded-[5px] border border-[#C5D6EF] bg-white px-[9px] ${
+                            removingMemberId !== null
+                              ? 'opacity-50'
+                              : ''
+                          }`}
+                          onPress={() =>
+                            handleRemoveMember(member)
+                          }
+                        >
+                          {isRemoving ? (
+                            <ActivityIndicator
+                              size="small"
+                              color="#7B96C0"
+                            />
+                          ) : (
+                            <Text className="text-[8px] font-semibold text-[#7187A7]">
+                              삭제
+                            </Text>
+                          )}
+                        </Pressable>
+                      )}
+                    </View>
+                  );
+                })
+              )}
+            </View>
           </ScrollView>
-
         </View>
-
       </View>
-
     </Modal>
   );
 }
-
-
-const styles =
-  StyleSheet.create({
-
-    overlay: {
-      flex: 1,
-      backgroundColor:
-        'rgba(28, 39, 56, 0.28)',
-      justifyContent:
-        'center',
-      alignItems:
-        'center',
-      paddingHorizontal: 20,
-    },
-
-
-    modal: {
-      width: '100%',
-      maxWidth: 565,
-      maxHeight: '86%',
-      backgroundColor:
-        '#FFFFFF',
-      borderRadius: 16,
-      overflow: 'hidden',
-
-      position: 'relative',
-
-      shadowColor:
-        '#243750',
-
-      shadowOffset: {
-        width: 0,
-        height: 10,
-      },
-
-      shadowOpacity: 0.18,
-      shadowRadius: 24,
-
-      elevation: 15,
-    },
-
-
-    // -----------------------------------------------------------------------
-    // Toast
-    // -----------------------------------------------------------------------
-
-    toast: {
-      position: 'absolute',
-
-      top: 18,
-      left: 90,
-      right: 90,
-
-      minHeight: 42,
-
-      zIndex: 100,
-      elevation: 20,
-
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-
-      paddingHorizontal: 14,
-      paddingVertical: 9,
-
-      backgroundColor:
-        '#F5F8FE',
-
-      borderWidth: 1,
-      borderColor:
-        '#B5C9EA',
-
-      borderRadius: 10,
-
-      shadowColor:
-        '#6E8FBD',
-
-      shadowOffset: {
-        width: 0,
-        height: 3,
-      },
-
-      shadowOpacity: 0.13,
-      shadowRadius: 7,
-    },
-
-
-    toastCheck: {
-      width: 20,
-      height: 20,
-
-      borderRadius: 10,
-
-      backgroundColor:
-        '#B5C9EA',
-
-      alignItems:
-        'center',
-
-      justifyContent:
-        'center',
-
-      marginRight: 8,
-    },
-
-
-    toastCheckText: {
-      color:
-        '#FFFFFF',
-
-      fontSize: 11,
-      fontWeight:
-        '700',
-    },
-
-
-    toastText: {
-      flexShrink: 1,
-
-      fontSize: 11,
-
-      fontWeight:
-        '600',
-
-      color:
-        '#45648F',
-
-      textAlign:
-        'center',
-    },
-
-
-    // -----------------------------------------------------------------------
-    // Header
-    // -----------------------------------------------------------------------
-
-    header: {
-      height: 66,
-
-      flexDirection:
-        'row',
-
-      alignItems:
-        'center',
-
-      justifyContent:
-        'space-between',
-
-      paddingHorizontal: 30,
-    },
-
-
-    title: {
-      fontSize: 20,
-
-      fontWeight:
-        '700',
-
-      color:
-        '#173C76',
-    },
-
-
-    closeButton: {
-      width: 32,
-      height: 32,
-
-      alignItems:
-        'center',
-
-      justifyContent:
-        'center',
-    },
-
-
-    closeText: {
-      fontSize: 26,
-
-      fontWeight:
-        '300',
-
-      color:
-        '#536985',
-    },
-
-
-    divider: {
-      height: 1,
-
-      backgroundColor:
-        '#D5E0F0',
-
-      marginHorizontal: 30,
-    },
-
-
-    scroll: {
-      flexGrow: 0,
-    },
-
-
-    scrollContent: {
-      paddingHorizontal: 30,
-      paddingTop: 30,
-      paddingBottom: 32,
-    },
-
-
-    // -----------------------------------------------------------------------
-    // Email
-    // -----------------------------------------------------------------------
-
-    emailRow: {
-      flexDirection:
-        'row',
-
-      alignItems:
-        'center',
-
-      gap: 12,
-    },
-
-
-    emailInput: {
-      flex: 1,
-
-      height: 60,
-
-      paddingHorizontal: 16,
-
-      borderWidth: 1,
-
-      borderColor:
-        '#8CB2F0',
-
-      borderRadius: 13,
-
-      color:
-        '#253C5C',
-
-      fontSize: 13,
-
-      outlineStyle: 'none',
-    } as any,
-
-
-    emailAddButton: {
-      width: 90,
-      height: 60,
-
-      borderRadius: 13,
-
-      backgroundColor:
-        '#AFC8EC',
-
-      alignItems:
-        'center',
-
-      justifyContent:
-        'center',
-    },
-
-
-    emailAddButtonText: {
-      color:
-        '#FFFFFF',
-
-      fontSize: 16,
-
-      fontWeight:
-        '700',
-    },
-
-
-    // -----------------------------------------------------------------------
-    // Section
-    // -----------------------------------------------------------------------
-
-    sectionHeader: {
-      marginTop: 34,
-      marginBottom: 14,
-
-      flexDirection:
-        'row',
-
-      alignItems:
-        'center',
-
-      justifyContent:
-        'space-between',
-    },
-
-
-    sectionTitle: {
-      fontSize: 16,
-
-      fontWeight:
-        '700',
-
-      color:
-        '#173C76',
-    },
-
-
-    sectionCount: {
-      fontSize: 11,
-
-      color:
-        '#617899',
-    },
-
-
-    searchInput: {
-      height: 48,
-
-      paddingHorizontal: 15,
-
-      borderWidth: 1,
-
-      borderColor:
-        '#C7D7ED',
-
-      borderRadius: 10,
-
-      backgroundColor:
-        '#FBFCFF',
-
-      color:
-        '#2A405F',
-
-      fontSize: 11,
-
-      outlineStyle: 'none',
-    } as any,
-
-
-    // -----------------------------------------------------------------------
-    // Friends
-    // -----------------------------------------------------------------------
-
-    friendList: {
-      paddingTop: 16,
-      paddingBottom: 4,
-
-      gap: 10,
-    },
-
-
-    friendCard: {
-      width: 155,
-
-      minHeight: 92,
-
-      padding: 12,
-
-      borderWidth: 1,
-
-      borderColor:
-        '#C5D6EF',
-
-      borderRadius: 9,
-
-      backgroundColor:
-        '#FFFFFF',
-    },
-
-
-    friendInfoRow: {
-      flexDirection:
-        'row',
-
-      alignItems:
-        'center',
-    },
-
-
-    friendTextArea: {
-      flex: 1,
-
-      marginLeft: 8,
-
-      minWidth: 0,
-    },
-
-
-    friendName: {
-      fontSize: 10,
-
-      fontWeight:
-        '700',
-
-      color:
-        '#233D62',
-    },
-
-
-    friendEmail: {
-      marginTop: 3,
-
-      fontSize: 7,
-
-      color:
-        '#8A9AB0',
-    },
-
-
-    inviteButton: {
-      alignSelf:
-        'flex-start',
-
-      marginLeft: 42,
-      marginTop: 6,
-
-      paddingHorizontal: 10,
-
-      minWidth: 40,
-      height: 20,
-
-      borderWidth: 1,
-
-      borderColor:
-        '#B5C9EA',
-
-      backgroundColor:
-        '#FFFFFF',
-
-      borderRadius: 3,
-
-      justifyContent:
-        'center',
-
-      alignItems:
-        'center',
-    },
-
-
-    inviteButtonText: {
-      fontSize: 8,
-
-      color:
-        '#7B96C0',
-
-      fontWeight:
-        '600',
-    },
-
-
-    inviteButtonHover: {
-      backgroundColor:
-        '#9FB8DF',
-
-      borderColor:
-        '#9FB8DF',
-    },
-
-
-    inviteButtonTextHover: {
-      color:
-        '#FFFFFF',
-    },
-
-
-    inviteButtonPressed: {
-      backgroundColor:
-        '#8DAAD5',
-
-      borderColor:
-        '#8DAAD5',
-
-      transform: [
-        {
-          scale: 0.98,
-        },
-      ],
-    },
-
-
-    disabledInviteButton: {
-      opacity: 0.5,
-    },
-
-
-    // -----------------------------------------------------------------------
-    // Members
-    // -----------------------------------------------------------------------
-
-    memberSectionHeader: {
-      marginTop: 32,
-    },
-
-
-    memberList: {
-      gap: 8,
-    },
-
-
-    memberRow: {
-      minHeight: 66,
-
-      flexDirection:
-        'row',
-
-      alignItems:
-        'center',
-
-      paddingHorizontal: 14,
-      paddingVertical: 10,
-
-      borderWidth: 1,
-
-      borderColor:
-        '#C5D6EF',
-
-      borderRadius: 9,
-
-      backgroundColor:
-        '#FFFFFF',
-    },
-
-
-    memberInfo: {
-      flex: 1,
-
-      marginLeft: 10,
-
-      minWidth: 0,
-    },
-
-
-    memberName: {
-      fontSize: 11,
-
-      fontWeight:
-        '700',
-
-      color:
-        '#233D62',
-    },
-
-
-    memberEmail: {
-      marginTop: 3,
-
-      fontSize: 8,
-
-      color:
-        '#8A9AB0',
-    },
-
-
-    ownerArea: {
-      width: 42,
-
-      alignItems:
-        'center',
-
-      justifyContent:
-        'center',
-
-      gap: 1,
-    },
-
-
-    crown: {
-      fontSize: 18,
-
-      color:
-        '#163B78',
-
-      lineHeight: 20,
-    },
-
-
-    ownerText: {
-      fontSize: 8,
-
-      color:
-        '#637696',
-    },
-
-
-    removeButton: {
-      minWidth: 44,
-      height: 24,
-
-      paddingHorizontal: 9,
-
-      borderWidth: 1,
-
-      borderColor:
-        '#C5D6EF',
-
-      borderRadius: 5,
-
-      alignItems:
-        'center',
-
-      justifyContent:
-        'center',
-
-      backgroundColor:
-        '#FFFFFF',
-    },
-
-
-    removeButtonText: {
-      fontSize: 8,
-
-      color:
-        '#7187A7',
-
-      fontWeight:
-        '600',
-    },
-
-
-    disabledRemoveButton: {
-      opacity: 0.5,
-    },
-
-
-    // -----------------------------------------------------------------------
-    // Avatar
-    // -----------------------------------------------------------------------
-
-    avatarFallback: {
-      backgroundColor:
-        '#E6EEF9',
-
-      alignItems:
-        'center',
-
-      justifyContent:
-        'center',
-    },
-
-
-    avatarFallbackText: {
-      color:
-        '#6482AD',
-
-      fontSize: 12,
-
-      fontWeight:
-        '700',
-    },
-
-
-    // -----------------------------------------------------------------------
-    // Empty / Loading
-    // -----------------------------------------------------------------------
-
-    loadingBox: {
-      minHeight: 90,
-
-      alignItems:
-        'center',
-
-      justifyContent:
-        'center',
-    },
-
-
-    emptyBox: {
-      minHeight: 70,
-
-      alignItems:
-        'center',
-
-      justifyContent:
-        'center',
-
-      paddingVertical: 14,
-    },
-
-
-    emptyText: {
-      fontSize: 10,
-
-      color:
-        '#8A9AB0',
-    },
-
-  });

@@ -1,10 +1,21 @@
+
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 
 import { CategoryCard } from '@/features/planner/budget/components/CategoryCard';
-import { DonutChart, type DonutSegment } from '@/features/planner/budget/components/DonutChart';
+import {
+  DonutChart,
+  type DonutSegment,
+} from '@/features/planner/budget/components/DonutChart';
 import { ExpenseRow } from '@/features/planner/budget/components/ExpenseRow';
 import { AppShell } from '@/common/components/layout/AppShell';
+
 import {
   IconBed,
   IconCamera,
@@ -15,13 +26,16 @@ import {
   IconPlus,
   IconUtensils,
 } from '@/common/components/icon/Icons';
-import { Colors, FontFamily } from '@/constants/theme';
+
+import { Colors } from '@/constants/theme';
+
 import {
   getMyPlanners,
   getPlanner,
   type ExpenseCategory,
   type Planner,
 } from '@/api/planner';
+
 import {
   setActivePlannerIdImmediate,
   useActivePlannerId,
@@ -46,7 +60,9 @@ const CATEGORY_ICON: Record<
   식비: (size) => <IconUtensils size={size} color={Colors.primary} />,
   교통: (size) => <IconCar size={size} color={Colors.primary} />,
   관광: (size) => <IconCamera size={size} color={Colors.primary} />,
-  기타: (size) => <IconMoreHorizontal size={size} color={Colors.primary} />,
+  기타: (size) => (
+    <IconMoreHorizontal size={size} color={Colors.primary} />
+  ),
 };
 
 const CATEGORIES: ExpenseCategory[] = [
@@ -57,52 +73,57 @@ const CATEGORIES: ExpenseCategory[] = [
   '기타',
 ];
 
-const CARD_GAP = 12;
+const formatWon = (value: number) =>
+  `₩ ${value.toLocaleString('ko-KR')}`;
 
-const formatWon = (v: number) => `₩ ${v.toLocaleString('ko-KR')}`;
-
-/** 타임라인(details) 및 지출(expenses) 데이터에서 price/amount 값을 추출 */
 const parsePrice = (item: any): number => {
-  const val = item?.price ?? item?.amount ?? item?.customPrice;
+  const value = item?.price ?? item?.amount ?? item?.customPrice;
 
-  if (!val) return 0;
-  if (typeof val === 'number') return val;
+  if (!value) return 0;
+  if (typeof value === 'number') return value;
 
-  const num = Number(String(val).replace(/[^0-9.-]/g, ''));
+  const parsed = Number(
+    String(value).replace(/[^0-9.-]/g, ''),
+  );
 
-  return isNaN(num) ? 0 : num;
+  return Number.isNaN(parsed) ? 0 : parsed;
 };
 
-/** 타임라인 카드의 '식당' 태그/타입을 '식비' 카테고리로 자동 변환 */
 const parseCategory = (item: any): ExpenseCategory => {
-  const rawCat = item?.category || item?.customTag || item?.placeType;
+  const rawCategory =
+    item?.category || item?.customTag || item?.placeType;
 
   if (
-    rawCat === '식당' ||
-    rawCat === 'RESTAURANT' ||
-    rawCat === '식비'
+    rawCategory === '식당' ||
+    rawCategory === 'RESTAURANT' ||
+    rawCategory === '식비'
   ) {
     return '식비';
   }
 
-  if (rawCat === '숙소' || rawCat === 'ACCOMMODATION') {
+  if (
+    rawCategory === '숙소' ||
+    rawCategory === 'ACCOMMODATION'
+  ) {
     return '숙소';
   }
 
-  if (rawCat === '교통') return '교통';
-  if (rawCat === '관광') return '관광';
+  if (rawCategory === '교통') return '교통';
+  if (rawCategory === '관광') return '관광';
 
   return '기타';
 };
 
 export default function BudgetScreen() {
-  const [activePlannerId, setActivePlannerId] = useActivePlannerId();
+  const [activePlannerId, setActivePlannerId] =
+    useActivePlannerId();
 
   const [tripPickerOpen, setTripPickerOpen] = useState(false);
   const [planners, setPlanners] = useState<Planner[]>([]);
   const [planner, setPlanner] = useState<Planner | null>(null);
   const [allItems, setAllItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+
   const [showAllExpenses, setShowAllExpenses] = useState(false);
   const [addingCategory, setAddingCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
@@ -118,7 +139,9 @@ export default function BudgetScreen() {
         if (!cancelled) {
           setPlanners(Array.isArray(data) ? data : []);
         }
-      } catch (e) {
+      } catch (error) {
+        console.error('여행 목록 조회 실패:', error);
+
         if (!cancelled) {
           setPlanners([]);
         }
@@ -152,22 +175,30 @@ export default function BudgetScreen() {
         if (!cancelled) {
           setPlanner(data);
 
-          const details = (data.details ?? []).map((d: any) => ({
-            ...d,
+          const details = (data.details ?? []).map((detail: any) => ({
+            ...detail,
             isDetail: true,
-            title: d.placeName || d.customTitle || '일정 항목',
-            category: parseCategory(d),
+            title:
+              detail.placeName ||
+              detail.customTitle ||
+              '일정 항목',
+            category: parseCategory(detail),
           }));
 
-          const expenses = (data.expenses ?? []).map((e: any) => ({
-            ...e,
-            title: e.place || e.memo || '지출 항목',
-            category: parseCategory(e),
+          const expenses = (data.expenses ?? []).map((expense: any) => ({
+            ...expense,
+            title:
+              expense.place ||
+              expense.memo ||
+              '지출 항목',
+            category: parseCategory(expense),
           }));
 
           setAllItems([...details, ...expenses]);
         }
-      } catch (e) {
+      } catch (error) {
+        console.error('여행 예산 조회 실패:', error);
+
         if (!cancelled) {
           setPlanner(null);
           setAllItems([]);
@@ -194,16 +225,15 @@ export default function BudgetScreen() {
     const name = newCategoryName.trim();
 
     if (name) {
-      setCustomCategories((prev) => [...prev, name]);
+      setCustomCategories((previous) => [...previous, name]);
     }
 
     setNewCategoryName('');
     setAddingCategory(false);
   };
 
-  // '식당'으로 태그된 타임라인 항목도 '식비'로 정확히 분류하여 금액 합산
   const spentByCategory = useMemo(() => {
-    const map: Record<ExpenseCategory, number> = {
+    const amounts: Record<ExpenseCategory, number> = {
       숙소: 0,
       식비: 0,
       교통: 0,
@@ -212,22 +242,23 @@ export default function BudgetScreen() {
     };
 
     for (const item of allItems) {
-      const cat = parseCategory(item);
+      const category = parseCategory(item);
       const price = parsePrice(item);
 
-      map[cat] = (map[cat] ?? 0) + price;
+      amounts[category] += price;
     }
 
-    return map;
+    return amounts;
   }, [allItems]);
 
-  // 총 지출 금액 합산
-  const totalSpent = useMemo(() => {
-    return Object.values(spentByCategory).reduce(
-      (sum, v) => sum + v,
-      0,
-    );
-  }, [spentByCategory]);
+  const totalSpent = useMemo(
+    () =>
+      Object.values(spentByCategory).reduce(
+        (sum, amount) => sum + amount,
+        0,
+      ),
+    [spentByCategory],
+  );
 
   const totalBudget = planner?.totalBudget ?? 0;
 
@@ -253,66 +284,73 @@ export default function BudgetScreen() {
       flexContent
     >
       <ScrollView
-        style={styles.fill}
-        contentContainerStyle={styles.scrollContent}
+        className="min-w-0 flex-1"
+        contentContainerStyle={{ flexGrow: 1 }}
+        showsVerticalScrollIndicator={false}
       >
-        <View style={styles.page}>
-          <View style={styles.headerRow}>
-            <View>
-              <Text style={styles.title}>여행 예산</Text>
-              <Text style={styles.subtitle}>
+        <View className="w-full gap-6 p-5 tablet:p-8">
+          <View className="z-20 flex-row flex-wrap items-start justify-between gap-5">
+            <View className="gap-2">
+              <Text className="font-nanum text-[28px] text-text">
+                여행 예산
+              </Text>
+
+              <Text className="font-pretendard text-[18px] text-text">
                 여행의 예산을 쉽게 관리해 보세요
               </Text>
             </View>
 
-            <View>
+            <View className="relative z-20 max-w-full">
               <Pressable
-                onPress={() => setTripPickerOpen((v) => !v)}
+                onPress={() =>
+                  setTripPickerOpen((previous) => !previous)
+                }
+                className="flex-row items-center justify-end gap-1"
+                accessibilityRole="button"
+                accessibilityLabel="여행 선택"
               >
-                <View style={styles.tripSelector}>
-                  <Text
-                    style={styles.tripSelectorText}
-                    numberOfLines={1}
-                  >
-                    {planner?.title ?? '여행 선택'}
-                  </Text>
+                <Text
+                  className="max-w-[220px] font-pretendard text-[18px] text-text"
+                  numberOfLines={1}
+                >
+                  {planner?.title ?? '여행 선택'}
+                </Text>
 
-                  <IconChevronDown
-                    size={16}
-                    color={Colors.primary}
-                  />
-                </View>
+                <IconChevronDown
+                  size={16}
+                  color="#253449"
+                />
               </Pressable>
 
               {tripPickerOpen && (
-                <View style={styles.tripDropdown}>
+                <View className="absolute right-0 top-[28px] z-30 w-[180px] overflow-hidden rounded-[14px] bg-surface py-1.5 shadow-panel">
                   {planners.length === 0 ? (
-                    <Text
-                      style={[
-                        styles.tripDropdownText,
-                        {
-                          paddingHorizontal: 16,
-                          paddingVertical: 8,
-                        },
-                      ]}
-                    >
+                    <Text className="px-4 py-2 font-pretendard text-[15px] text-text">
                       여행이 없어요
                     </Text>
                   ) : (
-                    planners.map((p) => (
-                      <Pressable
-                        key={p.plannerId}
-                        style={styles.tripDropdownRow}
-                        onPress={() => selectTrip(p.plannerId)}
-                      >
-                        <Text
-                          style={styles.tripDropdownText}
-                          numberOfLines={1}
+                    <ScrollView
+                      nestedScrollEnabled
+                      style={{ maxHeight: 280 }}
+                      showsVerticalScrollIndicator={false}
+                    >
+                      {planners.map((item) => (
+                        <Pressable
+                          key={item.plannerId}
+                          className="px-4 py-2 active:bg-surface-muted"
+                          onPress={() =>
+                            void selectTrip(item.plannerId)
+                          }
                         >
-                          {p.title}
-                        </Text>
-                      </Pressable>
-                    ))
+                          <Text
+                            className="font-pretendard text-[15px] text-text"
+                            numberOfLines={1}
+                          >
+                            {item.title}
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </ScrollView>
                   )}
                 </View>
               )}
@@ -320,36 +358,38 @@ export default function BudgetScreen() {
           </View>
 
           {loading ? (
-            <Text style={styles.subtitle}>
+            <Text className="font-pretendard text-[18px] text-text-secondary">
               불러오는 중...
             </Text>
           ) : !planner ? (
-            <Text style={styles.subtitle}>
+            <Text className="font-pretendard text-[18px] text-text-secondary">
               여행을 먼저 만들어 보세요
             </Text>
           ) : (
             <>
-              <View style={styles.summaryCard}>
-                <View style={styles.summaryLeftCol}>
-                  <View style={styles.summaryGroup}>
-                    <Text style={styles.summaryLabel}>
+              <View className="flex-row flex-wrap items-center justify-between gap-10 rounded-[14px] bg-white/60 px-6 py-8 shadow-card tablet:px-[60px] tablet:py-[45px]">
+                <View className="gap-10">
+                  <View className="gap-1.5">
+                    <Text className="font-pretendard text-[18px] text-text">
                       총 예산
                     </Text>
-                    <Text style={styles.summaryAmount}>
+
+                    <Text className="font-pretendard-bold text-[32px] text-text">
                       {planner.totalBudget != null
                         ? formatWon(planner.totalBudget)
                         : '미설정'}
                     </Text>
                   </View>
 
-                  <View style={styles.summaryGroup}>
-                    <Text style={styles.summaryLabel}>
+                  <View className="gap-1.5">
+                    <Text className="font-pretendard text-[18px] text-text">
                       지출 금액
                     </Text>
-                    <Text style={styles.spentAmount}>
+
+                    <Text className="font-pretendard-bold text-[28px] text-[#6C93D6]">
                       {formatWon(totalSpent)}{' '}
                       {totalBudget > 0 && (
-                        <Text style={styles.spentPercent}>
+                        <Text className="font-pretendard text-[20px] text-text-muted">
                           ({spentPercent}%)
                         </Text>
                       )}
@@ -365,53 +405,56 @@ export default function BudgetScreen() {
                   centerLabelColor={Colors.primary}
                 />
 
-                <View style={styles.legendCol}>
-                  {donutData.map((seg) => (
+                <View className="w-[200px] gap-[7px]">
+                  {donutData.map((segment) => (
                     <View
-                      key={seg.label}
-                      style={styles.legendRow}
+                      key={segment.label}
+                      className="flex-row items-center"
                     >
                       <View
-                        style={[
-                          styles.legendDot,
-                          { backgroundColor: seg.color },
-                        ]}
+                        className="mr-2 h-2 w-2 rounded-full"
+                        style={{
+                          backgroundColor: segment.color,
+                        }}
                       />
 
-                      <Text style={styles.legendLabel}>
-                        {seg.label}
+                      <Text className="w-8 font-pretendard text-[14px] text-text">
+                        {segment.label}
                       </Text>
 
-                      <Text style={styles.legendAmount}>
-                        {formatWon(seg.value)}
+                      <Text className="font-pretendard text-[14px] text-text-muted">
+                        {formatWon(segment.value)}
                       </Text>
                     </View>
                   ))}
 
-                  {customCategories.map((name, i) => (
+                  {customCategories.map((name, index) => (
                     <View
-                      key={`${name}-${i}`}
-                      style={styles.legendRow}
+                      key={`${name}-${index}`}
+                      className="flex-row items-center"
                     >
                       <View
-                        style={[
-                          styles.legendDot,
-                          { backgroundColor: MUTED_GRAY },
-                        ]}
+                        className="mr-2 h-2 w-2 rounded-full"
+                        style={{
+                          backgroundColor: MUTED_GRAY,
+                        }}
                       />
 
-                      <Text style={styles.legendLabel}>
+                      <Text
+                        className="min-w-0 flex-1 font-pretendard text-[14px] text-text"
+                        numberOfLines={1}
+                      >
                         {name}
                       </Text>
 
-                      <Text style={styles.legendAmount}>
+                      <Text className="font-pretendard text-[14px] text-text-muted">
                         ₩ 0
                       </Text>
                     </View>
                   ))}
 
                   {addingCategory ? (
-                    <View style={styles.legendRow}>
+                    <View className="flex-row items-center">
                       <TextInput
                         autoFocus
                         value={newCategoryName}
@@ -420,22 +463,20 @@ export default function BudgetScreen() {
                         onBlur={submitNewCategory}
                         placeholder="항목 이름"
                         placeholderTextColor={MUTED_GRAY}
-                        style={styles.addItemInput}
+                        className="h-7 w-[140px] border-b border-text-muted p-0 font-pretendard text-[12px] text-text"
                       />
                     </View>
                   ) : (
                     <Pressable
-                      style={[
-                        styles.legendRow,
-                        { marginTop: 8 },
-                      ]}
+                      className="mt-2 flex-row items-center active:opacity-60"
                       onPress={() => setAddingCategory(true)}
                     >
                       <IconPlus
                         size={11}
                         color={MUTED_GRAY}
                       />
-                      <Text style={styles.addItemText}>
+
+                      <Text className="font-pretendard text-[12px] text-text-muted">
                         {' '}항목 추가
                       </Text>
                     </Pressable>
@@ -443,11 +484,11 @@ export default function BudgetScreen() {
                 </View>
               </View>
 
-              <Text style={styles.sectionTitle}>
+              <Text className="font-pretendard-semibold text-[24px] text-text">
                 항목별 예산
               </Text>
 
-              <View style={styles.categoryRow}>
+              <View className="flex-row flex-wrap gap-3">
                 {CATEGORIES.map((label) => (
                   <CategoryCard
                     key={label}
@@ -472,72 +513,70 @@ export default function BudgetScreen() {
                 ))}
               </View>
 
-              <View style={styles.recentHeaderRow}>
-                <Text style={styles.sectionTitle}>
+              <View className="flex-row flex-wrap items-center justify-between gap-3">
+                <Text className="font-pretendard-semibold text-[24px] text-text">
                   최근 지출 내역
                 </Text>
 
                 <Pressable
                   onPress={() =>
-                    setShowAllExpenses((v) => !v)
+                    setShowAllExpenses((previous) => !previous)
                   }
+                  className="flex-row items-center justify-end gap-0.5 active:opacity-60"
                 >
-                  <View style={styles.viewAllRow}>
-                    <Text style={styles.viewAllText}>
-                      {showAllExpenses
-                        ? '간략히 보기'
-                        : '전체 보기'}
-                    </Text>
+                  <Text className="font-pretendard text-[16px] text-text">
+                    {showAllExpenses
+                      ? '간략히 보기'
+                      : '전체 보기'}
+                  </Text>
 
-                    <View
-                      style={{
-                        transform: [
-                          {
-                            rotate: showAllExpenses
-                              ? '90deg'
-                              : '0deg',
-                          },
-                        ],
-                      }}
-                    >
-                      <IconChevronRight
-                        size={16}
-                        color={Colors.primary}
-                      />
-                    </View>
+                  <View
+                    style={{
+                      transform: [
+                        {
+                          rotate: showAllExpenses
+                            ? '90deg'
+                            : '0deg',
+                        },
+                      ],
+                    }}
+                  >
+                    <IconChevronRight
+                      size={16}
+                      color="#253449"
+                    />
                   </View>
                 </Pressable>
               </View>
 
-              <View style={styles.listCard}>
+              <View className="w-full overflow-hidden rounded-[14px] bg-white/60 shadow-card">
                 {visibleExpenses.length === 0 ? (
-                  <Text
-                    style={[
-                      styles.subtitle,
-                      styles.emptyExpenseText,
-                    ]}
-                  >
+                  <Text className="py-[38px] text-center font-pretendard text-[18px] text-text-secondary">
                     아직 지출 내역이 없어요
                   </Text>
                 ) : (
-                  visibleExpenses.map((row: any, i) => {
-                    const priceVal = parsePrice(row);
-                    const validCat = parseCategory(row);
+                  visibleExpenses.map((row: any, index) => {
+                    const price = parsePrice(row);
+                    const category = parseCategory(row);
 
                     return (
                       <ExpenseRow
-                        key={row.detailId || row.expenseId || i}
-                        icon={CATEGORY_ICON[validCat](30)}
+                        key={
+                          row.detailId ||
+                          row.expenseId ||
+                          index
+                        }
+                        icon={CATEGORY_ICON[category](30)}
                         title={row.title}
-                        category={validCat}
+                        category={category}
                         amount={
-                          priceVal > 0
-                            ? formatWon(priceVal)
+                          price > 0
+                            ? formatWon(price)
                             : '-'
                         }
                         date={row.date || '2026.09.08'}
                         showDivider={
-                          i < visibleExpenses.length - 1
+                          index < visibleExpenses.length - 1
                         }
                       />
                     );
@@ -551,209 +590,3 @@ export default function BudgetScreen() {
     </AppShell>
   );
 }
-
-const styles = {
-  fill: {
-    flex: 1,
-  },
-
-  scrollContent: {
-    minHeight: '100%' as const,
-  },
-
-  page: {
-    padding: 32,
-    gap: 24,
-  },
-
-  headerRow: {
-    flexDirection: 'row' as const,
-    justifyContent: 'space-between' as const,
-    alignItems: 'flex-start' as const,
-    gap: 20,
-  },
-
-  title: {
-    fontFamily: FontFamily.logo,
-    fontSize: 28,
-    color: Colors.primary,
-  },
-
-  subtitle: {
-    fontFamily: FontFamily.regular,
-    fontSize: 18,
-    color: Colors.textBody,
-    marginTop: 8,
-  },
-
-  tripSelector: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'flex-end' as const,
-    gap: 4,
-  },
-
-  tripSelectorText: {
-    fontFamily: FontFamily.regular,
-    fontSize: 18,
-    color: Colors.primary,
-  },
-
-  tripDropdown: {
-    position: 'absolute' as const,
-    top: 28,
-    right: 0,
-    width: 160,
-    backgroundColor: Colors.white,
-    borderRadius: 14,
-    boxShadow: '0px 4px 16px rgba(0, 31, 97, 0.08)',
-    paddingVertical: 6,
-    zIndex: 20,
-  },
-
-  tripDropdownRow: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-
-  tripDropdownText: {
-    fontFamily: FontFamily.regular,
-    fontSize: 15,
-    color: Colors.primary,
-  },
-
-  summaryCard: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'space-between' as const,
-    flexWrap: 'wrap' as const,
-    gap: 40,
-    backgroundColor: 'rgba(255, 255, 255, 0.6)',
-    borderRadius: 14,
-    boxShadow: '0px 4px 16px rgba(0, 31, 97, 0.08)',
-    paddingHorizontal: 60,
-    paddingVertical: 45,
-  },
-
-  summaryLeftCol: {
-    gap: 40,
-  },
-
-  summaryGroup: {
-    gap: 6,
-  },
-
-  summaryLabel: {
-    fontFamily: FontFamily.regular,
-    fontSize: 18,
-    color: Colors.textBody,
-  },
-
-  summaryAmount: {
-    fontFamily: FontFamily.bold,
-    fontSize: 32,
-    color: Colors.primary,
-  },
-
-  spentAmount: {
-    fontFamily: FontFamily.bold,
-    fontSize: 28,
-    color: ACCENT_BLUE,
-  },
-
-  spentPercent: {
-    fontFamily: FontFamily.regular,
-    fontSize: 20,
-    color: MUTED_GRAY,
-  },
-
-  legendCol: {
-    width: 200,
-    gap: 7,
-  },
-
-  legendRow: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-  },
-
-  legendDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginRight: 8,
-  },
-
-  legendLabel: {
-    fontFamily: FontFamily.regular,
-    fontSize: 14,
-    color: Colors.textBody,
-    width: 32,
-  },
-
-  legendAmount: {
-    fontFamily: FontFamily.regular,
-    fontSize: 14,
-    color: MUTED_GRAY,
-  },
-
-  addItemText: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
-    color: MUTED_GRAY,
-  },
-
-  addItemInput: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
-    color: Colors.primary,
-    borderBottomWidth: 1,
-    borderBottomColor: MUTED_GRAY,
-    padding: 0,
-    width: 140,
-    outlineStyle: 'none' as any,
-  },
-
-  sectionTitle: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 24,
-    color: Colors.primary,
-  },
-
-  categoryRow: {
-    flexDirection: 'row' as const,
-    flexWrap: 'wrap' as const,
-    gap: CARD_GAP,
-  },
-
-  recentHeaderRow: {
-    flexDirection: 'row' as const,
-    justifyContent: 'space-between' as const,
-    alignItems: 'center' as const,
-  },
-
-  viewAllRow: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'flex-end' as const,
-    gap: 2,
-  },
-
-  viewAllText: {
-    fontFamily: FontFamily.regular,
-    fontSize: 16,
-    color: Colors.primary,
-  },
-
-  listCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.6)',
-    borderRadius: 14,
-    boxShadow: '0px 4px 16px rgba(0, 31, 97, 0.08)',
-    overflow: 'hidden' as const,
-  },
-
-  emptyExpenseText: {
-    textAlign: 'center' as const,
-    paddingVertical: 38,
-  },
-};

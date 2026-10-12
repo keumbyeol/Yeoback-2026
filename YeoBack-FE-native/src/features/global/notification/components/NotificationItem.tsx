@@ -1,36 +1,39 @@
-import React, {
-  useState,
-} from 'react';
 
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
-  StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
 
-import {
-  Notification,
-} from '@/api/notification';
-
+import type { Notification } from '@/api/notification';
 
 type NotificationItemProps = {
   notification: Notification;
-
-  onAccept?: (
-    notification: Notification,
-  ) => void | Promise<void>;
-
-  onReject?: (
-    notification: Notification,
-  ) => void | Promise<void>;
-
-  onRead?: (
-    notification: Notification,
-  ) => void | Promise<void>;
+  onAccept?: (notification: Notification) => void | Promise<void>;
+  onReject?: (notification: Notification) => void | Promise<void>;
+  onRead?: (notification: Notification) => void | Promise<void>;
 };
 
+function formatDate(createdAt: string) {
+  const date = new Date(createdAt);
+  const now = new Date();
+
+  const diff = now.getTime() - date.getTime();
+
+  const minute = Math.floor(diff / 60000);
+  const hour = Math.floor(diff / 3600000);
+  const day = Math.floor(diff / 86400000);
+
+  if (minute < 1) return '방금 전';
+  if (minute < 60) return `${minute}분 전`;
+  if (hour < 24) return `${hour}시간 전`;
+  if (day < 7) return `${day}일 전`;
+
+  return `${date.getMonth() + 1}.${date.getDate()}`;
+}
 
 export default function NotificationItem({
   notification,
@@ -38,991 +41,192 @@ export default function NotificationItem({
   onReject,
   onRead,
 }: NotificationItemProps) {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 480;
 
-  const [
-    processing,
-    setProcessing,
-  ] =
-    useState<
-      'accept' |
-      'reject' |
-      null
-    >(null);
-
-
-  // ===========================================================================
-  // 요청형 알림인지
-  // ===========================================================================
+  const [processing, setProcessing] = useState<
+    'accept' | 'reject' | null
+  >(null);
 
   const isRequest =
-    notification.type ===
-      'FRIEND_REQUEST' ||
-    notification.type ===
-      'PLANNER_INVITATION';
-
-
-  // ===========================================================================
-  // 요청 상태
-  //
-  // NONE
-  // PENDING
-  // ACCEPTED
-  // REJECTED
-  // ===========================================================================
+    notification.type === 'FRIEND_REQUEST' ||
+    notification.type === 'PLANNER_INVITATION';
 
   const actionStatus =
     notification.actionStatus ??
-    (
-      isRequest
-        ? 'PENDING'
-        : 'NONE'
-    );
-
-
-  const isPending =
-    isRequest &&
-    actionStatus ===
-      'PENDING';
-
-
-  const isAccepted =
-    isRequest &&
-    actionStatus ===
-      'ACCEPTED';
-
-
-  const isRejected =
-    isRequest &&
-    actionStatus ===
-      'REJECTED';
-
-
-  // ===========================================================================
-  // 수락
-  // ===========================================================================
-
-  const handleAccept =
-    async () => {
-
-      if (
-        !onAccept ||
-        processing ||
-        !isPending
-      ) {
-        return;
-      }
-
-
-      try {
-
-        setProcessing(
-          'accept',
-        );
-
-
-        await onAccept(
-          notification,
-        );
-
-      } finally {
-
-        setProcessing(
-          null,
-        );
-      }
-    };
-
-
-  // ===========================================================================
-  // 거절
-  // ===========================================================================
-
-  const handleReject =
-    async () => {
-
-      if (
-        !onReject ||
-        processing ||
-        !isPending
-      ) {
-        return;
-      }
-
-
-      try {
-
-        setProcessing(
-          'reject',
-        );
-
-
-        await onReject(
-          notification,
-        );
-
-      } finally {
-
-        setProcessing(
-          null,
-        );
-      }
-    };
-
-
-  // ===========================================================================
-  // 알림 클릭
-  // ===========================================================================
-
-  const handlePress =
-    async () => {
-
-      if (
-        notification.read ||
-        !onRead
-      ) {
-        return;
-      }
-
-
-      await onRead(
-        notification,
-      );
-    };
-
-
-  // ===========================================================================
-  // 날짜 표시
-  // ===========================================================================
-
-  const formatDate =
-    (
-      createdAt: string,
-    ) => {
-
-      const date =
-        new Date(
-          createdAt,
-        );
-
-
-      const now =
-        new Date();
-
-
-      const diff =
-        now.getTime() -
-        date.getTime();
-
-
-      const minute =
-        Math.floor(
-          diff / 60000,
-        );
-
-
-      const hour =
-        Math.floor(
-          diff / 3600000,
-        );
-
-
-      const day =
-        Math.floor(
-          diff / 86400000,
-        );
-
-
-      if (
-        minute < 1
-      ) {
-
-        return '방금 전';
-      }
-
-
-      if (
-        minute < 60
-      ) {
-
-        return `${minute}분 전`;
-      }
-
-
-      if (
-        hour < 24
-      ) {
-
-        return `${hour}시간 전`;
-      }
-
-
-      if (
-        day < 7
-      ) {
-
-        return `${day}일 전`;
-      }
-
-
-      return (
-        `${date.getMonth() + 1}.` +
-        `${date.getDate()}`
-      );
-    };
-
-
-  // ===========================================================================
-  // Render
-  // ===========================================================================
+    (isRequest ? 'PENDING' : 'NONE');
+
+  const isPending = isRequest && actionStatus === 'PENDING';
+  const isAccepted = isRequest && actionStatus === 'ACCEPTED';
+  const isRejected = isRequest && actionStatus === 'REJECTED';
+
+  const handleAccept = async () => {
+    if (!onAccept || processing || !isPending) return;
+
+    try {
+      setProcessing('accept');
+      await onAccept(notification);
+    } finally {
+      setProcessing(null);
+    }
+  };
+
+  const handleReject = async () => {
+    if (!onReject || processing || !isPending) return;
+
+    try {
+      setProcessing('reject');
+      await onReject(notification);
+    } finally {
+      setProcessing(null);
+    }
+  };
+
+  const handlePress = async () => {
+    if (notification.read || !onRead) return;
+
+    await onRead(notification);
+  };
 
   return (
-
     <Pressable
-      onPress={
-        handlePress
-      }
-      style={({
-        pressed,
-      }) => [
-
-        styles.container,
-
-
-        !notification.read &&
-          styles.unreadContainer,
-
-
-        pressed &&
-          styles.pressedContainer,
-
-      ]}
+      onPress={handlePress}
+      accessibilityRole="button"
+      className={`w-full flex-row border-b border-[#E3EAF4] px-[18px] py-4 ${
+        notification.read ? 'bg-white' : 'bg-[#FBFCFF]'
+      }`}
+      style={({ pressed }) => ({
+        backgroundColor: pressed
+          ? '#F6F9FD'
+          : notification.read
+            ? '#FFFFFF'
+            : '#FBFCFF',
+      })}
     >
-
-      {/* ================================================================= */}
-      {/* 읽음 / 안 읽음 점 */}
-      {/* ================================================================= */}
-
-      <View
-        style={
-          styles.dotArea
-        }
-      >
-
+      <View className="w-[18px] items-start pt-[6px]">
         <View
-          style={[
-            styles.readDot,
-
-            !notification.read &&
-              styles.unreadDot,
-          ]}
+          className={`h-[7px] w-[7px] rounded-full border ${
+            notification.read
+              ? 'border-[#AFC8EC] bg-white'
+              : 'border-[#7EA4DF] bg-[#7EA4DF]'
+          }`}
         />
-
       </View>
 
-
-      {/* ================================================================= */}
-      {/* Content */}
-      {/* ================================================================= */}
-
-      <View
-        style={
-          styles.content
-        }
-      >
-
-        {/* ----------------------------------------------------------------- */}
-        {/* Message */}
-        {/* ----------------------------------------------------------------- */}
-
+      <View className="min-w-0 flex-1">
         <View
-          style={
-            styles.messageRow
+          className={
+            isMobile
+              ? 'flex-col gap-1'
+              : 'flex-row items-start justify-between gap-[14px]'
           }
         >
-
           <Text
-            style={[
-              styles.message,
-
-              !notification.read &&
-                styles.unreadMessage,
-            ]}
+            className={`min-w-0 flex-1 text-[12px] leading-[19px] ${
+              notification.read
+                ? 'font-pretendard-regular text-[#536985]'
+                : 'font-pretendard-semibold text-[#263F63]'
+            }`}
           >
-            {
-              notification.message
-            }
+            {notification.message}
           </Text>
 
-
           <Text
-            style={
-              styles.time
-            }
+            className={`shrink-0 text-[9px] text-[#9AA9BD] ${
+              isMobile ? 'self-start' : 'mt-[2px]'
+            }`}
           >
-            {
-              formatDate(
-                notification.createdAt,
-              )
-            }
+            {formatDate(notification.createdAt)}
           </Text>
-
         </View>
 
-
-        {/* ================================================================= */}
-        {/* PENDING */}
-        {/* ================================================================= */}
-
         {isPending && (
-
-          <View
-            style={
-              styles.actionRow
-            }
-          >
-
-            {/* ------------------------------------------------------------- */}
-            {/* 수락 */}
-            {/* ------------------------------------------------------------- */}
-
+          <View className="mt-3 flex-row flex-wrap items-center justify-end gap-[7px]">
             <Pressable
-              disabled={
-                processing !==
-                null
-              }
-              onPress={event => {
-
+              disabled={processing !== null}
+              accessibilityRole="button"
+              accessibilityLabel="요청 수락"
+              onPress={(event) => {
                 event.stopPropagation?.();
-
-
                 void handleAccept();
-
               }}
-              style={({
-                pressed,
-              }) => [
-
-                styles.acceptButton,
-
-
-                pressed &&
-                  styles.acceptButtonPressed,
-
-
-                processing !== null &&
-                  styles.disabledButton,
-
-              ]}
+              className={`h-[28px] min-w-[54px] items-center justify-center rounded-[6px] border border-[#173C76] bg-white px-[14px] ${
+                processing !== null ? 'opacity-[0.55]' : ''
+              }`}
+              style={({ pressed }) => ({
+                backgroundColor: pressed ? '#F0F4FA' : '#FFFFFF',
+              })}
             >
-
-              {processing ===
-              'accept' ? (
-
+              {processing === 'accept' ? (
                 <ActivityIndicator
                   size="small"
                   color="#173C76"
                 />
-
               ) : (
-
-                <Text
-                  style={
-                    styles.acceptButtonText
-                  }
-                >
+                <Text className="font-pretendard-semibold text-[10px] text-[#173C76]">
                   수락
                 </Text>
-
               )}
-
             </Pressable>
 
-
-            {/* ------------------------------------------------------------- */}
-            {/* 거절 */}
-            {/* ------------------------------------------------------------- */}
-
             <Pressable
-              disabled={
-                processing !==
-                null
-              }
-              onPress={event => {
-
+              disabled={processing !== null}
+              accessibilityRole="button"
+              accessibilityLabel="요청 거절"
+              onPress={(event) => {
                 event.stopPropagation?.();
-
-
                 void handleReject();
-
               }}
-              style={({
-                pressed,
-              }) => [
-
-                styles.rejectButton,
-
-
-                pressed &&
-                  styles.rejectButtonPressed,
-
-
-                processing !== null &&
-                  styles.disabledButton,
-
-              ]}
+              className={`h-[28px] min-w-[54px] items-center justify-center rounded-[6px] border border-[#173C76] bg-[#173C76] px-[14px] ${
+                processing !== null ? 'opacity-[0.55]' : ''
+              }`}
+              style={({ pressed }) => ({
+                backgroundColor: pressed ? '#102F61' : '#173C76',
+                borderColor: pressed ? '#102F61' : '#173C76',
+              })}
             >
-
-              {processing ===
-              'reject' ? (
-
+              {processing === 'reject' ? (
                 <ActivityIndicator
                   size="small"
                   color="#FFFFFF"
                 />
-
               ) : (
-
-                <Text
-                  style={
-                    styles.rejectButtonText
-                  }
-                >
+                <Text className="font-pretendard-semibold text-[10px] text-white">
                   거절
                 </Text>
-
               )}
-
             </Pressable>
-
           </View>
-
         )}
-
-
-        {/* ================================================================= */}
-        {/* ACCEPTED */}
-        {/* ================================================================= */}
 
         {isAccepted && (
-
-          <View
-            style={
-              styles.completedRow
-            }
-          >
-
-            <View
-              style={
-                styles.acceptedIcon
-              }
-            >
-
-              <Text
-                style={
-                  styles.acceptedIconText
-                }
-              >
+          <View className="mt-3 flex-row items-center justify-end">
+            <View className="mr-[6px] h-[17px] w-[17px] items-center justify-center rounded-full border border-[#AFC8EC] bg-[#EAF1FB]">
+              <Text className="font-pretendard-bold text-[9px] text-[#668DC8]">
                 ✓
               </Text>
-
             </View>
 
-
-            <Text
-              style={
-                styles.acceptedText
-              }
-            >
+            <Text className="font-pretendard-semibold text-[10px] text-[#6682AA]">
               수락 완료했습니다.
             </Text>
-
           </View>
-
         )}
-
-
-        {/* ================================================================= */}
-        {/* REJECTED */}
-        {/* ================================================================= */}
 
         {isRejected && (
-
-          <View
-            style={
-              styles.completedRow
-            }
-          >
-
-            <View
-              style={
-                styles.rejectedIcon
-              }
-            >
-
-              <Text
-                style={
-                  styles.rejectedIconText
-                }
-              >
+          <View className="mt-3 flex-row items-center justify-end">
+            <View className="mr-[6px] h-[17px] w-[17px] items-center justify-center rounded-full border border-[#CCD5E1] bg-[#F4F6F9]">
+              <Text className="mt-[-1px] font-pretendard-semibold text-[11px] text-[#8796AA]">
                 ×
               </Text>
-
             </View>
 
-
-            <Text
-              style={
-                styles.rejectedText
-              }
-            >
+            <Text className="font-pretendard-medium text-[10px] text-[#8796AA]">
               거절 완료했습니다.
             </Text>
-
           </View>
-
         )}
-
       </View>
-
     </Pressable>
-
   );
 }
-
-
-// =============================================================================
-// Styles
-// =============================================================================
-
-const styles =
-  StyleSheet.create({
-
-    // =========================================================================
-    // 전체 카드
-    // =========================================================================
-
-    container: {
-      width:
-        '100%',
-
-      flexDirection:
-        'row',
-
-      paddingHorizontal:
-        18,
-
-      paddingVertical:
-        16,
-
-      backgroundColor:
-        '#FFFFFF',
-
-      borderBottomWidth:
-        1,
-
-      borderBottomColor:
-        '#E3EAF4',
-    },
-
-
-    unreadContainer: {
-      backgroundColor:
-        '#FBFCFF',
-    },
-
-
-    pressedContainer: {
-      backgroundColor:
-        '#F6F9FD',
-    },
-
-
-    // =========================================================================
-    // 읽음 표시
-    // =========================================================================
-
-    dotArea: {
-      width:
-        18,
-
-      paddingTop:
-        6,
-
-      alignItems:
-        'flex-start',
-    },
-
-
-    readDot: {
-      width:
-        7,
-
-      height:
-        7,
-
-      borderRadius:
-        4,
-
-      borderWidth:
-        1,
-
-      borderColor:
-        '#AFC8EC',
-
-      backgroundColor:
-        '#FFFFFF',
-    },
-
-
-    unreadDot: {
-      backgroundColor:
-        '#7EA4DF',
-
-      borderColor:
-        '#7EA4DF',
-    },
-
-
-    // =========================================================================
-    // 내용
-    // =========================================================================
-
-    content: {
-      flex:
-        1,
-
-      minWidth:
-        0,
-    },
-
-
-    messageRow: {
-      flexDirection:
-        'row',
-
-      alignItems:
-        'flex-start',
-
-      justifyContent:
-        'space-between',
-
-      gap:
-        14,
-    },
-
-
-    message: {
-      flex:
-        1,
-
-      fontSize:
-        12,
-
-      lineHeight:
-        19,
-
-      fontWeight:
-        '400',
-
-      color:
-        '#536985',
-    },
-
-
-    unreadMessage: {
-      fontWeight:
-        '600',
-
-      color:
-        '#263F63',
-    },
-
-
-    time: {
-      flexShrink:
-        0,
-
-      marginTop:
-        2,
-
-      fontSize:
-        9,
-
-      color:
-        '#9AA9BD',
-    },
-
-
-    // =========================================================================
-    // 요청 버튼
-    // =========================================================================
-
-    actionRow: {
-      flexDirection:
-        'row',
-
-      justifyContent:
-        'flex-end',
-
-      alignItems:
-        'center',
-
-      marginTop:
-        12,
-
-      gap:
-        7,
-    },
-
-
-    // =========================================================================
-    // 수락 버튼
-    // =========================================================================
-
-    acceptButton: {
-      minWidth:
-        54,
-
-      height:
-        28,
-
-      paddingHorizontal:
-        14,
-
-      borderWidth:
-        1,
-
-      borderColor:
-        '#173C76',
-
-      borderRadius:
-        6,
-
-      backgroundColor:
-        '#FFFFFF',
-
-      alignItems:
-        'center',
-
-      justifyContent:
-        'center',
-    },
-
-
-    acceptButtonPressed: {
-      backgroundColor:
-        '#F0F4FA',
-    },
-
-
-    acceptButtonText: {
-      fontSize:
-        10,
-
-      fontWeight:
-        '600',
-
-      color:
-        '#173C76',
-    },
-
-
-    // =========================================================================
-    // 거절 버튼
-    // =========================================================================
-
-    rejectButton: {
-      minWidth:
-        54,
-
-      height:
-        28,
-
-      paddingHorizontal:
-        14,
-
-      borderWidth:
-        1,
-
-      borderColor:
-        '#173C76',
-
-      borderRadius:
-        6,
-
-      backgroundColor:
-        '#173C76',
-
-      alignItems:
-        'center',
-
-      justifyContent:
-        'center',
-    },
-
-
-    rejectButtonPressed: {
-      backgroundColor:
-        '#102F61',
-
-      borderColor:
-        '#102F61',
-    },
-
-
-    rejectButtonText: {
-      fontSize:
-        10,
-
-      fontWeight:
-        '600',
-
-      color:
-        '#FFFFFF',
-    },
-
-
-    disabledButton: {
-      opacity:
-        0.55,
-    },
-
-
-    // =========================================================================
-    // 처리 완료 공통
-    // =========================================================================
-
-    completedRow: {
-      flexDirection:
-        'row',
-
-      justifyContent:
-        'flex-end',
-
-      alignItems:
-        'center',
-
-      marginTop:
-        12,
-    },
-
-
-    // =========================================================================
-    // 수락 완료
-    // =========================================================================
-
-    acceptedIcon: {
-      width:
-        17,
-
-      height:
-        17,
-
-      marginRight:
-        6,
-
-      borderRadius:
-        9,
-
-      alignItems:
-        'center',
-
-      justifyContent:
-        'center',
-
-      backgroundColor:
-        '#EAF1FB',
-
-      borderWidth:
-        1,
-
-      borderColor:
-        '#AFC8EC',
-    },
-
-
-    acceptedIconText: {
-      fontSize:
-        9,
-
-      fontWeight:
-        '700',
-
-      color:
-        '#668DC8',
-    },
-
-
-    acceptedText: {
-      fontSize:
-        10,
-
-      fontWeight:
-        '600',
-
-      color:
-        '#6682AA',
-    },
-
-
-    // =========================================================================
-    // 거절 완료
-    // =========================================================================
-
-    rejectedIcon: {
-      width:
-        17,
-
-      height:
-        17,
-
-      marginRight:
-        6,
-
-      borderRadius:
-        9,
-
-      alignItems:
-        'center',
-
-      justifyContent:
-        'center',
-
-      backgroundColor:
-        '#F4F6F9',
-
-      borderWidth:
-        1,
-
-      borderColor:
-        '#CCD5E1',
-    },
-
-
-    rejectedIconText: {
-      marginTop:
-        -1,
-
-      fontSize:
-        11,
-
-      fontWeight:
-        '600',
-
-      color:
-        '#8796AA',
-    },
-
-
-    rejectedText: {
-      fontSize:
-        10,
-
-      fontWeight:
-        '500',
-
-      color:
-        '#8796AA',
-    },
-
-  });

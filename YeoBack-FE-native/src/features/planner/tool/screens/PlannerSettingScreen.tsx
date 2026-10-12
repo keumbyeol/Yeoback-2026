@@ -1,16 +1,17 @@
+
+import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { ModalCard } from '@/common/components/modal/ModalCard';
+import AddFriendsModal from '@/features/planner/member/modals/AddFriendsModal';
 import {
   AddPersonIcon,
-  CreateNewIcon,
   HeartOutlineIcon,
   MapFoldIcon,
   SaveIcon,
   ShareNodesIcon,
 } from '@/features/planner/creation/components/modalIcons';
-import { Colors, FontFamily } from '@/constants/theme';
 
 const abs = (left: number, top: number, width?: number, height?: number) => ({
   position: 'absolute' as const,
@@ -21,17 +22,13 @@ const abs = (left: number, top: number, width?: number, height?: number) => ({
 });
 
 const ICON_SIZE = 48;
-const CENTERS = [68, 172, 276, 380, 484, 588];
+const CENTERS = [68, 172, 276, 380, 484];
 
 export default function PlannerSettingScreen() {
   const router = useRouter();
+  const [addFriendsVisible, setAddFriendsVisible] = useState(false);
 
   const items = [
-    {
-      icon: <CreateNewIcon size={ICON_SIZE} />,
-      label: '새로 만들기\n불러오기',
-      onPress: () => router.push('/planner/creation/new'),
-    },
     {
       icon: <SaveIcon size={ICON_SIZE} />,
       label: '저장하기',
@@ -40,7 +37,7 @@ export default function PlannerSettingScreen() {
     {
       icon: <AddPersonIcon size={ICON_SIZE} />,
       label: '일행 추가',
-      onPress: () => router.push('/planner/member/add-friends'),
+      onPress: () => setAddFriendsVisible(true),
     },
     {
       icon: <HeartOutlineIcon size={ICON_SIZE} />,
@@ -60,29 +57,33 @@ export default function PlannerSettingScreen() {
   ];
 
   return (
-    <ModalCard width={691} height={146} onRequestClose={() => router.back()}>
-      {items.map((item, i) => (
-        <Pressable
-          key={item.label}
-          onPress={item.onPress}
-          style={abs(CENTERS[i] - 50, 18, 100)}
-        >
-          <View style={{ alignItems: 'center' }}>
-            {item.icon}
-          </View>
-          <Text style={styles.label}>{item.label}</Text>
-        </Pressable>
-      ))}
-    </ModalCard>
+    <>
+      <ModalCard
+        width={691}
+        height={146}
+        onRequestClose={() => router.back()}
+      >
+        {items.map((item, i) => (
+          <Pressable
+            key={item.label}
+            onPress={item.onPress}
+            style={abs(CENTERS[i] - 50, 18, 100)}
+          >
+            <View className="items-center">
+              {item.icon}
+            </View>
+
+            <Text className="mt-2 text-center font-pretendard-regular text-[13px] text-primary">
+              {item.label}
+            </Text>
+          </Pressable>
+        ))}
+      </ModalCard>
+
+      <AddFriendsModal
+        visible={addFriendsVisible}
+        onClose={() => setAddFriendsVisible(false)}
+      />
+    </>
   );
 }
-
-const styles = {
-  label: {
-    marginTop: 8,
-    fontFamily: FontFamily.regular,
-    fontSize: 13,
-    color: Colors.primary,
-    textAlign: 'center' as const,
-  },
-};

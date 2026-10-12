@@ -1,7 +1,12 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, Text, View, type ViewStyle } from 'react-native';
 
-import { Colors, FontFamily } from '@/constants/theme';
+import { useEffect, useState } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
 import { ChevronRightIcon } from '@/common/components/icon/SharedIcons';
 
@@ -13,44 +18,53 @@ type Props = {
   height?: number;
 };
 
-/** Horizontal scrollable pill-tab row (category filters), reused across the
- * search screens. Selection is local UI state only — static mock. */
-export function CategoryTabs({ items, activeIndex = 0, onSelect, style, height = 47 }: Props) {
+export function CategoryTabs({
+  items,
+  activeIndex = 0,
+  onSelect,
+  style,
+  height = 47,
+}: Props) {
   const [active, setActive] = useState(activeIndex);
 
+  useEffect(() => {
+    setActive(activeIndex);
+  }, [activeIndex]);
+
   return (
-    <View style={[{ flexDirection: 'row', alignItems: 'center', height }, style]}>
+    <View
+      className="w-full min-w-0 flex-row items-center"
+      style={[{ height }, style]}
+    >
       <ScrollView
         horizontal
+        className="min-w-0 flex-1"
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ alignItems: 'center', gap: 14 }}
+        contentContainerClassName="items-center gap-[14px]"
       >
         {items.map((label, i) => {
           const isActive = i === active;
+
           return (
             <Pressable
-              key={label}
+              key={`${label}-${i}`}
               onPress={() => {
                 setActive(i);
                 onSelect?.(i);
               }}
-              style={{
-                height,
-                paddingHorizontal: 26,
-                borderRadius: height / 2,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: isActive ? '#EAF2FF' : Colors.white,
-                borderWidth: isActive ? 0 : 1,
-                borderColor: Colors.primaryMuted,
-              }}
+              className={`shrink-0 items-center justify-center rounded-full px-[26px] ${
+                isActive
+                  ? 'bg-[#E7F1FF]'
+                  : 'border border-[#D8E0EC] bg-white'
+              }`}
+              style={{ height }}
             >
               <Text
-                style={{
-                  fontFamily: isActive ? FontFamily.semiBold : FontFamily.regular,
-                  fontSize: 18,
-                  color: Colors.primary,
-                }}
+                className={`text-[18px] text-text ${
+                  isActive
+                    ? 'font-pretendard-semibold'
+                    : 'font-pretendard-regular'
+                }`}
               >
                 {label}
               </Text>
@@ -58,8 +72,9 @@ export function CategoryTabs({ items, activeIndex = 0, onSelect, style, height =
           );
         })}
       </ScrollView>
-      <View style={{ marginLeft: 12 }}>
-        <ChevronRightIcon size={16} color={Colors.primaryMuted} />
+
+      <View className="ml-3 shrink-0 items-center justify-center">
+        <ChevronRightIcon size={16} color="#A0AEC0" />
       </View>
     </View>
   );

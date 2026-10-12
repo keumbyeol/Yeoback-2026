@@ -1,16 +1,9 @@
-import React, {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
 
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
-  Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -42,8 +35,6 @@ import {
 export default function NotificationScreen() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-
   const [toastMessage, setToastMessage] = useState('');
 
   const toastOpacity = useRef(new Animated.Value(0)).current;
@@ -101,35 +92,24 @@ export default function NotificationScreen() {
     };
   }, []);
 
-  const loadNotifications = useCallback(
-    async (isRefresh = false) => {
-      if (isRefresh) {
-        setRefreshing(true);
-      } else {
-        setLoading(true);
-      }
+  const loadNotifications = useCallback(async () => {
+    setLoading(true);
 
-      try {
-        const data = await getNotifications();
-        setNotifications(data);
-      } catch (error: any) {
-        console.error('알림 조회 실패:', error);
+    try {
+      const data = await getNotifications();
+      setNotifications(data);
+    } catch (error: any) {
+      console.error('알림 조회 실패:', error);
 
-        const message = error?.response?.data?.message;
+      const message = error?.response?.data?.message;
 
-        showToast(
-          message ?? '알림을 불러오지 못했습니다.',
-        );
-      } finally {
-        if (isRefresh) {
-          setRefreshing(false);
-        } else {
-          setLoading(false);
-        }
-      }
-    },
-    [showToast],
-  );
+      showToast(
+        message ?? '알림을 불러오지 못했습니다.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [showToast]);
 
   useEffect(() => {
     void loadNotifications();
@@ -146,17 +126,15 @@ export default function NotificationScreen() {
         const newNotification =
           socketNotification as Notification;
 
-        setNotifications(previous => {
+        setNotifications((previous) => {
           const exists = previous.some(
-            item =>
-              item.notificationId ===
-              newNotification.notificationId,
+            (item) =>
+              item.notificationId === newNotification.notificationId,
           );
 
           if (exists) {
-            return previous.map(item =>
-              item.notificationId ===
-              newNotification.notificationId
+            return previous.map((item) =>
+              item.notificationId === newNotification.notificationId
                 ? newNotification
                 : item,
             );
@@ -173,17 +151,15 @@ export default function NotificationScreen() {
   }, []);
 
   const handleRead = async (notification: Notification) => {
-    if (notification.read) {
-      return;
-    }
+    if (notification.read) return;
 
     try {
       const updated = await readNotification(
         notification.notificationId,
       );
 
-      setNotifications(previous =>
-        previous.map(item =>
+      setNotifications((previous) =>
+        previous.map((item) =>
           item.notificationId === notification.notificationId
             ? updated
             : item,
@@ -209,18 +185,14 @@ export default function NotificationScreen() {
     try {
       if (notification.type === 'FRIEND_REQUEST') {
         await acceptFriendRequest(notification.referenceId);
-
         await loadNotifications();
-
         showToast('친구 요청을 수락했습니다.');
         return;
       }
 
       if (notification.type === 'PLANNER_INVITATION') {
         await acceptPlannerInvitation(notification.referenceId);
-
         await loadNotifications();
-
         showToast('플래너 초대를 수락했습니다.');
         return;
       }
@@ -246,18 +218,14 @@ export default function NotificationScreen() {
     try {
       if (notification.type === 'FRIEND_REQUEST') {
         await rejectFriendRequest(notification.referenceId);
-
         await loadNotifications();
-
         showToast('친구 요청을 거절했습니다.');
         return;
       }
 
       if (notification.type === 'PLANNER_INVITATION') {
         await rejectPlannerInvitation(notification.referenceId);
-
         await loadNotifications();
-
         showToast('플래너 초대를 거절했습니다.');
         return;
       }
@@ -280,84 +248,69 @@ export default function NotificationScreen() {
       mode="global"
       flexContent
     >
-      <View style={styles.screen}>
+      <View className="relative min-h-0 min-w-0 flex-1">
         {toastMessage !== '' && (
           <Animated.View
             pointerEvents="none"
-            style={[
-              styles.toast,
-              {
-                opacity: toastOpacity,
-                transform: [
-                  { translateY: toastTranslateY },
-                ],
-              },
-            ]}
+            className="absolute top-[18px] z-50 max-w-[400px] flex-row items-center justify-center self-center rounded-[10px] border border-primary-light bg-[#F5F8FE] px-[15px] py-2.5 shadow-panel"
+            style={{
+              minWidth: 240,
+              maxWidth: '90%',
+              opacity: toastOpacity,
+              transform: [{ translateY: toastTranslateY }],
+              elevation: 20,
+            }}
           >
-            <View style={styles.toastCheck}>
-              <Text style={styles.toastCheckText}>✓</Text>
+            <View className="mr-2 h-5 w-5 items-center justify-center rounded-full bg-primary-light">
+              <Text className="font-pretendard-bold text-[11px] text-white">
+                ✓
+              </Text>
             </View>
 
-            <Text style={styles.toastText} numberOfLines={2}>
+            <Text
+              className="shrink font-pretendard-semibold text-[11px] text-text"
+              numberOfLines={2}
+            >
               {toastMessage}
             </Text>
           </Animated.View>
         )}
 
-        <View style={styles.pageHeader}>
-          <View>
-            <Text style={styles.pageTitle}>알림</Text>
-            <Text style={styles.pageDescription}>
+        <View className="min-h-[92px] flex-row flex-wrap items-center justify-between gap-3 px-5 pt-2.5 tablet:px-[34px]">
+          <View className="min-w-0 shrink gap-1.5">
+            <Text className="font-pretendard-bold text-[22px] text-text">
+              알림
+            </Text>
+
+            <Text className="font-pretendard text-[11px] text-text-secondary">
               친구 요청과 플래너 초대 소식을 확인해 보세요.
             </Text>
           </View>
-
-          <Pressable
-            disabled={refreshing}
-            onPress={() => void loadNotifications(true)}
-            style={({ pressed }) => [
-              styles.refreshButton,
-              pressed && styles.refreshButtonPressed,
-              refreshing && styles.disabledRefreshButton,
-            ]}
-          >
-            {refreshing ? (
-              <ActivityIndicator
-                size="small"
-                color="#173C76"
-              />
-            ) : (
-              <Text style={styles.refreshText}>
-                새로고침
-              </Text>
-            )}
-          </Pressable>
         </View>
 
-        <View style={styles.headerDivider} />
+        <View className="mx-5 h-px bg-border tablet:mx-[34px]" />
 
         {loading ? (
-          <View style={styles.centerContent}>
-            <ActivityIndicator
-              size="small"
-              color="#7EA4DF"
-            />
+          <View className="min-h-0 flex-1 items-center justify-center px-[30px] pb-[60px]">
+            <ActivityIndicator size="small" color="#6A9DD2" />
 
-            <Text style={styles.loadingText}>
+            <Text className="mt-3 font-pretendard text-[11px] text-text-muted">
               알림을 불러오는 중입니다.
             </Text>
           </View>
         ) : notifications.length === 0 ? (
-          <View style={styles.centerContent}>
-            <View style={styles.emptyIcon}>
-              <Text style={styles.emptyIconText}>✓</Text>
+          <View className="min-h-0 flex-1 items-center justify-center px-[30px] pb-[60px]">
+            <View className="h-11 w-11 items-center justify-center rounded-full border border-primary-light bg-primary-lighter">
+              <Text className="font-pretendard-bold text-[16px] text-primary">
+                ✓
+              </Text>
             </View>
 
-            <Text style={styles.emptyTitle}>
+            <Text className="mt-[15px] font-pretendard-bold text-[14px] text-text">
               새로운 알림이 없습니다.
             </Text>
 
-            <Text style={styles.emptyDescription}>
+            <Text className="mt-[7px] text-center font-pretendard text-[10px] leading-[17px] text-text-muted">
               친구 요청이나 플래너 초대가 오면
               {'\n'}
               이곳에서 확인할 수 있어요.
@@ -365,14 +318,19 @@ export default function NotificationScreen() {
           </View>
         ) : (
           <ScrollView
-            style={styles.notificationList}
-            contentContainerStyle={
-              styles.notificationListContent
-            }
+            className="min-h-0 flex-1"
+            contentContainerStyle={{
+              width: '100%',
+              maxWidth: 1000,
+              alignSelf: 'center',
+              paddingHorizontal: 34,
+              paddingTop: 22,
+              paddingBottom: 44,
+            }}
             showsVerticalScrollIndicator={false}
           >
-            <View style={styles.notificationBox}>
-              {notifications.map(notification => (
+            <View className="w-full overflow-hidden rounded-button border border-border bg-surface">
+              {notifications.map((notification) => (
                 <NotificationItem
                   key={notification.notificationId}
                   notification={notification}
@@ -388,186 +346,3 @@ export default function NotificationScreen() {
     </AppShell>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    minWidth: 0,
-    minHeight: 0,
-    position: 'relative',
-    backgroundColor: 'transparent',
-  },
-
-  pageHeader: {
-    minHeight: 92,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 34,
-    paddingTop: 10,
-  },
-
-  pageTitle: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#173C76',
-  },
-
-  pageDescription: {
-    marginTop: 6,
-    fontSize: 11,
-    color: '#7D8FA8',
-  },
-
-  refreshButton: {
-    minWidth: 72,
-    height: 34,
-    paddingHorizontal: 13,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#B5C9EA',
-    borderRadius: 7,
-    backgroundColor: '#FFFFFF',
-  },
-
-  refreshButtonPressed: {
-    backgroundColor: '#F1F5FB',
-  },
-
-  refreshText: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#536F99',
-  },
-
-  disabledRefreshButton: {
-    opacity: 0.5,
-  },
-
-  headerDivider: {
-    height: 1,
-    marginHorizontal: 34,
-    backgroundColor: '#D8E2F0',
-  },
-
-  notificationList: {
-    flex: 1,
-    minHeight: 0,
-  },
-
-  notificationListContent: {
-    width: '100%',
-    maxWidth: 1000,
-    alignSelf: 'center',
-    paddingHorizontal: 34,
-    paddingTop: 22,
-    paddingBottom: 44,
-  },
-
-  notificationBox: {
-    width: '100%',
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#D6E1F0',
-    borderRadius: 12,
-    backgroundColor: '#FFFFFF',
-  },
-
-  centerContent: {
-    flex: 1,
-    minHeight: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 30,
-    paddingBottom: 60,
-  },
-
-  loadingText: {
-    marginTop: 12,
-    fontSize: 11,
-    color: '#8292A8',
-  },
-
-  emptyIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#C7D7ED',
-    backgroundColor: '#EDF3FB',
-  },
-
-  emptyIconText: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#7EA4DF',
-  },
-
-  emptyTitle: {
-    marginTop: 15,
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#314B6F',
-  },
-
-  emptyDescription: {
-    marginTop: 7,
-    fontSize: 10,
-    lineHeight: 17,
-    textAlign: 'center',
-    color: '#91A0B5',
-  },
-
-  toast: {
-    position: 'absolute',
-    top: 18,
-    alignSelf: 'center',
-    minWidth: 240,
-    maxWidth: 400,
-    zIndex: 100,
-    elevation: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 15,
-    paddingVertical: 10,
-    backgroundColor: '#F5F8FE',
-    borderWidth: 1,
-    borderColor: '#B5C9EA',
-    borderRadius: 10,
-    shadowColor: '#6E8FBD',
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-    shadowOpacity: 0.13,
-    shadowRadius: 7,
-  },
-
-  toastCheck: {
-    width: 20,
-    height: 20,
-    marginRight: 8,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#B5C9EA',
-  },
-
-  toastCheckText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-
-  toastText: {
-    flexShrink: 1,
-    fontSize: 11,
-    fontWeight: '600',
-    textAlign: 'center',
-    color: '#45648F',
-  },
-});

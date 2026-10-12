@@ -1,3 +1,6 @@
+
+import { useEffect, useState } from 'react';
+
 import {
   Image,
   Pressable,
@@ -7,13 +10,7 @@ import {
 } from 'react-native';
 
 import {
-  useEffect,
-  useState,
-} from 'react';
-
-import {
   Colors,
-  FontFamily,
 } from '@/constants/theme';
 
 import {
@@ -21,455 +18,163 @@ import {
   PinIcon,
 } from '@/common/components/icon/SharedIcons';
 
-
 type Props = {
   category: string;
-
   title: string;
-
   location: string;
-
-  imageUrl?:
-    string | null;
-
-  placeholderColor?:
-    string;
-
-  width?:
-    number;
-
-  height?:
-    number;
-
-  imageHeight?:
-    number;
-
-  style?:
-    ViewStyle;
-
-  liked?:
-    boolean;
-
-  onToggleLike?:
-    () => void;
-
-  onAddToPlanner?:
-    () => void;
+  imageUrl?: string | null;
+  placeholderColor?: string;
+  width?: number;
+  height?: number;
+  imageHeight?: number;
+  style?: ViewStyle;
+  liked?: boolean;
+  onToggleLike?: () => void;
+  onAddToPlanner?: () => void;
 };
-
 
 export function LikePlaceCard({
   category,
   title,
   location,
-
   imageUrl,
-
-  placeholderColor =
-    '#9FB2CC',
-
-  width =
-    200,
-
-  height =
-    217,
-
-  imageHeight =
-    142,
-
+  placeholderColor = '#9FB2CC',
+  width = 200,
+  height = 217,
+  imageHeight = 142,
   style,
-
-  liked =
-    true,
-
+  liked = true,
   onToggleLike,
   onAddToPlanner,
 }: Props) {
+  const [imageError, setImageError] = useState(false);
 
-  const [
-    imageError,
-    setImageError,
-  ] =
-    useState(
-      false,
-    );
-
-
-  /*
-   * 카드가 다른 장소로 재사용됐을 때
-   * 이전 이미지 에러 상태가 남지 않도록 초기화
-   */
   useEffect(() => {
+    setImageError(false);
+  }, [imageUrl]);
 
-    setImageError(
-      false,
-    );
-
-  }, [
-    imageUrl,
-  ]);
-
-
-  const normalizedImageUrl =
-    imageUrl?.trim() ??
-    '';
-
+  const normalizedImageUrl = imageUrl?.trim() ?? '';
 
   const hasImage =
-    normalizedImageUrl !==
-      '' &&
+    normalizedImageUrl !== '' &&
     !imageError;
-
 
   return (
     <View
+      className="overflow-hidden rounded-[12px] bg-white"
       style={[
         {
           width,
           height,
-
-          borderRadius:
-            12,
-
-          backgroundColor:
-            Colors.white,
-
-          overflow:
-            'hidden',
-
-          boxShadow:
-            '0px 4px 14px rgba(0, 31, 97, 0.12)',
+          boxShadow: '0px 4px 14px rgba(0, 31, 97, 0.12)',
         },
-
         style,
       ]}
     >
-
-      {/* ============================================================= */}
-      {/* Image */}
-      {/* ============================================================= */}
-
       {hasImage ? (
-
         <Image
           source={{
-            uri:
-              normalizedImageUrl,
+            uri: normalizedImageUrl,
           }}
-
+          className="w-full"
           style={{
-            width:
-              '100%',
-
-            height:
-              imageHeight,
-
-            backgroundColor:
-              placeholderColor,
+            height: imageHeight,
+            backgroundColor: placeholderColor,
           }}
-
           resizeMode="cover"
-
-          onError={(
-            event,
-          ) => {
-
+          onError={event => {
             console.error(
               '찜 카드 이미지 로드 실패:',
               normalizedImageUrl,
               event.nativeEvent,
             );
 
-
-            setImageError(
-              true,
-            );
+            setImageError(true);
           }}
         />
-
       ) : (
-
         <View
+          className="w-full"
           style={{
-            width:
-              '100%',
-
-            height:
-              imageHeight,
-
-            backgroundColor:
-              placeholderColor,
+            height: imageHeight,
+            backgroundColor: placeholderColor,
           }}
         />
-
       )}
 
-
-      {/* ============================================================= */}
-      {/* Category */}
-      {/* ============================================================= */}
-
       <View
+        className="absolute left-2 top-[17px] z-[5] rounded-[6px] px-[10px] py-1"
         style={{
-          position:
-            'absolute',
-
-          left:
-            8,
-
-          top:
-            17,
-
-          paddingHorizontal:
-            10,
-
-          paddingVertical:
-            4,
-
-          borderRadius:
-            6,
-
-          backgroundColor:
-            'rgba(0, 31, 97, 0.7)',
-
-          zIndex:
-            5,
+          backgroundColor: 'rgba(0, 31, 97, 0.7)',
         }}
       >
-
-        <Text
-          style={{
-            fontFamily:
-              FontFamily.medium,
-
-            fontSize:
-              13,
-
-            color:
-              Colors.white,
-          }}
-        >
+        <Text className="font-pretendard-medium text-[13px] text-white">
           {category}
         </Text>
-
       </View>
 
-
-      {/* ============================================================= */}
-      {/* Heart */}
-      {/* ============================================================= */}
-
       <Pressable
-        onPress={(
-          event,
-        ) => {
-
+        onPress={event => {
           event.stopPropagation?.();
-
-
           onToggleLike?.();
         }}
-
-        hitSlop={
-          6
-        }
-
+        hitSlop={6}
+        className="absolute right-2 top-[10px] z-10 h-7 w-7 items-center justify-center rounded-full"
         style={{
-          position:
-            'absolute',
-
-          right:
-            8,
-
-          top:
-            10,
-
-          width:
-            28,
-
-          height:
-            28,
-
-          borderRadius:
-            14,
-
-          backgroundColor:
-            'rgba(255, 255, 255, 0.9)',
-
-          alignItems:
-            'center',
-
-          justifyContent:
-            'center',
-
-          zIndex:
-            10,
-
-          elevation:
-            10,
+          backgroundColor: 'rgba(255, 255, 255, 0.9)',
+          elevation: 10,
         }}
       >
-
         <HeartIcon
-          size={
-            14
-          }
-
-          color={
-            Colors.primary
-          }
-
-          filled={
-            liked
-          }
+          size={14}
+          color={Colors.primary}
+          filled={liked}
         />
-
       </Pressable>
 
-
-      {/* ============================================================= */}
-      {/* Title */}
-      {/* ============================================================= */}
-
       <Text
-        numberOfLines={
-          1
-        }
-
+        numberOfLines={1}
+        className="absolute left-3 right-3 top-[148px] font-pretendard-semibold text-[18px]"
         style={{
-          position:
-            'absolute',
-
-          left:
-            12,
-
-          top:
-            148,
-
-          right:
-            12,
-
-          fontFamily:
-            FontFamily.semiBold,
-
-          fontSize:
-            18,
-
-          color:
-            Colors.textBody,
+          color: Colors.textBody,
         }}
       >
         {title}
       </Text>
 
-
-      {/* ============================================================= */}
-      {/* Address */}
-      {/* ============================================================= */}
-
-      <View
-        style={{
-          position:
-            'absolute',
-
-          left:
-            12,
-
-          top:
-            174,
-
-          right:
-            12,
-
-          flexDirection:
-            'row',
-
-          alignItems:
-            'center',
-
-          gap:
-            4,
-        }}
-      >
-
+      <View className="absolute left-3 right-3 top-[174px] flex-row items-center gap-1">
         <PinIcon
-          size={
-            11
-          }
-
+          size={11}
           color="#7D8BB0"
         />
 
-
         <Text
-          numberOfLines={
-            1
-          }
-
+          numberOfLines={1}
+          className="flex-1 font-pretendard-regular text-[13px]"
           style={{
-            flex:
-              1,
-
-            fontFamily:
-              FontFamily.regular,
-
-            fontSize:
-              13,
-
-            color:
-              Colors.primaryMuted,
+            color: Colors.primaryMuted,
           }}
         >
           {location}
         </Text>
-
       </View>
 
-
-      {/* ============================================================= */}
-      {/* Add planner */}
-      {/* ============================================================= */}
-
       <Pressable
-        style={{
-          position:
-            'absolute',
-
-          left:
-            12,
-
-          top:
-            195,
-        }}
-
-        onPress={(
-          event,
-        ) => {
-
+        className="absolute left-3 top-[195px]"
+        onPress={event => {
           event.stopPropagation?.();
-
-
           onAddToPlanner?.();
         }}
       >
-
         <Text
+          className="font-pretendard-regular text-[13px]"
           style={{
-            fontFamily:
-              FontFamily.regular,
-
-            fontSize:
-              13,
-
-            color:
-              Colors.primaryMuted,
+            color: Colors.primaryMuted,
           }}
         >
           + 플래너에 추가
         </Text>
-
       </Pressable>
-
     </View>
   );
 }

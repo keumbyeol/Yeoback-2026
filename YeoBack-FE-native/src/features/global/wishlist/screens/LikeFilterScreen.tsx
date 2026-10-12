@@ -1,3 +1,4 @@
+
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState, type ComponentType } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -7,7 +8,7 @@ import { ModalCard } from '@/common/components/modal/ModalCard';
 import { RefreshIcon } from '@/common/components/icon/SharedIcons';
 import { FlameIcon } from '@/features/global/wishlist/components/icons';
 import { FilterOptionTile } from '@/features/global/wishlist/components/FilterOptionTile';
-import { Colors, FontFamily } from '@/constants/theme';
+import { Colors } from '@/constants/theme';
 
 type LikeCategory = 'ALL' | 'PLACE' | 'RESTAURANT' | 'ACCOMMODATION';
 type LikeSort = 'default' | 'name' | 'popular';
@@ -51,8 +52,8 @@ function NameSortIcon({
 }) {
   return (
     <Text
+      className="font-pretendard-bold"
       style={{
-        fontFamily: FontFamily.bold,
         fontSize: Math.max(10, size - 2),
         color,
       }}
@@ -71,8 +72,8 @@ function DefaultSortIcon({
 }) {
   return (
     <Text
+      className="font-pretendard-bold"
       style={{
-        fontFamily: FontFamily.bold,
         fontSize: Math.max(10, size - 2),
         color,
       }}
@@ -117,31 +118,23 @@ function RegionChip({
   label: string;
   active: boolean;
   onPress: () => void;
-  style: object;
+  style: ReturnType<typeof abs>;
 }) {
   return (
     <Pressable
       onPress={onPress}
+      className="h-10 w-[68px] items-center justify-center rounded-[10px] border"
       style={[
         {
-          width: 68,
-          height: 40,
-          borderRadius: 10,
-          borderWidth: 1,
           borderColor: active ? Colors.primary : '#D8E0EC',
           backgroundColor: active ? '#EAF2FF' : Colors.white,
-          alignItems: 'center' as const,
-          justifyContent: 'center' as const,
         },
         style,
       ]}
     >
       <Text
-        style={{
-          fontFamily: FontFamily.medium,
-          fontSize: 13,
-          color: Colors.primary,
-        }}
+        className="font-pretendard-medium text-[13px]"
+        style={{ color: Colors.primary }}
       >
         {label}
       </Text>
@@ -162,34 +155,24 @@ function SortOptionTile({
   caption: string;
   active: boolean;
   onPress: () => void;
-  style: object;
+  style: ReturnType<typeof abs>;
 }) {
   return (
     <Pressable
       onPress={onPress}
+      className="h-[66px] w-[88px] items-center justify-center gap-1 rounded-[10px] border"
       style={[
         {
-          width: 88,
-          height: 66,
-          borderRadius: 10,
-          borderWidth: 1,
           borderColor: active ? Colors.primary : '#D8E0EC',
           backgroundColor: active ? '#EAF2FF' : Colors.white,
-          alignItems: 'center' as const,
-          justifyContent: 'center' as const,
-          gap: 4,
         },
         style,
       ]}
     >
       <View
+        className="h-[22px] w-[22px] items-center justify-center rounded-full"
         style={{
-          width: 22,
-          height: 22,
-          borderRadius: 11,
           backgroundColor: active ? Colors.primary : 'transparent',
-          alignItems: 'center',
-          justifyContent: 'center',
         }}
       >
         <Icon
@@ -199,22 +182,13 @@ function SortOptionTile({
       </View>
 
       <Text
-        style={{
-          fontFamily: FontFamily.medium,
-          fontSize: 12,
-          color: Colors.primary,
-        }}
+        className="font-pretendard-medium text-[12px]"
+        style={{ color: Colors.primary }}
       >
         {label}
       </Text>
 
-      <Text
-        style={{
-          fontFamily: FontFamily.regular,
-          fontSize: 8,
-          color: '#8A8A8A',
-        }}
-      >
+      <Text className="font-pretendard-regular text-[8px] text-[#8A8A8A]">
         {caption}
       </Text>
     </Pressable>
@@ -274,24 +248,50 @@ export default function LikeFilterScreen() {
       height={489}
       onRequestClose={() => router.back()}
     >
-      <Text style={[abs(40, 45, 480, 26), styles.title]}>
+      <Text
+        className="font-pretendard-semibold text-[19px]"
+        style={[
+          abs(40, 45, 480, 26),
+          { color: Colors.primary },
+        ]}
+      >
         찜한 장소를 더 편하게 찾아보세요
       </Text>
 
-      <Text style={[abs(40, 74, 480, 18), styles.subtitle]}>
+      <Text
+        className="font-pretendard-regular text-[13px]"
+        style={[
+          abs(40, 74, 480, 18),
+          { color: Colors.textBody },
+        ]}
+      >
         카테고리와 지역을 선택하고 정렬해 보세요.
       </Text>
 
-      {/* 01 카테고리 */}
-      <Text style={[abs(40, 112, 40, 16), styles.stepNumber]}>
+      <Text
+        className="font-pretendard-semibold text-[11px] text-[#7FA6E0]"
+        style={abs(40, 112, 40, 16)}
+      >
         01
       </Text>
 
-      <Text style={[abs(40, 130, 130, 22), styles.sectionLabel]}>
+      <Text
+        className="font-pretendard-bold text-[16px]"
+        style={[
+          abs(40, 130, 130, 22),
+          { color: Colors.primary },
+        ]}
+      >
         카테고리
       </Text>
 
-      <Text style={[abs(40, 154, 120, 36), styles.sectionDesc]}>
+      <Text
+        className="font-pretendard-regular text-[11px] leading-[16px]"
+        style={[
+          abs(40, 154, 120, 36),
+          { color: Colors.textBody },
+        ]}
+      >
         확인할 장소 종류를{'\n'}선택하세요.
       </Text>
 
@@ -307,18 +307,35 @@ export default function LikeFilterScreen() {
         />
       ))}
 
-      <View style={[abs(40, 204, 478, 1), styles.divider]} />
+      <View
+        className="h-px bg-[#E4E4E4]"
+        style={abs(40, 204, 478, 1)}
+      />
 
-      {/* 02 지역 */}
-      <Text style={[abs(40, 222, 40, 16), styles.stepNumber]}>
+      <Text
+        className="font-pretendard-semibold text-[11px] text-[#7FA6E0]"
+        style={abs(40, 222, 40, 16)}
+      >
         02
       </Text>
 
-      <Text style={[abs(40, 240, 130, 22), styles.sectionLabel]}>
+      <Text
+        className="font-pretendard-bold text-[16px]"
+        style={[
+          abs(40, 240, 130, 22),
+          { color: Colors.primary },
+        ]}
+      >
         지역
       </Text>
 
-      <Text style={[abs(40, 264, 120, 36), styles.sectionDesc]}>
+      <Text
+        className="font-pretendard-regular text-[11px] leading-[16px]"
+        style={[
+          abs(40, 264, 120, 36),
+          { color: Colors.textBody },
+        ]}
+      >
         원하는 지역의 장소만{'\n'}확인하세요.
       </Text>
 
@@ -335,18 +352,35 @@ export default function LikeFilterScreen() {
         />
       ))}
 
-      <View style={[abs(40, 316, 478, 1), styles.divider]} />
+      <View
+        className="h-px bg-[#E4E4E4]"
+        style={abs(40, 316, 478, 1)}
+      />
 
-      {/* 03 정렬 기준 */}
-      <Text style={[abs(40, 334, 40, 16), styles.stepNumber]}>
+      <Text
+        className="font-pretendard-semibold text-[11px] text-[#7FA6E0]"
+        style={abs(40, 334, 40, 16)}
+      >
         03
       </Text>
 
-      <Text style={[abs(40, 352, 130, 22), styles.sectionLabel]}>
+      <Text
+        className="font-pretendard-bold text-[16px]"
+        style={[
+          abs(40, 352, 130, 22),
+          { color: Colors.primary },
+        ]}
+      >
         정렬 기준
       </Text>
 
-      <Text style={[abs(40, 376, 120, 34), styles.sectionDesc]}>
+      <Text
+        className="font-pretendard-regular text-[11px] leading-[16px]"
+        style={[
+          abs(40, 376, 120, 34),
+          { color: Colors.textBody },
+        ]}
+      >
         결과를 어떤 순서로{'\n'}볼지 선택하세요.
       </Text>
 
@@ -362,13 +396,22 @@ export default function LikeFilterScreen() {
         />
       ))}
 
-      {/* 하단 버튼 */}
       <Pressable
-        style={[abs(40, 448, 100, 20), styles.resetRow]}
+        className="flex-row items-center gap-1"
+        style={abs(40, 448, 100, 20)}
         onPress={handleReset}
       >
-        <RefreshIcon size={13} color={Colors.primary} />
-        <Text style={styles.resetLabel}>초기화</Text>
+        <RefreshIcon
+          size={13}
+          color={Colors.primary}
+        />
+
+        <Text
+          className="font-pretendard-regular text-[14px]"
+          style={{ color: Colors.primary }}
+        >
+          초기화
+        </Text>
       </Pressable>
 
       <AuthButton
@@ -383,45 +426,3 @@ export default function LikeFilterScreen() {
     </ModalCard>
   );
 }
-
-const styles = {
-  title: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 19,
-    color: Colors.primary,
-  },
-  subtitle: {
-    fontFamily: FontFamily.regular,
-    fontSize: 13,
-    color: Colors.textBody,
-  },
-  stepNumber: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 11,
-    color: '#7FA6E0',
-  },
-  sectionLabel: {
-    fontFamily: FontFamily.bold,
-    fontSize: 16,
-    color: Colors.primary,
-  },
-  sectionDesc: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    color: Colors.textBody,
-    lineHeight: 16,
-  },
-  divider: {
-    backgroundColor: '#E4E4E4',
-  },
-  resetRow: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    gap: 4,
-  },
-  resetLabel: {
-    fontFamily: FontFamily.regular,
-    fontSize: 14,
-    color: Colors.primary,
-  },
-};

@@ -1,14 +1,17 @@
-import { Pressable, TextInput, View, type ViewStyle } from 'react-native';
 
-import { Colors, FontFamily } from '@/constants/theme';
+import {
+  Pressable,
+  TextInput,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
 import { SlidersIcon } from '@/common/components/icon/SharedIcons';
-
 import { SearchIcon } from './icons';
 
 type Props = {
   placeholder: string;
-  width: number;
+  width?: number;
   height?: number;
   value: string;
   onChangeText: (text: string) => void;
@@ -17,8 +20,6 @@ type Props = {
   style?: ViewStyle;
 };
 
-/** Pill-shaped search field with a trailing filter button, reused across the
- * search screens (attractions / restaurant). 실제 입력 가능한 검색창. */
 export function SearchBar({
   placeholder,
   width,
@@ -29,52 +30,58 @@ export function SearchBar({
   onFilterPress,
   style,
 }: Props) {
+  const compact = width !== undefined && width < 420;
+
   return (
     <View
+      className={`min-w-0 flex-row items-center bg-white ${
+        compact ? 'px-4' : 'px-[30px]'
+      }`}
       style={[
         {
-          width,
+          width: width ?? '100%',
           height,
           borderRadius: height / 2,
-          backgroundColor: Colors.white,
-          flexDirection: 'row',
-          alignItems: 'center',
-          paddingHorizontal: 30,
           boxShadow: '0px 4px 14px rgba(0, 31, 97, 0.08)',
         },
         style,
       ]}
     >
-      <SearchIcon size={22} color={Colors.primary} />
+      <View className="shrink-0">
+        <SearchIcon
+          size={compact ? 18 : 22}
+          color="#173C76"
+        />
+      </View>
+
       <TextInput
         value={value}
         onChangeText={onChangeText}
         onSubmitEditing={onSubmitEditing}
         placeholder={placeholder}
-        placeholderTextColor={Colors.primaryMuted}
+        placeholderTextColor="#A0AEC0"
         returnKeyType="search"
+        className={`min-w-0 flex-1 font-pretendard-regular text-text ${
+          compact ? 'ml-2 text-[14px]' : 'ml-[14px] text-[17px]'
+        }`}
         style={{
-          flex: 1,
-          marginLeft: 14,
           height: '100%',
-          fontFamily: FontFamily.regular,
-          fontSize: 17,
-          color: Colors.textBody,
           outlineStyle: 'none' as any,
         }}
       />
+
       <Pressable
         onPress={onFilterPress}
+        className="shrink-0 items-center justify-center rounded-full bg-[#E7F1FF]"
         style={{
-          width: 48,
-          height: 48,
-          borderRadius: 24,
-          backgroundColor: '#EAF2FF',
-          alignItems: 'center',
-          justifyContent: 'center',
+          width: Math.min(48, height - 12),
+          height: Math.min(48, height - 12),
         }}
       >
-        <SlidersIcon size={20} color={Colors.primary} />
+        <SlidersIcon
+          size={compact ? 17 : 20}
+          color="#173C76"
+        />
       </Pressable>
     </View>
   );

@@ -1,3 +1,4 @@
+
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
@@ -5,7 +6,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   View,
@@ -22,23 +22,40 @@ import {
   type MyPageResponse,
 } from '@/api/auth';
 import { AppShell } from '@/common/components/layout/AppShell';
-import { SettingsCard } from '@/features/global/account/components/SettingsCard';
-import { Colors, FontFamily } from '@/constants/theme';
 
-const abs = (
-  left: number,
-  top: number,
-  width?: number,
-  height?: number,
-) => ({
-  position: 'absolute' as const,
-  left,
-  top,
-  ...(width !== undefined ? { width } : {}),
-  ...(height !== undefined ? { height } : {}),
-});
+const INPUT_CLASS =
+  'h-[38px] w-full rounded-lg border border-[rgba(0,31,97,0.22)] bg-white/85 px-3 font-pretendard text-[14px] text-text';
 
-const PALE_BLUE = '#ACCEFE';
+const LABEL_CLASS =
+  'mb-2 font-pretendard-medium text-[14px] text-text';
+
+const PRIMARY_BUTTON_CLASS =
+  'h-[38px] min-w-[140px] items-center justify-center rounded-lg border border-[#ACCEFE] bg-[#ACCEFE] px-4 active:opacity-75';
+
+function SettingSection({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <View className="w-full rounded-card border border-border bg-surface p-5 tablet:p-8">
+      <View className="gap-1.5">
+        <Text className="font-pretendard-semibold text-[20px] text-text">
+          {title}
+        </Text>
+        <Text className="font-pretendard text-[13px] text-text-secondary">
+          {subtitle}
+        </Text>
+      </View>
+
+      <View className="mt-7">{children}</View>
+    </View>
+  );
+}
 
 export default function SettingsScreen() {
   const [me, setMe] = useState<MyPageResponse | null>(null);
@@ -58,11 +75,6 @@ export default function SettingsScreen() {
 
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState<'success' | 'error'>('success');
-
-  const [backButtonHovered, setBackButtonHovered] = useState(false);
-  const [imageButtonHovered, setImageButtonHovered] = useState(false);
-  const [profileButtonHovered, setProfileButtonHovered] = useState(false);
-  const [passwordButtonHovered, setPasswordButtonHovered] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -254,434 +266,228 @@ export default function SettingsScreen() {
     <AppShell
       activeRoute="/global/account/settings"
       mode="global"
-      contentWidth={1343}
-      contentHeight={954}
+      flexContent
     >
       <ScrollView
-        style={styles.fill}
-        contentContainerStyle={styles.scrollContent}
+        className="flex-1"
+        contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.screen}>
-          <Pressable
-            onPress={handleBack}
-            onHoverIn={() => setBackButtonHovered(true)}
-            onHoverOut={() => setBackButtonHovered(false)}
-            style={({ pressed }) => [
-              styles.backButton,
-              backButtonHovered && styles.backButtonHover,
-              pressed && styles.backButtonPressed,
-            ]}
-          >
-            <Ionicons
-              name="chevron-back"
-              size={24}
-              color={Colors.primary}
-            />
-          </Pressable>
-
-          <Text style={[abs(165, 74, 200, 40), styles.title]}>
-            설정
-          </Text>
-
-          <Text style={[abs(165, 122, 430, 24), styles.subtitle]}>
-            내 계정과 프로필 정보를 관리하세요
-          </Text>
-
-          {message ? (
-            <View
-              style={[
-                abs(813, 102, 438, 42),
-                styles.messageBox,
-                messageType === 'error'
-                  ? styles.errorMessage
-                  : styles.successMessage,
-              ]}
-            >
-              <Text
-                style={[
-                  styles.messageText,
-                  messageType === 'error'
-                    ? styles.errorMessageText
-                    : styles.successMessageText,
-                ]}
-              >
-                {message}
-              </Text>
-            </View>
-          ) : null}
-
-          <SettingsCard
-            left={165}
-            top={178}
-            width={1086}
-            height={292}
-            title="프로필 설정"
-            subtitle="프로필 사진과 이름을 관리하세요"
-          >
-            <View style={[abs(58, 112, 112, 132), styles.avatarArea]}>
-              <View style={styles.avatar}>
-                {displayedProfileImage && !profileImageError ? (
-                  <Image
-                    source={{ uri: displayedProfileImage }}
-                    style={styles.avatarImage}
-                    resizeMode="cover"
-                    onLoad={() => {
-                      console.log(
-                        '프로필 이미지 로드 성공:',
-                        displayedProfileImage,
-                      );
-                    }}
-                    onError={(event) => {
-                      console.warn(
-                        '프로필 이미지 로드 실패:',
-                        displayedProfileImage,
-                        event.nativeEvent,
-                      );
-
-                      if (!profilePreviewUri) {
-                        setProfileImageError(true);
-                      }
-                    }}
-                  />
-                ) : (
-                  <Text style={styles.avatarInitial}>
-                    {profileInitial}
-                  </Text>
-                )}
-              </View>
-
+        <View className="w-full items-center px-5 pb-12 pt-8 tablet:px-8">
+          <View className="w-full max-w-[1086px]">
+            <View className="mb-8 flex-row items-start gap-4">
               <Pressable
-                onPress={handlePickProfileImage}
-                disabled={imageUploading}
-                onHoverIn={() => setImageButtonHovered(true)}
-                onHoverOut={() => setImageButtonHovered(false)}
-                style={({ pressed }) => [
-                  styles.imageButton,
-                  imageButtonHovered && styles.imageButtonHover,
-                  pressed && styles.buttonPressed,
-                  imageUploading && styles.disabledButton,
-                ]}
+                onPress={handleBack}
+                className="h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full border border-[rgba(48,124,246,0.12)] bg-[rgba(48,124,246,0.06)] active:opacity-70"
+                accessibilityRole="button"
+                accessibilityLabel="뒤로 가기"
               >
-                <Text style={styles.imageButtonText}>
-                  {imageUploading ? '업로드 중' : '사진 변경'}
-                </Text>
+                <Ionicons
+                  name="chevron-back"
+                  size={24}
+                  color="#253449"
+                />
               </Pressable>
+
+              <View className="min-w-0 flex-1 gap-2">
+                <Text className="font-nanum text-[28px] text-text">
+                  설정
+                </Text>
+
+                <Text className="font-pretendard text-[18px] text-text">
+                  내 계정과 프로필 정보를 관리하세요
+                </Text>
+              </View>
             </View>
 
-            <View style={abs(205, 94, 250, 90)}>
-              <Text style={styles.label}>이름</Text>
-              <TextInput
-                style={styles.input}
-                value={nickname}
-                onChangeText={setNickname}
-                placeholder="이름"
-                placeholderTextColor="#A7A7A7"
-              />
+            {message !== '' && (
+              <View
+                className={`mb-5 min-h-[42px] w-full justify-center rounded-lg border px-[15px] ${
+                  messageType === 'error'
+                    ? 'border-[rgba(220,70,70,0.18)] bg-[rgba(220,70,70,0.06)]'
+                    : 'border-[rgba(48,124,246,0.16)] bg-[rgba(48,124,246,0.06)]'
+                }`}
+              >
+                <Text
+                  className={`font-pretendard-medium text-[13px] ${
+                    messageType === 'error'
+                      ? 'text-[#C34D4D]'
+                      : 'text-text'
+                  }`}
+                >
+                  {message}
+                </Text>
+              </View>
+            )}
+
+            <View className="gap-[23px]">
+              <SettingSection
+                title="프로필 설정"
+                subtitle="프로필 사진과 이름을 관리하세요"
+              >
+                <View className="flex-row flex-wrap items-start gap-6 tablet:gap-9">
+                  <View className="w-[112px] items-center">
+                    <View className="h-[84px] w-[84px] items-center justify-center overflow-hidden rounded-full border border-[rgba(0,31,97,0.10)] bg-[#EEF2F7]">
+                      {displayedProfileImage && !profileImageError ? (
+                        <Image
+                          source={{ uri: displayedProfileImage }}
+                          style={{
+                            width: 84,
+                            height: 84,
+                          }}
+                          resizeMode="cover"
+                          onLoad={() => {
+                            console.log(
+                              '프로필 이미지 로드 성공:',
+                              displayedProfileImage,
+                            );
+                          }}
+                          onError={(event) => {
+                            console.warn(
+                              '프로필 이미지 로드 실패:',
+                              displayedProfileImage,
+                              event.nativeEvent,
+                            );
+
+                            if (!profilePreviewUri) {
+                              setProfileImageError(true);
+                            }
+                          }}
+                        />
+                      ) : (
+                        <Text className="font-pretendard-semibold text-[27px] text-text-muted">
+                          {profileInitial}
+                        </Text>
+                      )}
+                    </View>
+
+                    <Pressable
+                      onPress={handlePickProfileImage}
+                      disabled={imageUploading}
+                      className={`mt-2.5 h-[30px] items-center justify-center rounded-[7px] border border-[rgba(48,124,246,0.18)] bg-[rgba(48,124,246,0.10)] px-[14px] active:opacity-70 ${
+                        imageUploading ? 'opacity-50' : ''
+                      }`}
+                    >
+                      <Text className="font-pretendard-medium text-[12px] text-text">
+                        {imageUploading ? '업로드 중' : '사진 변경'}
+                      </Text>
+                    </Pressable>
+                  </View>
+
+                  <View className="min-w-[180px] flex-1 gap-4">
+                    <View>
+                      <Text className={LABEL_CLASS}>이름</Text>
+                      <TextInput
+                        className={INPUT_CLASS}
+                        value={nickname}
+                        onChangeText={setNickname}
+                        placeholder="이름"
+                        placeholderTextColor="#A7A7A7"
+                      />
+                    </View>
+
+                    <View>
+                      <Text className={LABEL_CLASS}>이메일</Text>
+                      <TextInput
+                        className={`${INPUT_CLASS} bg-[#EBEFF6] text-text-muted`}
+                        value={me?.email ?? ''}
+                        editable={false}
+                      />
+                      <Text className="mt-1.5 font-pretendard text-[11px] text-text-muted">
+                        이메일 변경은 추후 지원 예정이에요.
+                      </Text>
+                    </View>
+                  </View>
+
+                  <Pressable
+                    onPress={handleSaveProfile}
+                    disabled={profileSaving || loading}
+                    className={`${PRIMARY_BUTTON_CLASS} self-end ${
+                      profileSaving || loading ? 'opacity-50' : ''
+                    }`}
+                  >
+                    <Text className="font-pretendard-semibold text-[14px] text-white">
+                      {profileSaving ? '저장 중...' : '프로필 저장'}
+                    </Text>
+                  </Pressable>
+                </View>
+              </SettingSection>
+
+              <SettingSection
+                title="비밀번호 변경"
+                subtitle="계정 보호를 위해 비밀번호를 안전하게 관리하세요"
+              >
+                <View className="flex-row flex-wrap items-end gap-5">
+                  <View className="min-w-[180px] flex-1">
+                    <Text className={LABEL_CLASS}>현재 비밀번호</Text>
+                    <TextInput
+                      className={INPUT_CLASS}
+                      value={currentPassword}
+                      onChangeText={setCurrentPassword}
+                      secureTextEntry
+                      placeholder="현재 비밀번호"
+                      placeholderTextColor="#A7A7A7"
+                    />
+                  </View>
+
+                  <View className="min-w-[180px] flex-1">
+                    <Text className={LABEL_CLASS}>새 비밀번호</Text>
+                    <TextInput
+                      className={INPUT_CLASS}
+                      value={newPassword}
+                      onChangeText={setNewPassword}
+                      secureTextEntry
+                      placeholder="새 비밀번호"
+                      placeholderTextColor="#A7A7A7"
+                    />
+                  </View>
+
+                  <View className="min-w-[180px] flex-1">
+                    <Text className={LABEL_CLASS}>새 비밀번호 확인</Text>
+                    <TextInput
+                      className={INPUT_CLASS}
+                      value={confirmPassword}
+                      onChangeText={setConfirmPassword}
+                      secureTextEntry
+                      placeholder="비밀번호 다시 입력"
+                      placeholderTextColor="#A7A7A7"
+                    />
+                  </View>
+
+                  <Pressable
+                    onPress={handleChangePassword}
+                    disabled={passwordSaving}
+                    className={`${PRIMARY_BUTTON_CLASS} ${
+                      passwordSaving ? 'opacity-50' : ''
+                    }`}
+                  >
+                    <Text className="font-pretendard-semibold text-[14px] text-white">
+                      {passwordSaving ? '변경 중...' : '비밀번호 변경'}
+                    </Text>
+                  </Pressable>
+                </View>
+              </SettingSection>
+
+              <SettingSection
+                title="정산 계좌"
+                subtitle="여행 정산에 사용할 계좌를 관리하세요"
+              >
+                <View className="flex-row flex-wrap items-center justify-between gap-4">
+                  <Text className="font-pretendard text-[14px] text-text-muted">
+                    정산 계좌 기능은 다음 단계에서 연결할 예정입니다.
+                  </Text>
+
+                  <View className="h-9 w-[120px] items-center justify-center rounded-full bg-[rgba(0,31,97,0.07)]">
+                    <Text className="font-pretendard-medium text-[12px] text-text">
+                      준비 중
+                    </Text>
+                  </View>
+                </View>
+              </SettingSection>
             </View>
-
-            <View style={abs(490, 94, 330, 90)}>
-              <Text style={styles.label}>이메일</Text>
-              <TextInput
-                style={[styles.input, styles.disabledInput]}
-                value={me?.email ?? ''}
-                editable={false}
-              />
-              <Text style={styles.helperText}>
-                이메일 변경은 추후 지원 예정이에요.
-              </Text>
-            </View>
-
-            <Pressable
-              onPress={handleSaveProfile}
-              disabled={profileSaving || loading}
-              onHoverIn={() => setProfileButtonHovered(true)}
-              onHoverOut={() => setProfileButtonHovered(false)}
-              style={({ pressed }) => [
-                abs(860, 120, 150, 38),
-                styles.primaryButton,
-                profileButtonHovered && styles.primaryButtonHover,
-                pressed && styles.buttonPressed,
-                (profileSaving || loading) && styles.disabledButton,
-              ]}
-            >
-              <Text style={styles.primaryButtonText}>
-                {profileSaving ? '저장 중...' : '프로필 저장'}
-              </Text>
-            </Pressable>
-          </SettingsCard>
-
-          <SettingsCard
-            left={165}
-            top={493}
-            width={1086}
-            height={275}
-            title="비밀번호 변경"
-            subtitle="계정 보호를 위해 비밀번호를 안전하게 관리하세요"
-          >
-            <View style={abs(58, 96, 260, 90)}>
-              <Text style={styles.label}>현재 비밀번호</Text>
-              <TextInput
-                style={styles.input}
-                value={currentPassword}
-                onChangeText={setCurrentPassword}
-                secureTextEntry
-                placeholder="현재 비밀번호"
-                placeholderTextColor="#A7A7A7"
-              />
-            </View>
-
-            <View style={abs(348, 96, 260, 90)}>
-              <Text style={styles.label}>새 비밀번호</Text>
-              <TextInput
-                style={styles.input}
-                value={newPassword}
-                onChangeText={setNewPassword}
-                secureTextEntry
-                placeholder="새 비밀번호"
-                placeholderTextColor="#A7A7A7"
-              />
-            </View>
-
-            <View style={abs(638, 96, 260, 90)}>
-              <Text style={styles.label}>새 비밀번호 확인</Text>
-              <TextInput
-                style={styles.input}
-                value={confirmPassword}
-                onChangeText={setConfirmPassword}
-                secureTextEntry
-                placeholder="비밀번호 다시 입력"
-                placeholderTextColor="#A7A7A7"
-              />
-            </View>
-
-            <Pressable
-              onPress={handleChangePassword}
-              disabled={passwordSaving}
-              onHoverIn={() => setPasswordButtonHovered(true)}
-              onHoverOut={() => setPasswordButtonHovered(false)}
-              style={({ pressed }) => [
-                abs(870, 194, 140, 38),
-                styles.primaryButton,
-                passwordButtonHovered && styles.primaryButtonHover,
-                pressed && styles.buttonPressed,
-                passwordSaving && styles.disabledButton,
-              ]}
-            >
-              <Text style={styles.primaryButtonText}>
-                {passwordSaving ? '변경 중...' : '비밀번호 변경'}
-              </Text>
-            </Pressable>
-          </SettingsCard>
-
-          <SettingsCard
-            left={165}
-            top={791}
-            width={1086}
-            height={160}
-            title="정산 계좌"
-            subtitle="여행 정산에 사용할 계좌를 관리하세요"
-          >
-            <View style={abs(58, 96, 650, 40)}>
-              <Text style={styles.accountDescription}>
-                정산 계좌 기능은 다음 단계에서 연결할 예정입니다.
-              </Text>
-            </View>
-
-            <View
-              style={[
-                abs(890, 91, 120, 36),
-                styles.preparingBadge,
-              ]}
-            >
-              <Text style={styles.preparingBadgeText}>
-                준비 중
-              </Text>
-            </View>
-          </SettingsCard>
+          </View>
         </View>
       </ScrollView>
     </AppShell>
   );
 }
-
-const styles = StyleSheet.create({
-  fill: {
-    flex: 1,
-  },
-  scrollContent: {
-    minHeight: 1000,
-  },
-  screen: {
-    width: 1343,
-    height: 990,
-    position: 'relative',
-  },
-  backButton: {
-    position: 'absolute',
-    left: 112,
-    top: 69,
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(48, 124, 246, 0.06)',
-    borderWidth: 1,
-    borderColor: 'rgba(48, 124, 246, 0.12)',
-  },
-  backButtonHover: {
-    backgroundColor: 'rgba(48, 124, 246, 0.12)',
-    borderColor: 'rgba(48, 124, 246, 0.22)',
-  },
-  backButtonPressed: {
-    backgroundColor: 'rgba(48, 124, 246, 0.18)',
-    transform: [{ scale: 0.94 }],
-  },
-  title: {
-    fontFamily: FontFamily.logo,
-    fontSize: 28,
-    color: Colors.primary,
-  },
-  subtitle: {
-    fontFamily: FontFamily.regular,
-    fontSize: 18,
-    color: Colors.textBody,
-  },
-  label: {
-    fontFamily: FontFamily.medium,
-    fontSize: 14,
-    color: Colors.textBody,
-    marginBottom: 8,
-  },
-  input: {
-    width: '100%',
-    height: 38,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 31, 97, 0.22)',
-    borderRadius: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
-    paddingHorizontal: 12,
-    fontFamily: FontFamily.regular,
-    fontSize: 14,
-    color: Colors.primary,
-  },
-  disabledInput: {
-    backgroundColor: 'rgba(235, 239, 246, 0.8)',
-    color: '#7E8795',
-  },
-  helperText: {
-    marginTop: 6,
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    color: '#9C9C9C',
-  },
-  avatarArea: {
-    alignItems: 'center',
-  },
-  avatar: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    backgroundColor: '#EEF2F7',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 31, 97, 0.10)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  avatarImage: {
-    width: '100%',
-    height: '100%',
-  },
-  avatarInitial: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 27,
-    color: Colors.primaryMuted,
-  },
-  imageButton: {
-    marginTop: 10,
-    height: 30,
-    paddingHorizontal: 14,
-    borderRadius: 7,
-    borderWidth: 1,
-    borderColor: 'rgba(48, 124, 246, 0.18)',
-    backgroundColor: 'rgba(48, 124, 246, 0.10)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  imageButtonHover: {
-    backgroundColor: 'rgba(48, 124, 246, 0.18)',
-    borderColor: 'rgba(48, 124, 246, 0.35)',
-  },
-  imageButtonText: {
-    fontFamily: FontFamily.medium,
-    fontSize: 12,
-    color: Colors.primary,
-  },
-  primaryButton: {
-    backgroundColor: PALE_BLUE,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: PALE_BLUE,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryButtonHover: {
-    backgroundColor: '#8DBBFA',
-    borderColor: '#78ABF4',
-  },
-  primaryButtonText: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 14,
-    color: Colors.white,
-  },
-  buttonPressed: {
-    opacity: 0.76,
-    transform: [{ scale: 0.98 }],
-  },
-  disabledButton: {
-    opacity: 0.5,
-  },
-  messageBox: {
-    borderRadius: 8,
-    paddingHorizontal: 15,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-  },
-  successMessage: {
-    backgroundColor: 'rgba(48, 124, 246, 0.06)',
-    borderColor: 'rgba(48, 124, 246, 0.16)',
-  },
-  errorMessage: {
-    backgroundColor: 'rgba(220, 70, 70, 0.06)',
-    borderColor: 'rgba(220, 70, 70, 0.18)',
-  },
-  messageText: {
-    fontFamily: FontFamily.medium,
-    fontSize: 13,
-  },
-  successMessageText: {
-    color: Colors.primary,
-  },
-  errorMessageText: {
-    color: '#C34D4D',
-  },
-  accountDescription: {
-    fontFamily: FontFamily.regular,
-    fontSize: 14,
-    color: '#8A919C',
-  },
-  preparingBadge: {
-    borderRadius: 18,
-    backgroundColor: 'rgba(0, 31, 97, 0.07)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  preparingBadgeText: {
-    fontFamily: FontFamily.medium,
-    fontSize: 12,
-    color: Colors.primary,
-  },
-});

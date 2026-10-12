@@ -1,5 +1,6 @@
+
 import { useEffect, useRef, useState } from 'react';
-import { Animated, StyleSheet, Text } from 'react-native';
+import { Animated, Text } from 'react-native';
 
 type ToastState = { message: string; key: number } | null;
 
@@ -15,7 +16,15 @@ export function useToast(durationMs = 2200) {
 
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast((t) => (t?.key === toast.key ? null : t)), durationMs);
+
+    const timer = setTimeout(
+      () =>
+        setToast((t) =>
+          t?.key === toast.key ? null : t,
+        ),
+      durationMs,
+    );
+
     return () => clearTimeout(timer);
   }, [toast, durationMs]);
 
@@ -28,35 +37,33 @@ export function Toast({ message }: { message: string }) {
 
   useEffect(() => {
     const sequence = Animated.sequence([
-      Animated.timing(opacity, { toValue: 1, duration: 150, useNativeDriver: true }),
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 150,
+        useNativeDriver: true,
+      }),
       Animated.delay(1600),
-      Animated.timing(opacity, { toValue: 0, duration: 350, useNativeDriver: true }),
+      Animated.timing(opacity, {
+        toValue: 0,
+        duration: 350,
+        useNativeDriver: true,
+      }),
     ]);
+
     sequence.start();
+
     return () => sequence.stop();
   }, [opacity]);
 
   return (
-    <Animated.View pointerEvents="none" style={[styles.container, { opacity }]}>
-      <Text style={styles.text}>{message}</Text>
+    <Animated.View
+      pointerEvents="none"
+      className="absolute bottom-6 max-w-[86%] self-center rounded-[10px] bg-[rgba(30,30,30,0.92)] px-[18px] py-[10px]"
+      style={{ opacity }}
+    >
+      <Text className="text-center text-[13px] text-white">
+        {message}
+      </Text>
     </Animated.View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    position: 'absolute',
-    alignSelf: 'center',
-    bottom: 24,
-    maxWidth: '86%',
-    backgroundColor: 'rgba(30, 30, 30, 0.92)',
-    borderRadius: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 18,
-  },
-  text: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    textAlign: 'center',
-  },
-});

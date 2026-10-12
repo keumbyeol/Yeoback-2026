@@ -1,6 +1,5 @@
-import { Pressable, Text, type ViewStyle } from 'react-native';
 
-import { Colors, FontFamily } from '@/constants/theme';
+import { Pressable, Text, type ViewStyle } from 'react-native';
 
 type Props = {
   label: string;
@@ -11,28 +10,38 @@ type Props = {
   style?: ViewStyle;
 };
 
-/** One "카테고리" chip (bold label + small caption) used on the
- * attractions/restaurant filter modals. */
-export function FilterCategoryChip({ label, caption, active = false, width = 68, height = 50, style }: Props) {
+export function FilterCategoryChip({
+  label,
+  caption,
+  active = false,
+  width = 68,
+  height = 50,
+  style,
+}: Props) {
   return (
     <Pressable
-      style={[
-        {
-          width,
-          height,
-          borderRadius: 10,
-          borderWidth: 1,
-          borderColor: active ? Colors.primary : '#D8E0EC',
-          backgroundColor: active ? '#EAF2FF' : Colors.white,
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 2,
-        },
-        style,
-      ]}
+      className={`min-w-0 items-center justify-center gap-0.5 rounded-[10px] border px-1 ${
+        active
+          ? 'border-[#173C76] bg-[#E7F1FF]'
+          : 'border-[#D8E0EC] bg-white'
+      }`}
+      style={[{ width, height }, style]}
     >
-      <Text style={{ fontFamily: FontFamily.medium, fontSize: 13, color: Colors.primary }}>{label}</Text>
-      <Text style={{ fontFamily: FontFamily.regular, fontSize: 9, color: '#8A8A8A' }}>{caption}</Text>
+      <Text
+        className="max-w-full text-center font-pretendard-medium text-[13px] text-text"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+      >
+        {label}
+      </Text>
+
+      <Text
+        className="max-w-full text-center font-pretendard-regular text-[9px] text-text-secondary"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+      >
+        {caption}
+      </Text>
     </Pressable>
   );
 }

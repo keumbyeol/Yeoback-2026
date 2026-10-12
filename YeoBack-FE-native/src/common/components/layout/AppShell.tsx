@@ -5,8 +5,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 
 import {
   Image,
+  Pressable,
   ScrollView,
-  StyleSheet,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -18,19 +18,13 @@ import {
   type SidebarMode,
 } from '@/common/components/layout/Sidebar';
 
-/* =========================================================
- * Layout constants
- * ======================================================= */
-
 const HEADER_HEIGHT = 78;
 const SIDEBAR_WIDTH = 313;
 
+const MOBILE_BREAKPOINT = 768;
+
 const MIN_SCALE = 0.6;
 const MAX_SCALE = 1.15;
-
-/* =========================================================
- * Props
- * ======================================================= */
 
 type Props = {
   activeRoute?: string;
@@ -47,10 +41,6 @@ type Props = {
   children: React.ReactNode;
 };
 
-/* =========================================================
- * Component
- * ======================================================= */
-
 export function AppShell({
   activeRoute,
   mode = 'global',
@@ -61,27 +51,38 @@ export function AppShell({
   onPressPlannerSwitcher,
   children,
 }: Props) {
-  const {
-    width: winW,
-    height: winH,
-  } = useWindowDimensions();
+  const { width: winW, height: winH } =
+    useWindowDimensions();
 
-  /* -------------------------------------------------------
-   * Sidebar state
-   * ----------------------------------------------------- */
+  const isMobile = winW < MOBILE_BREAKPOINT;
 
-  const [
-    sidebarOpen,
-    setSidebarOpen,
-  ] = useState(true);
+  const [sidebarOpen, setSidebarOpen] =
+    useState(true);
 
-  /* -------------------------------------------------------
-   * Available content size
-   * ----------------------------------------------------- */
+  const [mobileSidebarOpen, setMobileSidebarOpen] =
+    useState(false);
 
-  const currentSidebarWidth = sidebarOpen
-    ? SIDEBAR_WIDTH
-    : 0;
+  const showSidebar = isMobile
+    ? mobileSidebarOpen
+    : sidebarOpen;
+
+  const toggleSidebar = () => {
+    if (isMobile) {
+      setMobileSidebarOpen((previous) => !previous);
+      return;
+    }
+
+    setSidebarOpen((previous) => !previous);
+  };
+
+  const closeMobileSidebar = () => {
+    setMobileSidebarOpen(false);
+  };
+
+  const currentSidebarWidth =
+    !isMobile && showSidebar
+      ? SIDEBAR_WIDTH
+      : 0;
 
   const availW = Math.max(
     1,
@@ -92,10 +93,6 @@ export function AppShell({
     1,
     winH - HEADER_HEIGHT,
   );
-
-  /* -------------------------------------------------------
-   * Legacy fixed-canvas scale
-   * ----------------------------------------------------- */
 
   const scale = flexContent
     ? 1
@@ -120,25 +117,26 @@ export function AppShell({
     ? true
     : scaledContentHeight <= availH;
 
-  /* =========================================================
-   * Sidebar toggle
-   * ======================================================= */
-
-  const toggleSidebar = () => {
-    setSidebarOpen((previous) => !previous);
-  };
-
-  /* =========================================================
-   * Render
-   * ======================================================= */
+  const sidebarContent = (
+    <ScrollView
+      className="flex-1"
+      contentContainerStyle={{
+        minHeight: '100%',
+      }}
+      showsVerticalScrollIndicator
+    >
+      <Sidebar
+        activeRoute={activeRoute}
+        mode={mode}
+      />
+    </ScrollView>
+  );
 
   return (
-    <View style={styles.root}>
-      {/* Background */}
-
+    <View className="relative flex-1 overflow-hidden bg-white">
       <Image
         source={require('@/assets/images/common/app-bg-photo.png')}
-        style={StyleSheet.absoluteFill}
+        className="absolute inset-0 h-full w-full"
         resizeMode="stretch"
       />
 
@@ -151,32 +149,19 @@ export function AppShell({
         locations={[0, 0.64, 1]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
-        style={StyleSheet.absoluteFill}
+        style={{
+          position: 'absolute',
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+        }}
       />
 
-      {/* Main frame */}
-
-      <View
-        style={[
-          styles.frame,
-          {
-            width: winW,
-            height: winH,
-          },
-        ]}
-      >
-        {/* Header */}
-
-        <View
-          style={[
-            styles.headerRow,
-            {
-              width: winW,
-            },
-          ]}
-        >
+      <View className="flex-1 flex-col">
+        <View className="z-20 h-header w-full shrink-0">
           <Header
-            sidebarOpen={sidebarOpen}
+            sidebarOpen={showSidebar}
             onToggleSidebar={toggleSidebar}
             mode={mode}
             currentPlannerName={currentPlannerName}
@@ -184,70 +169,47 @@ export function AppShell({
           />
         </View>
 
-        {/* Body */}
+        <View className="relative min-h-0 flex-1 flex-row">
+          {!isMobile && showSidebar && (
+            <View className="relative z-10 w-sidebar min-h-0 shrink-0">
+              <View className="min-h-0 flex-1 overflow-hidden">
+                {sidebarContent}
+              </View>
 
-        <View
-          style={[
-            styles.bodyRow,
-            {
-              width: winW,
-              height: availH,
-            },
-          ]}
-        >
-          {/* Sidebar */}
-
-          {sidebarOpen && (
-            <View
-              style={[
-                styles.sidebarCol,
-                {
-                  width: SIDEBAR_WIDTH,
-                  height: availH,
-                },
-              ]}
-            >
-              <ScrollView
-                style={styles.fill}
-                contentContainerStyle={
-                  styles.sidebarScrollContent
-                }
-                showsVerticalScrollIndicator
-              >
-                <Sidebar
-                  activeRoute={activeRoute}
-                  mode={mode}
-                />
-              </ScrollView>
+              <LinearGradient
+                pointerEvents="none"
+                colors={[
+                  'rgba(106,157,210,0.09)',
+                  'rgba(106,157,210,0.03)',
+                  'rgba(106,157,210,0)',
+                ]}
+                locations={[0, 0.5, 1]}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  bottom: 0,
+                  left: '100%',
+                  width: 6,
+                }}
+              />
             </View>
           )}
 
-          {/* Content */}
-
-          <View
-            style={[
-              styles.contentCol,
-              {
-                height: availH,
-              },
-            ]}
-          >
+          <View className="min-h-0 min-w-0 flex-1 overflow-hidden">
             {flexContent ? (
-              <View style={styles.fill}>
+              <View className="flex-1">
                 {children}
               </View>
             ) : (
               <ScrollView
-                style={styles.fill}
-                contentContainerStyle={[
-                  styles.scrollContent,
-                  {
-                    justifyContent:
-                      fitsWithoutScroll
-                        ? 'center'
-                        : 'flex-start',
-                  },
-                ]}
+                className="flex-1"
+                contentContainerClassName={
+                  fitsWithoutScroll
+                    ? 'min-h-full min-w-full items-center justify-center'
+                    : 'min-h-full min-w-full items-center justify-start'
+                }
                 showsVerticalScrollIndicator
               >
                 <View
@@ -270,63 +232,50 @@ export function AppShell({
               </ScrollView>
             )}
           </View>
+
+          {isMobile && showSidebar && (
+            <View className="absolute inset-0 z-30 flex-row">
+              <View
+                className="relative z-10 h-full max-w-[85%]"
+                style={{
+                  width: Math.min(
+                    SIDEBAR_WIDTH,
+                    winW * 0.85,
+                  ),
+                }}
+              >
+                <View className="h-full w-full overflow-hidden">
+                  {sidebarContent}
+                </View>
+
+                <LinearGradient
+                  pointerEvents="none"
+                  colors={[
+                    'rgba(106,157,210,0.09)',
+                    'rgba(106,157,210,0.03)',
+                    'rgba(106,157,210,0)',
+                  ]}
+                  locations={[0, 0.5, 1]}
+                  start={{ x: 0, y: 0.5 }}
+                  end={{ x: 1, y: 0.5 }}
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    bottom: 0,
+                    left: '100%',
+                    width: 6,
+                  }}
+                />
+              </View>
+
+              <Pressable
+                className="flex-1 bg-text/30"
+                onPress={closeMobileSidebar}
+              />
+            </View>
+          )}
         </View>
       </View>
     </View>
   );
 }
-
-/* =========================================================
- * Styles
- * ======================================================= */
-
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    position: 'relative',
-    backgroundColor: '#FFFFFF',
-    overflow: 'hidden',
-  },
-
-  frame: {
-    flex: 1,
-    flexDirection: 'column',
-  },
-
-  headerRow: {
-    height: HEADER_HEIGHT,
-    width: '100%',
-  },
-
-  bodyRow: {
-    flex: 1,
-    flexDirection: 'row',
-    minHeight: 0,
-  },
-
-  sidebarCol: {
-    minHeight: 0,
-    overflow: 'hidden',
-  },
-
-  sidebarScrollContent: {
-    minHeight: '100%',
-  },
-
-  contentCol: {
-    flex: 1,
-    minWidth: 0,
-    minHeight: 0,
-    overflow: 'hidden',
-  },
-
-  scrollContent: {
-    minWidth: '100%',
-    minHeight: '100%',
-    alignItems: 'center',
-  },
-
-  fill: {
-    flex: 1,
-  },
-});

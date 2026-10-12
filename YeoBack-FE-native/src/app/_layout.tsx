@@ -1,3 +1,4 @@
+import '@/global.css';
 
 import {
   NanumBrushScript_400Regular,
@@ -16,8 +17,6 @@ import {
 import {
   useEffect,
 } from 'react';
-
-import '@/global.css';
 
 import {
   AuthProvider,

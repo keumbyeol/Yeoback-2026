@@ -1,21 +1,14 @@
+
 import {
   ScrollView,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
 
-import {
-  AppShell,
-} from '@/common/components/layout/AppShell';
-
-import {
-  BookingSiteCard,
-} from '@/features/search/transport/components/BookingSiteCard';
-
-import {
-  Colors,
-  FontFamily,
-} from '@/constants/theme';
+import { AppShell } from '@/common/components/layout/AppShell';
+import { BookingSiteCard } from '@/features/search/transport/components/BookingSiteCard';
+import { SearchSwitcher } from '@/features/search/common/components/SearchSwitcher';
 
 type BookingSite = {
   brand: string;
@@ -79,24 +72,26 @@ function BookingSection({
   title,
   description,
   sites,
+  cardWidth,
 }: {
   title: string;
   description: string;
   sites: BookingSite[];
+  cardWidth: number;
 }) {
   return (
-    <View style={styles.section}>
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionHeading}>
+    <View className="w-full rounded-2xl border border-border-light bg-[#F8FAFD] px-5 py-6 tablet:px-7 tablet:py-7">
+      <View className="mb-5 gap-[6px]">
+        <Text className="font-pretendard-semibold text-[20px] text-text">
           {title}
         </Text>
 
-        <Text style={styles.sectionDescription}>
+        <Text className="font-pretendard-regular text-[13px] leading-5 text-[#8A8A8A]">
           {description}
         </Text>
       </View>
 
-      <View style={styles.grid}>
+      <View className="flex-row flex-wrap gap-4">
         {sites.map((site) => (
           <BookingSiteCard
             key={site.brand}
@@ -104,7 +99,7 @@ function BookingSection({
             color={site.color}
             url={site.url}
             fontSize={site.fontSize ?? 21}
-            width={210}
+            width={cardWidth}
             height={100}
           />
         ))}
@@ -114,172 +109,95 @@ function BookingSection({
 }
 
 export default function TransitScreen() {
+  const { width } = useWindowDimensions();
+
+  const isMobile = width < 768;
+
+  const pagePadding = isMobile ? 20 : 32;
+  const sectionPadding = isMobile ? 20 : 28;
+
+  const contentWidth = Math.min(
+    1100,
+    Math.max(0, width - pagePadding * 2),
+  );
+
+  const innerWidth = Math.max(
+    0,
+    contentWidth - sectionPadding * 2,
+  );
+
+  const cardWidth = isMobile
+    ? innerWidth
+    : 210;
+
   return (
     <AppShell
       activeRoute="/search/transport/transit"
       flexContent
     >
       <ScrollView
-        style={styles.fill}
-        contentContainerStyle={styles.page}
+        className="flex-1"
+        contentContainerClassName="px-5 pb-[70px] pt-8 tablet:px-8"
         showsVerticalScrollIndicator
       >
-        {/* ============================================================= */}
-        {/* Header */}
-        {/* ============================================================= */}
+        <View className="gap-3">
+          <Text className="font-nanum text-[32px] text-text">
+            버스·기차 탐색
+          </Text>
 
-        <Text style={styles.title}>
-          버스·기차 탐색
-        </Text>
+          <Text className="font-pretendard-regular text-[18px] text-text">
+            당신의 여백을 시작할 방법을 찾아보세요
+          </Text>
+        </View>
 
-        <Text style={styles.subtitle}>
-          당신의 여백을 시작할 방법을 찾아보세요
-        </Text>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          className="mt-5 grow-0"
+          contentContainerStyle={{
+            alignItems: 'center',
+          }}
+        >
+          <SearchSwitcher />
+        </ScrollView>
 
-        {/* ============================================================= */}
-        {/* Content */}
-        {/* ============================================================= */}
-
-        <View style={styles.content}>
-          {/* =========================================================== */}
-          {/* Intro */}
-          {/* =========================================================== */}
-
-          <View style={styles.introBlock}>
-            <Text style={styles.introTitle}>
+        <View className="mx-auto mt-10 w-full max-w-[1100px]">
+          <View className="mb-8 gap-[10px]">
+            <Text className="font-pretendard-semibold text-[24px] text-text">
               예약 사이트 모아보기
             </Text>
 
-            <Text style={styles.introSubtitle}>
-              원하는 교통수단의 예약 사이트로 이동해
-              시간과 금액을 비교해 보세요.
+            <Text className="font-pretendard-regular text-[15px] leading-6 text-[#8A8A8A]">
+              기차부터 버스, 여행 플랫폼까지.
+              {'\n'}
+              원하는 예약 사이트에서 시간과 금액을 비교해 보세요.
             </Text>
           </View>
 
-          {/* =========================================================== */}
-          {/* Train */}
-          {/* =========================================================== */}
+          <View className="gap-5">
+            <BookingSection
+              title="기차"
+              description="KTX·일반열차와 SRT를 확인해 보세요."
+              sites={TRAIN_SITES}
+              cardWidth={cardWidth}
+            />
 
-          <BookingSection
-            title="기차"
-            description="KTX·일반열차와 SRT를 확인해 보세요."
-            sites={TRAIN_SITES}
-          />
+            <BookingSection
+              title="버스"
+              description="고속·시외버스 예약 서비스를 확인해 보세요."
+              sites={BUS_SITES}
+              cardWidth={cardWidth}
+            />
 
-          {/* =========================================================== */}
-          {/* Bus */}
-          {/* =========================================================== */}
-
-          <BookingSection
-            title="버스"
-            description="고속·시외버스 예약 서비스를 확인해 보세요."
-            sites={BUS_SITES}
-          />
-
-          {/* =========================================================== */}
-          {/* Travel platform */}
-          {/* =========================================================== */}
-
-          <BookingSection
-            title="여행 플랫폼"
-            description="교통과 여행 상품을 함께 비교해 보세요."
-            sites={TRAVEL_SITES}
-          />
+            <BookingSection
+              title="여행 플랫폼"
+              description="교통과 여행 상품을 함께 비교해 보세요."
+              sites={TRAVEL_SITES}
+              cardWidth={cardWidth}
+            />
+          </View>
         </View>
       </ScrollView>
     </AppShell>
   );
 }
-
-const styles = {
-  fill: {
-    flex: 1,
-  },
-
-  page: {
-    paddingTop: 32,
-    paddingHorizontal: 32,
-    paddingBottom: 60,
-  },
-
-  title: {
-    fontFamily: FontFamily.logo,
-    fontSize: 32,
-    color: Colors.primary,
-  },
-
-  subtitle: {
-    marginTop: 12,
-    fontFamily: FontFamily.regular,
-    fontSize: 18,
-    color: Colors.textBody,
-  },
-
-  // =========================================================================
-  // Main content
-  // =========================================================================
-
-  content: {
-    width: '100%' as const,
-    maxWidth: 1100,
-    alignSelf: 'center' as const,
-    marginTop: 40,
-    gap: 42,
-  },
-
-  // =========================================================================
-  // Intro
-  // =========================================================================
-
-  introBlock: {
-    alignItems: 'center' as const,
-    gap: 6,
-    marginBottom: 4,
-  },
-
-  introTitle: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 22,
-    color: Colors.primary,
-    textAlign: 'center' as const,
-  },
-
-  introSubtitle: {
-    fontFamily: FontFamily.regular,
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#8A8A8A',
-    textAlign: 'center' as const,
-  },
-
-  // =========================================================================
-  // Sections
-  // =========================================================================
-
-  section: {
-    width: '100%' as const,
-    gap: 16,
-  },
-
-  sectionHeader: {
-    gap: 4,
-  },
-
-  sectionHeading: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 20,
-    color: Colors.primary,
-  },
-
-  sectionDescription: {
-    fontFamily: FontFamily.regular,
-    fontSize: 13,
-    color: '#8A8A8A',
-  },
-
-  grid: {
-    flexDirection: 'row' as const,
-    flexWrap: 'wrap' as const,
-    gap: 20,
-  },
-};

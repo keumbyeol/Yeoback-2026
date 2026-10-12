@@ -1,6 +1,12 @@
-import { Pressable, Text, View, type ViewStyle } from 'react-native';
 
-import { Colors, FontFamily } from '@/constants/theme';
+import {
+  Pressable,
+  Text,
+  View,
+  type ViewStyle,
+} from 'react-native';
+
+import { Colors } from '@/constants/theme';
 
 type Props = {
   title: string;
@@ -14,62 +20,84 @@ type Props = {
 const CARD_WIDTH = 172;
 const PHOTO_HEIGHT = 120;
 
-/**
- * Vertical grid card used on the "여행 도안" (trip-template) screen:
- * photo on top, title + favorite star, location + duration below.
- * A small edit (kebab) button overlays the photo's top-right corner.
- */
-export function TemplateCard({ title, location, duration, onPress, onEditPress, style }: Props) {
+export function TemplateCard({
+  title,
+  location,
+  duration,
+  onPress,
+  onEditPress,
+  style,
+}: Props) {
   return (
     <Pressable
       onPress={onPress}
+      className="overflow-hidden rounded-[6px] border bg-white"
       style={[
         {
           width: CARD_WIDTH,
-          borderWidth: 1,
           borderColor: Colors.border,
-          borderRadius: 6,
-          backgroundColor: Colors.white,
-          overflow: 'hidden',
         },
         style,
       ]}
     >
-      <View style={{ width: '100%', height: PHOTO_HEIGHT, backgroundColor: Colors.placeholder }} />
+      <View
+        className="w-full"
+        style={{
+          height: PHOTO_HEIGHT,
+          backgroundColor: Colors.placeholder,
+        }}
+      />
 
       {onEditPress && (
         <Pressable
           onPress={onEditPress}
           hitSlop={8}
+          className="absolute right-[6px] top-[6px] h-[22px] w-[22px] items-center justify-center rounded-full"
           style={{
-            position: 'absolute',
-            right: 6,
-            top: 6,
-            width: 22,
-            height: 22,
-            borderRadius: 11,
             backgroundColor: 'rgba(255, 255, 255, 0.85)',
-            alignItems: 'center',
-            justifyContent: 'center',
           }}
         >
-          <Text style={{ fontSize: 16, lineHeight: 16, color: Colors.primary }}>⋮</Text>
+          <Text
+            className="text-[16px] leading-[16px]"
+            style={{ color: Colors.primary }}
+          >
+            ⋮
+          </Text>
         </Pressable>
       )}
 
-      <View style={{ paddingHorizontal: 10, paddingTop: 8, paddingBottom: 10 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View className="px-[10px] pb-[10px] pt-2">
+        <View className="flex-row items-center justify-between">
           <Text
             numberOfLines={1}
-            style={{ fontFamily: FontFamily.semiBold, fontSize: 16, color: Colors.primary, flexShrink: 1 }}
+            className="shrink font-pretendard-semibold text-[16px]"
+            style={{ color: Colors.primary }}
           >
             {title}
           </Text>
-          <Text style={{ fontSize: 16, color: Colors.primary }}>☆</Text>
+
+          <Text
+            className="text-[16px]"
+            style={{ color: Colors.primary }}
+          >
+            ☆
+          </Text>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 }}>
-          <Text style={{ fontFamily: FontFamily.regular, fontSize: 13, color: Colors.textBody }}>{location}</Text>
-          <Text style={{ fontFamily: FontFamily.regular, fontSize: 13, color: Colors.textBody }}>{duration}</Text>
+
+        <View className="mt-[6px] flex-row items-center justify-between">
+          <Text
+            className="font-pretendard-regular text-[13px]"
+            style={{ color: Colors.textBody }}
+          >
+            {location}
+          </Text>
+
+          <Text
+            className="font-pretendard-regular text-[13px]"
+            style={{ color: Colors.textBody }}
+          >
+            {duration}
+          </Text>
         </View>
       </View>
     </Pressable>

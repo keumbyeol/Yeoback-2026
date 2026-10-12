@@ -1,21 +1,6 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 import { Circle, Line, Path, Rect, Svg } from 'react-native-svg';
 
-/**
- * Shared icon set consolidated from the per-domain icon files
- * (src/components/{common,search,like,planner}/*icons.tsx).
- *
- * Several of these screens were built independently by different agents who
- * each hand-drew their own small SVG icon set, resulting in the same visual
- * concept (heart, pin, chevron, etc.) being defined multiple times with
- * near-identical paths. This file holds a single canonical implementation
- * per genuinely-duplicated icon concept so there is one source of truth.
- *
- * Icons that only *look* similarly named but are visually distinct (e.g. a
- * filled-triangle "chevron" vs an outline caret, or a pin with a solid center
- * dot vs a hollow ring) were intentionally left in their original domain
- * files rather than merged here.
- */
 export type IconProps = {
   size?: number;
   color?: string;

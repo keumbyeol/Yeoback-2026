@@ -1,7 +1,13 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 
 import {
   searchPlaces,
@@ -15,7 +21,8 @@ import { Toast, useToast } from '@/common/components/feedback/Toast';
 import { ChevronDownIcon } from '@/common/components/icon/SharedIcons';
 import { PlaceCard } from '@/features/search/common/components/PlaceCard';
 import { SearchBar } from '@/features/search/common/components/SearchBar';
-import { Colors, FontFamily } from '@/constants/theme';
+import { SearchSwitcher } from '@/features/search/common/components/SearchSwitcher';
+import { Colors } from '@/constants/theme';
 import { useInfiniteScroll } from '@/common/hooks/useInfiniteScroll';
 import { useAddToPlanner } from '@/features/planner/hooks/useAddToPlanner';
 
@@ -37,10 +44,12 @@ const DEBOUNCE_MS = 400;
 
 export default function RestaurantScreen() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
 
-  // ---------------------------------------------------------------------------
-  // 필터 페이지에서 전달받은 값
-  // ---------------------------------------------------------------------------
+  const isMobile = width < 768;
+  const horizontalPadding = isMobile ? 20 : 32;
+  const contentWidth = Math.max(0, width - horizontalPadding * 2);
+  const searchWidth = Math.min(841, contentWidth);
 
   const params = useLocalSearchParams<{
     region?: string;
@@ -48,27 +57,9 @@ export default function RestaurantScreen() {
     sort?: string;
   }>();
 
-  // ---------------------------------------------------------------------------
-  // Wishlist
-  // ---------------------------------------------------------------------------
-
   const { isLiked, toggle } = useWishlist();
-
-  // ---------------------------------------------------------------------------
-  // Planner
-  // ---------------------------------------------------------------------------
-
   const addToPlanner = useAddToPlanner();
-
-  // ---------------------------------------------------------------------------
-  // Toast
-  // ---------------------------------------------------------------------------
-
   const { toast, showToast } = useToast();
-
-  // ---------------------------------------------------------------------------
-  // Local state
-  // ---------------------------------------------------------------------------
 
   const [keyword, setKeyword] = useState('');
   const [regionOpen, setRegionOpen] = useState(false);
@@ -77,10 +68,6 @@ export default function RestaurantScreen() {
   const [results, setResults] = useState<SearchResult[]>([]);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [loading, setLoading] = useState(true);
-
-  // ---------------------------------------------------------------------------
-  // URL params -> filter values
-  // ---------------------------------------------------------------------------
 
   const region =
     typeof params.region === 'string' && params.region.trim() !== ''
@@ -96,18 +83,10 @@ export default function RestaurantScreen() {
 
   const selectedRegionLabel = region ?? '전체';
 
-  // ---------------------------------------------------------------------------
-  // Planner 추가
-  // ---------------------------------------------------------------------------
-
   const handleAddToPlanner = async (item: SearchResult) => {
     const result = await addToPlanner(item);
     showToast(result.message);
   };
-
-  // ---------------------------------------------------------------------------
-  // 지역 드롭다운
-  // ---------------------------------------------------------------------------
 
   const handleRegionSelect = (nextRegion: string) => {
     setRegionOpen(false);
@@ -122,13 +101,6 @@ export default function RestaurantScreen() {
     });
   };
 
-  // ---------------------------------------------------------------------------
-  // 필터
-  //
-  // Attractions와 동일하게 SearchBar 내부 필터 아이콘을 누르면
-  // RestaurantFilterScreen으로 이동한다.
-  // ---------------------------------------------------------------------------
-
   const handleFilterPress = () => {
     setRegionOpen(false);
 
@@ -141,10 +113,6 @@ export default function RestaurantScreen() {
       },
     });
   };
-
-  // ---------------------------------------------------------------------------
-  // 인기 맛집
-  // ---------------------------------------------------------------------------
 
   useEffect(() => {
     let cancelled = false;
@@ -160,9 +128,7 @@ export default function RestaurantScreen() {
           sort: 'popular',
         });
 
-        if (cancelled) {
-          return;
-        }
+        if (cancelled) return;
 
         setPopular(data.slice(0, 2));
       } catch (error) {
@@ -185,10 +151,6 @@ export default function RestaurantScreen() {
     };
   }, [region, imageOnly]);
 
-  // ---------------------------------------------------------------------------
-  // 식당 검색
-  // ---------------------------------------------------------------------------
-
   useEffect(() => {
     let cancelled = false;
 
@@ -205,9 +167,7 @@ export default function RestaurantScreen() {
             sort,
           });
 
-          if (cancelled) {
-            return;
-          }
+          if (cancelled) return;
 
           setResults(data);
           setVisibleCount(PAGE_SIZE);
@@ -233,10 +193,6 @@ export default function RestaurantScreen() {
     };
   }, [keyword, region, imageOnly, sort]);
 
-  // ---------------------------------------------------------------------------
-  // Infinite scroll
-  // ---------------------------------------------------------------------------
-
   const visibleRest = useMemo(
     () => results.slice(0, visibleCount),
     [results, visibleCount],
@@ -249,65 +205,65 @@ export default function RestaurantScreen() {
     () => setVisibleCount((count) => count + PAGE_SIZE),
   );
 
-  // ---------------------------------------------------------------------------
-  // Render
-  // ---------------------------------------------------------------------------
-
   return (
     <AppShell activeRoute="/search/restaurant" flexContent>
       <ScrollView
-        style={styles.fill}
-        contentContainerStyle={styles.page}
+        className="flex-1"
+        contentContainerClassName="gap-5 px-5 pb-[60px] pt-8 tablet:px-8"
         keyboardShouldPersistTaps="handled"
       >
-        {/* --------------------------------------------------------------- */}
-        {/* Header */}
-        {/* --------------------------------------------------------------- */}
+        <View className="gap-3">
+          <Text className="font-nanum text-[32px] text-text">
+            식당 탐색
+          </Text>
 
-        <Text style={styles.title}>
-          식당 탐색
-        </Text>
+          <Text className="font-pretendard-regular text-[18px] text-text">
+            당신의 여백을 채울 장소를 찾아보세요
+          </Text>
+        </View>
 
-        <Text style={styles.subtitle}>
-          당신의 여백을 채울 장소를 찾아보세요
-        </Text>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          className="grow-0"
+          contentContainerStyle={{ alignItems: 'center' }}
+        >
+          <SearchSwitcher />
+        </ScrollView>
 
-        {/* --------------------------------------------------------------- */}
-        {/* 지역 선택 + 인기 맛집 */}
-        {/* --------------------------------------------------------------- */}
-
-        <View style={styles.popularHeaderRow}>
-          <View style={styles.regionDropdownWrap}>
+        <View className="relative z-[100] flex-row flex-wrap items-center gap-6">
+          <View className="relative z-[200]">
             <Pressable
               onPress={() => setRegionOpen((current) => !current)}
-              style={({ pressed }) => [
-                styles.regionTrigger,
-                pressed && styles.regionTriggerPressed,
-                regionOpen && styles.regionTriggerOpen,
-              ]}
+              className={`h-[42px] min-w-[150px] flex-row items-center justify-between gap-[10px] rounded-xl border px-[14px] ${
+                regionOpen
+                  ? 'border-primary bg-[#F9FBFF]'
+                  : 'border-[#D8E1EF] bg-white'
+              }`}
             >
-              <Text style={styles.regionTriggerText}>
+              <Text className="font-pretendard-medium text-[15px] text-text">
                 {selectedRegionLabel === '전체'
                   ? '전체 지역'
                   : selectedRegionLabel}
               </Text>
 
               <View
-                style={[
-                  styles.chevronWrap,
-                  regionOpen && styles.chevronWrapOpen,
-                ]}
+                className="items-center justify-center"
+                style={
+                  regionOpen
+                    ? { transform: [{ rotate: '180deg' }] }
+                    : undefined
+                }
               >
                 <ChevronDownIcon size={14} color={Colors.primary} />
               </View>
             </Pressable>
 
-            {/* ----------------------------------------------------------- */}
-            {/* 지역 드롭다운 메뉴 */}
-            {/* ----------------------------------------------------------- */}
-
             {regionOpen && (
-              <View style={styles.regionMenu}>
+              <View
+                className="absolute left-0 top-12 z-[500] w-[150px] rounded-xl border border-[#D8E1EF] bg-white py-[6px] shadow-lg"
+                style={{ elevation: 500 }}
+              >
                 {REGIONS.map((item) => {
                   const active = item === selectedRegionLabel;
 
@@ -315,23 +271,22 @@ export default function RestaurantScreen() {
                     <Pressable
                       key={item}
                       onPress={() => handleRegionSelect(item)}
-                      style={({ pressed }) => [
-                        styles.regionOption,
-                        active && styles.regionOptionActive,
-                        pressed && styles.regionOptionPressed,
-                      ]}
+                      className={`min-h-[38px] flex-row items-center justify-between px-[14px] ${
+                        active ? 'bg-[#EAF2FF]' : 'bg-white'
+                      }`}
                     >
                       <Text
-                        style={[
-                          styles.regionOptionText,
-                          active && styles.regionOptionTextActive,
-                        ]}
+                        className={`text-[14px] ${
+                          active
+                            ? 'font-pretendard-semibold text-text'
+                            : 'font-pretendard-regular text-text-muted'
+                        }`}
                       >
                         {item === '전체' ? '전체 지역' : item}
                       </Text>
 
                       {active && (
-                        <Text style={styles.regionCheck}>
+                        <Text className="font-pretendard-bold text-[13px] text-text">
                           ✓
                         </Text>
                       )}
@@ -342,25 +297,21 @@ export default function RestaurantScreen() {
             )}
           </View>
 
-          <Text style={styles.sectionLabel}>
+          <Text className="font-pretendard-semibold text-[20px] text-text">
             인기 맛집
           </Text>
         </View>
 
-        {/* --------------------------------------------------------------- */}
-        {/* 인기 맛집 */}
-        {/* --------------------------------------------------------------- */}
-
         {popularLoading ? (
-          <Text style={styles.subtitle}>
+          <Text className="font-pretendard-regular text-[18px] text-text">
             불러오는 중...
           </Text>
         ) : popular.length === 0 ? (
-          <Text style={styles.emptyText}>
+          <Text className="font-pretendard-regular text-[14px] text-text-muted">
             표시할 인기 맛집이 없어요
           </Text>
         ) : (
-          <View style={styles.popularRow}>
+          <View className="flex-row flex-wrap gap-5">
             {popular.map((item, index) => (
               <LazyMount
                 key={`${item.type}-${item.id}`}
@@ -385,59 +336,43 @@ export default function RestaurantScreen() {
           </View>
         )}
 
-        {/* --------------------------------------------------------------- */}
-        {/* Search */}
-        {/*
-          중요:
-            별도 필터 버튼을 만들지 않는다.
-
-            AttractionsScreen과 동일하게
-            SearchBar 내부에 원래 존재하는 필터 아이콘에
-            onFilterPress를 연결한다.
-        */}
-        {/* --------------------------------------------------------------- */}
-
         <SearchBar
           placeholder="식당 이름이나 위치를 검색해주세요"
-          width={841}
+          width={searchWidth}
           value={keyword}
           onChangeText={setKeyword}
           onFilterPress={handleFilterPress}
         />
 
-        {/* --------------------------------------------------------------- */}
-        {/* 적용 중인 필터 */}
-        {/* --------------------------------------------------------------- */}
-
         {(region || imageOnly || sort !== 'default') && (
-          <View style={styles.activeFilterRow}>
+          <View className="flex-row flex-wrap gap-2">
             {region && (
-              <View style={styles.activeFilterChip}>
-                <Text style={styles.activeFilterText}>
+              <View className="min-h-7 items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
+                <Text className="font-pretendard-medium text-[12px] text-text">
                   {region}
                 </Text>
               </View>
             )}
 
             {imageOnly && (
-              <View style={styles.activeFilterChip}>
-                <Text style={styles.activeFilterText}>
+              <View className="min-h-7 items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
+                <Text className="font-pretendard-medium text-[12px] text-text">
                   사진 있음
                 </Text>
               </View>
             )}
 
             {sort === 'name' && (
-              <View style={styles.activeFilterChip}>
-                <Text style={styles.activeFilterText}>
+              <View className="min-h-7 items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
+                <Text className="font-pretendard-medium text-[12px] text-text">
                   이름순
                 </Text>
               </View>
             )}
 
             {sort === 'popular' && (
-              <View style={styles.activeFilterChip}>
-                <Text style={styles.activeFilterText}>
+              <View className="min-h-7 items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
+                <Text className="font-pretendard-medium text-[12px] text-text">
                   인기순
                 </Text>
               </View>
@@ -445,20 +380,16 @@ export default function RestaurantScreen() {
           </View>
         )}
 
-        {/* --------------------------------------------------------------- */}
-        {/* 식당 목록 */}
-        {/* --------------------------------------------------------------- */}
-
         {loading ? (
-          <Text style={styles.subtitle}>
+          <Text className="font-pretendard-regular text-[18px] text-text">
             불러오는 중...
           </Text>
         ) : visibleRest.length === 0 ? (
-          <Text style={styles.subtitle}>
+          <Text className="font-pretendard-regular text-[18px] text-text">
             표시할 식당이 없어요
           </Text>
         ) : (
-          <View style={styles.grid}>
+          <View className="flex-row flex-wrap gap-x-5 gap-y-10">
             {visibleRest.map((item, index) => (
               <LazyMount
                 key={`${item.type}-${item.id}`}
@@ -484,22 +415,14 @@ export default function RestaurantScreen() {
           </View>
         )}
 
-        {/* --------------------------------------------------------------- */}
-        {/* Infinite scroll */}
-        {/* --------------------------------------------------------------- */}
-
         {hasMore && (
           <View ref={sentinelRef}>
-            <Text style={styles.loadingMore}>
+            <Text className="font-pretendard-regular text-[14px] text-[#8A8A8A]">
               더 불러오는 중...
             </Text>
           </View>
         )}
       </ScrollView>
-
-      {/* ----------------------------------------------------------------- */}
-      {/* Toast */}
-      {/* ----------------------------------------------------------------- */}
 
       {toast ? (
         <Toast key={toast.key} message={toast.message} />
@@ -507,189 +430,3 @@ export default function RestaurantScreen() {
     </AppShell>
   );
 }
-
-const styles = {
-  fill: {
-    flex: 1,
-  },
-
-  page: {
-    padding: 32,
-    gap: 20,
-  },
-
-  title: {
-    fontFamily: FontFamily.logo,
-    fontSize: 32,
-    color: Colors.primary,
-  },
-
-  subtitle: {
-    fontFamily: FontFamily.regular,
-    fontSize: 18,
-    color: Colors.textBody,
-  },
-
-  // -------------------------------------------------------------------------
-  // Region
-  // -------------------------------------------------------------------------
-
-  popularHeaderRow: {
-    position: 'relative' as const,
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    gap: 24,
-    zIndex: 100,
-  },
-
-  regionDropdownWrap: {
-    position: 'relative' as const,
-    zIndex: 200,
-  },
-
-  regionTrigger: {
-    minWidth: 150,
-    height: 42,
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: '#D8E1EF',
-    borderRadius: 12,
-    backgroundColor: Colors.white,
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'space-between' as const,
-    gap: 10,
-  },
-
-  regionTriggerPressed: {
-    backgroundColor: '#F7F9FC',
-  },
-
-  regionTriggerOpen: {
-    borderColor: Colors.primary,
-    backgroundColor: '#F9FBFF',
-  },
-
-  regionTriggerText: {
-    fontFamily: FontFamily.medium,
-    fontSize: 15,
-    color: Colors.primary,
-  },
-
-  chevronWrap: {
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
-
-  chevronWrapOpen: {
-    transform: [{ rotate: '180deg' }],
-  },
-
-  regionMenu: {
-    position: 'absolute' as const,
-    top: 48,
-    left: 0,
-    width: 150,
-    backgroundColor: Colors.white,
-    borderWidth: 1,
-    borderColor: '#D8E1EF',
-    borderRadius: 12,
-    paddingVertical: 6,
-    boxShadow: '0px 6px 18px rgba(0, 31, 97, 0.12)',
-    zIndex: 500,
-    elevation: 500,
-  },
-
-  regionOption: {
-    minHeight: 38,
-    paddingHorizontal: 14,
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'space-between' as const,
-  },
-
-  regionOptionActive: {
-    backgroundColor: '#EAF2FF',
-  },
-
-  regionOptionPressed: {
-    backgroundColor: '#F2F6FC',
-  },
-
-  regionOptionText: {
-    fontFamily: FontFamily.regular,
-    fontSize: 14,
-    color: Colors.primaryMuted,
-  },
-
-  regionOptionTextActive: {
-    fontFamily: FontFamily.semiBold,
-    color: Colors.primary,
-  },
-
-  regionCheck: {
-    fontFamily: FontFamily.bold,
-    fontSize: 13,
-    color: Colors.primary,
-  },
-
-  sectionLabel: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 20,
-    color: Colors.primary,
-  },
-
-  // -------------------------------------------------------------------------
-  // Active filters
-  // -------------------------------------------------------------------------
-
-  activeFilterRow: {
-    flexDirection: 'row' as const,
-    flexWrap: 'wrap' as const,
-    gap: 8,
-  },
-
-  activeFilterChip: {
-    minHeight: 28,
-    paddingHorizontal: 11,
-    borderRadius: 14,
-    backgroundColor: '#EAF2FF',
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
-
-  activeFilterText: {
-    fontFamily: FontFamily.medium,
-    fontSize: 12,
-    color: Colors.primary,
-  },
-
-  // -------------------------------------------------------------------------
-  // Cards
-  // -------------------------------------------------------------------------
-
-  popularRow: {
-    flexDirection: 'row' as const,
-    flexWrap: 'wrap' as const,
-    gap: 20,
-  },
-
-  grid: {
-    flexDirection: 'row' as const,
-    flexWrap: 'wrap' as const,
-    gap: 20,
-    rowGap: 40,
-  },
-
-  emptyText: {
-    fontFamily: FontFamily.regular,
-    fontSize: 14,
-    color: Colors.primaryMuted,
-  },
-
-  loadingMore: {
-    fontFamily: FontFamily.regular,
-    fontSize: 14,
-    color: '#8A8A8A',
-  },
-};

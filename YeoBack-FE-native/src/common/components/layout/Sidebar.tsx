@@ -1,3 +1,4 @@
+
 import {
   useRouter,
   type Href,
@@ -11,11 +12,6 @@ import {
   type ImageSourcePropType,
 } from 'react-native';
 
-import {
-  Colors,
-  FontFamily,
-} from '@/constants/theme';
-
 export type SidebarMode = 'global' | 'planner';
 
 type NavItem = {
@@ -23,10 +19,6 @@ type NavItem = {
   route?: Href;
   icon: ImageSourcePropType;
 };
-
-/* =========================================================
- * Global navigation groups
- * ======================================================= */
 
 const GLOBAL_GROUPS: NavItem[][] = [
   [
@@ -70,10 +62,6 @@ const GLOBAL_GROUPS: NavItem[][] = [
   ],
 ];
 
-/* =========================================================
- * Planner navigation groups
- * ======================================================= */
-
 const PLANNER_GROUPS: NavItem[][] = [
   [
     {
@@ -110,10 +98,6 @@ const PLANNER_GROUPS: NavItem[][] = [
   ],
 ];
 
-/* =========================================================
- * Sidebar
- * ======================================================= */
-
 export function Sidebar({
   activeRoute,
   mode = 'global',
@@ -129,11 +113,15 @@ export function Sidebar({
       : GLOBAL_GROUPS;
 
   return (
-    <View style={styles.root}>
+    <View className="min-h-full w-full bg-transparent pb-6 pt-[18px]">
       {groups.map((group, groupIndex) => (
         <View
           key={groupIndex}
-          style={groupIndex > 0 ? styles.group : undefined}
+          className={
+            groupIndex > 0
+              ? 'mt-2.5 border-t border-text-text pt-2.5'
+              : ''
+          }
         >
           {group.map((item) => {
             const isActive =
@@ -149,10 +137,11 @@ export function Sidebar({
                     router.push(item.route);
                   }
                 }}
-                style={[
-                  styles.row,
-                  isActive && styles.rowActive,
-                ]}
+                className={
+                  isActive
+                    ? 'mx-3 h-14 flex-row items-center gap-3.5 rounded-lg bg-primary-lighter/65 px-3'
+                    : 'h-14 flex-row items-center gap-3.5 px-6 hover:bg-primary-lighter/35 active:bg-primary-lighter/50'
+                }
                 accessibilityRole="button"
                 accessibilityLabel={item.label}
                 accessibilityState={{
@@ -163,15 +152,19 @@ export function Sidebar({
               >
                 <Image
                   source={item.icon}
-                  style={styles.icon}
+                  style={{
+                    width: 31,
+                    height: 31,
+                  }}
                   resizeMode="contain"
                 />
 
                 <Text
-                  style={[
-                    styles.label,
-                    isActive && styles.labelActive,
-                  ]}
+                  className={
+                    isActive
+                      ? 'min-w-0 flex-1 font-pretendard-medium text-[21px] text-text'
+                      : 'min-w-0 flex-1 font-pretendard text-[21px] text-text'
+                  }
                   numberOfLines={1}
                 >
                   {item.label}
@@ -184,53 +177,3 @@ export function Sidebar({
     </View>
   );
 }
-
-/* =========================================================
- * Styles
- * ======================================================= */
-
-const styles = {
-  root: {
-    borderRightWidth: 1,
-    borderRightColor: Colors.primaryMuted,
-    paddingTop: 18,
-    paddingBottom: 24,
-  },
-
-  group: {
-    borderTopWidth: 1,
-    borderTopColor: Colors.primaryMuted,
-    marginTop: 10,
-    paddingTop: 10,
-  },
-
-  row: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    height: 56,
-    paddingHorizontal: 24,
-    gap: 14,
-  },
-
-  rowActive: {
-    backgroundColor: '#EAF2FF',
-    marginHorizontal: 12,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-  },
-
-  icon: {
-    width: 31,
-    height: 31,
-  },
-
-  label: {
-    fontFamily: FontFamily.regular,
-    fontSize: 21,
-    color: Colors.primary,
-  },
-
-  labelActive: {
-    fontFamily: FontFamily.medium,
-  },
-};

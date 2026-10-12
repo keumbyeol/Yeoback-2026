@@ -1,11 +1,19 @@
+
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import {
+  Pressable,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 
 import { ModalCard } from '@/common/components/modal/ModalCard';
-import { HeartIcon } from '@/common/components/icon/SharedIcons';
-import { LikeListRow } from '@/features/planner/schedule/components/LikeListRow';
-import { Colors, FontFamily } from '@/constants/theme';
+import {
+  HeartIcon,
+  PinIcon,
+} from '@/common/components/icon/SharedIcons';
+import { Colors } from '@/constants/theme';
 
 const abs = (
   left: number,
@@ -48,17 +56,13 @@ const places = [
   },
 ];
 
-/**
- * Like List modal used from within the planner flow — picking from liked
- * places to drag onto the itinerary. Modal, 503x646 (re:Like List, node
- * 217:513). Shares the same card chrome (size + header/search bar pattern)
- * as the Add Friends modal, distinct from the main /like page.
- */
 export default function PlannerLikeListScreen() {
   const router = useRouter();
 
   const [keyword, setKeyword] = useState('');
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<Set<string>>(
+    new Set(),
+  );
 
   const visible = useMemo(() => {
     const q = keyword.trim();
@@ -68,14 +72,14 @@ export default function PlannerLikeListScreen() {
     }
 
     return places.filter(
-      (p) =>
+      p =>
         p.title.includes(q) ||
         p.location.includes(q),
     );
   }, [keyword]);
 
   const toggleSelected = (title: string) => {
-    setSelected((prev) => {
+    setSelected(prev => {
       const next = new Set(prev);
 
       if (next.has(title)) {
@@ -101,37 +105,62 @@ export default function PlannerLikeListScreen() {
         />
       </View>
 
-      <Text style={[abs(66, 28, 200, 32), styles.title]}>
+      <Text
+        className="font-pretendard-bold text-[24px]"
+        style={[
+          abs(66, 28, 200, 32),
+          { color: Colors.primary },
+        ]}
+      >
         찜 목록
       </Text>
 
-      <View style={[abs(32, 76, 340, 46), styles.inputBox]}>
+      <View
+        className="justify-center rounded-[10px] border border-[#BBD1F5] bg-white px-4"
+        style={abs(32, 76, 340, 46)}
+      >
         <TextInput
           value={keyword}
           onChangeText={setKeyword}
           placeholder="찜한 장소를 검색해 보세요"
           placeholderTextColor={Colors.primaryMuted}
-          style={[
-            styles.inputField,
-            { outlineStyle: 'none' as any },
-          ]}
+          className="w-full font-pretendard text-[14px]"
+          style={{
+            color: Colors.primary,
+          }}
         />
       </View>
 
       <Pressable
-        style={[abs(384, 76, 87, 46), styles.searchButton]}
+        className="items-center justify-center rounded-[10px]"
+        style={[
+          abs(384, 76, 87, 46),
+          { backgroundColor: Colors.primary },
+        ]}
       >
-        <Text style={styles.searchButtonLabel}>
+        <Text className="font-pretendard-medium text-[15px] text-white">
           검색
         </Text>
       </Pressable>
 
-      <Text style={[abs(32, 134, 400, 20), styles.hint]}>
+      <Text
+        className="font-pretendard text-[13px]"
+        style={[
+          abs(32, 134, 400, 20),
+          { color: Colors.primaryMuted },
+        ]}
+      >
         드래그 &amp; 드롭으로 일정에 추가해 보세요.
       </Text>
 
       {visible.length === 0 ? (
-        <Text style={[abs(32, 176, 400, 22), styles.hint]}>
+        <Text
+          className="font-pretendard text-[13px]"
+          style={[
+            abs(32, 176, 400, 22),
+            { color: Colors.primaryMuted },
+          ]}
+        >
           표시할 장소가 없어요
         </Text>
       ) : (
@@ -139,33 +168,61 @@ export default function PlannerLikeListScreen() {
           <View key={place.title}>
             <Pressable
               onPress={() => toggleSelected(place.title)}
-              style={[
-                abs(32, 166 + i * 90, 439, 90),
+              className={
                 selected.has(place.title)
-                  ? styles.rowSelected
-                  : null,
-              ]}
+                  ? 'rounded-lg bg-[#EAF2FF]'
+                  : ''
+              }
+              style={abs(32, 166 + i * 90, 439, 90)}
             >
-              <LikeListRow
-                title={place.title}
-                location={place.location}
-                placeholderColor={place.color}
-                width={439}
-                height={90}
-              />
+              <View className="h-full w-full flex-row items-center">
+                <View className="min-w-0 flex-1 pr-3">
+                  <Text
+                    numberOfLines={1}
+                    className="font-pretendard-semibold text-[17px]"
+                    style={{
+                      color: Colors.primary,
+                    }}
+                  >
+                    {place.title}
+                  </Text>
+
+                  <View className="mt-1 flex-row items-center gap-1">
+                    <PinIcon
+                      size={11}
+                      color="#7D8BB0"
+                    />
+
+                    <Text
+                      numberOfLines={1}
+                      className="min-w-0 flex-1 font-pretendard text-[12px]"
+                      style={{
+                        color: Colors.primaryMuted,
+                      }}
+                    >
+                      {place.location}
+                    </Text>
+                  </View>
+                </View>
+
+                <View
+                  className="h-[58px] w-[84px] shrink-0 rounded-[8px]"
+                  style={{
+                    backgroundColor: place.color,
+                  }}
+                />
+              </View>
             </Pressable>
 
             {i < visible.length - 1 && (
               <View
-                style={[
-                  abs(
-                    32,
-                    166 + (i + 1) * 90 - 1,
-                    439,
-                    1,
-                  ),
-                  styles.rowDivider,
-                ]}
+                className="bg-[#E5E9EF]"
+                style={abs(
+                  32,
+                  166 + (i + 1) * 90 - 1,
+                  439,
+                  1,
+                )}
               />
             )}
           </View>
@@ -174,61 +231,3 @@ export default function PlannerLikeListScreen() {
     </ModalCard>
   );
 }
-
-const styles = {
-  title: {
-    fontFamily: FontFamily.bold,
-    fontSize: 24,
-    color: Colors.primary,
-  },
-
-  inputBox: {
-    justifyContent: 'center' as const,
-    paddingHorizontal: 16,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#BBD1F5',
-    backgroundColor: Colors.white,
-  },
-
-  inputPlaceholder: {
-    fontFamily: FontFamily.regular,
-    fontSize: 14,
-    color: Colors.primaryMuted,
-  },
-
-  inputField: {
-    fontFamily: FontFamily.regular,
-    fontSize: 14,
-    color: Colors.primary,
-    width: '100%' as const,
-  },
-
-  searchButton: {
-    borderRadius: 10,
-    backgroundColor: Colors.primary,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
-
-  searchButtonLabel: {
-    fontFamily: FontFamily.medium,
-    fontSize: 15,
-    color: Colors.white,
-  },
-
-  hint: {
-    fontFamily: FontFamily.regular,
-    fontSize: 13,
-    color: Colors.primaryMuted,
-  },
-
-  rowDivider: {
-    backgroundColor: '#E5E9EF',
-  },
-
-  rowSelected: {
-    backgroundColor: '#EAF2FF',
-    borderRadius: 8,
-  },
-};

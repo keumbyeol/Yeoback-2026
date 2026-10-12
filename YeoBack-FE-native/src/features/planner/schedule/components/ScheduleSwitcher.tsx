@@ -1,6 +1,5 @@
 import { usePathname, useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, FontFamily } from '@/constants/theme';
+import { Pressable, Text, View } from 'react-native';
 
 const TABS = [
   { label: '타임라인', path: '/planner/schedule/timeline' },
@@ -13,27 +12,32 @@ export function ScheduleSwitcher() {
   const pathname = usePathname();
 
   return (
-    <View style={styles.container}>
+    <View className="self-start flex-row items-end gap-6 border-b border-border-light">
       {TABS.map((tab) => {
         const active = pathname === tab.path;
+
         return (
           <Pressable
             key={tab.path}
-            onPress={() => { if (!active) router.replace(tab.path); }}
-            style={[styles.tab, active && styles.activeTab]}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            onPress={() => {
+              if (!active) router.replace(tab.path);
+            }}
+            className={`min-h-[40px] items-center justify-center border-b-[3px] px-1 pb-2 pt-1 ${
+              active ? 'border-dark' : 'border-transparent'
+            }`}
           >
-            <Text style={[styles.label, active && styles.activeLabel]}>{tab.label}</Text>
+            <Text
+              className={`font-pretendard-medium text-[14px] ${
+                active ? 'text-text' : 'text-text'
+              }`}
+            >
+              {tab.label}
+            </Text>
           </Pressable>
         );
       })}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', marginBottom: 12 },
-  tab: { paddingHorizontal: 18, paddingVertical: 9, borderRadius: 20, backgroundColor: Colors.white, borderWidth: 1, borderColor: Colors.primary },
-  activeTab: { backgroundColor: Colors.primary },
-  label: { fontFamily: FontFamily.medium, fontSize: 14, color: Colors.primary },
-  activeLabel: { color: Colors.white },
-});

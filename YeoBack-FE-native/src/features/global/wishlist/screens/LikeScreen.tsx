@@ -1,3 +1,4 @@
+
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -198,30 +199,51 @@ export default function LikeScreen() {
       flexContent
     >
       <ScrollView
-        style={styles.fill}
-        contentContainerStyle={styles.page}
+        className="flex-1"
+        contentContainerStyle={{
+          padding: 32,
+          paddingBottom: 60,
+          gap: 24,
+        }}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.headerRow}>
+        <View className="flex-row items-start justify-between gap-5">
           <View>
-            <Text style={styles.logo}>찜</Text>
-            <Text style={styles.subtitle}>
+            <Text
+              className="font-nanum text-[34px]"
+              style={{ color: Colors.primary }}
+            >
+              찜
+            </Text>
+
+            <Text
+              className="mt-[6px] font-pretendard-regular text-[20px]"
+              style={{ color: Colors.primary }}
+            >
               마음에 드는 장소를 저장해 보세요
             </Text>
           </View>
 
-          <View style={styles.searchRow}>
-            <View style={styles.searchBox}>
+          <View className="flex-row items-center gap-[14px]">
+            <View
+              className="h-[59px] w-[440px] flex-row items-center rounded-[16px] border bg-white pl-[22px] pr-[14px]"
+              style={{ borderColor: Colors.border }}
+            >
               <TextInput
                 value={keyword}
                 onChangeText={setKeyword}
                 placeholder="찜한 장소를 검색해 보세요"
                 placeholderTextColor={Colors.primaryMuted}
-                style={styles.searchInput}
+                style={{
+  flex: 1,
+  fontFamily: FontFamily.regular,
+  fontSize: 16,
+  color: Colors.primary,
+}}
               />
 
               <Pressable
-                style={styles.filterButton}
+                className="h-[34px] w-[34px] items-center justify-center"
                 onPress={handleFilterPress}
                 hitSlop={8}
               >
@@ -235,50 +257,68 @@ export default function LikeScreen() {
         </View>
 
         {(category || region || sort !== 'default') && (
-          <View style={styles.activeFilterRow}>
+          <View className="flex-row flex-wrap gap-2">
             {category === 'PLACE' && (
-              <View style={styles.activeFilterChip}>
-                <Text style={styles.activeFilterText}>
+              <View className="min-h-[28px] items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
+                <Text
+                  className="font-pretendard-medium text-[12px]"
+                  style={{ color: Colors.primary }}
+                >
                   관광지
                 </Text>
               </View>
             )}
 
             {category === 'RESTAURANT' && (
-              <View style={styles.activeFilterChip}>
-                <Text style={styles.activeFilterText}>
+              <View className="min-h-[28px] items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
+                <Text
+                  className="font-pretendard-medium text-[12px]"
+                  style={{ color: Colors.primary }}
+                >
                   식당
                 </Text>
               </View>
             )}
 
             {category === 'ACCOMMODATION' && (
-              <View style={styles.activeFilterChip}>
-                <Text style={styles.activeFilterText}>
+              <View className="min-h-[28px] items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
+                <Text
+                  className="font-pretendard-medium text-[12px]"
+                  style={{ color: Colors.primary }}
+                >
                   숙소
                 </Text>
               </View>
             )}
 
             {region && (
-              <View style={styles.activeFilterChip}>
-                <Text style={styles.activeFilterText}>
+              <View className="min-h-[28px] items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
+                <Text
+                  className="font-pretendard-medium text-[12px]"
+                  style={{ color: Colors.primary }}
+                >
                   {region}
                 </Text>
               </View>
             )}
 
             {sort === 'name' && (
-              <View style={styles.activeFilterChip}>
-                <Text style={styles.activeFilterText}>
+              <View className="min-h-[28px] items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
+                <Text
+                  className="font-pretendard-medium text-[12px]"
+                  style={{ color: Colors.primary }}
+                >
                   이름순
                 </Text>
               </View>
             )}
 
             {sort === 'popular' && (
-              <View style={styles.activeFilterChip}>
-                <Text style={styles.activeFilterText}>
+              <View className="min-h-[28px] items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
+                <Text
+                  className="font-pretendard-medium text-[12px]"
+                  style={{ color: Colors.primary }}
+                >
                   인기순
                 </Text>
               </View>
@@ -287,15 +327,23 @@ export default function LikeScreen() {
         )}
 
         {loading ? (
-          <Text style={styles.emptyText}>불러오는 중...</Text>
+          <Text
+            className="font-pretendard-regular text-[17px]"
+            style={{ color: Colors.primaryMuted }}
+          >
+            불러오는 중...
+          </Text>
         ) : visible.length === 0 ? (
-          <Text style={styles.emptyText}>
+          <Text
+            className="font-pretendard-regular text-[17px]"
+            style={{ color: Colors.primaryMuted }}
+          >
             {wishes.length === 0
               ? '아직 찜한 장소가 없어요'
               : '표시할 장소가 없어요'}
           </Text>
         ) : (
-          <View style={styles.grid}>
+          <View className="flex-row flex-wrap gap-x-[46px] gap-y-5">
             {visible.map((wish, index) => (
               <LikePlaceCard
                 key={wish.wishId}
@@ -323,103 +371,3 @@ export default function LikeScreen() {
     </AppShell>
   );
 }
-
-const styles = {
-  fill: {
-    flex: 1,
-  },
-
-  page: {
-    padding: 32,
-    gap: 24,
-    paddingBottom: 60,
-  },
-
-  headerRow: {
-    flexDirection: 'row' as const,
-    justifyContent: 'space-between' as const,
-    alignItems: 'flex-start' as const,
-    gap: 20,
-  },
-
-  logo: {
-    fontFamily: FontFamily.logo,
-    fontSize: 34,
-    color: Colors.primary,
-  },
-
-  subtitle: {
-    fontFamily: FontFamily.regular,
-    fontSize: 20,
-    color: Colors.primary,
-    marginTop: 6,
-  },
-
-  searchRow: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    gap: 14,
-  },
-
-  searchBox: {
-    width: 440,
-    height: 59,
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.white,
-    paddingLeft: 22,
-    paddingRight: 14,
-  },
-
-  searchInput: {
-    flex: 1,
-    fontFamily: FontFamily.regular,
-    fontSize: 16,
-    color: Colors.primary,
-    outlineStyle: 'none' as any,
-  },
-
-  filterButton: {
-    width: 34,
-    height: 34,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
-
-  activeFilterRow: {
-    flexDirection: 'row' as const,
-    flexWrap: 'wrap' as const,
-    gap: 8,
-  },
-
-  activeFilterChip: {
-    minHeight: 28,
-    paddingHorizontal: 11,
-    borderRadius: 14,
-    backgroundColor: '#EAF2FF',
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
-
-  activeFilterText: {
-    fontFamily: FontFamily.medium,
-    fontSize: 12,
-    color: Colors.primary,
-  },
-
-  emptyText: {
-    fontFamily: FontFamily.regular,
-    fontSize: 17,
-    color: Colors.primaryMuted,
-  },
-
-  grid: {
-    flexDirection: 'row' as const,
-    flexWrap: 'wrap' as const,
-    gap: 46,
-    rowGap: 20,
-  },
-};

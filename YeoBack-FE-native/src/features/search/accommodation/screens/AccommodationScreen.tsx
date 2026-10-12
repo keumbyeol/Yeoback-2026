@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
@@ -6,6 +7,7 @@ import {
   ScrollView,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
 
 import {
@@ -19,7 +21,7 @@ import { LazyMount } from '@/common/components/LazyMount';
 import { Toast, useToast } from '@/common/components/feedback/Toast';
 import { HotelCard } from '@/features/search/accommodation/components/HotelCard';
 import { SearchBar } from '@/features/search/common/components/SearchBar';
-import { Colors, FontFamily } from '@/constants/theme';
+import { SearchSwitcher } from '@/features/search/common/components/SearchSwitcher';
 import { useInfiniteScroll } from '@/common/hooks/useInfiniteScroll';
 import { useAddToPlanner } from '@/features/planner/hooks/useAddToPlanner';
 
@@ -32,10 +34,12 @@ const DEBOUNCE_MS = 400;
 
 export default function AccommodationScreen() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
 
-  // ===========================================================================
-  // Filter params
-  // ===========================================================================
+  const isMobile = width < 768;
+  const horizontalPadding = isMobile ? 20 : 32;
+  const contentWidth = Math.max(0, width - horizontalPadding * 2);
+  const searchWidth = Math.min(841, contentWidth);
 
   const params = useLocalSearchParams<{
     region?: string;
@@ -55,45 +59,19 @@ export default function AccommodationScreen() {
       ? params.sort
       : 'default';
 
-  // ===========================================================================
-  // Wishlist
-  // ===========================================================================
-
   const { isLiked, toggle } = useWishlist();
-
-  // ===========================================================================
-  // Planner
-  // ===========================================================================
-
   const addToPlanner = useAddToPlanner();
-
-  // ===========================================================================
-  // Toast
-  // ===========================================================================
-
   const { toast, showToast } = useToast();
-
-  // ===========================================================================
-  // State
-  // ===========================================================================
 
   const [keyword, setKeyword] = useState('');
   const [all, setAll] = useState<SearchResult[]>([]);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [loading, setLoading] = useState(true);
 
-  // ===========================================================================
-  // Planner 추가
-  // ===========================================================================
-
   const handleAddToPlanner = async (item: SearchResult) => {
     const result = await addToPlanner(item);
     showToast(result.message);
   };
-
-  // ===========================================================================
-  // Filter
-  // ===========================================================================
 
   const handleFilterPress = () => {
     router.push({
@@ -106,29 +84,11 @@ export default function AccommodationScreen() {
     });
   };
 
-  // ===========================================================================
-  // Naver Map
-  // ===========================================================================
-
   const handleOpenNaverMap = async (hotel: SearchResult) => {
-    /*
-     * 괄호 안 영문 이름 제거
-     *
-     * 예:
-     * 강남스테이힐(Gangnam Stay Hill)
-     * -> 강남스테이힐
-     */
     const cleanHotelName = hotel.name
       .replace(/\([^)]*\)/g, '')
       .trim();
 
-    /*
-     * 네이버 지도 검색 정확도를 위해
-     * 숙소 이름 + 주소를 함께 검색
-     *
-     * 예:
-     * 롯데호텔 서울 서울특별시 중구 을지로 30
-     */
     const searchQuery = [cleanHotelName, hotel.address]
       .filter(Boolean)
       .join(' ')
@@ -140,18 +100,10 @@ export default function AccommodationScreen() {
     const deepLink = `nmap://search?query=${encodedQuery}`;
 
     try {
-      // ---------------------------------------------------------------------
-      // Web
-      // ---------------------------------------------------------------------
-
       if (Platform.OS === 'web') {
         await Linking.openURL(webUrl);
         return;
       }
-
-      // ---------------------------------------------------------------------
-      // Mobile
-      // ---------------------------------------------------------------------
 
       const supported = await Linking.canOpenURL(deepLink);
 
@@ -173,10 +125,6 @@ export default function AccommodationScreen() {
     }
   };
 
-  // ===========================================================================
-  // Search
-  // ===========================================================================
-
   useEffect(() => {
     let cancelled = false;
 
@@ -193,9 +141,7 @@ export default function AccommodationScreen() {
             sort,
           });
 
-          if (cancelled) {
-            return;
-          }
+          if (cancelled) return;
 
           setAll(data);
           setVisibleCount(PAGE_SIZE);
@@ -221,10 +167,6 @@ export default function AccommodationScreen() {
     };
   }, [keyword, region, imageOnly, sort]);
 
-  // ===========================================================================
-  // Infinite scroll
-  // ===========================================================================
-
   const visible = useMemo(
     () => all.slice(0, visibleCount),
     [all, visibleCount],
@@ -237,72 +179,69 @@ export default function AccommodationScreen() {
     () => setVisibleCount((count) => count + PAGE_SIZE),
   );
 
-  // ===========================================================================
-  // Render
-  // ===========================================================================
-
   return (
     <AppShell activeRoute="/search/accommodation" flexContent>
       <ScrollView
-        style={styles.fill}
-        contentContainerStyle={styles.page}
+        className="flex-1"
+        contentContainerClassName="gap-4 px-5 pb-[60px] pt-8 tablet:px-8"
         keyboardShouldPersistTaps="handled"
       >
-        {/* ============================================================= */}
-        {/* Header */}
-        {/* ============================================================= */}
+        <View className="gap-3">
+          <Text className="font-nanum text-[32px] text-text">
+            숙소 탐색
+          </Text>
 
-        <Text style={styles.title}>숙소 탐색</Text>
+          <Text className="font-pretendard-regular text-[18px] text-text">
+            당신의 여백을 채울 장소를 찾아보세요
+          </Text>
+        </View>
 
-        <Text style={styles.subtitle}>
-          당신의 여백을 채울 장소를 찾아보세요
-        </Text>
-
-        {/* ============================================================= */}
-        {/* Search */}
-        {/* ============================================================= */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          className="grow-0"
+          contentContainerStyle={{ alignItems: 'center' }}
+        >
+          <SearchSwitcher />
+        </ScrollView>
 
         <SearchBar
           placeholder="숙소 이름이나 위치를 검색해주세요"
-          width={841}
+          width={searchWidth}
           value={keyword}
           onChangeText={setKeyword}
           onFilterPress={handleFilterPress}
         />
 
-        {/* ============================================================= */}
-        {/* Active filters */}
-        {/* ============================================================= */}
-
         {(region || imageOnly || sort !== 'default') && (
-          <View style={styles.activeFilterRow}>
+          <View className="flex-row flex-wrap gap-2">
             {region && (
-              <View style={styles.activeFilterChip}>
-                <Text style={styles.activeFilterText}>
+              <View className="min-h-7 items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
+                <Text className="font-pretendard-medium text-[12px] text-text">
                   {region}
                 </Text>
               </View>
             )}
 
             {imageOnly && (
-              <View style={styles.activeFilterChip}>
-                <Text style={styles.activeFilterText}>
+              <View className="min-h-7 items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
+                <Text className="font-pretendard-medium text-[12px] text-text">
                   사진 있음
                 </Text>
               </View>
             )}
 
             {sort === 'name' && (
-              <View style={styles.activeFilterChip}>
-                <Text style={styles.activeFilterText}>
+              <View className="min-h-7 items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
+                <Text className="font-pretendard-medium text-[12px] text-text">
                   이름순
                 </Text>
               </View>
             )}
 
             {sort === 'popular' && (
-              <View style={styles.activeFilterChip}>
-                <Text style={styles.activeFilterText}>
+              <View className="min-h-7 items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
+                <Text className="font-pretendard-medium text-[12px] text-text">
                   인기순
                 </Text>
               </View>
@@ -310,73 +249,59 @@ export default function AccommodationScreen() {
           </View>
         )}
 
-        {/* ============================================================= */}
-        {/* Result Count */}
-        {/* ============================================================= */}
-
         <Text>
-          <Text style={styles.resultLabel}>
+          <Text className="font-pretendard-regular text-[18px] text-text">
             검색 결과{' '}
           </Text>
 
-          <Text style={styles.resultCount}>
+          <Text className="font-pretendard-semibold text-[18px] text-text">
             {loading ? '...' : `${all.length}개`}
           </Text>
         </Text>
 
-        {/* ============================================================= */}
-        {/* Empty */}
-        {/* ============================================================= */}
-
         {!loading && visible.length === 0 && (
-          <Text style={styles.emptyText}>
+          <Text className="py-3 font-pretendard-regular text-[16px] text-text-muted">
             표시할 숙소가 없어요
           </Text>
         )}
 
-        {/* ============================================================= */}
-        {/* List */}
-        {/* ============================================================= */}
-
-        <View style={styles.list}>
-          {visible.map((hotel, index) => (
-            <LazyMount
-              key={`${hotel.type}-${hotel.id}`}
-              width={CARD_W}
-              height={CARD_H}
-            >
-              <HotelCard
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={isMobile}
+          className="grow-0"
+        >
+          <View className="gap-[10px]" style={{ width: CARD_W }}>
+            {visible.map((hotel, index) => (
+              <LazyMount
+                key={`${hotel.type}-${hotel.id}`}
                 width={CARD_W}
                 height={CARD_H}
-                title={hotel.name}
-                location={hotel.address}
-                placeholderColor={PALETTE[index % PALETTE.length]}
-                imageUrl={hotel.imageUrl ?? undefined}
-                liked={isLiked(hotel.type, hotel.id)}
-                onToggleLike={() => toggle(hotel.type, hotel.id)}
-                onNaverMapPress={() => handleOpenNaverMap(hotel)}
-                onPress={() => handleAddToPlanner(hotel)}
-              />
-            </LazyMount>
-          ))}
-        </View>
-
-        {/* ============================================================= */}
-        {/* Infinite scroll */}
-        {/* ============================================================= */}
+              >
+                <HotelCard
+                  width={CARD_W}
+                  height={CARD_H}
+                  title={hotel.name}
+                  location={hotel.address}
+                  placeholderColor={PALETTE[index % PALETTE.length]}
+                  imageUrl={hotel.imageUrl ?? undefined}
+                  liked={isLiked(hotel.type, hotel.id)}
+                  onToggleLike={() => toggle(hotel.type, hotel.id)}
+                  onNaverMapPress={() => handleOpenNaverMap(hotel)}
+                  onPress={() => handleAddToPlanner(hotel)}
+                />
+              </LazyMount>
+            ))}
+          </View>
+        </ScrollView>
 
         {hasMore && (
           <View ref={sentinelRef}>
-            <Text style={styles.loadingMore}>
+            <Text className="font-pretendard-regular text-[14px] text-[#8A8A8A]">
               더 불러오는 중...
             </Text>
           </View>
         )}
       </ScrollView>
-
-      {/* ================================================================= */}
-      {/* Toast */}
-      {/* ================================================================= */}
 
       {toast ? (
         <Toast key={toast.key} message={toast.message} />
@@ -384,75 +309,3 @@ export default function AccommodationScreen() {
     </AppShell>
   );
 }
-
-const styles = {
-  fill: {
-    flex: 1,
-  },
-  page: {
-    padding: 32,
-    gap: 16,
-  },
-  title: {
-    fontFamily: FontFamily.logo,
-    fontSize: 32,
-    color: Colors.primary,
-  },
-  subtitle: {
-    fontFamily: FontFamily.regular,
-    fontSize: 18,
-    color: Colors.textBody,
-  },
-
-  // =========================================================================
-  // Filters
-  // =========================================================================
-
-  activeFilterRow: {
-    flexDirection: 'row' as const,
-    flexWrap: 'wrap' as const,
-    gap: 8,
-  },
-  activeFilterChip: {
-    minHeight: 28,
-    paddingHorizontal: 11,
-    borderRadius: 14,
-    backgroundColor: '#EAF2FF',
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
-  activeFilterText: {
-    fontFamily: FontFamily.medium,
-    fontSize: 12,
-    color: Colors.primary,
-  },
-
-  // =========================================================================
-  // Results
-  // =========================================================================
-
-  resultLabel: {
-    fontFamily: FontFamily.regular,
-    fontSize: 18,
-    color: Colors.textBody,
-  },
-  resultCount: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 18,
-    color: Colors.primary,
-  },
-  emptyText: {
-    fontFamily: FontFamily.regular,
-    fontSize: 16,
-    color: Colors.primaryMuted,
-    paddingVertical: 12,
-  },
-  list: {
-    gap: 10,
-  },
-  loadingMore: {
-    fontFamily: FontFamily.regular,
-    fontSize: 14,
-    color: '#8A8A8A',
-  },
-};

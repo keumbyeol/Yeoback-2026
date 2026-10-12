@@ -10,7 +10,7 @@ export default function MainScreen() {
   return (
     <AppShell activeRoute="/main" contentWidth={1343} contentHeight={954}>
       <Pressable
-        onPress={() => router.push('/planner/new')}
+        onPress={() => router.push('/')}
         style={{ position: 'absolute', left: 82, top: 409, width: 245, height: 39 }}
       >
         <Text style={{ fontFamily: FontFamily.logo, fontSize: 35, color: Colors.primary }}>
