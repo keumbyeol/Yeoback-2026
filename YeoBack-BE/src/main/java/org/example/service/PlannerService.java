@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -28,6 +29,39 @@ public class PlannerService {
     // 실시간 공동 편집 변경 알림
     private final PlannerRealtimeService plannerRealtimeService;
 
+    private final PlannerRegionService plannerRegionService;
+    private final PlannerActivityLogService plannerActivityLogService;
+
+
+    private static final Set<String> ALLOWED_THEMES = Set.of(
+            "힐링", "맛집탐방", "자연", "액티비티", "문화·관광", "쇼핑"
+    );
+    private static final Set<String> ALLOWED_COMPANIONS = Set.of(
+            "혼자", "친구", "가족", "연인", "동료", "기타"
+    );
+
+    private List<String> validateThemes(List<String> themes) {
+        if (themes == null) return null;
+        List<String> normalized = themes.stream()
+                .filter(java.util.Objects::nonNull)
+                .map(String::trim)
+                .distinct()
+                .toList();
+        if (normalized.stream().anyMatch(theme -> !ALLOWED_THEMES.contains(theme))) {
+            throw new IllegalArgumentException("지원하지 않는 여행 테마가 포함되어 있습니다.");
+        }
+        return normalized;
+    }
+
+    private String validateCompanionType(String companionType) {
+        if (companionType == null) return null;
+        String normalized = companionType.trim();
+        if (normalized.isEmpty()) return null;
+        if (!ALLOWED_COMPANIONS.contains(normalized)) {
+            throw new IllegalArgumentException("지원하지 않는 동행 유형입니다.");
+        }
+        return normalized;
+    }
 
     // -------------------------------------------------------------------------
     // Planner
@@ -73,6 +107,10 @@ public class PlannerService {
                                 request.getCoverImageUrl()
                         )
 
+                        .themes(validateThemes(request.getThemes()) == null
+                                ? new java.util.ArrayList<>()
+                                : new java.util.ArrayList<>(validateThemes(request.getThemes())))
+                        .companionType(validateCompanionType(request.getCompanionType()))
                         .noteContent("[]")
                         .inviteCode(
                                 Planner.generateInviteCode()
@@ -213,6 +251,8 @@ public class PlannerService {
                                 sourcePlanner.getCoverImageUrl()
                         )
 
+                        .themes(new java.util.ArrayList<>(sourcePlanner.getThemes()))
+                        .companionType(sourcePlanner.getCompanionType())
                         .noteContent(
                                 normalizeNoteContent(
                                         sourcePlanner.getNoteContent()
@@ -334,6 +374,8 @@ public class PlannerService {
         }
 
 
+        plannerRegionService.refreshRegion(newPlanner);
+
         return toPlannerResponse(
                 newPlanner
         );
@@ -397,6 +439,9 @@ public class PlannerService {
 
                 // 여행 대표 이미지
                 planner.getCoverImageUrl(),
+                planner.getRegion(),
+                List.copyOf(planner.getThemes()),
+                planner.getCompanionType(),
 
                 normalizeNoteContent(
                         planner.getNoteContent()
@@ -452,6 +497,14 @@ public class PlannerService {
                 request.getTotalBudget()
         );
 
+
+        // 태그는 요청에서 생략(null)하면 기존 값 유지, [] 또는 ""이면 삭제
+        if (request.getThemes() != null) {
+            planner.updateThemes(validateThemes(request.getThemes()));
+        }
+        if (request.getCompanionType() != null) {
+            planner.updateCompanionType(validateCompanionType(request.getCompanionType()));
+        }
 
         // 여행 대표 이미지 수정
         //
@@ -549,6 +602,8 @@ public class PlannerService {
         }
 
 
+        plannerActivityLogService.deleteAllByPlanner(plannerId);
+
         plannerRepository.delete(
                 planner
         );
@@ -563,6 +618,7 @@ public class PlannerService {
     @Transactional
     public PlannerDto.DetailResponse addDetail(
             Long plannerId,
+            String email,
             PlannerDto.AddDetailRequest request
     ) {
         Planner planner =
@@ -683,9 +739,12 @@ public class PlannerService {
                         .build();
 
 
-        travelDetailRepository.save(
+        travelDetailRepository.saveAndFlush(
                 detail
         );
+        plannerRegionService.refreshRegion(planner);
+
+        recordDetailActivity(plannerId, email, PlannerActivityLog.ActionType.CREATED, detail);
 
 
         // ---------------------------------------------------------------------
@@ -707,6 +766,7 @@ public class PlannerService {
     @Transactional
     public PlannerDto.DetailResponse updateDetail(
             Long detailId,
+            String email,
             PlannerDto.UpdateDetailRequest request
     ) {
         TravelDetail detail =
@@ -721,6 +781,8 @@ public class PlannerService {
                                         )
                         );
 
+
+        java.util.List<Object> beforeContent = detailContentSnapshot(detail);
 
         detail.updateCustom(
                 request.getDayNumber(),
@@ -754,6 +816,12 @@ public class PlannerService {
         // 일정 수정 / 이동 / 순서 변경 등을 다른 클라이언트에게 알림
         // ---------------------------------------------------------------------
 
+        plannerRegionService.refreshRegion(detail.getPlanner());
+
+        if (!beforeContent.equals(detailContentSnapshot(detail))) {
+            recordDetailActivity(plannerId, email, PlannerActivityLog.ActionType.UPDATED, detail);
+        }
+
         plannerRealtimeService.sendDetailChanged(
                 plannerId
         );
@@ -767,7 +835,8 @@ public class PlannerService {
 
     @Transactional
     public void deleteDetail(
-            Long detailId
+            Long detailId,
+            String email
     ) {
         TravelDetail detail =
                 travelDetailRepository
@@ -792,9 +861,11 @@ public class PlannerService {
                         .getPlannerId();
 
 
-        travelDetailRepository.delete(
-                detail
-        );
+        recordDetailActivity(plannerId, email, PlannerActivityLog.ActionType.DELETED, detail);
+
+        travelDetailRepository.delete(detail);
+        travelDetailRepository.flush();
+        plannerRegionService.refreshRegion(detail.getPlanner());
 
 
         // ---------------------------------------------------------------------
@@ -940,6 +1011,42 @@ public class PlannerService {
     // Mapping / validation
     // -------------------------------------------------------------------------
 
+    private void recordDetailActivity(Long plannerId, String email,
+                                      PlannerActivityLog.ActionType actionType,
+                                      TravelDetail detail) {
+        User actor = userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
+        plannerActivityLogService.recordScheduleActivity(
+                plannerId, actor.getUserId(), actionType,
+                detail.getDetailId(), detailActivityName(detail));
+    }
+
+    private String detailActivityName(TravelDetail detail) {
+        if (detail.getPlaceId() == null) {
+            return detail.getCustomTitle();
+        }
+        if (detail.getPlaceType() == null) return "이름 없는 일정";
+        Long id = detail.getPlaceId();
+        return switch (detail.getPlaceType()) {
+            case "PLACE" -> placeRepository.findById(id)
+                    .map(Place::getPlaceName).orElse("이름 없는 일정");
+            case "RESTAURANT" -> restaurantRepository.findById(id)
+                    .map(Restaurant::getResName).orElse("이름 없는 일정");
+            case "ACCOMMODATION" -> accommodationRepository.findById(id)
+                    .map(Accommodation::getAccName).orElse("이름 없는 일정");
+            default -> "이름 없는 일정";
+        };
+    }
+
+    // 순서 및 날짜(dayNumber/travelOrder) 이동만으로는 로그를 만들지 않는다.
+    private java.util.List<Object> detailContentSnapshot(TravelDetail detail) {
+        return java.util.Arrays.asList(
+                detail.getCustomTitle(), detail.getCustomLocation(),
+                detail.getCustomTag(), detail.getDuration(), detail.getPrice(),
+                detail.getCurrency(), detail.getTime(), detail.getMemo(),
+                detail.getCustomImageUrl());
+    }
+
     private void validatePlaceExists(
             String placeType,
             Long placeId
@@ -1011,7 +1118,10 @@ public class PlannerService {
                 planner.getTotalBudget(),
 
                 // 여행 대표 이미지
-                planner.getCoverImageUrl()
+                planner.getCoverImageUrl(),
+                planner.getRegion(),
+                List.copyOf(planner.getThemes()),
+                planner.getCompanionType()
         );
     }
 

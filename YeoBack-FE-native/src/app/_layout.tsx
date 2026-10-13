@@ -1,3 +1,4 @@
+
 import '@/global.css';
 
 import {
@@ -132,6 +133,8 @@ export default function RootLayout() {
         =================================================== */}
 
         <Stack.Screen name="planner" />
+
+        <Stack.Screen name="planner/dashboard" />
 
         {/* ===================================================
             Search filter modals

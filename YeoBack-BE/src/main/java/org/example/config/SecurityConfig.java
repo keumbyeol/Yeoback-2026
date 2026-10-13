@@ -1,8 +1,10 @@
+
 package org.example.config;
 
 import lombok.RequiredArgsConstructor;
 import jakarta.annotation.PostConstruct;
 import org.example.config.oauth.OAuth2SuccessHandler;
+import org.example.repository.UserRepository;
 import org.example.service.CustomOAuth2UserService;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -23,7 +25,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.Arrays;
 import java.util.List;
 
-
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
@@ -31,14 +32,12 @@ public class SecurityConfig {
 
     private final JwtUtil jwtUtil;
 
+    private final UserRepository userRepository;
+
     private final CustomOAuth2UserService customOAuth2UserService;
 
     private final OAuth2SuccessHandler oAuth2SuccessHandler;
 
-
-    // 콤마로 구분된 여러 origin 허용
-    // 예:
-    // http://localhost:8081,http://localhost:5177
     @Value("${cors.allowed-origin}")
     private String allowedOrigin;
 
@@ -65,14 +64,12 @@ public class SecurityConfig {
                         )
                 )
 
-
                 // =================================================
                 // CSRF
                 // =================================================
                 .csrf(csrf ->
                         csrf.disable()
                 )
-
 
                 // =================================================
                 // JWT 기반 Stateless
@@ -82,7 +79,6 @@ public class SecurityConfig {
                                 SessionCreationPolicy.STATELESS
                         )
                 )
-
 
                 // =================================================
                 // API 권한 설정
@@ -103,7 +99,6 @@ public class SecurityConfig {
                                 )
                                 .permitAll()
 
-
                                 // ---------------------------------
                                 // 업로드 이미지 공개
                                 // ---------------------------------
@@ -112,12 +107,8 @@ public class SecurityConfig {
                                 )
                                 .permitAll()
 
-
                                 // ---------------------------------
                                 // AI 일정 API
-                                //
-                                // 현재 개발 / 테스트 단계에서는
-                                // 로그인 없이 호출 가능
                                 // ---------------------------------
                                 .requestMatchers(
                                         "/api/travel/ai-plan",
@@ -125,15 +116,14 @@ public class SecurityConfig {
                                 )
                                 .permitAll()
 
-
                                 // ---------------------------------
-                                // 관리자 API 임시 허가
+                                // 관리자 API
+                                // ADMIN 권한만 접근 가능
                                 // ---------------------------------
                                 .requestMatchers(
                                         "/api/admin/**"
                                 )
-                                .permitAll()
-
+                                .hasRole("ADMIN")
 
                                 // ---------------------------------
                                 // 로그인 / OAuth 관련 API
@@ -150,14 +140,15 @@ public class SecurityConfig {
                                 )
                                 .permitAll()
 
-// ---------------------------------
-// WebSocket handshake
-// ---------------------------------
+                                // ---------------------------------
+                                // WebSocket handshake
+                                // ---------------------------------
                                 .requestMatchers(
                                         "/ws",
                                         "/ws/**"
                                 )
                                 .permitAll()
+
                                 // ---------------------------------
                                 // 여행지 검색 API
                                 // ---------------------------------
@@ -167,14 +158,12 @@ public class SecurityConfig {
                                 )
                                 .permitAll()
 
-
                                 // ---------------------------------
                                 // 나머지는 로그인 필요
                                 // ---------------------------------
                                 .anyRequest()
                                 .authenticated()
                 )
-
 
                 // =================================================
                 // OAuth2 로그인
@@ -192,32 +181,28 @@ public class SecurityConfig {
                                 )
                 )
 
-
                 // =================================================
                 // JWT Filter
                 // =================================================
                 .addFilterBefore(
                         new JwtAuthenticationFilter(
-                                jwtUtil
+                                jwtUtil,
+                                userRepository
                         ),
                         UsernamePasswordAuthenticationFilter.class
                 );
 
-
         return http.build();
     }
-
 
     // =====================================================
     // CORS 설정
     // =====================================================
-
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
         CorsConfiguration configuration =
                 new CorsConfiguration();
-
 
         configuration.setAllowedOrigins(
                 Arrays.stream(
@@ -226,7 +211,6 @@ public class SecurityConfig {
                         .map(String::trim)
                         .toList()
         );
-
 
         configuration.setAllowedMethods(
                 List.of(
@@ -239,11 +223,9 @@ public class SecurityConfig {
                 )
         );
 
-
         configuration.setAllowedHeaders(
                 List.of("*")
         );
-
 
         configuration.setExposedHeaders(
                 List.of(
@@ -251,21 +233,17 @@ public class SecurityConfig {
                 )
         );
 
-
         configuration.setAllowCredentials(
                 true
         );
 
-
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();
-
 
         source.registerCorsConfiguration(
                 "/**",
                 configuration
         );
-
 
         return source;
     }

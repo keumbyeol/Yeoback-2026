@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+
 import {
   Image,
   Pressable,
@@ -37,18 +38,20 @@ export function NoteCard({
   return (
     <Pressable
       onPress={() => setExpanded(prev => !prev)}
-      className={`w-[270px] max-w-full overflow-hidden rounded-[14px] border border-[#E2E7EE] bg-white shadow-sm active:opacity-95 ${
+      className={`w-[270px] max-w-full overflow-hidden rounded-[7px] border border-[#E6EAF0] bg-white ${
         expanded
-          ? 'p-3 pb-[15px]'
-          : 'min-h-[56px] justify-center py-[10px] pl-[18px] pr-3'
+          ? 'p-3 pb-[14px]'
+          : 'min-h-[52px] justify-center py-[10px] pl-[15px] pr-3'
       }`}
       style={style}
+      accessibilityRole="button"
+      accessibilityLabel={title || '장소명'}
     >
       {!expanded ? (
         <View className="min-w-0 flex-row items-center justify-between gap-3">
           <Text
             numberOfLines={1}
-            className="min-w-0 flex-1 font-pretendard-semibold text-[15px]"
+            className="min-w-0 flex-1 font-pretendard-semibold text-[14px]"
             style={{
               color: Colors.primary,
             }}
@@ -64,7 +67,7 @@ export function NoteCard({
                   onHide();
                 }}
                 hitSlop={6}
-                className="min-h-[26px] items-center justify-center rounded-[7px] px-2 active:bg-[#F1F4F8]"
+                className="min-h-[26px] items-center justify-center rounded-[5px] px-2 active:bg-[#F5F7FA]"
               >
                 <Text
                   className="font-pretendard text-[10px]"
@@ -77,19 +80,19 @@ export function NoteCard({
               </Pressable>
             )}
 
-            <NoteCardExpandIcon size={30} />
+            <NoteCardExpandIcon size={25} />
           </View>
         </View>
       ) : (
-        <View className="gap-3">
+        <View className="gap-[11px]">
           {imageUrl ? (
             <Image
               source={{ uri: imageUrl }}
               resizeMode="cover"
-              className="aspect-[1.35] w-full rounded-[10px] bg-[#F3F5F7]"
+              className="aspect-[1.35] w-full rounded-[5px] bg-[#F6F8FA]"
             />
           ) : (
-            <View className="aspect-[1.35] w-full items-center justify-center rounded-[10px] bg-[#F3F5F7]">
+            <View className="aspect-[1.35] w-full items-center justify-center rounded-[5px] bg-[#F6F8FA]">
               <Text
                 className="font-pretendard text-[11px]"
                 style={{
@@ -101,11 +104,11 @@ export function NoteCard({
             </View>
           )}
 
-          <View className="gap-[5px] px-[2px]">
+          <View className="gap-[5px] px-[1px]">
             <View className="min-w-0 flex-row items-center justify-between gap-3">
               <Text
                 numberOfLines={1}
-                className="min-w-0 flex-1 font-pretendard-semibold text-[15px]"
+                className="min-w-0 flex-1 font-pretendard-semibold text-[14px]"
                 style={{
                   color: Colors.primary,
                 }}
@@ -121,7 +124,7 @@ export function NoteCard({
                       onHide();
                     }}
                     hitSlop={6}
-                    className="min-h-[26px] items-center justify-center rounded-[7px] px-2 active:bg-[#F1F4F8]"
+                    className="min-h-[26px] items-center justify-center rounded-[5px] px-2 active:bg-[#F5F7FA]"
                   >
                     <Text
                       className="font-pretendard text-[10px]"
@@ -134,14 +137,14 @@ export function NoteCard({
                   </Pressable>
                 )}
 
-                <NoteCardCollapseIcon size={30} />
+                <NoteCardCollapseIcon size={25} />
               </View>
             </View>
 
             {!!location && (
               <Text
                 numberOfLines={2}
-                className="pr-[34px] font-pretendard text-[12px] leading-[18px]"
+                className="pr-[30px] font-pretendard text-[12px] leading-[18px]"
                 style={{
                   color: Colors.primaryMuted,
                 }}

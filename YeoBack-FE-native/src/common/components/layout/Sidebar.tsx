@@ -71,6 +71,7 @@ const PLANNER_GROUPS: NavItem[][] = [
     },
     {
       label: '대시보드',
+      route: '/planner/dashboard',
       icon: require('@/assets/images/nav/nav-template.png'),
     },
     {
@@ -112,6 +113,48 @@ export function Sidebar({
       ? PLANNER_GROUPS
       : GLOBAL_GROUPS;
 
+  const handleNavigation = (
+    item: NavItem,
+  ) => {
+    console.log(
+      '[Sidebar] 메뉴 클릭:',
+      item.label,
+    );
+
+    console.log(
+      '[Sidebar] 이동 경로:',
+      item.route,
+    );
+
+    console.log(
+      '[Sidebar] 현재 모드:',
+      mode,
+    );
+
+    if (!item.route) {
+      console.warn(
+        '[Sidebar] 이동 경로가 없습니다:',
+        item.label,
+      );
+
+      return;
+    }
+
+    try {
+      router.push(item.route);
+
+      console.log(
+        '[Sidebar] router.push 호출 완료:',
+        item.route,
+      );
+    } catch (error) {
+      console.error(
+        '[Sidebar] 라우팅 오류:',
+        error,
+      );
+    }
+  };
+
   return (
     <View className="min-h-full w-full bg-transparent pb-6 pt-[18px]">
       {groups.map((group, groupIndex) => (
@@ -132,11 +175,9 @@ export function Sidebar({
             return (
               <Pressable
                 key={item.label}
-                onPress={() => {
-                  if (item.route) {
-                    router.push(item.route);
-                  }
-                }}
+                onPress={() =>
+                  handleNavigation(item)
+                }
                 className={
                   isActive
                     ? 'mx-3 h-14 flex-row items-center gap-3.5 rounded-lg bg-primary-lighter/65 px-3'

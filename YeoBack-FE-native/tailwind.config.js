@@ -3,6 +3,7 @@
 module.exports = {
   content: [
     './src/**/*.{js,jsx,ts,tsx}',
+    './app/**/*.{js,jsx,ts,tsx}',
   ],
 
   presets: [
@@ -19,7 +20,7 @@ module.exports = {
           lighter: '#E8F2FC',
           dark: '#4E83BB',
           deep: '#397FC2',
-          deepdark: '#253449'
+          deepdark: '#253449',
         },
 
         // Accent colors
@@ -27,6 +28,19 @@ module.exports = {
           DEFAULT: '#83B8E6',
           light: '#D9EDFC',
           dark: '#397FC2',
+        },
+
+        // Chart colors
+        chart: {
+          blue: '#428BE8',
+          mint: '#35BFA6',
+          coral: '#F47F88',
+          violet: '#A18BF0',
+          yellow: '#F2BD4B',
+          sky: '#56B9E8',
+          peach: '#F4A477',
+          teal: '#45A9B8',
+          track: '#EDF2F8',
         },
 
         // Background colors
@@ -57,7 +71,7 @@ module.exports = {
           DEFAULT: '#DCE5EE',
           light: '#EAF0F6',
           strong: '#BCCDDD',
-          dark: '#253449'
+          dark: '#253449',
         },
 
         // Filter option colors
@@ -67,6 +81,32 @@ module.exports = {
           selectedBorder: '#6699E0',
           text: '#3B6FD4',
           caption: '#A8A8A8',
+        },
+
+        // Admin dark theme
+        admin: {
+          background: '#0B1424',
+          sidebar: '#101D31',
+
+          surface: '#17263C',
+          elevated: '#20324B',
+          hover: '#29476B',
+
+          primary: '#79AFFF',
+          primaryHover: '#A3C8FF',
+          primaryMuted: '#203B5C',
+
+          text: '#F1F5FB',
+          secondary: '#C1CDDE',
+          muted: '#91A2BB',
+
+          border: '#2A3B53',
+          borderStrong: '#405672',
+
+          success: '#57C6A2',
+          warning: '#F0C36D',
+          error: '#F18C97',
+          info: '#79AFFF',
         },
 
         // Status colors
@@ -98,6 +138,8 @@ module.exports = {
       spacing: {
         header: '78px',
         sidebar: '313px',
+        'admin-sidebar': '240px',
+        'admin-header': '68px',
       },
 
       boxShadow: {

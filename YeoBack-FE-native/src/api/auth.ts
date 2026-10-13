@@ -1,3 +1,4 @@
+
 import { Platform } from 'react-native';
 
 import { apiClient } from '@/api/client';
@@ -23,12 +24,16 @@ type LoginPayload = {
 };
 
 
-type LoginResponse = {
+export type UserRole = 'USER' | 'ADMIN';
+
+
+export type LoginResponse = {
   accessToken: string;
   refreshToken: string;
   nickname: string;
   email: string;
   profileImage: string | null;
+  role: UserRole;
 };
 
 
@@ -36,6 +41,7 @@ export type MyPageResponse = {
   email: string;
   nickname: string;
   profileImage: string | null;
+  role: UserRole;
 };
 
 

@@ -1,3 +1,4 @@
+
 package org.example.repository;
 
 import org.example.entity.PlannerMember;
@@ -42,5 +43,11 @@ public interface PlannerMemberRepository
     void deleteByPlanner_PlannerIdAndUser_Email(
             Long plannerId,
             String email
+    );
+
+    // 활동 로그 조회 및 기록 시 사용자 ID로 멤버 여부 확인
+    boolean existsByPlanner_PlannerIdAndUser_UserId(
+            Long plannerId,
+            Long userId
     );
 }

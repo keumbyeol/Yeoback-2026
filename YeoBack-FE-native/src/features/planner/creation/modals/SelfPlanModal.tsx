@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -10,6 +12,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 
 import { DatePickerField } from '@/common/components/form/DatePickerField';
 
@@ -22,7 +25,11 @@ import { WalletIcon } from '@/features/planner/tool/components/icons';
 import { EditPlanIcon } from '@/features/planner/creation/components/modalIcons';
 
 import { Colors } from '@/constants/theme';
-import { createPlanner } from '@/api/planner';
+import {
+  createPlanner,
+  uploadPlannerImage,
+  uploadPlannerImageFile,
+} from '@/api/planner';
 
 import {
   setActivePlannerIdImmediate,
@@ -31,6 +38,31 @@ import {
 type SelfPlanModalProps = {
   onClose: () => void;
   onCompleted: () => void;
+};
+
+const THEME_OPTIONS = [
+  '힐링',
+  '맛집탐방',
+  '자연',
+  '액티비티',
+  '문화·관광',
+  '쇼핑',
+] as const;
+
+const COMPANION_OPTIONS = [
+  '혼자',
+  '친구',
+  '가족',
+  '연인',
+  '동료',
+  '기타',
+] as const;
+
+type SelectedImage = {
+  uri: string;
+  fileName: string;
+  mimeType: string;
+  file?: File;
 };
 
 function toIsoDate(date: Date) {
@@ -74,8 +106,8 @@ export default function SelfPlanModal({
   );
 
   const modalHeight = Math.min(
-    460,
-    Math.max(320, height - 32),
+    650,
+    Math.max(320, height - 48),
   );
 
   const compact = modalWidth < 370;
@@ -83,21 +115,109 @@ export default function SelfPlanModal({
   const [title, setTitle] = useState('');
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
+
+  const [selectedImage, setSelectedImage] =
+    useState<SelectedImage | null>(null);
+
   const [budget, setBudget] = useState<number | null>(null);
   const [budgetOpen, setBudgetOpen] = useState(false);
+
+  const [themes, setThemes] = useState<string[]>([]);
+  const [companionType, setCompanionType] =
+    useState<string | null>(null);
+
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [imagePicking, setImagePicking] = useState(false);
 
   const handleClose = () => {
-    if (submitting) {
+    if (submitting || imagePicking) {
       return;
     }
 
     onClose();
   };
 
-  const handleSubmit = async () => {
+  const handlePickImage = async () => {
+    if (submitting || imagePicking) {
+      return;
+    }
+
+    try {
+      setImagePicking(true);
+      setError('');
+
+      if (Platform.OS !== 'web') {
+        const permission =
+          await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+        if (!permission.granted) {
+          setError('사진 접근 권한을 허용해 주세요.');
+          return;
+        }
+      }
+
+      const result =
+        await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ['images'],
+          allowsEditing: false,
+          quality: 0.85,
+        });
+
+      if (result.canceled || !result.assets?.length) {
+        return;
+      }
+
+      const asset = result.assets[0];
+
+      const fileName =
+        asset.fileName ??
+        `planner-cover-${Date.now()}.jpg`;
+
+      const mimeType =
+        asset.mimeType ??
+        'image/jpeg';
+
+      setSelectedImage({
+        uri: asset.uri,
+        fileName,
+        mimeType,
+        file: asset.file,
+      });
+
+      setError('');
+    } catch (requestError) {
+      console.error('대표 이미지 선택 실패:', requestError);
+      setError('이미지를 선택하지 못했어요.');
+    } finally {
+      setImagePicking(false);
+    }
+  };
+
+  const handleRemoveImage = () => {
+    if (submitting || imagePicking) {
+      return;
+    }
+
+    setSelectedImage(null);
+  };
+
+  const toggleTheme = (theme: string) => {
     if (submitting) {
+      return;
+    }
+
+    setThemes((current) =>
+      current.includes(theme)
+        ? current.filter((item) => item !== theme)
+        : [...current, theme],
+    );
+
+    setError('');
+  };
+
+  const handleSubmit = async () => {
+    if (submitting || imagePicking) {
       return;
     }
 
@@ -121,12 +241,48 @@ export default function SelfPlanModal({
     try {
       setSubmitting(true);
 
+      let coverImageUrl: string | undefined;
+
+      if (selectedImage) {
+        let uploaded;
+
+        if (Platform.OS === 'web') {
+          let webFile = selectedImage.file;
+
+          if (!webFile) {
+            const response = await fetch(selectedImage.uri);
+            const blob = await response.blob();
+
+            webFile = new File(
+              [blob],
+              selectedImage.fileName,
+              {
+                type: selectedImage.mimeType,
+              },
+            );
+          }
+
+          uploaded = await uploadPlannerImageFile(webFile);
+        } else {
+          uploaded = await uploadPlannerImage({
+            uri: selectedImage.uri,
+            name: selectedImage.fileName,
+            type: selectedImage.mimeType,
+          });
+        }
+
+        coverImageUrl = uploaded.imageUrl;
+      }
+
       const planner = await createPlanner({
         title: title.trim(),
         startDate: toIsoDate(startDate),
         endDate: toIsoDate(endDate),
         shared: false,
         totalBudget: budget ?? undefined,
+        themes,
+        companionType,
+        coverImageUrl,
       });
 
       await setActivePlannerIdImmediate(planner.plannerId);
@@ -136,7 +292,7 @@ export default function SelfPlanModal({
       console.error('여행 일정 생성 실패:', requestError);
 
       setError(
-        '일정을 만들지 못했어요. 다시 시도해 주세요.',
+        '일정을 만들지 못했어요. 이미지 업로드 또는 서버 연결을 확인해 주세요.',
       );
     } finally {
       setSubmitting(false);
@@ -145,17 +301,18 @@ export default function SelfPlanModal({
 
   return (
     <View
-      className="overflow-visible rounded-2xl border border-[#DCE5F0] bg-white"
+      className="overflow-hidden rounded-2xl border border-[#DCE5F0] bg-white"
       style={{
         width: modalWidth,
         height: modalHeight,
         maxWidth: '100%',
-        boxShadow: '0px 8px 28px rgba(20, 45, 80, 0.12)',
+        boxShadow:
+          '0px 8px 28px rgba(20, 45, 80, 0.12)',
         elevation: 8,
       }}
     >
       <View className="min-h-0 flex-1 px-5 pb-5 pt-5">
-        {/* 제목 영역 */}
+        {/* 모달 제목 */}
         <View className="flex-row items-start gap-3">
           <View className="mt-0.5 h-6 w-6 items-center justify-center">
             <EditPlanIcon size={20} />
@@ -179,7 +336,7 @@ export default function SelfPlanModal({
 
           <Pressable
             onPress={handleClose}
-            disabled={submitting}
+            disabled={submitting || imagePicking}
             accessibilityRole="button"
             accessibilityLabel="닫기"
             hitSlop={10}
@@ -195,13 +352,120 @@ export default function SelfPlanModal({
 
         {/* 입력 영역 */}
         <ScrollView
-          className="mt-6 min-h-0 flex-1"
+          className="mt-5 min-h-0 flex-1"
           contentContainerStyle={{
-            paddingBottom: 12,
+            paddingBottom: 24,
           }}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
+          nestedScrollEnabled
+          showsVerticalScrollIndicator
         >
+          {/* 대표 이미지 */}
+          <View className="gap-3 py-3">
+            <View className="flex-row items-center gap-2">
+              <Ionicons
+                name="image-outline"
+                size={17}
+                color={Colors.primary}
+              />
+
+              <Text
+                className="font-pretendard-medium text-[14px]"
+                style={{ color: Colors.primary }}
+              >
+                여행 대표 이미지
+              </Text>
+
+              <Text className="font-pretendard text-[11px] text-[#8A9AAF]">
+                선택 사항
+              </Text>
+            </View>
+
+            {selectedImage ? (
+              <View className="overflow-hidden rounded-xl border border-[#D6E0ED] bg-[#F4F7FB]">
+                <Image
+                  source={{ uri: selectedImage.uri }}
+                  resizeMode="cover"
+                  className="h-[150px] w-full"
+                />
+
+                <View className="flex-row items-center justify-between gap-2 px-3 py-2.5">
+                  <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+                    <Ionicons
+                      name="checkmark-circle"
+                      size={16}
+                      color="#397FC2"
+                    />
+
+                    <Text
+                      numberOfLines={1}
+                      className="min-w-0 flex-1 font-pretendard text-[12px] text-[#60748A]"
+                    >
+                      {selectedImage.fileName}
+                    </Text>
+                  </View>
+
+                  <Pressable
+                    onPress={() => {
+                      void handlePickImage();
+                    }}
+                    disabled={submitting || imagePicking}
+                    className="rounded-md bg-[#E8F2FC] px-2.5 py-1.5"
+                  >
+                    <Text className="font-pretendard-medium text-[12px] text-[#397FC2]">
+                      변경
+                    </Text>
+                  </Pressable>
+
+                  <Pressable
+                    onPress={handleRemoveImage}
+                    disabled={submitting || imagePicking}
+                    className="rounded-md bg-[#F1F3F6] px-2.5 py-1.5"
+                  >
+                    <Text className="font-pretendard-medium text-[12px] text-[#60748A]">
+                      삭제
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
+            ) : (
+              <Pressable
+                onPress={() => {
+                  void handlePickImage();
+                }}
+                disabled={submitting || imagePicking}
+                accessibilityRole="button"
+                accessibilityLabel="여행 대표 이미지 선택"
+                className="h-[125px] w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#B9CBE1] bg-[#F8FAFD] active:bg-[#E8F2FC]"
+              >
+                {imagePicking ? (
+                  <ActivityIndicator
+                    size="small"
+                    color={Colors.primary}
+                  />
+                ) : (
+                  <Ionicons
+                    name="cloud-upload-outline"
+                    size={27}
+                    color="#6A9DD2"
+                  />
+                )}
+
+                <Text className="font-pretendard-medium text-[13px] text-[#397FC2]">
+                  {imagePicking
+                    ? '이미지 선택 중...'
+                    : '클릭하여 대표 사진 선택'}
+                </Text>
+
+                <Text className="font-pretendard text-[11px] text-[#8A9AAF]">
+                  선택한 사진이 여행 카드에 표시돼요
+                </Text>
+              </Pressable>
+            )}
+          </View>
+
+          <View className="my-2 h-px w-full bg-[#DCE5F0]" />
+
           {/* 일정 제목 */}
           <View className="gap-3 py-3">
             <Text
@@ -253,6 +517,14 @@ export default function SelfPlanModal({
                   value={startDate}
                   onChange={(date) => {
                     setStartDate(date);
+
+                    if (
+                      endDate &&
+                      endDate.getTime() < date.getTime()
+                    ) {
+                      setEndDate(null);
+                    }
+
                     setError('');
                   }}
                   formatLabel={shortFormat}
@@ -262,9 +534,8 @@ export default function SelfPlanModal({
                   }}
                   placeholder="시작일"
                   style={{
-                    position: 'relative',
                     width: '100%',
-                    height: 38,
+                    minHeight: 38,
                   }}
                 />
               </View>
@@ -291,12 +562,124 @@ export default function SelfPlanModal({
                   placeholder="종료일"
                   align="right"
                   style={{
-                    position: 'relative',
                     width: '100%',
-                    height: 38,
+                    minHeight: 38,
                   }}
                 />
               </View>
+            </View>
+          </View>
+
+          <View className="my-2 h-px w-full bg-[#DCE5F0]" />
+
+          {/* 여행 테마 */}
+          <View className="gap-3 py-3">
+            <View className="gap-1">
+              <Text
+                className="font-pretendard-medium text-[14px]"
+                style={{ color: Colors.primary }}
+              >
+                여행 테마
+              </Text>
+
+              <Text className="font-pretendard text-[12px] text-[#60748A]">
+                원하는 테마를 여러 개 선택할 수 있어요
+              </Text>
+            </View>
+
+            <View className="flex-row flex-wrap gap-2">
+              {THEME_OPTIONS.map((theme) => {
+                const selected = themes.includes(theme);
+
+                return (
+                  <Pressable
+                    key={theme}
+                    onPress={() => toggleTheme(theme)}
+                    disabled={submitting}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{
+                      checked: selected,
+                    }}
+                    className={`min-h-[36px] items-center justify-center rounded-lg border px-3 ${
+                      selected
+                        ? 'border-[#6A9DD2] bg-[#E8F2FC]'
+                        : 'border-[#D6E0ED] bg-white'
+                    }`}
+                  >
+                    <Text
+                      className={
+                        selected
+                          ? 'font-pretendard-semibold text-[13px] text-[#397FC2]'
+                          : 'font-pretendard text-[13px] text-[#60748A]'
+                      }
+                    >
+                      {theme}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          <View className="my-2 h-px w-full bg-[#DCE5F0]" />
+
+          {/* 동행 유형 */}
+          <View className="gap-3 py-3">
+            <View className="gap-1">
+              <Text
+                className="font-pretendard-medium text-[14px]"
+                style={{ color: Colors.primary }}
+              >
+                동행 유형
+              </Text>
+
+              <Text className="font-pretendard text-[12px] text-[#60748A]">
+                누구와 함께 떠나는 여행인가요?
+              </Text>
+            </View>
+
+            <View className="flex-row flex-wrap gap-2">
+              {COMPANION_OPTIONS.map((companion) => {
+                const selected =
+                  companionType === companion;
+
+                return (
+                  <Pressable
+                    key={companion}
+                    onPress={() => {
+                      if (submitting) {
+                        return;
+                      }
+
+                      setCompanionType(
+                        selected ? null : companion,
+                      );
+
+                      setError('');
+                    }}
+                    disabled={submitting}
+                    accessibilityRole="radio"
+                    accessibilityState={{
+                      checked: selected,
+                    }}
+                    className={`min-h-[36px] items-center justify-center rounded-lg border px-3 ${
+                      selected
+                        ? 'border-[#6A9DD2] bg-[#E8F2FC]'
+                        : 'border-[#D6E0ED] bg-white'
+                    }`}
+                  >
+                    <Text
+                      className={
+                        selected
+                          ? 'font-pretendard-semibold text-[13px] text-[#397FC2]'
+                          : 'font-pretendard text-[13px] text-[#60748A]'
+                      }
+                    >
+                      {companion}
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </View>
           </View>
 
@@ -315,7 +698,7 @@ export default function SelfPlanModal({
               </Text>
             </View>
 
-            <View className="relative z-20">
+            <View>
               <Pressable
                 onPress={() =>
                   setBudgetOpen((current) => !current)
@@ -343,14 +726,7 @@ export default function SelfPlanModal({
               </Pressable>
 
               {budgetOpen && (
-                <View
-                  className="absolute left-0 right-0 top-[44px] z-50 overflow-hidden rounded-lg border border-[#D6E0ED] bg-white py-1"
-                  style={{
-                    boxShadow:
-                      '0px 6px 18px rgba(0, 31, 97, 0.15)',
-                    elevation: 8,
-                  }}
-                >
+                <View className="mt-2 overflow-hidden rounded-lg border border-[#D6E0ED] bg-white py-1">
                   {BUDGET_OPTIONS.map((option) => {
                     const selected =
                       budget === option.value;
@@ -401,9 +777,9 @@ export default function SelfPlanModal({
           onPress={() => {
             void handleSubmit();
           }}
-          disabled={submitting}
+          disabled={submitting || imagePicking}
           className={`mt-3 h-[42px] w-full flex-row items-center justify-center gap-2 rounded-lg bg-[#173C76] ${
-            submitting
+            submitting || imagePicking
               ? 'opacity-60'
               : 'active:opacity-80'
           }`}

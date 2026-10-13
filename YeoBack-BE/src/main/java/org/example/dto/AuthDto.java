@@ -1,8 +1,10 @@
+
 package org.example.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.example.entity.UserRole;
 
 public class AuthDto {
 
@@ -32,6 +34,7 @@ public class AuthDto {
         private String nickname;
         private String email;
         private String profileImage;
+        private UserRole role;
     }
 
     // 회원가입 응답
@@ -81,6 +84,7 @@ public class AuthDto {
         private String email;
         private String nickname;
         private String profileImage;
+        private UserRole role;
     }
 
     // 프로필 수정 요청

@@ -22,39 +22,25 @@ public class PlannerController {
         return jwtUtil.extractEmail(token);
     }
 
-    // -------------------------------------------------------------------------
     // Planner
-    // -------------------------------------------------------------------------
-
     @PostMapping
     public ResponseEntity<PlannerDto.PlannerResponse> createPlanner(
             @RequestHeader("Authorization") String authHeader,
             @RequestBody PlannerDto.CreateRequest request
     ) {
-        return ResponseEntity.ok(
-                plannerService.createPlanner(
-                        getEmail(authHeader),
-                        request
-                )
-        );
+        return ResponseEntity.ok(plannerService.createPlanner(getEmail(authHeader), request));
     }
 
     @GetMapping
     public ResponseEntity<List<PlannerDto.PlannerResponse>> getMyPlanners(
             @RequestHeader("Authorization") String authHeader
     ) {
-        return ResponseEntity.ok(
-                plannerService.getMyPlanners(
-                        getEmail(authHeader)
-                )
-        );
+        return ResponseEntity.ok(plannerService.getMyPlanners(getEmail(authHeader)));
     }
 
     @GetMapping("/shared")
     public ResponseEntity<List<PlannerDto.PlannerResponse>> getSharedPlanners() {
-        return ResponseEntity.ok(
-                plannerService.getSharedPlanners()
-        );
+        return ResponseEntity.ok(plannerService.getSharedPlanners());
     }
 
     @PostMapping("/{plannerId}/copy")
@@ -62,28 +48,15 @@ public class PlannerController {
             @RequestHeader("Authorization") String authHeader,
             @PathVariable Long plannerId
     ) {
-        return ResponseEntity.ok(
-                plannerService.copyPlannerAsTemplate(
-                        getEmail(authHeader),
-                        plannerId
-                )
-        );
+        return ResponseEntity.ok(plannerService.copyPlannerAsTemplate(getEmail(authHeader), plannerId));
     }
 
-    /**
-     * Timeline / Data / Note가 같은 plannerId를 기준으로
-     * 동일한 플래너 데이터를 조회한다.
-     *
-     * Note는 여기서 noteContent + details를 같이 받아서
-     * 자유 텍스트와 장소 카드를 함께 렌더링할 수 있다.
-     */
+    /** Timeline / Data / Note가 같은 plannerId로 동일한 데이터를 조회한다. */
     @GetMapping("/{plannerId}")
     public ResponseEntity<PlannerDto.PlannerDetailResponse> getPlanner(
             @PathVariable Long plannerId
     ) {
-        return ResponseEntity.ok(
-                plannerService.getPlanner(plannerId)
-        );
+        return ResponseEntity.ok(plannerService.getPlanner(plannerId));
     }
 
     @PutMapping("/{plannerId}")
@@ -92,13 +65,7 @@ public class PlannerController {
             @PathVariable Long plannerId,
             @RequestBody PlannerDto.UpdateRequest request
     ) {
-        return ResponseEntity.ok(
-                plannerService.updatePlanner(
-                        plannerId,
-                        getEmail(authHeader),
-                        request
-                )
-        );
+        return ResponseEntity.ok(plannerService.updatePlanner(plannerId, getEmail(authHeader), request));
     }
 
     @DeleteMapping("/{plannerId}")
@@ -106,92 +73,54 @@ public class PlannerController {
             @RequestHeader("Authorization") String authHeader,
             @PathVariable Long plannerId
     ) {
-        plannerService.deletePlanner(
-                plannerId,
-                getEmail(authHeader)
-        );
-
+        plannerService.deletePlanner(plannerId, getEmail(authHeader));
         return ResponseEntity.ok("플래너가 삭제되었습니다.");
     }
 
-    // -------------------------------------------------------------------------
     // Note
-    // -------------------------------------------------------------------------
-
-    /**
-     * Note 자동저장 API.
-     *
-     * 프론트에서 debounce 후 호출하면 된다.
-     * noteContent는 plain text / JSON 문자열 모두 저장 가능하다.
-     */
     @PutMapping("/{plannerId}/note")
     public ResponseEntity<PlannerDto.NoteResponse> updateNote(
             @PathVariable Long plannerId,
             @RequestBody PlannerDto.UpdateNoteRequest request
     ) {
-        return ResponseEntity.ok(
-                plannerService.updateNote(
-                        plannerId,
-                        request
-                )
-        );
+        return ResponseEntity.ok(plannerService.updateNote(plannerId, request));
     }
 
-    // -------------------------------------------------------------------------
     // Shared TravelDetail
-    // Timeline / Data가 CRUD하고 Note는 같은 details를 카드로 참조한다.
-    // -------------------------------------------------------------------------
-
     @PostMapping("/{plannerId}/details")
     public ResponseEntity<PlannerDto.DetailResponse> addDetail(
+            @RequestHeader("Authorization") String authHeader,
             @PathVariable Long plannerId,
             @RequestBody PlannerDto.AddDetailRequest request
     ) {
-        return ResponseEntity.ok(
-                plannerService.addDetail(
-                        plannerId,
-                        request
-                )
-        );
+        return ResponseEntity.ok(plannerService.addDetail(plannerId, getEmail(authHeader), request));
     }
 
     @PutMapping("/details/{detailId}")
     public ResponseEntity<PlannerDto.DetailResponse> updateDetail(
+            @RequestHeader("Authorization") String authHeader,
             @PathVariable Long detailId,
             @RequestBody PlannerDto.UpdateDetailRequest request
     ) {
-        return ResponseEntity.ok(
-                plannerService.updateDetail(
-                        detailId,
-                        request
-                )
-        );
+        return ResponseEntity.ok(plannerService.updateDetail(detailId, getEmail(authHeader), request));
     }
 
     @DeleteMapping("/details/{detailId}")
     public ResponseEntity<String> deleteDetail(
+            @RequestHeader("Authorization") String authHeader,
             @PathVariable Long detailId
     ) {
-        plannerService.deleteDetail(detailId);
-
+        plannerService.deleteDetail(detailId, getEmail(authHeader));
         return ResponseEntity.ok("일정이 삭제되었습니다.");
     }
 
-    // -------------------------------------------------------------------------
     // Independent Expense
-    // -------------------------------------------------------------------------
-
     @PostMapping("/{plannerId}/expenses")
     public ResponseEntity<PlannerDto.ExpenseResponse> addExpense(
             @PathVariable Long plannerId,
             @RequestBody PlannerDto.AddExpenseRequest request
     ) {
-        return ResponseEntity.ok(
-                plannerService.addExpense(
-                        plannerId,
-                        request
-                )
-        );
+        return ResponseEntity.ok(plannerService.addExpense(plannerId, request));
     }
 
     @PutMapping("/expenses/{expenseId}")
@@ -199,20 +128,12 @@ public class PlannerController {
             @PathVariable Long expenseId,
             @RequestBody PlannerDto.UpdateExpenseRequest request
     ) {
-        return ResponseEntity.ok(
-                plannerService.updateExpense(
-                        expenseId,
-                        request
-                )
-        );
+        return ResponseEntity.ok(plannerService.updateExpense(expenseId, request));
     }
 
     @DeleteMapping("/expenses/{expenseId}")
-    public ResponseEntity<String> deleteExpense(
-            @PathVariable Long expenseId
-    ) {
+    public ResponseEntity<String> deleteExpense(@PathVariable Long expenseId) {
         plannerService.deleteExpense(expenseId);
-
         return ResponseEntity.ok("지출 항목이 삭제되었습니다.");
     }
 }

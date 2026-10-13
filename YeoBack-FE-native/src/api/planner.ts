@@ -1,3 +1,4 @@
+
 import { apiClient } from '@/api/client';
 
 /* =========================================================
@@ -13,19 +14,14 @@ export type Planner = {
   inviteCode: string;
   ownerNickname: string;
   totalBudget: number | null;
-
-  /**
-   * 여행 전체 대표 이미지.
-   *
-   * TravelDetail.imageUrl과는 별개다.
-   *
-   * - Planner.coverImageUrl
-   *   -> 여행 목록 / 여행 대표 이미지
-   *
-   * - PlannerDetail.imageUrl
-   *   -> 개별 일정 카드 이미지
-   */
   coverImageUrl: string | null;
+  region: string | null;
+
+  // 여행 테마 (복수 선택)
+  themes: string[];
+
+  // 동행 유형 (단일 선택)
+  companionType: string | null;
 };
 
 export type PlannerMember = {
@@ -64,7 +60,6 @@ export type PlannerDetail = {
    * 프론트에서 실제로 표시하는 최종 이미지 URL.
    *
    * 백엔드에서:
-   *
    * 1. 사용자가 직접 업로드한 customImageUrl
    * 2. 기존 장소 DB 이미지
    *
@@ -74,17 +69,11 @@ export type PlannerDetail = {
 
   // 일정 공통 정보
   customTag: string | null;
-
   duration: string | null;
-
   time: string | null;
-
   price: string | null;
-
   currency: string | null;
-
   dayNumber: number;
-
   travelOrder: number;
 
   /**
@@ -102,11 +91,9 @@ export type PlannerDetail = {
 
 /**
  * backend:
- *
  * POST /api/uploads/images
  *
  * response:
- *
  * {
  *   imageUrl: string
  * }
@@ -163,19 +150,12 @@ export type ExpenseCategory =
 
 export type PlannerExpense = {
   expenseId: number;
-
   date: string | null;
-
   time: string | null;
-
   place: string | null;
-
   amount: number | null;
-
   category: ExpenseCategory | null;
-
   memo: string | null;
-
   itemOrder: number | null;
 };
 
@@ -197,9 +177,7 @@ export type PlannerExpense = {
 export type PlannerWithDetails =
   Planner & {
     noteContent: string | null;
-
     details: PlannerDetail[];
-
     members: PlannerMember[];
 
     // 기존 백엔드 응답 호환을 위해 유지
@@ -219,19 +197,21 @@ export type PlannerWithDetails =
  */
 export type CreatePlannerPayload = {
   title: string;
-
   startDate: string;
-
   endDate: string;
-
   shared: boolean;
-
   totalBudget?: number;
 
   /**
    * 여행 대표 이미지.
    */
   coverImageUrl?: string;
+
+  // 여행 테마 (복수 선택)
+  themes?: string[];
+
+  // 동행 유형 (단일 선택)
+  companionType?: string | null;
 };
 
 /**
@@ -252,13 +232,9 @@ export type CreatePlannerPayload = {
  */
 export type UpdatePlannerPayload = {
   title: string;
-
   startDate: string;
-
   endDate: string;
-
   shared: boolean;
-
   totalBudget?: number | null;
 
   /**
@@ -275,6 +251,27 @@ export type UpdatePlannerPayload = {
    * -> 대표 이미지 변경
    */
   coverImageUrl?: string;
+
+  /**
+   * 여행 테마 (복수 선택).
+   *
+   * undefined:
+   * - 요청에 포함하지 않음
+   * - 백엔드에서 기존 테마 유지
+   *
+   * []:
+   * - 선택된 테마 전체 삭제
+   */
+  themes?: string[];
+
+  /**
+   * 동행 유형 (단일 선택).
+   *
+   * undefined:
+   * - 요청에 포함하지 않음
+   * - 백엔드에서 기존 값 유지
+   */
+  companionType?: string | null;
 };
 
 /* =========================================================
@@ -286,11 +283,9 @@ export type UpdatePlannerPayload = {
 export type AddDetailPayload = {
   /**
    * 실제 DB 장소:
-   *
    * placeType + placeId 사용
    *
    * 자유 입력 일정:
-   *
    * customTitle (+ customLocation) 사용
    */
   placeType?:
@@ -299,9 +294,7 @@ export type AddDetailPayload = {
     | 'ACCOMMODATION';
 
   placeId?: number;
-
   customTitle?: string;
-
   customLocation?: string;
 
   // 숙소 / 식당 / 교통 / 관광 / 기타
@@ -313,11 +306,8 @@ export type AddDetailPayload = {
   time?: string;
 
   price?: string;
-
   currency?: string;
-
   dayNumber: number;
-
   travelOrder: number;
 
   // detail 단위 memo
@@ -334,21 +324,13 @@ export type AddDetailPayload = {
 
 export type UpdateDetailPayload = {
   dayNumber: number;
-
   travelOrder: number;
-
   customTitle?: string;
-
   customLocation?: string;
-
   customTag?: string;
-
   duration?: string;
-
   time?: string;
-
   price?: string;
-
   currency?: string;
 
   // 기존 detail memo 값 보존용
@@ -376,17 +358,11 @@ export type UpdateDetailPayload = {
 
 type AddExpensePayload = {
   date?: string;
-
   time?: string;
-
   place?: string;
-
   amount?: number;
-
   category?: ExpenseCategory;
-
   memo?: string;
-
   itemOrder?: number;
 };
 
@@ -454,14 +430,12 @@ export async function createPlanner(
  * Timeline / Data / Note 공통 조회.
  *
  * Note에서는:
- *
  * - data.noteContent
  * - data.details
  *
  * 를 같이 사용한다.
  *
  * 여행 대표 이미지는:
- *
  * - data.coverImageUrl
  *
  * 로 조회 가능하다.
@@ -528,16 +502,13 @@ export async function copyPlanner(
  * Image Upload API
  *
  * backend:
- *
  * POST /api/uploads/images
- *
  * multipart/form-data
  *
  * field name:
  * file
  *
  * 이 API는:
- *
  * - TravelDetail 이미지
  * - Planner 대표 이미지
  *
@@ -641,7 +612,6 @@ export async function uploadPlannerImageFile(
  * 저장 버튼 없이 debounce 자동저장에 사용.
  *
  * backend:
- *
  * PUT /api/planners/{plannerId}/note
  * ======================================================= */
 

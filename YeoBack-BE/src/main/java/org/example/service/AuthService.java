@@ -1,3 +1,4 @@
+
 package org.example.service;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -63,7 +64,14 @@ public class AuthService {
                         )
                 );
 
-        return new AuthDto.LoginResponse(accessToken, refreshToken, user.getNickname(), user.getEmail(), user.getProfileImage());
+        return new AuthDto.LoginResponse(
+                accessToken,
+                refreshToken,
+                user.getNickname(),
+                user.getEmail(),
+                user.getProfileImage(),
+                user.getRole()
+        );
     }
 
     @Transactional
@@ -98,7 +106,13 @@ public class AuthService {
     @Transactional(readOnly = true)
     public AuthDto.MyPageResponse getMyPage(String email) {
         User user = findUserByEmail(email);
-        return new AuthDto.MyPageResponse(user.getEmail(), user.getNickname(), user.getProfileImage());
+
+        return new AuthDto.MyPageResponse(
+                user.getEmail(),
+                user.getNickname(),
+                user.getProfileImage(),
+                user.getRole()
+        );
     }
 
     // 프로필 수정
@@ -106,7 +120,13 @@ public class AuthService {
     public AuthDto.MyPageResponse updateProfile(String email, AuthDto.UpdateProfileRequest request) {
         User user = findUserByEmail(email);
         user.updateProfile(request.getNickname(), request.getProfileImage());
-        return new AuthDto.MyPageResponse(user.getEmail(), user.getNickname(), user.getProfileImage());
+
+        return new AuthDto.MyPageResponse(
+                user.getEmail(),
+                user.getNickname(),
+                user.getProfileImage(),
+                user.getRole()
+        );
     }
 
     // 비밀번호 변경 (로그인 상태)
