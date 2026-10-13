@@ -1,4 +1,3 @@
-
 package org.example.entity;
 
 import jakarta.persistence.*;
@@ -38,6 +37,10 @@ public class Challenge {
     @Column(name = "cover_image_url", length = 1000)
     private String coverImageUrl;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "map_template_id")
+    private MapTemplate mapTemplate;
+
     @Column(nullable = false)
     @Builder.Default
     private boolean active = true;
@@ -64,6 +67,10 @@ public class Challenge {
         this.targetCount = targetCount;
         this.badgeImageUrl = badgeImageUrl;
         this.coverImageUrl = coverImageUrl;
+    }
+
+    public void updateMapTemplate(MapTemplate mapTemplate) {
+        this.mapTemplate = mapTemplate;
     }
 
     public void updateActive(boolean active) {

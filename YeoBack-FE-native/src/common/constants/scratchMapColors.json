@@ -1,0 +1,17 @@
+{
+  "locked": "#CAD6E2",
+  "gold": "#F4C84C",
+  "goldLight": "#FFF9D6",
+  "pastel": {
+    "pink": "#F7C8D0",
+    "mint": "#BCE7D2",
+    "yellow": "#F9E5A8",
+    "lavender": "#D8C9F3",
+    "sky": "#BBDFF5",
+    "apricot": "#FFD7B5",
+    "lime": "#D7E7B2",
+    "lilac": "#E9CBE7",
+    "teal": "#BCE3E2",
+    "beige": "#F3D5B8"
+  }
+}

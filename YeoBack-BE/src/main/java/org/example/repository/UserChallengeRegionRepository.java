@@ -22,4 +22,6 @@ public interface UserChallengeRegionRepository extends JpaRepository<UserChallen
             Long userId,
             Long challengeId
     );
+
+    boolean existsByChallengeRegion_RegionId(Long regionId);
 }

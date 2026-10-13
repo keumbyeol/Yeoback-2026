@@ -3,6 +3,7 @@ package org.example.config;
 
 import lombok.RequiredArgsConstructor;
 import jakarta.annotation.PostConstruct;
+
 import org.example.config.oauth.OAuth2SuccessHandler;
 import org.example.repository.UserRepository;
 import org.example.service.CustomOAuth2UserService;
@@ -11,12 +12,15 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import org.springframework.http.HttpStatus;
+
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -163,6 +167,41 @@ public class SecurityConfig {
                                 // ---------------------------------
                                 .anyRequest()
                                 .authenticated()
+                )
+
+                // =================================================
+                // API 인증 및 권한 오류 처리
+                //
+                // 기존:
+                // 인증되지 않은 API 요청이 /login으로 이동할 수 있음
+                //
+                // 수정:
+                // 인증 실패 -> 401 Unauthorized
+                // 권한 부족 -> 403 Forbidden
+                //
+                // API 이외의 OAuth2 로그인 동작은 유지
+                // =================================================
+                .exceptionHandling(exception ->
+                        exception
+
+                                .defaultAuthenticationEntryPointFor(
+                                        (request, response, authException) -> {
+                                            response.sendError(
+                                                    HttpStatus.UNAUTHORIZED.value(),
+                                                    "Unauthorized"
+                                            );
+                                        },
+                                        new AntPathRequestMatcher("/api/**")
+                                )
+
+                                .accessDeniedHandler(
+                                        (request, response, accessDeniedException) -> {
+                                            response.sendError(
+                                                    HttpStatus.FORBIDDEN.value(),
+                                                    "Forbidden"
+                                            );
+                                        }
+                                )
                 )
 
                 // =================================================
