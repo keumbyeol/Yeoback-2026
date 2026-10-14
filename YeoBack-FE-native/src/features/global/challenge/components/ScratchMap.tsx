@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Platform,
@@ -7,7 +8,11 @@ import {
   View,
 } from 'react-native';
 import { Minus, Plus, RotateCcw } from 'lucide-react-native';
-import Svg, { Path, Rect } from 'react-native-svg';
+import Svg, {
+  Path,
+  Rect,
+  Text as SvgText,
+} from 'react-native-svg';
 
 import type {
   ChallengeMapTemplate,
@@ -50,6 +55,12 @@ type WebTarget = {
   };
 };
 
+type LabelPosition = {
+  x: number;
+  y: number;
+  fontSize: number;
+};
+
 const LOCKED_COLOR = colors.locked;
 const PASTEL_COLORS = Object.values(colors.pastel);
 const GOLD_COLOR = colors.gold;
@@ -89,6 +100,156 @@ function parseViewBox(viewBox?: string | null) {
   };
 }
 
+function getRegionName(region: {
+  regionCode: string;
+  regionName?: string | null;
+  name?: string | null;
+  displayName?: string | null;
+}) {
+  const original =
+    region.regionName ||
+    region.name ||
+    region.displayName ||
+    region.regionCode;
+
+  return original
+    .replace(/특별자치시$/, '')
+    .replace(/특별자치도$/, '')
+    .replace(/특별시$/, '')
+    .replace(/광역시$/, '')
+    .replace(/자치시$/, '')
+    .replace(/자치도$/, '')
+    .replace(/시$/, '')
+    .replace(/군$/, '')
+    .replace(/구$/, '')
+    .replace(/도$/, '');
+}
+
+function getLabelPositionFromPath(
+  path: SVGPathElement,
+  name: string
+): LabelPosition | null {
+  const bbox = path.getBBox();
+
+  if (
+    !Number.isFinite(bbox.x) ||
+    !Number.isFinite(bbox.y) ||
+    bbox.width <= 0 ||
+    bbox.height <= 0
+  ) {
+    return null;
+  }
+  const svg = path.ownerSVGElement;
+
+  if (
+    !svg ||
+    typeof path.isPointInFill !== 'function'
+  ) {
+    return null;
+  }
+
+  const point = svg.createSVGPoint();
+
+  const columns = 55;
+  const rows = Math.max(
+    20,
+    Math.round(55 * (bbox.height / Math.max(bbox.width, 1)))
+  );
+
+  const cellWidth = bbox.width / columns;
+  const cellHeight = bbox.height / rows;
+
+  const inside: boolean[][] = [];
+
+  for (let row = 0; row < rows; row++) {
+    inside[row] = [];
+
+    for (let col = 0; col < columns; col++) {
+      point.x = bbox.x + (col + 0.5) * cellWidth;
+      point.y = bbox.y + (row + 0.5) * cellHeight;
+
+      inside[row][col] = path.isPointInFill(point);
+    }
+  }
+
+  const fontSizes = [10, 9, 8, 7, 6, 5];
+
+  const centerX = bbox.x + bbox.width / 2;
+  const centerY = bbox.y + bbox.height / 2;
+
+  for (const fontSize of fontSizes) {
+    const textWidth =
+      name.length * fontSize * 0.95;
+
+    const halfWidth = textWidth / 2 + 1.5;
+    const halfHeight = fontSize * 0.7 + 1;
+
+    let best:
+      | {
+          x: number;
+          y: number;
+          score: number;
+        }
+      | undefined;
+
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < columns; col++) {
+        if (!inside[row][col]) continue;
+
+        const x =
+          bbox.x + (col + 0.5) * cellWidth;
+
+        const y =
+          bbox.y + (row + 0.5) * cellHeight;
+
+        const samplePoints = [
+          [x, y],
+          [x - halfWidth, y],
+          [x + halfWidth, y],
+          [x, y - halfHeight],
+          [x, y + halfHeight],
+          [x - halfWidth, y - halfHeight],
+          [x + halfWidth, y - halfHeight],
+          [x - halfWidth, y + halfHeight],
+          [x + halfWidth, y + halfHeight],
+          [x - halfWidth / 2, y],
+          [x + halfWidth / 2, y],
+        ];
+
+        const fits = samplePoints.every(([px, py]) => {
+          point.x = px;
+          point.y = py;
+
+          return path.isPointInFill(point);
+        });
+
+        if (!fits) continue;
+
+        const distanceFromCenter = Math.hypot(
+          x - centerX,
+          y - centerY
+        );
+
+        const score = -distanceFromCenter;
+
+        if (!best || score > best.score) {
+          best = { x, y, score };
+        }
+      }
+    }
+
+    if (best) {
+      return {
+        x: best.x,
+        y: best.y,
+        fontSize,
+      };
+    }
+  }
+
+  return null;
+}
+
 export function ScratchMap({
   mapTemplate,
   regions,
@@ -102,6 +263,10 @@ export function ScratchMap({
 
   const [fadingCode, setFadingCode] = useState<string | null>(null);
   const [fadeProgress, setFadeProgress] = useState(0);
+
+  const [labelPositions, setLabelPositions] = useState<
+    Record<string, LabelPosition>
+  >({});
 
   const viewportRef = useRef<View>(null);
   const horizontalScrollRef = useRef<ScrollView>(null);
@@ -158,6 +323,24 @@ export function ScratchMap({
     [mapTemplate?.regions]
   );
 
+  const regionNames = useMemo(() => {
+    const names = new Map<string, string>();
+
+    sortedRegions.forEach((region) => {
+      names.set(
+        region.regionCode,
+        getRegionName({
+          regionCode: region.regionCode,
+          regionName: (region as any).regionName,
+          name: (region as any).name,
+          displayName: (region as any).displayName,
+        })
+      );
+    });
+
+    return names;
+  }, [sortedRegions]);
+
   const clearFadeTimer = useCallback(() => {
     if (fadeTimerRef.current !== null) {
       clearInterval(fadeTimerRef.current);
@@ -194,8 +377,8 @@ export function ScratchMap({
     (regionCode: string, regionId: number) => {
       if (
         revealLockRef.current ||
-        revealingRegionId !== null &&
-          revealingRegionId !== undefined ||
+        (revealingRegionId !== null &&
+          revealingRegionId !== undefined) ||
         !onRevealRegion
       ) {
         return;
@@ -621,6 +804,50 @@ export function ScratchMap({
     regionsByCode,
   ]);
 
+  useEffect(() => {
+    if (Platform.OS !== 'web') {
+      return;
+    }
+
+    if (!mapTemplate || !viewportWidth) {
+      return;
+    }
+
+    const positions: Record<string, LabelPosition> = {};
+
+    for (const region of sortedRegions) {
+      const element = document.getElementById(
+        `scratch-region-${region.mapRegionId}`
+      );
+
+      if (!(element instanceof SVGPathElement)) {
+        continue;
+      }
+
+      const name = regionNames.get(region.regionCode);
+
+      if (!name) {
+        continue;
+      }
+
+      const position = getLabelPositionFromPath(
+        element,
+        name
+      );
+
+      if (position) {
+        positions[region.regionCode] = position;
+      }
+    }
+
+    setLabelPositions(positions);
+  }, [
+    mapTemplate,
+    sortedRegions,
+    regionNames,
+    viewportWidth,
+  ]);
+
   if (
     !mapTemplate ||
     !mapTemplate.regions?.length
@@ -947,6 +1174,55 @@ export function ScratchMap({
                     );
                   }
                 )}
+
+                {sortedRegions.map((region) => {
+                  const challengeRegion = regionsByCode.get(
+                    region.regionCode
+                  );
+
+                  const isRevealed =
+                    challengeRegion?.status === 'REVEALED';
+
+                  const isFading =
+                    fadingCode === region.regionCode;
+
+                  if (!isRevealed && !isFading) {
+                    return null;
+                  }
+
+                  const position =
+                    labelPositions[region.regionCode];
+
+                  if (!position) {
+                    return null;
+                  }
+
+                  const regionName =
+                    regionNames.get(region.regionCode) ??
+                    region.regionCode;
+
+                  return (
+                    <SvgText
+                      key={`label-${region.mapRegionId}`}
+                      x={position.x}
+                      y={position.y}
+                      fontSize={position.fontSize}
+                      fontFamily="Pretendard-Light"
+                      fontWeight="200"
+                      fill="#42556B"
+                      textAnchor="middle"
+                      alignmentBaseline="middle"
+                      opacity={
+                        isFading
+                          ? fadeProgress
+                          : 1
+                      }
+                      pointerEvents="none"
+                    >
+                      {regionName}
+                    </SvgText>
+                  );
+                })}
               </Svg>
             </ScrollView>
           </ScrollView>
