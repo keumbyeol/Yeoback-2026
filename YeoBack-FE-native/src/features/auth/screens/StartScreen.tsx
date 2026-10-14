@@ -1,3 +1,4 @@
+
 import { useRouter } from 'expo-router';
 import { useWindowDimensions, Image, ScrollView, Text, View } from 'react-native';
 
@@ -195,11 +196,11 @@ export default function StartScreen() {
 
                   <View className="shrink">
                     <Text className="font-pretendard-medium text-[19px] text-text">
-                      자유로운 기록
+                      맞춤형 여행 설계
                     </Text>
 
                     <Text className="mt-1 font-pretendard-extralight text-[14px] leading-5 text-text-muted">
-                      타임라인·노트·데이터로 자유롭게
+                      타임라인·데이터·노트로 자유롭게
                     </Text>
                   </View>
                 </View>
@@ -216,11 +217,11 @@ export default function StartScreen() {
 
                   <View className="shrink">
                     <Text className="font-pretendard-medium text-[19px] text-text">
-                      AI 여행 추천
+                      스마트한 예산 관리
                     </Text>
 
                     <Text className="mt-1 font-pretendard-extralight text-[14px] leading-5 text-text-muted">
-                      취향과 일정에 맞춰 한 번에
+                      여행 예산부터 동행자 정산까지
                     </Text>
                   </View>
                 </View>
@@ -237,11 +238,11 @@ export default function StartScreen() {
 
                   <View className="shrink">
                     <Text className="font-pretendard-medium text-[19px] text-text">
-                      함께 만드는 여행
+                      여행 챌린지
                     </Text>
 
                     <Text className="mt-1 font-pretendard-extralight text-[14px] leading-5 text-text-muted">
-                      일행과 계획을 공유하고 함께
+                      여행의 기록을 새로운 성취로
                     </Text>
                   </View>
                 </View>
