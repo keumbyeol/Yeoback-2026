@@ -3,281 +3,311 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from 'axios';
 
+import { Platform } from 'react-native';
+
 import { tokenStorage } from '@/lib/auth/tokenStorage';
 
-
-const API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_BASE_URL;
-
-
-export const apiClient =
-  axios.create({
-    baseURL:
-      API_BASE_URL,
-
-    headers: {
-      'Content-Type':
-        'application/json',
-    },
-  });
-
-
 // =============================================================================
-// Refresh 전용 axios
-//
-// apiClient를 사용하면 response interceptor가 다시 실행될 수 있으므로
-// 재발급 요청은 별도 axios instance를 사용한다.
+// API BASE URL
 // =============================================================================
 
-const refreshClient =
-  axios.create({
-    baseURL:
-      API_BASE_URL,
+// 웹: EXPO_PUBLIC_API_BASE_URL (localhost)
+// 모바일: EXPO_PUBLIC_API_BASE_URL_NATIVE (PC IP), 없으면 기본값 사용
+const ENV_API_BASE_URL =
+  Platform.OS === 'web'
+    ? process.env.EXPO_PUBLIC_API_BASE_URL
+    : process.env.EXPO_PUBLIC_API_BASE_URL_NATIVE ??
+      process.env.EXPO_PUBLIC_API_BASE_URL;
 
-    headers: {
-      'Content-Type':
-        'application/json',
-    },
-  });
+function isPrivateNetworkHost(hostname: string): boolean {
+  return (
+    /^192\.168\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+    /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+    /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(hostname)
+  );
+}
 
+function resolveApiBaseUrl(): string {
+  if (!ENV_API_BASE_URL) {
+    throw new Error(
+      'EXPO_PUBLIC_API_BASE_URL이 설정되지 않았습니다.'
+    );
+  }
+
+  if (
+    Platform.OS !== 'web' ||
+    typeof window === 'undefined'
+  ) {
+    return ENV_API_BASE_URL;
+  }
+
+  const hostname = window.location.hostname;
+
+  if (!isPrivateNetworkHost(hostname)) {
+    return ENV_API_BASE_URL;
+  }
+
+  try {
+    const apiUrl = new URL(ENV_API_BASE_URL);
+
+    if (
+      apiUrl.hostname === 'localhost' ||
+      apiUrl.hostname === '127.0.0.1'
+    ) {
+      apiUrl.hostname = hostname;
+
+      return apiUrl.toString().replace(/\/$/, '');
+    }
+  } catch {
+    return ENV_API_BASE_URL;
+  }
+
+  return ENV_API_BASE_URL;
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
+
+const API_TIMEOUT = 10000;
+
+if (__DEV__) {
+  console.log('[API] Base URL:', API_BASE_URL);
+}
+
+// =============================================================================
+// Axios Instances
+// =============================================================================
+
+export const apiClient = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: API_TIMEOUT,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+const refreshClient = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: API_TIMEOUT,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// =============================================================================
+// Types
+// =============================================================================
 
 type ReissueResponse = {
   accessToken: string;
 };
 
-
 type RetryableRequestConfig =
   InternalAxiosRequestConfig & {
     _retry?: boolean;
+    _startedAt?: number;
   };
 
-
 // =============================================================================
-// 동시에 여러 요청에서 401이 발생해도
-// refresh 요청은 한 번만 실행
+// Debug Helpers
 // =============================================================================
 
-let refreshPromise:
-  Promise<string> | null =
-    null;
+function getElapsedTime(
+  config?: RetryableRequestConfig
+): number | null {
+  if (!config?._startedAt) {
+    return null;
+  }
 
+  return Date.now() - config._startedAt;
+}
 
-async function refreshAccessToken():
-  Promise<string> {
+// =============================================================================
+// API 오류 로그
+// =============================================================================
 
-  if (
-    refreshPromise
-  ) {
+function logApiError(error: AxiosError) {
+  if (!__DEV__) {
+    return;
+  }
 
+  const config = error.config as
+    | RetryableRequestConfig
+    | undefined;
+
+  const responseData = error.response?.data;
+
+  console.error('[API ERROR]', {
+    method: config?.method?.toUpperCase(),
+    url: config?.url,
+    baseURL: config?.baseURL,
+
+    // HTTP 상태 코드
+    status: error.response?.status ?? null,
+
+    // Axios 오류 코드
+    code: error.code ?? null,
+
+    // Axios 기본 오류 메시지
+    message: error.message,
+
+    // 백엔드에서 반환한 실제 오류 응답
+    responseData: responseData ?? null,
+
+    // 요청 처리 시간
+    elapsedMs: getElapsedTime(config),
+  });
+}
+
+// =============================================================================
+// Refresh Token
+// =============================================================================
+
+let refreshPromise: Promise<string> | null = null;
+
+async function refreshAccessToken(): Promise<string> {
+  if (refreshPromise) {
     return refreshPromise;
   }
 
+  refreshPromise = (async () => {
+    const refreshToken =
+      await tokenStorage.getRefreshToken();
 
-  refreshPromise =
-    (
-      async () => {
+    if (!refreshToken) {
+      throw new Error('Refresh Token이 없습니다.');
+    }
 
-        const refreshToken =
-          await tokenStorage
-            .getRefreshToken();
-
-
-        if (
-          !refreshToken
-        ) {
-
-          throw new Error(
-            'Refresh Token이 없습니다.',
-          );
+    const { data } =
+      await refreshClient.post<ReissueResponse>(
+        '/api/auth/reissue',
+        null,
+        {
+          headers: {
+            'Refresh-Token': `Bearer ${refreshToken}`,
+          },
         }
+      );
 
+    if (!data.accessToken) {
+      throw new Error(
+        '새 Access Token을 받지 못했습니다.'
+      );
+    }
 
-        const {
-          data,
-        } =
-          await refreshClient.post<ReissueResponse>(
-            '/api/auth/reissue',
-            null,
-            {
-              headers: {
-                'Refresh-Token':
-                  `Bearer ${refreshToken}`,
-              },
-            },
-          );
+    await tokenStorage.set(data.accessToken);
 
-
-        if (
-          !data.accessToken
-        ) {
-
-          throw new Error(
-            '새 Access Token을 받지 못했습니다.',
-          );
-        }
-
-
-        await tokenStorage.set(
-          data.accessToken,
-        );
-
-
-        return data.accessToken;
-      }
-    )();
-
+    return data.accessToken;
+  })();
 
   try {
-
     return await refreshPromise;
-
   } finally {
-
-    refreshPromise =
-      null;
+    refreshPromise = null;
   }
 }
-
 
 // =============================================================================
 // Request Interceptor
 // =============================================================================
 
 apiClient.interceptors.request.use(
-  async (
-    config,
-  ) => {
+  async (config) => {
+    const requestConfig =
+      config as RetryableRequestConfig;
 
-    const token =
-      await tokenStorage.get();
+    requestConfig._startedAt = Date.now();
 
+    const token = await tokenStorage.get();
 
-    if (
-      token
-    ) {
-
+    if (token) {
       config.headers.Authorization =
         `Bearer ${token}`;
     }
 
+    if (__DEV__) {
+      console.log('[API REQUEST]', {
+        method: config.method?.toUpperCase(),
+        url: config.url,
+        baseURL: config.baseURL,
+      });
+    }
 
     return config;
-  },
+  }
 );
-
 
 // =============================================================================
 // Response Interceptor
 // =============================================================================
 
 apiClient.interceptors.response.use(
+  (response) => {
+    if (__DEV__) {
+      const config =
+        response.config as RetryableRequestConfig;
 
-  (
-    response,
-  ) => {
+      console.log('[API SUCCESS]', {
+        method: config.method?.toUpperCase(),
+        url: config.url,
+        status: response.status,
+        elapsedMs: getElapsedTime(config),
+      });
+    }
 
     return response;
   },
 
+  async (error: AxiosError) => {
+    logApiError(error);
 
-  async (
-    error:
-      AxiosError,
-  ) => {
-
-    const status =
-      error.response?.status;
-
+    const status = error.response?.status;
 
     const originalRequest =
       error.config as
-        RetryableRequestConfig | undefined;
+        | RetryableRequestConfig
+        | undefined;
 
-
-    // 401이 아니거나
-    // 재시도할 원래 요청이 없다면 그대로 실패
+    // 401이 아니면 원래 오류 전달
     if (
       status !== 401 ||
       !originalRequest
     ) {
-
-      return Promise.reject(
-        error,
-      );
+      return Promise.reject(error);
     }
 
-
-    // 이미 한 번 refresh 후 재시도한 요청이
-    // 또 401이면 무한 반복 방지
-    if (
-      originalRequest._retry
-    ) {
-
+    // 재시도한 요청이 다시 401이면 종료
+    if (originalRequest._retry) {
       await tokenStorage.clear();
 
-
-      return Promise.reject(
-        error,
-      );
+      return Promise.reject(error);
     }
 
-
-    // 로그인 / 회원가입 / reissue 요청은
-    // refresh 대상에서 제외
     const requestUrl =
       originalRequest.url ?? '';
 
-
+    // 인증 관련 API는 재발급 대상에서 제외
     if (
-      requestUrl.includes(
-        '/api/auth/login',
-      ) ||
-      requestUrl.includes(
-        '/api/auth/signup',
-      ) ||
-      requestUrl.includes(
-        '/api/auth/reissue',
-      )
+      requestUrl.includes('/api/auth/login') ||
+      requestUrl.includes('/api/auth/signup') ||
+      requestUrl.includes('/api/auth/reissue')
     ) {
-
-      return Promise.reject(
-        error,
-      );
+      return Promise.reject(error);
     }
 
-
-    originalRequest._retry =
-      true;
-
+    originalRequest._retry = true;
 
     try {
-
       const newAccessToken =
         await refreshAccessToken();
-
 
       originalRequest.headers.Authorization =
         `Bearer ${newAccessToken}`;
 
-
-      // 기존에 실패했던 API를
-      // 새 Access Token으로 다시 실행
-      return apiClient(
-        originalRequest,
-      );
-
-    } catch (
-      refreshError
-    ) {
-
-      // Refresh Token까지 만료/불일치한 경우에만
-      // 실제 로그인 정보를 제거
+      return apiClient(originalRequest);
+    } catch (refreshError) {
       await tokenStorage.clear();
 
-
-      return Promise.reject(
-        refreshError,
-      );
+      return Promise.reject(refreshError);
     }
-  },
+  }
 );

@@ -1,4 +1,3 @@
-
 import { apiClient } from '@/api/client';
 
 export type PlannerActivityAction =
@@ -6,7 +5,10 @@ export type PlannerActivityAction =
   | 'UPDATED'
   | 'DELETED';
 
-export type PlannerActivityTarget = 'SCHEDULE';
+// 활동 대상 유형
+export type PlannerActivityTarget =
+  | 'SCHEDULE'
+  | 'GROUP_FUND';
 
 export interface PlannerActivity {
   logId: number;

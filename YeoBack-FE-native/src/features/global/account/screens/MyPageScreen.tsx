@@ -20,6 +20,8 @@ import {
   IconMoreHorizontal,
 } from '@/common/components/icon/Icons';
 import { FriendModal } from '@/features/global/account/modals/FriendModal';
+import AccountManagementModal from '@/features/global/account/modals/AccountManagementModal';
+import NewPlanModal from '@/features/planner/creation/modals/NewPlanModal';
 import { GuideCard } from '@/features/global/account/components/GuideCard';
 import {
   setActivePlannerIdImmediate,
@@ -92,6 +94,8 @@ export default function MyPageScreen() {
 
   const [menuOpenId, setMenuOpenId] = useState<number | null>(null);
   const [friendModalOpen, setFriendModalOpen] = useState(false);
+  const [accountModalOpen, setAccountModalOpen] = useState(false);
+  const [newPlanModalOpen, setNewPlanModalOpen] = useState(false);
   const [focusFriendInput, setFocusFriendInput] = useState(false);
 
   const [tripScrollX, setTripScrollX] = useState(0);
@@ -224,7 +228,7 @@ export default function MyPageScreen() {
       return;
     }
 
-    router.push('/planner/creation/new');
+    setNewPlanModalOpen(true);
   };
 
   const openTripMenuRoute = async (
@@ -380,6 +384,19 @@ export default function MyPageScreen() {
               </View>
             </View>
           </View>
+
+          <Pressable
+            onPress={() => setAccountModalOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel="내 계좌 관리"
+            className="flex-row items-center justify-between rounded-xl border border-[#DCE5F0] bg-[#FCFDFE] px-5 py-4 active:bg-[#EFF4FA]"
+          >
+            <View className="gap-1">
+              <Text className="font-pretendard-semibold text-[16px] text-[#173C76]">내 계좌 관리</Text>
+              <Text className="font-pretendard text-[12px] text-[#7185A1]">정산받을 계좌 등록 · 대표 계좌 설정</Text>
+            </View>
+            <Text className="font-pretendard text-[22px] text-[#7185A1]">›</Text>
+          </Pressable>
 
           <View className="h-px w-full bg-[rgba(0,31,97,0.18)]" />
 
@@ -621,6 +638,16 @@ export default function MyPageScreen() {
           </View>
         </View>
       </ScrollView>
+
+      <NewPlanModal
+        visible={newPlanModalOpen}
+        onClose={() => setNewPlanModalOpen(false)}
+      />
+
+      <AccountManagementModal
+        visible={accountModalOpen}
+        onClose={() => setAccountModalOpen(false)}
+      />
 
       <FriendModal
         visible={friendModalOpen}

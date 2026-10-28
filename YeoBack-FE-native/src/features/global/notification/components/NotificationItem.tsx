@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -48,9 +47,14 @@ export default function NotificationItem({
     'accept' | 'reject' | null
   >(null);
 
+  const isSettlementRequest =
+    notification.type === 'SETTLEMENT_TRANSFER_REQUEST' ||
+    notification.type === 'GROUP_CONTRIBUTION_REQUEST';
+
   const isRequest =
     notification.type === 'FRIEND_REQUEST' ||
-    notification.type === 'PLANNER_INVITATION';
+    notification.type === 'PLANNER_INVITATION' ||
+    isSettlementRequest;
 
   const actionStatus =
     notification.actionStatus ??
@@ -145,7 +149,9 @@ export default function NotificationItem({
             <Pressable
               disabled={processing !== null}
               accessibilityRole="button"
-              accessibilityLabel="요청 수락"
+              accessibilityLabel={
+                isSettlementRequest ? '입금 확인' : '요청 수락'
+              }
               onPress={(event) => {
                 event.stopPropagation?.();
                 void handleAccept();
@@ -158,13 +164,10 @@ export default function NotificationItem({
               })}
             >
               {processing === 'accept' ? (
-                <ActivityIndicator
-                  size="small"
-                  color="#173C76"
-                />
+                <ActivityIndicator size="small" color="#173C76" />
               ) : (
                 <Text className="font-pretendard-semibold text-[10px] text-[#173C76]">
-                  수락
+                  {isSettlementRequest ? '입금 확인' : '수락'}
                 </Text>
               )}
             </Pressable>
@@ -186,10 +189,7 @@ export default function NotificationItem({
               })}
             >
               {processing === 'reject' ? (
-                <ActivityIndicator
-                  size="small"
-                  color="#FFFFFF"
-                />
+                <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
                 <Text className="font-pretendard-semibold text-[10px] text-white">
                   거절
@@ -208,7 +208,9 @@ export default function NotificationItem({
             </View>
 
             <Text className="font-pretendard-semibold text-[10px] text-[#6682AA]">
-              수락 완료했습니다.
+              {isSettlementRequest
+                ? '입금 확인 완료'
+                : '수락 완료했습니다.'}
             </Text>
           </View>
         )}

@@ -1,5 +1,4 @@
-
-package org.example.config;
+ package org.example.config;
 
 import lombok.RequiredArgsConstructor;
 import jakarta.annotation.PostConstruct;
@@ -26,6 +25,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -243,13 +243,24 @@ public class SecurityConfig {
         CorsConfiguration configuration =
                 new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-                Arrays.stream(
-                                allowedOrigin.split(",")
-                        )
+        // 기존에 등록한 주소를 유지하면서 로컬 개발용 사설 IP 패턴도 허용합니다.
+        // 운영 환경에 배포할 때는 사설 IP 패턴을 제거하거나 개발 프로필로 분리하세요.
+        List<String> allowedPatterns = new ArrayList<>(
+                Arrays.stream(allowedOrigin.split(","))
                         .map(String::trim)
+                        .filter(origin -> !origin.isBlank())
                         .toList()
         );
+
+        allowedPatterns.add("http://localhost:*");
+        allowedPatterns.add("http://127.0.0.1:*");
+        allowedPatterns.add("http://192.168.*.*:*");
+        allowedPatterns.add("http://10.*.*.*:*");
+        for (int secondOctet = 16; secondOctet <= 31; secondOctet++) {
+            allowedPatterns.add("http://172." + secondOctet + ".*.*:*");
+        }
+
+        configuration.setAllowedOriginPatterns(allowedPatterns);
 
         configuration.setAllowedMethods(
                 List.of(

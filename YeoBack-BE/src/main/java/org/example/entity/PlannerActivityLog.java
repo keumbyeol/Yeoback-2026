@@ -65,6 +65,9 @@ public class PlannerActivityLog {
     }
 
     public enum TargetType {
-        SCHEDULE
+        SCHEDULE,
+        GROUP_FUND,
+        PERSONAL_ADVANCE
     }
+
 }

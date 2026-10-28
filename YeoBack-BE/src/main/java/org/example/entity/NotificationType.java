@@ -2,15 +2,20 @@ package org.example.entity;
 
 public enum NotificationType {
 
-    // 친구 요청을 받음
+
+    // 기존 알림
     FRIEND_REQUEST,
-
-    // 내가 보낸 친구 요청을 상대가 수락함
     FRIEND_ACCEPTED,
-
-    // 플래너 초대를 받음
     PLANNER_INVITATION,
+    PLANNER_INVITATION_ACCEPTED,
 
-    // 내가 보낸 플래너 초대를 상대가 수락함
-    PLANNER_INVITATION_ACCEPTED
+    // 선결제 정산
+    SETTLEMENT_TRANSFER_REQUEST,
+    SETTLEMENT_TRANSFER_ACCEPTED,
+    SETTLEMENT_TRANSFER_REJECTED,
+
+    // 공동경비
+    GROUP_CONTRIBUTION_REQUEST,
+    GROUP_CONTRIBUTION_ACCEPTED,
+    GROUP_CONTRIBUTION_REJECTED
 }

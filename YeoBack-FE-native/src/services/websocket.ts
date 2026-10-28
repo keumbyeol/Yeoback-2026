@@ -4,6 +4,7 @@ import {
   type StompSubscription,
 } from '@stomp/stompjs';
 
+import { Platform } from 'react-native';
 import { tokenStorage } from '@/lib/auth/tokenStorage';
 
 // =============================================================================
@@ -143,7 +144,6 @@ function decodeJwtPayload(token: string): JwtPayload | null {
     );
 
     const json = new TextDecoder().decode(bytes);
-
     const payload: unknown = JSON.parse(json);
 
     if (
@@ -226,53 +226,48 @@ function stopClientReconnection(client: Client): void {
 // =============================================================================
 
 function getWebSocketUrl(): string {
-  const apiBaseUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
+  const envApiBaseUrl =
+    Platform.OS === 'web'
+      ? process.env.EXPO_PUBLIC_API_BASE_URL
+      : process.env.EXPO_PUBLIC_API_BASE_URL_NATIVE ??
+        process.env.EXPO_PUBLIC_API_BASE_URL;
 
-  console.log(
-    '[WebSocket] 실제 API URL:',
-    JSON.stringify(apiBaseUrl),
-  );
-
-  if (!apiBaseUrl) {
-    throw new Error(
-      'EXPO_PUBLIC_API_BASE_URL이 설정되지 않았습니다.',
-    );
+  if (!envApiBaseUrl) {
+    throw new Error('API 주소가 설정되지 않았습니다.');
   }
 
-  const normalized = apiBaseUrl.trim().replace(/\/+$/, '');
+  const apiUrl = new URL(envApiBaseUrl.trim());
 
-  console.log(
-    '[WebSocket] 정규화 API URL:',
-    JSON.stringify(normalized),
-  );
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    const hostname = window.location.hostname;
 
-  if (normalized.startsWith('https://')) {
-    const webSocketUrl =
-      normalized.replace('https://', 'wss://') + '/ws';
+    const isPrivateHost =
+      /^192\.168\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+      /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+      /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(
+        hostname,
+      );
 
-    console.log(
-      '[WebSocket] 최종 WebSocket URL:',
-      webSocketUrl,
-    );
-
-    return webSocketUrl;
+    if (
+      isPrivateHost &&
+      (apiUrl.hostname === 'localhost' ||
+        apiUrl.hostname === '127.0.0.1')
+    ) {
+      apiUrl.hostname = hostname;
+    }
   }
 
-  if (normalized.startsWith('http://')) {
-    const webSocketUrl =
-      normalized.replace('http://', 'ws://') + '/ws';
+  apiUrl.protocol =
+    apiUrl.protocol === 'https:' ? 'wss:' : 'ws:';
 
-    console.log(
-      '[WebSocket] 최종 WebSocket URL:',
-      webSocketUrl,
-    );
+  apiUrl.pathname =
+    `${apiUrl.pathname.replace(/\/$/, '')}/ws`;
 
-    return webSocketUrl;
-  }
+  const webSocketUrl = apiUrl.toString();
 
-  throw new Error(
-    `올바르지 않은 API URL입니다: ${normalized}`,
-  );
+  console.log('[WebSocket] 연결 대상:', webSocketUrl);
+
+  return webSocketUrl;
 }
 
 // =============================================================================

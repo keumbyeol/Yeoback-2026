@@ -340,7 +340,9 @@ public class NotificationService {
 
         if (
                 type == NotificationType.FRIEND_REQUEST ||
-                        type == NotificationType.PLANNER_INVITATION
+                        type == NotificationType.PLANNER_INVITATION ||
+                        type == NotificationType.SETTLEMENT_TRANSFER_REQUEST ||
+                        type == NotificationType.GROUP_CONTRIBUTION_REQUEST
         ) {
 
             return NotificationActionStatus.PENDING;

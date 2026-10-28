@@ -1,4 +1,3 @@
-
 package org.example.repository;
 
 import org.example.entity.PlannerMember;
@@ -49,5 +48,21 @@ public interface PlannerMemberRepository
     boolean existsByPlanner_PlannerIdAndUser_UserId(
             Long plannerId,
             Long userId
+    );
+
+    // =========================================================
+    // 정산 기능 추가 메서드
+    // =========================================================
+
+    // 특정 플래너에 속한 멤버 ID로 조회
+    Optional<PlannerMember> findByPlanner_PlannerIdAndMemberId(
+            Long plannerId,
+            Long memberId
+    );
+
+    // 특정 플래너에 해당 멤버가 존재하는지 확인
+    boolean existsByPlanner_PlannerIdAndMemberId(
+            Long plannerId,
+            Long memberId
     );
 }

@@ -45,7 +45,6 @@ spring:
               - profile
               - email
 
-
           kakao:
             client-id: ${KAKAO_CLIENT_ID:kakaoId}
             client-secret: ${KAKAO_CLIENT_SECRET:kakaoSecret}
@@ -55,7 +54,6 @@ spring:
             scope:
               - profile_nickname
             client-name: Kakao
-
 
           naver:
             client-id: ${NAVER_CLIENT_ID:naverId}
@@ -67,7 +65,6 @@ spring:
               - email
               - profile_image
             client-name: Naver
-
 
         provider:
           kakao:
@@ -95,6 +92,11 @@ cors:
 external-api:
   tourapi:
     service-key: ${TOUR_API_KEY:TOUR_KEY}
+
+# 계좌번호 AES-256 암호화 설정
+account:
+  encryption:
+    key: ${ACCOUNT_ENCRYPTION_KEY}
 
 app:
   upload:

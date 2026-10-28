@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -15,6 +14,9 @@ import {
   type Notification,
   getNotifications,
   readNotification,
+  acceptSettlementNotification,
+  rejectSettlementNotification,
+  isSettlementRequestNotification,
 } from '@/api/notification';
 
 import {
@@ -197,6 +199,13 @@ export default function NotificationScreen() {
         return;
       }
 
+      if (isSettlementRequestNotification(notification)) {
+        await acceptSettlementNotification(notification.notificationId);
+        await loadNotifications();
+        showToast('입금을 확인했습니다.');
+        return;
+      }
+
       showToast('수락할 수 없는 알림입니다.');
     } catch (error: any) {
       console.error('알림 요청 수락 실패:', error);
@@ -227,6 +236,13 @@ export default function NotificationScreen() {
         await rejectPlannerInvitation(notification.referenceId);
         await loadNotifications();
         showToast('플래너 초대를 거절했습니다.');
+        return;
+      }
+
+      if (isSettlementRequestNotification(notification)) {
+        await rejectSettlementNotification(notification.notificationId);
+        await loadNotifications();
+        showToast('송금 요청을 거절했습니다.');
         return;
       }
 
@@ -283,7 +299,7 @@ export default function NotificationScreen() {
             </Text>
 
             <Text className="font-pretendard text-[11px] text-text-secondary">
-              친구 요청과 플래너 초대 소식을 확인해 보세요.
+              친구 요청과 플래너 초대, 정산 소식을 확인해 보세요.
             </Text>
           </View>
         </View>
@@ -311,7 +327,7 @@ export default function NotificationScreen() {
             </Text>
 
             <Text className="mt-[7px] text-center font-pretendard text-[10px] leading-[17px] text-text-muted">
-              친구 요청이나 플래너 초대가 오면
+              친구 요청이나 플래너 초대, 정산 알림이 오면
               {'\n'}
               이곳에서 확인할 수 있어요.
             </Text>
