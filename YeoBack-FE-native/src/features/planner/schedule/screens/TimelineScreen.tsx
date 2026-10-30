@@ -15,6 +15,7 @@ import { Colors, } from '@/constants/theme';
 import { addDetail, deleteDetail, getPlanner, updateDetail, uploadPlannerImage, uploadPlannerImageFile, type PlannerDetail, type PlannerWithDetails, } from '@/api/planner';
 import { useActivePlannerId } from '@/features/planner/hooks/useActivePlanner';
 import { addPlannerChangeListener, } from '@/services/websocket';
+import { subscribePlannerAiApplied } from '@/api/plannerAiChat';
 import type { SearchResult, } from '@/api/search';
 import type { WishItem, } from '@/api/wishlist';
 const TAGS: TimelineTag[] = [
@@ -236,6 +237,16 @@ export default function TimelineScreen() {
             setLoadError('여행 정보를 불러오지 못했어요.');
         }
     };
+    // AI 챗봇에서 승인한 일정 변경을 Timeline에 즉시 반영합니다.
+    useEffect(() => {
+        if (!plannerIdReady || !plannerId) return;
+        return subscribePlannerAiApplied((changedPlannerId) => {
+            if (changedPlannerId === plannerId) {
+                void loadPlanner();
+            }
+        });
+    }, [plannerId, plannerIdReady]);
+
     // ===========================================================================
     // 실시간 Timeline 동기화
     // ===========================================================================

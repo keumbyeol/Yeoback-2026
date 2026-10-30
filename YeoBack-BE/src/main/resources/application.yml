@@ -102,3 +102,16 @@ app:
   upload:
     image-dir: ${IMAGE_UPLOAD_DIR:uploads/planner-images}
     profile-image-dir: ${PROFILE_IMAGE_UPLOAD_DIR:uploads/profile-images}
+
+
+
+# =====================================================
+# Python AI 서버 연결
+# =====================================================
+
+ai:
+  python:
+    base-url: http://127.0.0.1:8001
+
+  internal:
+    api-key: ${AI_INTERNAL_API_KEY}

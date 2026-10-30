@@ -33,22 +33,30 @@ public class PlannerService {
     private final PlannerActivityLogService plannerActivityLogService;
 
 
-    private static final Set<String> ALLOWED_THEMES = Set.of(
-            "힐링", "맛집탐방", "자연", "액티비티", "문화·관광", "쇼핑"
-    );
+    // 여행 테마는 기본 추천 목록 외에도 사용자가 직접 입력할 수 있습니다.
+    // 따라서 허용 값 목록(Enum/Set)으로 제한하지 않고 길이와 개수만 검증합니다.
+    private static final int MAX_THEME_COUNT = 10;
+    private static final int MAX_THEME_LENGTH = 30;
+
     private static final Set<String> ALLOWED_COMPANIONS = Set.of(
             "혼자", "친구", "가족", "연인", "동료", "기타"
     );
 
     private List<String> validateThemes(List<String> themes) {
         if (themes == null) return null;
+
         List<String> normalized = themes.stream()
                 .filter(java.util.Objects::nonNull)
                 .map(String::trim)
+                .filter(theme -> !theme.isBlank())
                 .distinct()
                 .toList();
-        if (normalized.stream().anyMatch(theme -> !ALLOWED_THEMES.contains(theme))) {
-            throw new IllegalArgumentException("지원하지 않는 여행 테마가 포함되어 있습니다.");
+
+        if (normalized.size() > MAX_THEME_COUNT) {
+            throw new IllegalArgumentException("여행 테마는 최대 10개까지 등록할 수 있습니다.");
+        }
+        if (normalized.stream().anyMatch(theme -> theme.length() > MAX_THEME_LENGTH)) {
+            throw new IllegalArgumentException("여행 테마는 각 30자 이내로 입력해주세요.");
         }
         return normalized;
     }

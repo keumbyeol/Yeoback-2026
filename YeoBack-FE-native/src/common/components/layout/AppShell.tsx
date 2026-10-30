@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 
 import { LinearGradient } from 'expo-linear-gradient';
@@ -7,6 +6,7 @@ import {
   Image,
   Pressable,
   ScrollView,
+  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -17,6 +17,10 @@ import {
   Sidebar,
   type SidebarMode,
 } from '@/common/components/layout/Sidebar';
+
+import { PlannerAiChatModal } from '@/features/planner/ai/PlannerAiChatModal';
+
+import { useActivePlannerId } from '@/features/planner/hooks/useActivePlanner';
 
 const HEADER_HEIGHT = 78;
 const SIDEBAR_WIDTH = 313;
@@ -62,17 +66,27 @@ export function AppShell({
   const [mobileSidebarOpen, setMobileSidebarOpen] =
     useState(false);
 
+  const [aiChatOpen, setAiChatOpen] =
+    useState(false);
+
+  const [activePlannerId] =
+    useActivePlannerId();
+
   const showSidebar = isMobile
     ? mobileSidebarOpen
     : sidebarOpen;
 
   const toggleSidebar = () => {
     if (isMobile) {
-      setMobileSidebarOpen((previous) => !previous);
+      setMobileSidebarOpen(
+        (previous) => !previous,
+      );
       return;
     }
 
-    setSidebarOpen((previous) => !previous);
+    setSidebarOpen(
+      (previous) => !previous,
+    );
   };
 
   const closeMobileSidebar = () => {
@@ -276,6 +290,50 @@ export function AppShell({
           )}
         </View>
       </View>
+
+      {mode === 'planner' && (
+        <>
+          {!aiChatOpen && (
+            <Pressable
+              onPress={() => setAiChatOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel="AI 여행 도우미 열기"
+              style={{
+                position: 'absolute',
+                right: isMobile ? 16 : 28,
+                bottom: isMobile ? 16 : 26,
+                zIndex: 100,
+                height: 58,
+                width: 58,
+                borderRadius: 29,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: '#6A9DD2',
+                shadowColor: '#001F61',
+                shadowOpacity: 0.2,
+                shadowRadius: 8,
+                elevation: 6,
+              }}
+            >
+              <Text
+                style={{
+                  color: '#FFFFFF',
+                  fontWeight: '700',
+                  fontSize: 18,
+                }}
+              >
+                AI
+              </Text>
+            </Pressable>
+          )}
+
+          <PlannerAiChatModal
+            visible={aiChatOpen}
+            onClose={() => setAiChatOpen(false)}
+            plannerId={activePlannerId ?? null}
+          />
+        </>
+      )}
     </View>
   );
 }

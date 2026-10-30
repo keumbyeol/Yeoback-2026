@@ -32,14 +32,19 @@ type Props = {
   onSaved: (planner: Planner) => void;
 };
 
-const THEMES = [
-  '힐링',
-  '맛집탐방',
+const THEME_OPTIONS = [
   '자연',
-  '액티비티',
-  '문화·관광',
+  '맛집',
   '쇼핑',
-];
+  '역사/문화',
+  '액티비티',
+  '힐링',
+  '야경',
+  '카페',
+] as const;
+
+const MAX_THEMES = 10;
+const MAX_THEME_LENGTH = 30;
 
 const COMPANIONS = [
   '혼자',
@@ -131,6 +136,7 @@ export default function EditTripModal({
     useState<SelectedImage | null>(null);
 
   const [themes, setThemes] = useState<string[]>([]);
+  const [customThemeInput, setCustomThemeInput] = useState('');
   const [companionType, setCompanionType] =
     useState<string | null>(null);
 
@@ -164,6 +170,7 @@ export default function EditTripModal({
 
     applyPlanner(planner);
     setSelectedImage(null);
+    setCustomThemeInput('');
     setBudgetOpen(false);
     setError('');
     setLoading(true);
@@ -258,12 +265,40 @@ export default function EditTripModal({
 
   const toggleTheme = (theme: string) => {
     if (busy) return;
-
+    if (!themes.includes(theme) && themes.length >= MAX_THEMES) {
+      setError(`여행 테마는 최대 ${MAX_THEMES}개까지 선택할 수 있어요.`);
+      return;
+    }
     setThemes((current) =>
       current.includes(theme)
         ? current.filter((item) => item !== theme)
         : [...current, theme],
     );
+    setError('');
+  };
+
+  const addCustomTheme = () => {
+    if (busy) return;
+    const theme = customThemeInput.trim();
+    if (!theme) {
+      setError('추가할 여행 테마를 입력해 주세요.');
+      return;
+    }
+    if (theme.length > MAX_THEME_LENGTH) {
+      setError(`테마는 ${MAX_THEME_LENGTH}자 이내로 입력해 주세요.`);
+      return;
+    }
+    if (themes.includes(theme)) {
+      setError('이미 선택한 테마입니다.');
+      return;
+    }
+    if (themes.length >= MAX_THEMES) {
+      setError(`여행 테마는 최대 ${MAX_THEMES}개까지 선택할 수 있어요.`);
+      return;
+    }
+    setThemes((current) => [...current, theme]);
+    setCustomThemeInput('');
+    setError('');
   };
 
   const save = async () => {
@@ -574,7 +609,7 @@ export default function EditTripModal({
                 </Text>
 
                 <View className="flex-row flex-wrap gap-2">
-                  {THEMES.map((theme) => {
+                  {THEME_OPTIONS.map((theme) => {
                     const selected = themes.includes(theme);
 
                     return (
@@ -605,6 +640,57 @@ export default function EditTripModal({
                     );
                   })}
                 </View>
+
+                {/* 사용자 직접 입력 */}
+                <View className="mt-2 gap-2">
+                  <Text className="font-pretendard text-[12px] text-[#60748A]">
+                    원하는 테마를 직접 추가할 수도 있어요 ({themes.length}/{MAX_THEMES})
+                  </Text>
+                  <View className="flex-row items-center gap-2">
+                    <TextInput
+                      value={customThemeInput}
+                      onChangeText={(value) => {
+                        setCustomThemeInput(value);
+                        setError('');
+                      }}
+                      onSubmitEditing={addCustomTheme}
+                      returnKeyType="done"
+                      editable={!busy}
+                      maxLength={MAX_THEME_LENGTH}
+                      placeholder="예: 사진 촬영, 축제"
+                      placeholderTextColor={Colors.primaryMuted}
+                      className="h-10 min-w-0 flex-1 rounded-lg border border-[#D6E0ED] bg-white px-3 font-pretendard text-[13px] text-[#173C76]"
+                    />
+                    <Pressable
+                      onPress={addCustomTheme}
+                      disabled={busy}
+                      className="h-10 items-center justify-center rounded-lg bg-[#173C76] px-4"
+                    >
+                      <Text className="font-pretendard-medium text-[13px] text-white">추가</Text>
+                    </Pressable>
+                  </View>
+                </View>
+
+                {themes.length > 0 && (
+                  <View className="mt-2 gap-2">
+                    <Text className="font-pretendard text-[12px] text-[#60748A]">선택한 테마</Text>
+                    <View className="flex-row flex-wrap gap-2">
+                      {themes.map((theme) => (
+                        <Pressable
+                          key={theme}
+                          onPress={() => toggleTheme(theme)}
+                          disabled={busy}
+                          accessibilityRole="button"
+                          accessibilityLabel={`${theme} 테마 삭제`}
+                          className="min-h-[32px] flex-row items-center gap-1 rounded-lg border border-[#6A9DD2] bg-[#E8F2FC] px-2.5"
+                        >
+                          <Text className="font-pretendard-medium text-[12px] text-[#397FC2]">{theme}</Text>
+                          <Ionicons name="close" size={14} color="#397FC2" />
+                        </Pressable>
+                      ))}
+                    </View>
+                  </View>
+                )}
               </View>
 
               <View className="mb-5 h-px bg-[#DCE5F0]" />

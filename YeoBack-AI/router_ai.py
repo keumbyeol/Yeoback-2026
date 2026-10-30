@@ -207,56 +207,35 @@ THEME_KEYWORDS = {
 
 
 # =========================================================
-# 여행 강도 규칙
+# 카페 / 식당 분류 (DB 타입은 RESTAURANT 유지)
 # =========================================================
 
-INTENSITY_RULES = {
-    "휴식":
-        "하루 3개 안팎. 이동을 최소화하고 휴식 시간을 충분히 둔다.",
-
-    "산책":
-        "하루 3~4개. 산책, 카페, 동네 구경 중심으로 여유롭게 구성한다.",
-
-    "보통":
-        "하루 4~5개. 관광과 휴식의 균형을 맞춘다.",
-
-    "관광":
-        "하루 5개 안팎. 대표 관광지를 적극적으로 방문한다.",
-
-    "정복":
-        "하루 5~6개. 아침부터 저녁까지 알차게 구성하되 무리한 이동은 피한다.",
-}
+CAFE_KEYWORDS = (
+    "카페", "커피", "디저트", "베이커리", "제과", "제빵",
+    "케이크", "빙수", "찻집", "티룸", "coffee", "cafe",
+    "café", "bakery", "dessert", "roastery", "로스터리",
+)
 
 
-# =========================================================
-# 동행 규칙
-# =========================================================
-
-COMPANION_RULES = {
-    "혼자":
-        "혼자 이동하고 이용하기 편한 일정을 우선한다.",
-
-    "친구":
-        "관광, 음식, 체험을 균형 있게 구성한다.",
-
-    "가족":
-        "다양한 연령이 함께 이용하기 좋고 이동이 무리하지 않게 구성한다.",
-
-    "부모님과":
-        "장시간 도보와 촘촘한 이동을 줄이고 휴식 시간을 충분히 둔다.",
-
-    "아이와":
-        "어린이가 방문하기 부담 없는 장소와 짧은 이동 동선을 우선한다.",
-
-    "연인":
-        "산책, 풍경, 식사, 카페, 야경을 적절히 포함한다.",
-
-    "동료/선후배":
-        "여러 명이 함께 방문하고 식사하기 편한 장소를 우선한다.",
-
-    "반려 동물":
-        "반려동물 출입 가능 여부를 임의로 단정하지 않고 야외 장소 비중만 고려한다.",
-}
+def restaurant_kind(candidate):
+    if candidate.get("placeType") != "RESTAURANT":
+        return ""
+    category = normalized_text(candidate.get("category"))
+    name = normalized_text(candidate.get("name"))
+    description = normalized_text(candidate.get("description"))
+    extra = normalized_text(candidate.get("extra"))
+    # DB 카테고리를 가장 신뢰하고, 이름/메뉴를 보조 정보로 사용한다.
+    if any(word in category for word in CAFE_KEYWORDS):
+        return "CAFE"
+    if any(word in name for word in CAFE_KEYWORDS):
+        return "CAFE"
+    if any(word in (description + " " + extra) for word in CAFE_KEYWORDS):
+        # 설명에 '카페 근처'처럼 언급만 있는 식당의 오분류 가능성이 있어
+        # 카테고리가 명백히 식당이면 식당으로 유지한다.
+        meal_keywords = ("한식", "중식", "일식", "양식", "고기", "식당", "음식점", "횟집")
+        if not any(word in category for word in meal_keywords):
+            return "CAFE"
+    return "MEAL"
 
 
 # =========================================================
@@ -536,20 +515,18 @@ def calculate_candidate_score(
         # 맛집 선택
         if (
             theme == "맛집"
-            and candidate[
-                "placeType"
-            ] == "RESTAURANT"
+            and candidate["placeType"] == "RESTAURANT"
+            and restaurant_kind(candidate) == "MEAL"
         ):
             score += 4
 
         # 카페 선택
         if (
             theme == "카페"
-            and candidate[
-                "placeType"
-            ] == "RESTAURANT"
+            and candidate["placeType"] == "RESTAURANT"
+            and restaurant_kind(candidate) == "CAFE"
         ):
-            score += 1
+            score += 5
 
         # 관광지 비중
         if (
@@ -592,18 +569,18 @@ def candidate_limits(
     )
 
     place_limit = min(
-        30 + duration * 5,
-        80,
+        22 + duration * 4,
+        55,
     )
 
     restaurant_limit = min(
-        20 + duration * 4,
-        60,
+        18 + duration * 4,
+        45,
     )
 
     accommodation_limit = min(
-        8 + duration * 2,
-        25,
+        6 + duration,
+        16,
     )
 
     return {
@@ -668,11 +645,19 @@ def select_candidates(
             place_type
         ]
 
-        selected.extend(
-            type_candidates[
-                :limit
-            ]
-        )
+        if place_type == "RESTAURANT":
+            meals = [c for c in type_candidates if restaurant_kind(c) == "MEAL"]
+            cafes = [c for c in type_candidates if restaurant_kind(c) == "CAFE"]
+            # 카페 테마가 없어도 일정에 카페 후보가 충분히 들어가도록 분리 선택
+            cafe_limit = min(len(cafes), max(4, limit // 3))
+            meal_limit = max(0, limit - cafe_limit)
+            chosen = meals[:meal_limit] + cafes[:cafe_limit]
+            chosen_keys = {(c["placeType"], c["placeId"]) for c in chosen}
+            if len(chosen) < limit:
+                chosen += [c for c in type_candidates if (c["placeType"], c["placeId"]) not in chosen_keys][:limit-len(chosen)]
+            selected.extend(chosen)
+        else:
+            selected.extend(type_candidates[:limit])
 
     return selected
 
@@ -838,9 +823,10 @@ def make_ai_candidates(
         )
 
         if category:
-            compact[
-                "c"
-            ] = category
+            compact["c"] = category
+
+        if item["placeType"] == "RESTAURANT":
+            compact["k"] = "C" if restaurant_kind(item) == "CAFE" else "M"
 
         result.append(
             compact
@@ -866,11 +852,11 @@ def generate_travel_plan(
     print(
         f"지역={request_data.place}, "
         f"기간={request_data.duration}, "
-        f"일행={request_data.companions}, "
-        f"테마={request_data.themes}, "
-        f"강도={request_data.travelIntensity}, "
-        f"예산={request_data.budget}"
+        f"테마={request_data.themes}"
     )
+
+    if request_data.duration < 1:
+        return {"status": "error", "message": "여행 기간은 1일 이상이어야 합니다.", "recommendedDetails": []}
 
     # =====================================================
     # Gemini API Key
@@ -924,6 +910,13 @@ def generate_travel_plan(
             )
             .all()
         )
+
+        if request_data.duration >= 2 and not accommodations:
+            return {
+                "status": "error",
+                "message": f"{request_data.place} 지역의 숙소 데이터가 없어 숙박 일정을 생성할 수 없습니다.",
+                "recommendedDetails": [],
+            }
 
         print(
             "📍 DB 원본 후보 -> "
@@ -1201,125 +1194,43 @@ def generate_travel_plan(
         )
 
         # =================================================
-        # 8. Intensity Rule
-        # =================================================
-
-        intensity_instruction = (
-            INTENSITY_RULES.get(
-                request_data.travelIntensity,
-
-                INTENSITY_RULES[
-                    "보통"
-                ],
-            )
-        )
-
-        # =================================================
-        # 9. Companion Rule
-        # =================================================
-
-        companion_instruction = (
-            COMPANION_RULES.get(
-                request_data.companions,
-
-                "일반적인 여행 동선을 기준으로 구성한다.",
-            )
-        )
-
-        # =================================================
-        # 10. Budget Rule
-        # =================================================
-
-        budget = (
-            request_data.budget
-            or "상관없음"
-        )
-
-        if budget in {
-            "상관없음",
-            "상관 없음",
-            "None",
-            "",
-        }:
-
-            budget_instruction = (
-                "예산 제한은 고려하지 않는다."
-            )
-
-        else:
-
-            budget_instruction = (
-                f"전체 여행 예산은 약 "
-                f"{budget}원이다. "
-                "DB에 실제 가격 정보가 없는 장소는 "
-                "비용을 임의로 확정하지 않는다."
-            )
-
-        # =================================================
         # 11. Gemini Prompt
         # =================================================
 
-        prompt = f"""
-대한민국 국내여행 일정 설계자 역할을 한다.
+        prompt = f"""당신은 대한민국 국내여행 일정 설계자입니다.
 
-[조건]
-지역={request_data.place}
-기간={request_data.duration}일
-일행={request_data.companions}
-강도={request_data.travelIntensity}
-예산={budget}
+[입력 - 이 세 가지 조건만 사용]
+여행 지역: {request_data.place}
+여행 기간: {request_data.duration}일 ({max(0, request_data.duration - 1)}박 {request_data.duration}일)
+여행 테마: {', '.join(request_data.themes) if request_data.themes else '일반 관광'}
 
-[테마]
+[테마 우선순위]
 {theme_instruction}
 
-[강도 기준]
-{intensity_instruction}
-
-[동행 기준]
-{companion_instruction}
-
-[예산 기준]
-{budget_instruction}
-
-[후보 형식]
-t=P:관광지
-t=R:식당
-t=A:숙소
-id=실제 DB ID
-n=장소명
-a=지역
-lat,lng=좌표
-c=DB 카테고리
-
-[후보]
+[후보 데이터]
+t=P: 관광지, t=R: 식음료 업소, t=A: 숙소
+R의 k=M: 식사 가능한 음식점, k=C: 카페/디저트 가게
+id: 실제 DB ID, n: 이름, a: 지역, lat/lng: 좌표, c: DB 카테고리
 {candidates_json}
 
-[매우 중요]
-후보의 t 값은 P/R/A이지만
-응답의 placeType에는 반드시 아래 정식 값을 사용한다.
-
-P -> PLACE
-R -> RESTAURANT
-A -> ACCOMMODATION
-
-응답 placeType에 P, R, A를 그대로 사용하지 않는다.
-
-[규칙]
-1. 위 후보에 있는 장소만 선택한다.
-2. 후보의 id를 임의로 만들거나 변경하지 않는다.
-3. {request_data.duration}일 모두 일정을 만든다.
-4. dayNumber는 1부터 {request_data.duration}까지 사용한다.
-5. travelOrder는 날짜마다 1부터 순서대로 매긴다.
-6. 같은 장소를 반복하지 않는다.
-7. 좌표를 이용해 같은 날 이동거리가 과도하지 않게 한다.
-8. 식사 시간에는 RESTAURANT를 적절히 배치한다.
-9. 숙박 여행이면 ACCOMMODATION을 필요에 맞게 배치한다.
-10. 테마는 절대적인 장소 분류가 아니라 추천 우선순위다.
-11. duration은 예상 체류시간이다.
-12. price는 확실히 예상할 수 없으면 빈 문자열로 작성한다.
-13. currency는 항상 ₩이다.
-14. memo는 추천 이유만 짧게 작성하며 25자를 넘기지 않는다.
-15. title, location, imageUrl은 생성하지 않는다.
+[필수 규칙]
+1. 후보 데이터에 있는 장소와 ID만 사용합니다. 새 장소를 만들어내지 않습니다.
+2. 반드시 {request_data.duration}일 전체 일정을 만듭니다. dayNumber는 1~{request_data.duration}입니다.
+3. 각 날짜의 travelOrder는 1부터 방문 순서대로 부여합니다.
+4. 관광지(PLACE), 음식점(RESTAURANT), 숙소(ACCOMMODATION)를 구분합니다.
+5. 특히 RESTAURANT 후보 중 k=C는 카페/디저트 장소입니다. 점심·저녁 식사로 배치하지 마세요.
+6. 점심과 저녁 식사는 가능한 한 k=M 음식점에서 선택하고, 카페는 별도의 휴식 일정으로 배치합니다.
+7. 테마가 '맛집'이면 음식점(k=M) 비중을, '카페'이면 카페(k=C) 비중을 높입니다.
+8. 숙박({request_data.duration}일 중 마지막 날을 제외한 날)이 있는 경우, **1일부터 {max(0, request_data.duration - 1)}일까지 매일 반드시 숙소(A)를 하루 일정의 맨 마지막에 1개씩 배치**합니다.
+9. 숙소는 여러 날 같은 숙소를 재사용할 수 있습니다. 불필요하게 매일 다른 숙소로 바꾸지 마세요.
+10. 당일치기(1일)에는 숙소를 넣지 않습니다.
+11. 같은 관광지와 식음료 업소를 여행 전체에서 중복 방문하지 않습니다. 단, 숙소는 예외입니다.
+12. 이동을 고려해 하루 방문 장소를 지리적으로 묶고 무리한 일정을 피합니다.
+13. 특별한 요청이 없으므로 일반적인 보통 속도의 여행으로 하루 관광·식사·휴식 4~6개 안팎을 권장합니다(숙소 포함).
+14. 응답 placeType에는 P/R/A 대신 반드시 PLACE/RESTAURANT/ACCOMMODATION 정식 문자열을 사용합니다.
+15. duration은 예상 체류시간입니다. price는 근거가 없으면 빈 문자열, currency는 '₩'로 작성합니다.
+16. memo는 짧은 추천 이유(25자 이내)입니다. title, location, imageUrl은 생성하지 않습니다.
+17. 지정된 JSON 응답 스키마에 정확히 맞춥니다. 설명 문장을 별도로 출력하지 않습니다.
 """
 
         print(
@@ -1614,7 +1525,13 @@ A -> ACCOMMODATION
             # 같은 장소 중복 방지
             # ---------------------------------------------
 
-            if key in used_places:
+            if place_type == "ACCOMMODATION":
+                if request_data.duration == 1 or day_number == request_data.duration:
+                    continue
+                # 한 날짜에 숙소는 1개만 허용
+                if any(x["dayNumber"] == day_number and x["placeType"] == "ACCOMMODATION" for x in valid_details):
+                    continue
+            elif key in used_places:
 
                 print(
                     "⚠️ 중복 장소 제외:",
@@ -1638,6 +1555,34 @@ A -> ACCOMMODATION
             ),
         )
 
+        # 숙박일마다 숙소 강제 보완 (프롬프트 누락 대비)
+        if request_data.duration >= 2:
+            lodging_candidates = [
+                c for c in selected_candidates if c["placeType"] == "ACCOMMODATION"
+            ]
+            if not lodging_candidates:
+                return {"status": "error", "message": "선택 가능한 숙소가 없습니다.", "recommendedDetails": []}
+
+            # 가능한 한 같은 숙소에서 연박
+            default_lodging = lodging_candidates[0]
+            for day in range(1, request_data.duration):
+                existing = next((x for x in valid_details if x["dayNumber"] == day and x["placeType"] == "ACCOMMODATION"), None)
+                if existing is None:
+                    valid_details.append({
+                        "dayNumber": day,
+                        "travelOrder": 9999,
+                        "placeType": "ACCOMMODATION",
+                        "placeId": default_lodging["placeId"],
+                        "duration": "숙박",
+                        "price": "",
+                        "currency": "₩",
+                        "memo": "여행 중 숙박",
+                    })
+                    print(f"🏨 {day}일차 숙소 자동 추가: {default_lodging['name']}")
+                else:
+                    # 숙소를 해당 날짜의 마지막 일정으로 이동
+                    existing["travelOrder"] = 9999
+
         # =================================================
         # 16. 날짜 / travelOrder 정렬
         # =================================================
@@ -1647,10 +1592,8 @@ A -> ACCOMMODATION
                 item[
                     "dayNumber"
                 ],
-                item.get(
-                    "travelOrder",
-                    999,
-                ),
+                1 if item["placeType"] == "ACCOMMODATION" else 0,
+                item.get("travelOrder", 999),
             )
         )
 

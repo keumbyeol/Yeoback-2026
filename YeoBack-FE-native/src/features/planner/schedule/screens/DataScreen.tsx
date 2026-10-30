@@ -12,6 +12,7 @@ import { Colors, FontFamily, } from '@/constants/theme';
 import { addDetail, deleteDetail, getPlanner, updateDetail, type PlannerDetail, type PlannerWithDetails, } from '@/api/planner';
 import { useActivePlannerId } from '@/features/planner/hooks/useActivePlanner';
 import { addPlannerChangeListener, } from '@/services/websocket';
+import { subscribePlannerAiApplied } from '@/api/plannerAiChat';
 import type { WishItem, } from '@/api/wishlist';
 const TAG_BY_PLACE_TYPE: Record<string, PlannerCategory | undefined> = {
     PLACE: '관광',
@@ -342,6 +343,16 @@ export default function DataScreen() {
         plannerIdReady,
         loadPlanner,
     ]);
+    // AI 챗봇에서 일정 변경 적용 시 최신 플래너 다시 조회
+    useEffect(() => {
+        if (!plannerIdReady || !plannerId) return;
+        return subscribePlannerAiApplied((changedPlannerId) => {
+            if (changedPlannerId === plannerId) {
+                void loadPlanner();
+            }
+        });
+    }, [plannerId, plannerIdReady, loadPlanner]);
+
     // ===========================================================================
     // 화면 Focus 시 최신 데이터 조회
     // ===========================================================================

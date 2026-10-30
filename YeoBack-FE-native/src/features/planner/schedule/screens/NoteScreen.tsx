@@ -27,6 +27,7 @@ import { Colors, FontFamily, } from '@/constants/theme';
 import { useActivePlannerId } from '@/features/planner/hooks/useActivePlanner';
 
 import { addPlannerChangeListener, } from '@/services/websocket';
+import { subscribePlannerAiApplied } from '@/api/plannerAiChat';
 
 import type { WishItem, } from '@/api/wishlist';
 
@@ -786,13 +787,9 @@ export default function NoteScreen() {
 
   const [loadError, setLoadError,] = useState('');
 
-
-
   // ===========================================================================
 
   // Side panel
-
-
 
   // ===========================================================================
 
@@ -900,13 +897,9 @@ export default function NoteScreen() {
 
   ]);
 
-
-
   // ===========================================================================
 
   // 화면 Focus 시 최신 Planner 재조회
-
-
 
   // ===========================================================================
 
@@ -1058,13 +1051,9 @@ export default function NoteScreen() {
 
   ]));
 
-
-
   // ===========================================================================
 
   // 실시간 Note 동기화
-
-
 
   // ===========================================================================
 
@@ -1147,6 +1136,17 @@ export default function NoteScreen() {
     plannerId,
 
   ]);
+
+  // AI 챗봇에서 일정 변경 적용 시 Note 일정 블록을 최신 데이터로 갱신
+  // 기존 refreshRemoteNote가 편집 중인 로컬 내용을 보호합니다.
+  useEffect(() => {
+    if (!plannerIdReady || !plannerId) return;
+    return subscribePlannerAiApplied((changedPlannerId) => {
+      if (changedPlannerId === plannerId) {
+        void refreshRemoteNote();
+      }
+    });
+  }, [plannerId, plannerIdReady, refreshRemoteNote]);
 
   useEffect(() => {
 
@@ -1232,13 +1232,9 @@ export default function NoteScreen() {
 
   ]);
 
-
-
   // ===========================================================================
 
   // planner.details 변경 시 새 detail block 동기화
-
-
 
   // ===========================================================================
 
@@ -1260,13 +1256,9 @@ export default function NoteScreen() {
 
   ]);
 
-
-
   // ===========================================================================
 
   // Note JSON 자동저장
-
-
 
   // ===========================================================================
 
@@ -1384,13 +1376,9 @@ export default function NoteScreen() {
 
   ]);
 
-
-
   // ===========================================================================
 
   // Memo
-
-
 
   // ===========================================================================
 
@@ -1474,13 +1462,9 @@ export default function NoteScreen() {
 
   ]);
 
-
-
   // ===========================================================================
 
   // Note 구조 변경 -> TravelDetail 날짜 동기화
-
-
 
   // ===========================================================================
 
@@ -1630,13 +1614,9 @@ export default function NoteScreen() {
 
   ]);
 
-
-
   // ===========================================================================
 
   // Text Block
-
-
 
   // ===========================================================================
 
@@ -1750,13 +1730,9 @@ export default function NoteScreen() {
 
   };
 
-
-
   // ===========================================================================
 
   // 날짜 블록 삽입
-
-
 
   // ===========================================================================
 
@@ -1822,13 +1798,9 @@ export default function NoteScreen() {
 
   };
 
-
-
   // ===========================================================================
 
   // Detail 카드 삽입
-
-
 
   // ===========================================================================
 
@@ -2114,13 +2086,9 @@ export default function NoteScreen() {
 
   };
 
-
-
   // ===========================================================================
 
   // Note drag
-
-
 
   // ===========================================================================
 
@@ -2155,9 +2123,13 @@ export default function NoteScreen() {
   ]}>
 
     <View style={styles.dragDots}>
+
       <View style={styles.dragDot} />
+
       <View style={styles.dragDot} />
+
       <View style={styles.dragDot} />
+
     </View>
 
   </Pressable>);
@@ -2180,13 +2152,9 @@ export default function NoteScreen() {
 
   </Pressable>);
 
-
-
   // ===========================================================================
 
   // Text Input render
-
-
 
   // ===========================================================================
 
@@ -2229,29 +2197,53 @@ export default function NoteScreen() {
       {slashOpen && (<View style={styles.slashMenu}>
 
         {slashMode === 'root' && (
+
           <View style={styles.commandMenuBody}>
+
             <Text style={styles.commandMenuEyebrow}>블록 추가</Text>
+
             <Pressable style={styles.slashMenuItem} onPress={openDatePicker}>
+
               <View style={styles.commandIcon}><Text style={styles.commandIconText}>▦</Text></View>
+
               <View style={styles.commandTextWrap}>
+
                 <Text style={styles.commandTitle}>날짜</Text>
+
                 <Text style={styles.commandDescription}>여행 날짜별로 일정 정리</Text>
+
               </View>
+
               <Text style={styles.commandArrow}>›</Text>
+
             </Pressable>
+
             <Pressable style={styles.slashMenuItem} onPress={openDetailPicker}>
+
               <View style={styles.commandIcon}><Text style={styles.commandIconText}>⌖</Text></View>
+
               <View style={styles.commandTextWrap}>
+
                 <Text style={styles.commandTitle}>장소 카드</Text>
+
                 <Text style={styles.commandDescription}>등록한 장소를 노트에 추가</Text>
+
               </View>
+
               <Text style={styles.commandArrow}>›</Text>
+
             </Pressable>
+
             <Pressable style={styles.cancelCommand} onPress={closeSlashMenu}>
+
               <Text style={styles.cancelCommandText}>닫기</Text>
+
             </Pressable>
+
           </View>
+
         )}
+
         {slashMode ===
 
           'date' && (<View style={styles.detailPicker}>
@@ -2356,15 +2348,11 @@ export default function NoteScreen() {
 
   };
 
-
-
   // ===========================================================================
 
   // 찜 장소를 플래너에 추가
 
   // Note에는 선택 날짜가 없으므로 1일차 마지막 순서에 추가
-
-
 
   // ===========================================================================
 
@@ -2426,13 +2414,9 @@ export default function NoteScreen() {
 
   };
 
-
-
   // ===========================================================================
 
   // 방어 화면
-
-
 
   // ===========================================================================
 
@@ -2476,13 +2460,9 @@ export default function NoteScreen() {
 
   }
 
-
-
   // ===========================================================================
 
   // Row render
-
-
 
   // ===========================================================================
 
@@ -2658,13 +2638,9 @@ export default function NoteScreen() {
 
   };
 
-
-
   // ===========================================================================
 
   // Render
-
-
 
   // ===========================================================================
 
@@ -2703,12 +2679,19 @@ export default function NoteScreen() {
             <View className="z-20 flex-row flex-wrap items-center justify-between gap-4">
 
               <View className="min-w-0 flex-1 flex-row items-center">
+
                 <View style={styles.saveStatusPill}>
+
                   <View style={[styles.saveStatusDot, saveState === 'error' && { backgroundColor: '#E67C7C' }]} />
+
                   <Text style={styles.saveStatusText}>
+
                     {saveState === 'saving' ? '저장 중' : saveState === 'error' ? '저장 실패' : '자동 저장'}
+
                   </Text>
+
                 </View>
+
               </View>
 
 <ListButton
@@ -2742,8 +2725,6 @@ export default function NoteScreen() {
   onShare={() => console.log('여행 공유하기')}
 
 />
-
-
 
             </View>
 
@@ -2812,15 +2793,25 @@ export default function NoteScreen() {
             <View className="h-px bg-[#E5E8EC]" />
 
           </View>} ListFooterComponent={
+
               <Pressable
+
                 onPress={() => setBlocks((current) => [...current, createTextBlock()])}
+
                 style={styles.addTextLine}
+
                 accessibilityRole="button"
+
                 accessibilityLabel="새 텍스트 블록 추가"
+
               >
+
                 <Text style={styles.addTextPlus}>＋</Text>
+
                 <Text style={styles.addTextLabel}>새 텍스트 블록 추가</Text>
+
               </Pressable>
+
             } />
 
         </View>
@@ -3806,42 +3797,79 @@ const styles = StyleSheet.create({
   },
 
   saveStatusPill: {
+
     flexDirection: 'row', alignItems: 'center', gap: 7,
+
     paddingVertical: 7, paddingHorizontal: 11,
+
     borderRadius: 20, backgroundColor: '#F0F5FA',
+
   },
+
   saveStatusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#6BAF98' },
+
   saveStatusText: { fontFamily: FontFamily.medium, fontSize: 12, color: '#72869C' },
+
   addTextLine: {
+
     minHeight: 52,
+
     flexDirection: 'row',
+
     alignItems: 'center',
+
     gap: 12,
+
     marginTop: 28,
+
     marginBottom: 36,
+
     marginHorizontal: 40,
+
     paddingHorizontal: 18,
+
     borderRadius: 10,
+
     borderWidth: 1,
+
     borderColor: '#E4EAF1',
+
     backgroundColor: 'transparent',
+
   },
+
   addTextPlus: {
+
     fontSize: 19,
+
     color: '#92A8BE',
+
     fontFamily: FontFamily.regular,
+
   },
+
   addTextLabel: {
+
     flex: 1,
+
     fontSize: 13,
+
     fontFamily: FontFamily.regular,
+
     color: '#94A3B4',
+
   },
+
   commandMenuBody: { gap: 4 },
+
   commandMenuEyebrow: {
+
     paddingHorizontal: 12, paddingTop: 9, paddingBottom: 7,
+
     fontSize: 11, fontFamily: FontFamily.semiBold, color: '#91A1B3',
+
   },
+
   commandArrow: { fontSize: 22, color: '#A3B2C2', paddingRight: 6 },
 
 });

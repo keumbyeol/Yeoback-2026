@@ -1,6 +1,7 @@
 package org.example.service;
 
 import org.example.dto.AIPlanDto;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -26,14 +27,45 @@ public class AIPlanService {
 
     // =====================================================
     // AI 일정 생성
+    //
+    // React
+    //   ↓
+    // Spring Boot
+    //   ↓
+    // Python FastAPI
+    //   ↓
+    // Gemini
     // =====================================================
 
     public AIPlanDto.Response generatePlan(
             AIPlanDto.Request requestDto
     ) {
 
-        RestTemplate restTemplate =
-                new RestTemplate();
+        RestTemplate restTemplate = new RestTemplate();
+
+        // -------------------------------------------------
+        // 1. 요청 데이터 검증
+        // -------------------------------------------------
+
+        if (requestDto == null
+                || requestDto.getPlace() == null
+                || requestDto.getPlace().isBlank()) {
+
+            return createErrorResponse(
+                    "여행 장소를 입력해주세요."
+            );
+        }
+
+        if (requestDto.getDuration() < 1) {
+
+            return createErrorResponse(
+                    "여행 기간은 최소 1일 이상이어야 합니다."
+            );
+        }
+
+        // -------------------------------------------------
+        // 2. Python AI 서버 호출
+        // -------------------------------------------------
 
         try {
 
@@ -48,6 +80,13 @@ public class AIPlanService {
                             + "일"
             );
 
+            System.out.println(
+                    "테마: " + requestDto.getThemes()
+            );
+
+            // AIPlanDto.Request에는
+            // place, duration, themes만 존재하므로
+            // 해당 세 가지 값만 JSON으로 전달됨
 
             ResponseEntity<AIPlanDto.Response> response =
                     restTemplate.postForEntity(
@@ -56,29 +95,19 @@ public class AIPlanService {
                             AIPlanDto.Response.class
                     );
 
+            // -------------------------------------------------
+            // 3. Python 응답 확인
+            // -------------------------------------------------
 
             AIPlanDto.Response body =
                     response.getBody();
 
-
             if (body == null) {
 
-                AIPlanDto.Response errorResponse =
-                        new AIPlanDto.Response();
-
-                errorResponse.setStatus("error");
-
-                errorResponse.setMessage(
+                return createErrorResponse(
                         "Python AI 서버 응답이 비어 있습니다."
                 );
-
-                errorResponse.setRecommendedDetails(
-                        new ArrayList<>()
-                );
-
-                return errorResponse;
             }
-
 
             System.out.println(
                     "✅ Python AI 일정 응답 수신"
@@ -88,19 +117,17 @@ public class AIPlanService {
                     "상태: " + body.getStatus()
             );
 
-
-            if (
-                    body.getRecommendedDetails() != null
-            ) {
+            if (body.getRecommendedDetails() != null) {
 
                 System.out.println(
                         "추천 일정 개수: "
-                                + body
-                                .getRecommendedDetails()
-                                .size()
+                                + body.getRecommendedDetails().size()
                 );
             }
 
+            // -------------------------------------------------
+            // 4. 응답 반환
+            // -------------------------------------------------
 
             return body;
 
@@ -112,34 +139,25 @@ public class AIPlanService {
 
             e.printStackTrace();
 
-
-            AIPlanDto.Response errorResponse =
-                    new AIPlanDto.Response();
-
-            errorResponse.setStatus("error");
-
-            errorResponse.setMessage(
+            return createErrorResponse(
                     "Python AI 서버 호출에 실패했습니다: "
                             + e.getMessage()
             );
-
-            errorResponse.setRecommendedDetails(
-                    new ArrayList<>()
-            );
-
-            return errorResponse;
         }
     }
 
 
     // =====================================================
     // AI 사용 가능 지역 목록 조회
+    //
+    // GET /api/travel/ai-regions
+    //   ↓
+    // GET /api/ai/regions
     // =====================================================
 
     public AIPlanDto.RegionResponse getAvailableRegions() {
 
-        RestTemplate restTemplate =
-                new RestTemplate();
+        RestTemplate restTemplate = new RestTemplate();
 
         try {
 
@@ -147,17 +165,18 @@ public class AIPlanService {
                     "📍 Python AI 지역 목록 요청"
             );
 
-
             ResponseEntity<AIPlanDto.RegionResponse> response =
                     restTemplate.getForEntity(
                             REGIONS_URL,
                             AIPlanDto.RegionResponse.class
                     );
 
-
             AIPlanDto.RegionResponse body =
                     response.getBody();
 
+            // -------------------------------------------------
+            // 응답이 비어 있는 경우
+            // -------------------------------------------------
 
             if (body == null) {
 
@@ -177,6 +196,9 @@ public class AIPlanService {
                 return errorResponse;
             }
 
+            // -------------------------------------------------
+            // 정상 응답
+            // -------------------------------------------------
 
             System.out.println(
                     "✅ AI 지역 목록 수신: "
@@ -188,7 +210,6 @@ public class AIPlanService {
                             + "개"
             );
 
-
             return body;
 
         } catch (Exception e) {
@@ -198,7 +219,6 @@ public class AIPlanService {
             );
 
             e.printStackTrace();
-
 
             AIPlanDto.RegionResponse errorResponse =
                     new AIPlanDto.RegionResponse();
@@ -216,5 +236,28 @@ public class AIPlanService {
 
             return errorResponse;
         }
+    }
+
+
+    // =====================================================
+    // AI 일정 생성 오류 응답 공통 처리
+    // =====================================================
+
+    private AIPlanDto.Response createErrorResponse(
+            String message
+    ) {
+
+        AIPlanDto.Response errorResponse =
+                new AIPlanDto.Response();
+
+        errorResponse.setStatus("error");
+
+        errorResponse.setMessage(message);
+
+        errorResponse.setRecommendedDetails(
+                new ArrayList<>()
+        );
+
+        return errorResponse;
     }
 }

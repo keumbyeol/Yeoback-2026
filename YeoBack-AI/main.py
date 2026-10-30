@@ -1,88 +1,22 @@
-import os
-import sys
+"""여백(YeoBack) Python AI 서버 진입점."""
 
 from dotenv import load_dotenv
-
-
-# =========================================================
-# Windows UTF-8
-# =========================================================
-
-if hasattr(
-    sys.stdout,
-    "reconfigure",
-):
-    sys.stdout.reconfigure(
-        encoding="utf-8"
-    )
-
-if hasattr(
-    sys.stderr,
-    "reconfigure",
-):
-    sys.stderr.reconfigure(
-        encoding="utf-8"
-    )
-
-
-# =========================================================
-# Environment
-# =========================================================
+from fastapi import FastAPI
 
 load_dotenv()
 
+from router_ai import router as ai_router
+from router_planner import router as planner_router
 
-# 환경변수를 먼저 불러온 다음
-# router/database 등을 import
-from fastapi import FastAPI
-import uvicorn
+app = FastAPI(title="여백(YeoBack) AI 추천 서버")
 
-from router_ai import (
-    router as ai_router,
-)
+# 기존 AI 일정 자동 생성 및 지역 조회 API
+app.include_router(ai_router)
 
-
-# =========================================================
-# FastAPI
-# =========================================================
-
-app = FastAPI(
-    title="여백(YeoBack) AI 추천 서버"
-)
-
-
-app.include_router(
-    ai_router
-)
+# 신규 플래너 기반 AI 챗봇 (내부 인증 필요)
+app.include_router(planner_router)
 
 
 @app.get("/")
 def root():
-    return {
-        "message":
-            "여백 파이썬 AI 서버가 정상 구동 중입니다."
-    }
-
-
-# =========================================================
-# Run
-# =========================================================
-
-if __name__ == "__main__":
-
-    port = int(
-        os.getenv(
-            "PYTHON_AI_PORT",
-            "8001",
-        )
-    )
-
-    uvicorn.run(
-        "main:app",
-
-        host="0.0.0.0",
-
-        port=port,
-
-        reload=True,
-    )
+    return {"message": "여백 파이썬 AI 서버가 정상 구동 중입니다."}
