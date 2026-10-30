@@ -1,4 +1,3 @@
-
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import {
@@ -12,6 +11,9 @@ import {
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { getMyPage, type MyPageResponse } from '@/api/auth';
+import { createDirectChat } from '@/api/chat';
+import type { Friend } from '@/api/friends';
+import { ChatRoomModal } from '@/features/chat/components/ChatRoomModal';
 import { getMyPlanners, type Planner } from '@/api/planner';
 import { AppShell } from '@/common/components/layout/AppShell';
 import {
@@ -97,6 +99,7 @@ export default function MyPageScreen() {
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [newPlanModalOpen, setNewPlanModalOpen] = useState(false);
   const [focusFriendInput, setFocusFriendInput] = useState(false);
+  const [directChatRoom, setDirectChatRoom] = useState<{ roomId: number; name: string } | null>(null);
 
   const [tripScrollX, setTripScrollX] = useState(0);
   const [tripViewportWidth, setTripViewportWidth] = useState(0);
@@ -126,6 +129,19 @@ export default function MyPageScreen() {
   const closeFriendModal = () => {
     setFriendModalOpen(false);
     setFocusFriendInput(false);
+  };
+
+  const handleStartDirectChat = async (friend: Friend) => {
+    // friendId는 친구 관계 ID이며, 상대방 userId가 아닙니다.
+    const targetUserId = friend.userId;
+    if (typeof targetUserId !== 'number') {
+      const message = '친구 API 응답에 상대방 userId가 없습니다. 서버의 Friend 응답 DTO에 userId를 추가해 주세요.';
+      throw new Error(message);
+    }
+    const room = await createDirectChat(targetUserId);
+    setFriendModalOpen(false);
+    setFocusFriendInput(false);
+    setDirectChatRoom({ roomId: room.roomId, name: friend.nickname });
   };
 
   useFocusEffect(
@@ -660,6 +676,15 @@ export default function MyPageScreen() {
         onSendRequest={sendRequest}
         onRemoveFriend={removeFriend}
         onRefresh={loadFriends}
+        onStartChat={handleStartDirectChat}
+      />
+
+      <ChatRoomModal
+        visible={directChatRoom !== null}
+        onClose={() => setDirectChatRoom(null)}
+        roomId={directChatRoom?.roomId ?? null}
+        roomName={directChatRoom?.name ?? '1:1 채팅'}
+        currentUserEmail={me?.email}
       />
     </AppShell>
   );

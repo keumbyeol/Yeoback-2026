@@ -3,8 +3,12 @@ package org.example.service;
 import lombok.RequiredArgsConstructor;
 
 import org.example.dto.PlannerPresenceDto;
+
+import org.example.entity.Planner;
 import org.example.entity.PlannerMember;
+
 import org.example.repository.PlannerMemberRepository;
+import org.example.repository.PlannerRepository;
 
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 
@@ -17,330 +21,227 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-
+/**
+ * 기존 플래너 화면의 접속자 프로필 표시 전용.
+ * 채팅의 전역 온라인 상태와 분리합니다.
+ */
 @Service
 @RequiredArgsConstructor
 public class PlannerPresenceService {
 
     private final PlannerMemberRepository plannerMemberRepository;
 
+    private final PlannerRepository plannerRepository;
+
     private final SimpMessagingTemplate messagingTemplate;
 
-
-    // =========================================================
-    // 현재 접속자 저장
-    //
-    // plannerId
-    //      -> sessionId
-    //              -> 접속 사용자
-    // =========================================================
-
-    private final Map<
-            Long,
-            Map<String, PresenceUser>
-            > plannerSessions =
+    // plannerId -> sessionId -> 접속 사용자
+    private final Map<Long, Map<String, PresenceUser>> plannerSessions =
             new ConcurrentHashMap<>();
 
 
     // =========================================================
     // 플래너 입장
+    //
+    // 플래너 소유자 또는 참여 멤버만 입장 가능
     // =========================================================
 
     @Transactional(readOnly = true)
-    public void join(
-            Long plannerId,
-            String email,
-            String sessionId
-    ) {
+    public void join(Long plannerId, String email, String sessionId) {
 
-        if (plannerId == null) {
-            throw new IllegalArgumentException(
-                    "plannerId가 필요합니다."
-            );
-        }
+        // -----------------------------------------------------
+        // 입장 정보 검증
+        // -----------------------------------------------------
 
-        if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException(
-                    "인증된 사용자가 아닙니다."
-            );
-        }
+        if (plannerId == null
+                || email == null
+                || email.isBlank()
+                || sessionId == null
+                || sessionId.isBlank()) {
 
-        if (sessionId == null || sessionId.isBlank()) {
             throw new IllegalArgumentException(
-                    "WebSocket sessionId가 없습니다."
+                    "플래너 입장 정보가 올바르지 않습니다."
             );
         }
 
 
         // -----------------------------------------------------
-        // 실제 플래너 멤버인지 검사
+        // 플래너 조회
         // -----------------------------------------------------
 
-        PlannerMember member =
-                plannerMemberRepository
-                        .findByPlanner_PlannerIdAndUser_Email(
-                                plannerId,
-                                email
+        Planner planner = plannerRepository.findById(plannerId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "존재하지 않는 플래너입니다."
                         )
-                        .orElseThrow(
-                                () -> new IllegalArgumentException(
-                                        "해당 플래너의 멤버가 아닙니다."
-                                )
-                        );
-
-
-        // -----------------------------------------------------
-        // User가 LAZY 로딩이므로
-        // 트랜잭션 안에서 사용자 정보를 꺼낸다.
-        // -----------------------------------------------------
-
-        PresenceUser presenceUser =
-                new PresenceUser(
-                        member.getUser().getUserId(),
-                        member.getUser().getNickname(),
-                        member.getUser().getProfileImage()
                 );
 
 
         // -----------------------------------------------------
-        // 해당 plannerId의 session Map 가져오기
+        // 플래너 소유자 여부 확인
         // -----------------------------------------------------
 
-        Map<String, PresenceUser> sessions =
-                plannerSessions.computeIfAbsent(
+        boolean isOwner =
+                planner.getOwner() != null
+                        && email.equals(planner.getOwner().getEmail());
+
+
+        // -----------------------------------------------------
+        // 플래너 멤버 조회
+        // -----------------------------------------------------
+
+        PlannerMember member = plannerMemberRepository
+                .findByPlanner_PlannerIdAndUser_Email(plannerId, email)
+                .orElse(null);
+
+
+        // -----------------------------------------------------
+        // 접근 권한 확인
+        //
+        // 소유자 또는 멤버 중 하나에 해당해야 함
+        // -----------------------------------------------------
+
+        if (!isOwner && member == null) {
+
+            throw new IllegalArgumentException(
+                    "해당 플래너에 접근할 권한이 없습니다."
+            );
+        }
+
+
+        // -----------------------------------------------------
+        // Presence 사용자 정보 생성
+        //
+        // 1. 멤버 테이블에 등록된 사용자
+        // 2. 멤버 테이블에 없는 플래너 소유자
+        // -----------------------------------------------------
+
+        PresenceUser user;
+
+        if (member != null) {
+
+            user = new PresenceUser(
+                    member.getUser().getUserId(),
+                    member.getUser().getNickname(),
+                    member.getUser().getProfileImage()
+            );
+
+        } else {
+
+            user = new PresenceUser(
+                    planner.getOwner().getUserId(),
+                    planner.getOwner().getNickname(),
+                    planner.getOwner().getProfileImage()
+            );
+        }
+
+
+        // -----------------------------------------------------
+        // Presence 등록
+        //
+        // 동일 사용자의 여러 탭 접속을 지원하기 위해
+        // sessionId 기준으로 관리
+        // -----------------------------------------------------
+
+        plannerSessions
+                .computeIfAbsent(
                         plannerId,
-                        key -> new ConcurrentHashMap<>()
-                );
+                        id -> new ConcurrentHashMap<>()
+                )
+                .put(sessionId, user);
 
 
         // -----------------------------------------------------
-        // 현재 WebSocket session 등록
+        // 현재 접속자 목록 브로드캐스트
         // -----------------------------------------------------
 
-        sessions.put(
-                sessionId,
-                presenceUser
-        );
-
-
-        System.out.println(
-                "[PlannerPresence] JOIN"
-                        + " plannerId=" + plannerId
-                        + " email=" + email
-                        + " sessionId=" + sessionId
-        );
-
-
-        // -----------------------------------------------------
-        // 현재 접속자 목록 전송
-        // -----------------------------------------------------
-
-        broadcastPresence(
-                plannerId
-        );
+        broadcast(plannerId);
     }
 
 
     // =========================================================
     // 플래너 나가기
-    //
-    // WebSocket 자체는 유지한다.
-    // 해당 plannerId의 presence에서만 제거한다.
     // =========================================================
 
-    public void leave(
-            Long plannerId,
-            String sessionId
-    ) {
+    public void leave(Long plannerId, String sessionId) {
 
-        if (plannerId == null) {
+        if (plannerId == null || sessionId == null) {
             return;
         }
-
-        if (sessionId == null || sessionId.isBlank()) {
-            return;
-        }
-
 
         Map<String, PresenceUser> sessions =
-                plannerSessions.get(
-                        plannerId
-                );
+                plannerSessions.get(plannerId);
 
-
-        // 애초에 해당 플래너에 접속 기록이 없는 경우
         if (sessions == null) {
             return;
         }
 
-
-        // -----------------------------------------------------
-        // 현재 session만 해당 플래너에서 제거
-        // -----------------------------------------------------
-
-        PresenceUser removed =
-                sessions.remove(
-                        sessionId
-                );
-
-
-        // 실제로 접속 중이었던 경우에만 broadcast
-        if (removed == null) {
+        if (sessions.remove(sessionId) == null) {
             return;
         }
 
-
-        System.out.println(
-                "[PlannerPresence] LEAVE"
-                        + " plannerId=" + plannerId
-                        + " sessionId=" + sessionId
-                        + " userId=" + removed.userId()
-        );
-
-
-        // -----------------------------------------------------
-        // 아무도 남지 않았다면 planner Map 제거
-        // -----------------------------------------------------
-
         if (sessions.isEmpty()) {
-
-            plannerSessions.remove(
-                    plannerId,
-                    sessions
-            );
+            plannerSessions.remove(plannerId, sessions);
         }
 
-
-        // -----------------------------------------------------
-        // 남아있는 접속자 목록 다시 전송
-        // -----------------------------------------------------
-
-        broadcastPresence(
-                plannerId
-        );
+        broadcast(plannerId);
     }
 
 
     // =========================================================
-    // WebSocket 자체 연결 종료
+    // WebSocket 연결 종료
     //
-    // 브라우저 종료 / 로그아웃 / 네트워크 끊김 등에 사용
+    // 해당 sessionId가 참여 중인 모든 플래너에서 제거
     // =========================================================
 
-    public void disconnect(
-            String sessionId
-    ) {
+    public void disconnect(String sessionId) {
 
         if (sessionId == null || sessionId.isBlank()) {
             return;
         }
 
+        List<Long> changed = new ArrayList<>();
 
-        List<Long> changedPlannerIds =
-                new ArrayList<>();
-
-
-        // -----------------------------------------------------
-        // 모든 플래너를 확인해서
-        // 해당 WebSocket session을 제거
-        // -----------------------------------------------------
-
-        for (
-                Map.Entry<
-                        Long,
-                        Map<String, PresenceUser>
-                        > entry
-                : plannerSessions.entrySet()
-        ) {
-
-            Long plannerId =
-                    entry.getKey();
+        for (Map.Entry<Long, Map<String, PresenceUser>> entry
+                : plannerSessions.entrySet()) {
 
             Map<String, PresenceUser> sessions =
                     entry.getValue();
 
-
-            PresenceUser removed =
-                    sessions.remove(
-                            sessionId
-                    );
-
-
-            if (removed != null) {
-
-                changedPlannerIds.add(
-                        plannerId
-                );
-
-
-                System.out.println(
-                        "[PlannerPresence] DISCONNECT"
-                                + " plannerId=" + plannerId
-                                + " sessionId=" + sessionId
-                                + " userId=" + removed.userId()
-                );
+            if (sessions.remove(sessionId) != null) {
+                changed.add(entry.getKey());
             }
 
-
-            // -------------------------------------------------
-            // 해당 플래너에 아무도 남지 않았다면 제거
-            // -------------------------------------------------
-
             if (sessions.isEmpty()) {
-
                 plannerSessions.remove(
-                        plannerId,
+                        entry.getKey(),
                         sessions
                 );
             }
         }
 
-
-        // -----------------------------------------------------
-        // 변경된 플래너들에 최신 접속자 목록 broadcast
-        // -----------------------------------------------------
-
-        for (Long plannerId : changedPlannerIds) {
-
-            broadcastPresence(
-                    plannerId
-            );
-        }
+        changed.forEach(this::broadcast);
     }
 
 
     // =========================================================
-    // 현재 접속자 목록 Broadcast
+    // 플래너 접속자 목록 브로드캐스트
     // =========================================================
 
-    private void broadcastPresence(
-            Long plannerId
-    ) {
-
-        List<PlannerPresenceDto.UserResponse> users =
-                getOnlineUsers(
-                        plannerId
-                );
-
+    public void broadcast(Long plannerId) {
 
         messagingTemplate.convertAndSend(
-                "/topic/planners/"
-                        + plannerId
-                        + "/presence",
-                users
-        );
-
-
-        System.out.println(
-                "[PlannerPresence] BROADCAST"
-                        + " plannerId=" + plannerId
-                        + " online=" + users.size()
+                "/topic/planners/" + plannerId + "/presence",
+                getOnlineUsers(plannerId)
         );
     }
 
 
     // =========================================================
-    // 현재 접속자 목록 만들기
+    // 현재 접속자 목록 조회
+    //
+    // 동일 사용자가 여러 탭에서 접속한 경우
+    // userId 기준으로 중복 제거
     // =========================================================
 
     private List<PlannerPresenceDto.UserResponse> getOnlineUsers(
@@ -348,63 +249,52 @@ public class PlannerPresenceService {
     ) {
 
         Map<String, PresenceUser> sessions =
-                plannerSessions.get(
-                        plannerId
-                );
+                plannerSessions.get(plannerId);
 
-
-        if (
-                sessions == null ||
-                        sessions.isEmpty()
-        ) {
-
+        if (sessions == null || sessions.isEmpty()) {
             return List.of();
         }
 
 
         // -----------------------------------------------------
-        // 같은 사람이 같은 플래너를 여러 탭에서 열어도
-        // 프로필은 한 번만 내려준다.
+        // userId 기준 중복 제거
         // -----------------------------------------------------
 
-        Map<Long, PresenceUser> uniqueUsers =
+        Map<Long, PresenceUser> unique =
                 new ConcurrentHashMap<>();
 
-
-        for (
-                PresenceUser user
-                : sessions.values()
-        ) {
-
-            uniqueUsers.put(
-                    user.userId(),
-                    user
-            );
-        }
+        sessions.values().forEach(
+                user -> unique.put(
+                        user.userId(),
+                        user
+                )
+        );
 
 
-        return uniqueUsers
-                .values()
+        // -----------------------------------------------------
+        // 사용자 ID 순서로 정렬 후 응답 생성
+        // -----------------------------------------------------
+
+        return unique.values()
                 .stream()
                 .sorted(
                         Comparator.comparing(
                                 PresenceUser::userId
                         )
                 )
-                .map(
-                        user ->
-                                new PlannerPresenceDto.UserResponse(
-                                        user.userId(),
-                                        user.nickname(),
-                                        user.profileImage()
-                                )
+                .map(user ->
+                        new PlannerPresenceDto.UserResponse(
+                                user.userId(),
+                                user.nickname(),
+                                user.profileImage()
+                        )
                 )
                 .toList();
     }
 
 
     // =========================================================
-    // 서버 내부에서만 사용하는 접속 사용자 정보
+    // Presence 사용자 정보
     // =========================================================
 
     private record PresenceUser(

@@ -1,3 +1,4 @@
+
 package org.example.service;
 
 import lombok.RequiredArgsConstructor;
@@ -31,6 +32,9 @@ public class PlannerService {
 
     private final PlannerRegionService plannerRegionService;
     private final PlannerActivityLogService plannerActivityLogService;
+
+    // 플래너별 채팅방 자동 생성 및 삭제
+    private final ChatRoomService chatRoomService;
 
 
     // 여행 테마는 기본 추천 목록 외에도 사용자가 직접 입력할 수 있습니다.
@@ -152,6 +156,9 @@ public class PlannerService {
         plannerMemberRepository.save(
                 ownerMember
         );
+
+        // OWNER 멤버 등록 후 플래너 전용 채팅방을 생성합니다.
+        chatRoomService.getOrCreatePlannerRoom(email, planner.getPlannerId());
 
 
         return toPlannerResponse(
@@ -300,6 +307,9 @@ public class PlannerService {
         plannerMemberRepository.save(
                 ownerMember
         );
+
+        // 복사된 플래너도 별도의 채팅방을 가집니다.
+        chatRoomService.getOrCreatePlannerRoom(email, newPlanner.getPlannerId());
 
 
         List<TravelDetail> sourceDetails =
@@ -611,6 +621,9 @@ public class PlannerService {
 
 
         plannerActivityLogService.deleteAllByPlanner(plannerId);
+
+        // 채팅방의 외래 키가 플래너 삭제를 막지 않도록 먼저 정리합니다.
+        chatRoomService.deletePlannerRoom(plannerId);
 
         plannerRepository.delete(
                 planner

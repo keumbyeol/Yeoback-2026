@@ -22,7 +22,6 @@ public class FriendDto {
         private String receiverEmail;
     }
 
-
     /**
      * 친구 요청 / 친구 목록 응답
      */
@@ -30,7 +29,12 @@ public class FriendDto {
     @AllArgsConstructor
     public static class Response {
 
+        // 친구 관계 ID
         private Long friendId;
+
+        // 상대방 사용자 ID
+        // 1:1 채팅방 생성에 사용
+        private Long userId;
 
         // 상대방 사용자 정보
         private String email;

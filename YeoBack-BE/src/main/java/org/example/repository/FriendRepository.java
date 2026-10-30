@@ -10,28 +10,53 @@ import java.util.Optional;
 
 public interface FriendRepository extends JpaRepository<Friend, Long> {
 
+    // -------------------------------------------------------------------------
     // 두 사용자 사이에 이미 친구 요청/관계가 존재하는지 확인
-    boolean existsByRequesterAndReceiver(User requester, User receiver);
+    // -------------------------------------------------------------------------
 
+    boolean existsByRequesterAndReceiver(
+            User requester,
+            User receiver
+    );
+
+    // -------------------------------------------------------------------------
     // 내가 보낸 친구 요청
-    List<Friend> findByRequester(User requester);
+    // -------------------------------------------------------------------------
 
+    List<Friend> findByRequester(
+            User requester
+    );
+
+    // -------------------------------------------------------------------------
     // 내가 받은 친구 요청
-    List<Friend> findByReceiver(User receiver);
+    // -------------------------------------------------------------------------
 
+    List<Friend> findByReceiver(
+            User receiver
+    );
+
+    // -------------------------------------------------------------------------
     // 내가 받은 요청 중 특정 상태만 조회
+    // -------------------------------------------------------------------------
+
     List<Friend> findByReceiverAndStatus(
             User receiver,
             FriendStatus status
     );
 
+    // -------------------------------------------------------------------------
     // 내가 보낸 요청 중 특정 상태만 조회
+    // -------------------------------------------------------------------------
+
     List<Friend> findByRequesterAndStatus(
             User requester,
             FriendStatus status
     );
 
+    // -------------------------------------------------------------------------
     // 특정 두 사용자의 관계 조회
+    // -------------------------------------------------------------------------
+
     Optional<Friend> findByRequesterAndReceiver(
             User requester,
             User receiver

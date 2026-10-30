@@ -65,4 +65,6 @@ public interface PlannerMemberRepository
             Long plannerId,
             Long memberId
     );
+
+    List<PlannerMember> findByUser_UserId(Long userId);
 }

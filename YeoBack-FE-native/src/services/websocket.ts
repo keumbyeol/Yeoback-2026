@@ -768,7 +768,7 @@ export async function connectNotificationSocket(
   const client = new Client({
     brokerURL,
 
-    reconnectDelay: 5000,
+    reconnectDelay: 0,
 
     heartbeatIncoming: 10000,
     heartbeatOutgoing: 10000,
@@ -931,4 +931,17 @@ export async function disconnectNotificationSocket(): Promise<void> {
 
 export function isNotificationSocketConnected(): boolean {
   return stompClient?.connected ?? false;
+}
+
+// =========================================================
+// 기존 STOMP 클라이언트 조회
+// 채팅방에서 알림·플래너 WebSocket 연결을 재사용
+// =========================================================
+
+export function getConnectedStompClient(): Client | null {
+  if (!stompClient || !stompClient.connected) {
+    return null;
+  }
+
+  return stompClient;
 }
