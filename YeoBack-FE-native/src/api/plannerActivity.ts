@@ -8,7 +8,8 @@ export type PlannerActivityAction =
 // 활동 대상 유형
 export type PlannerActivityTarget =
   | 'SCHEDULE'
-  | 'GROUP_FUND';
+  | 'GROUP_FUND'
+  | 'PERSONAL_ADVANCE';
 
 export interface PlannerActivity {
   logId: number;

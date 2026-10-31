@@ -94,15 +94,12 @@ export default function TripListScreen() {
 
         const data = await getMyPlanners();
 
-        console.log('🔥 getMyPlanners 응답:', data);
-
         if (cancelled) {
           return;
         }
 
         if (Array.isArray(data)) {
           setPlanners(data);
-          console.log('🔥 여행 개수:', data.length);
           return;
         }
 
@@ -114,7 +111,7 @@ export default function TripListScreen() {
           '여행 목록 응답 형식이 올바르지 않습니다.',
         );
       } catch (error) {
-        console.error('🔥 여행 기록 조회 실패:', error);
+        console.error('여행 기록 조회 실패:', error);
 
         if (!cancelled) {
           setListLoadError(
@@ -161,8 +158,6 @@ export default function TripListScreen() {
     setDeletingId(plannerId);
 
     try {
-      console.log('여행 삭제 시작:', plannerId);
-
       const currentActiveId =
         await getActivePlannerIdImmediate();
 
@@ -182,21 +177,10 @@ export default function TripListScreen() {
           await setActivePlannerIdImmediate(
             nextPlannerId,
           );
-
-          console.log(
-            '활성 여행 자동 변경:',
-            nextPlannerId,
-          );
         } else {
           await setActivePlannerIdImmediate(null);
-
-          console.log(
-            '남은 여행 없음 - active planner 제거',
-          );
         }
       }
-
-      console.log('여행 삭제 성공:', plannerId);
     } catch (error) {
       console.error('여행 삭제 실패:', error);
 
@@ -221,11 +205,6 @@ export default function TripListScreen() {
 
   // 여행 정보 수정 열기
   const openEditModal = (planner: Planner) => {
-    console.log(
-      '여행 수정 열기:',
-      planner.plannerId,
-    );
-
     setMenuOpenId(null);
     setSortMenuOpen(false);
     setEditingPlanner(planner);

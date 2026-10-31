@@ -16,8 +16,8 @@ public class PlannerRealtimeService {
     /**
      * 플래너의 일정(TravelDetail)이 변경되었음을
      * 현재 해당 플래너를 보고 있는 사용자들에게 알린다.
-     *
-     * @Transactional 내부에서 호출된 경우에는
+//     *
+//     * @Transactional 내부에서 호출된 경우에는
      * DB 트랜잭션 COMMIT이 완료된 뒤 WebSocket 메시지를 전송한다.
      */
     public void sendDetailChanged(

@@ -1,3 +1,4 @@
+
 package org.example.entity;
 
 import jakarta.persistence.*;
@@ -40,6 +41,11 @@ public class Planner {
     @Column(name = "invite_code", unique = true, length = 50)
     private String inviteCode;
 
+    // 읽기 전용 여행 공유 링크용 토큰
+    // 기존 일행 초대 코드와는 별도로 사용
+    @Column(name = "share_token", unique = true, length = 36)
+    private String shareToken;
+
     @Column(name = "total_budget")
     private Long totalBudget;
 
@@ -49,7 +55,6 @@ public class Planner {
     @Column(name = "cover_image_url", length = 1000)
     private String coverImageUrl;
 
-    // 여행 테마: 여러 개 선택 가능. 별도 테이블 planner_themes에 저장.
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(
             name = "planner_themes",
@@ -59,14 +64,12 @@ public class Planner {
     @Builder.Default
     private List<String> themes = new ArrayList<>();
 
-    // 동행 유형: 하나만 선택
     @Column(name = "companion_type", length = 20)
     private String companionType;
 
     @Column(name = "note_content", columnDefinition = "LONGTEXT")
     private String noteContent;
 
-    // 플래너 멤버
     @OneToMany(
             mappedBy = "planner",
             cascade = CascadeType.ALL,
@@ -74,7 +77,6 @@ public class Planner {
     )
     private List<PlannerMember> plannerMembers;
 
-    // 여행 일정
     @OneToMany(
             mappedBy = "planner",
             cascade = CascadeType.ALL,
@@ -82,7 +84,6 @@ public class Planner {
     )
     private List<TravelDetail> travelDetails;
 
-    // 여행 지출
     @OneToMany(
             mappedBy = "planner",
             cascade = CascadeType.ALL,
@@ -90,7 +91,13 @@ public class Planner {
     )
     private List<PlannerExpense> plannerExpenses;
 
-    // 기존 시그니처 유지. 일정(TravelDetail)은 변경하지 않음.
+    @OneToMany(
+            mappedBy = "planner",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<Checklist> checklists;
+
     public void update(
             String title,
             LocalDate startDate,
@@ -122,7 +129,6 @@ public class Planner {
         this.region = region;
     }
 
-    // null: 유지, 공백: 삭제, URL: 변경
     public void updateCoverImageUrl(String coverImageUrl) {
         if (coverImageUrl == null) {
             return;
@@ -143,10 +149,19 @@ public class Planner {
                 .toUpperCase();
     }
 
-    @OneToMany(
-            mappedBy = "planner",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
-    )
-    private List<Checklist> checklists;
+    // 공유 링크가 없으면 생성하고,
+    // 이미 있으면 기존 토큰을 재사용
+    public String createShareToken() {
+        if (this.shareToken == null ||
+                this.shareToken.isBlank()) {
+            this.shareToken = UUID.randomUUID().toString();
+        }
+
+        return this.shareToken;
+    }
+
+    // 공유 링크 비활성화
+    public void revokeShareToken() {
+        this.shareToken = null;
+    }
 }

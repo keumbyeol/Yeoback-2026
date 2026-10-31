@@ -1,9 +1,16 @@
 
 import { useState, type ReactNode } from 'react';
-import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import {
+  Pressable,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 
 import CompanionModal from '@/features/planner/creation/modals/CompanionModal';
 import PlannerPresenceAvatars from '@/features/planner/collaboration/components/PlannerPresenceAvatars';
+import { usePlannerShare } from '@/features/planner/hooks/usePlannerShare';
+
 import {
   CompanionAddIcon,
   HeartIcon,
@@ -28,6 +35,7 @@ type ListItemProps = {
   onPress?: () => void;
   children: ReactNode;
   compact?: boolean;
+  disabled?: boolean;
 };
 
 export function ListButton({
@@ -40,8 +48,12 @@ export function ListButton({
 }: Props) {
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
+
   const [open, setOpen] = useState(false);
-  const [companionModalOpen, setCompanionModalOpen] = useState(false);
+  const [companionModalOpen, setCompanionModalOpen] =
+    useState(false);
+
+  const { sharing, sharePlanner } = usePlannerShare();
 
   const handleTriggerPress = () => {
     if (activePanel !== null) {
@@ -61,6 +73,19 @@ export function ListButton({
   const handleAddCompanion = () => {
     setOpen(false);
     setCompanionModalOpen(true);
+  };
+
+  const handleShare = async () => {
+    setOpen(false);
+
+    if (sharing) return;
+
+    if (onShare) {
+      onShare();
+      return;
+    }
+
+    await sharePlanner(plannerId);
   };
 
   return (
@@ -85,7 +110,9 @@ export function ListButton({
           {open && (
             <View
               className={`absolute right-0 z-[2] flex-row items-center rounded-xl border border-border bg-white/95 shadow-sm ${
-                isMobile ? 'top-11 gap-0.5 px-1 py-1.5' : 'top-12 gap-1 px-2 py-2'
+                isMobile
+                  ? 'top-11 gap-0.5 px-1 py-1.5'
+                  : 'top-12 gap-1 px-2 py-2'
               }`}
             >
               <ListItem
@@ -93,7 +120,9 @@ export function ListButton({
                 compact={isMobile}
                 onPress={handleAddCompanion}
               >
-                <CompanionAddIcon size={isMobile ? 21 : 24} />
+                <CompanionAddIcon
+                  size={isMobile ? 21 : 24}
+                />
               </ListItem>
 
               <ListItem
@@ -101,7 +130,9 @@ export function ListButton({
                 compact={isMobile}
                 onPress={() => handlePress(onWishlist)}
               >
-                <HeartIcon size={isMobile ? 21 : 24} />
+                <HeartIcon
+                  size={isMobile ? 21 : 24}
+                />
               </ListItem>
 
               <ListItem
@@ -109,15 +140,22 @@ export function ListButton({
                 compact={isMobile}
                 onPress={() => handlePress(onMapPlace)}
               >
-                <MapIcon size={isMobile ? 21 : 24} />
+                <MapIcon
+                  size={isMobile ? 21 : 24}
+                />
               </ListItem>
 
               <ListItem
-                label="여행 공유하기"
+                label={sharing ? '공유 중...' : '여행 공유하기'}
                 compact={isMobile}
-                onPress={() => handlePress(onShare)}
+                disabled={sharing}
+                onPress={() => {
+                  void handleShare();
+                }}
               >
-                <ShareIcon size={isMobile ? 21 : 24} />
+                <ShareIcon
+                  size={isMobile ? 21 : 24}
+                />
               </ListItem>
             </View>
           )}
@@ -126,7 +164,11 @@ export function ListButton({
             onPress={handleTriggerPress}
             className={`z-[3] items-center justify-center rounded-full border border-border bg-white/80 shadow-sm ${
               isMobile ? 'h-9 w-9' : 'h-10 w-10'
-            } ${open || activePanel !== null ? 'bg-surface' : ''}`}
+            } ${
+              open || activePanel !== null
+                ? 'bg-surface'
+                : ''
+            }`}
             style={({ pressed }) => ({
               opacity: pressed ? 0.7 : 1,
             })}
@@ -150,21 +192,20 @@ function ListItem({
   onPress,
   children,
   compact = false,
+  disabled = false,
 }: ListItemProps) {
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       className={`items-center justify-center gap-1 rounded-lg ${
         compact ? 'min-h-11 w-14' : 'min-h-12 w-16'
-      }`}
-      style={({ pressed }) => ({
-        backgroundColor: pressed ? 'rgba(0, 47, 120, 0.06)' : 'transparent',
-        opacity: pressed ? 0.7 : 1,
-      })}
+      } ${disabled ? 'opacity-50' : 'active:bg-primary-lighter'}`}
     >
       <View className="h-6 items-center justify-center">
         {children}
       </View>
+
       <Text
         className="font-pretendard text-[10px] text-text"
         numberOfLines={1}

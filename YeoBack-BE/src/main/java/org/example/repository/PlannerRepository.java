@@ -10,13 +10,17 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-public interface PlannerRepository extends JpaRepository<Planner, Long> {
+public interface PlannerRepository
+        extends JpaRepository<Planner, Long> {
 
     List<Planner> findByOwner_Email(String email);
 
     Optional<Planner> findByInviteCode(String inviteCode);
 
     List<Planner> findBySharedTrue();
+
+    // 공유 링크로 플래너 조회
+    Optional<Planner> findByShareToken(String shareToken);
 
     @Query("""
             SELECT DISTINCT p
@@ -33,4 +37,6 @@ public interface PlannerRepository extends JpaRepository<Planner, Long> {
             @Param("userId") Long userId,
             @Param("today") LocalDate today
     );
+
+    boolean existsByPlannerIdAndOwner_Email(Long plannerId, String email);
 }

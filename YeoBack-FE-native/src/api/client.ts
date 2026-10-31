@@ -1,3 +1,4 @@
+
 import axios, {
   type AxiosError,
   type InternalAxiosRequestConfig,
@@ -69,10 +70,6 @@ const API_BASE_URL = resolveApiBaseUrl();
 
 const API_TIMEOUT = 10000;
 
-if (__DEV__) {
-  console.log('[API] Base URL:', API_BASE_URL);
-}
-
 // =============================================================================
 // Axios Instances
 // =============================================================================
@@ -104,27 +101,14 @@ type ReissueResponse = {
 type RetryableRequestConfig =
   InternalAxiosRequestConfig & {
     _retry?: boolean;
-    _startedAt?: number;
   };
-
-// =============================================================================
-// Debug Helpers
-// =============================================================================
-
-function getElapsedTime(
-  config?: RetryableRequestConfig
-): number | null {
-  if (!config?._startedAt) {
-    return null;
-  }
-
-  return Date.now() - config._startedAt;
-}
 
 // =============================================================================
 // API 오류 로그
 // =============================================================================
 
+// 정상 요청 및 응답 로그는 출력하지 않음.
+// 실제 API 오류가 발생했을 때만 개발 환경에서 출력.
 function logApiError(error: AxiosError) {
   if (!__DEV__) {
     return;
@@ -134,27 +118,14 @@ function logApiError(error: AxiosError) {
     | RetryableRequestConfig
     | undefined;
 
-  const responseData = error.response?.data;
-
   console.error('[API ERROR]', {
     method: config?.method?.toUpperCase(),
     url: config?.url,
     baseURL: config?.baseURL,
-
-    // HTTP 상태 코드
     status: error.response?.status ?? null,
-
-    // Axios 오류 코드
     code: error.code ?? null,
-
-    // Axios 기본 오류 메시지
     message: error.message,
-
-    // 백엔드에서 반환한 실제 오류 응답
-    responseData: responseData ?? null,
-
-    // 요청 처리 시간
-    elapsedMs: getElapsedTime(config),
+    responseData: error.response?.data ?? null,
   });
 }
 
@@ -212,24 +183,11 @@ async function refreshAccessToken(): Promise<string> {
 
 apiClient.interceptors.request.use(
   async (config) => {
-    const requestConfig =
-      config as RetryableRequestConfig;
-
-    requestConfig._startedAt = Date.now();
-
     const token = await tokenStorage.get();
 
     if (token) {
       config.headers.Authorization =
         `Bearer ${token}`;
-    }
-
-    if (__DEV__) {
-      console.log('[API REQUEST]', {
-        method: config.method?.toUpperCase(),
-        url: config.url,
-        baseURL: config.baseURL,
-      });
     }
 
     return config;
@@ -242,18 +200,6 @@ apiClient.interceptors.request.use(
 
 apiClient.interceptors.response.use(
   (response) => {
-    if (__DEV__) {
-      const config =
-        response.config as RetryableRequestConfig;
-
-      console.log('[API SUCCESS]', {
-        method: config.method?.toUpperCase(),
-        url: config.url,
-        status: response.status,
-        elapsedMs: getElapsedTime(config),
-      });
-    }
-
     return response;
   },
 
