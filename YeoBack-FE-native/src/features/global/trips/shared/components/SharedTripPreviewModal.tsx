@@ -1,45 +1,32 @@
 
-import { useEffect, useMemo, useState } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+
+import { useRouter } from 'expo-router';
+
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   Text,
   useWindowDimensions,
   View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+
+import type { Planner } from '@/api/planner';
 
 import {
-  copyPlanner,
-  getPlanner,
-  type Planner,
-} from '@/api/planner';
+  getPlannerSharePreview,
+  importSharedPlanner,
+  type PlannerSharePreview,
+} from '@/api/plannerShare';
 
 import { setActivePlannerIdImmediate } from '@/features/planner/hooks/useActivePlanner';
-
-type PreviewDetail = {
-  detailId: number;
-  dayNumber?: number | null;
-  travelOrder?: number | null;
-  customTitle?: string | null;
-  placeName?: string | null;
-  customLocation?: string | null;
-  placeAddress?: string | null;
-  time?: string | null;
-  duration?: number | null;
-  memo?: string | null;
-  imageUrl?: string | null;
-};
-
-type PreviewPlanner = Planner & {
-  details?: PreviewDetail[];
-  travelDetails?: PreviewDetail[];
-};
 
 type Props = {
   visible: boolean;
@@ -47,37 +34,56 @@ type Props = {
   onClose: () => void;
 };
 
-function formatDate(value?: string | null) {
-  return value ? value.replaceAll('-', '.') : '';
+type TimelineItem = PlannerSharePreview['details'][number];
+
+function getDuration(
+  startDate?: string | null,
+  endDate?: string | null,
+) {
+  if (!startDate || !endDate) return '일정 미정';
+
+  const start = Date.parse(
+    `${startDate.slice(0, 10)}T00:00:00Z`,
+  );
+  const end = Date.parse(
+    `${endDate.slice(0, 10)}T00:00:00Z`,
+  );
+
+  if (!Number.isFinite(start) || !Number.isFinite(end)) {
+    return '일정 미정';
+  }
+
+  const nights = Math.max(
+    0,
+    Math.round((end - start) / 86400000),
+  );
+
+  return nights === 0
+    ? '당일치기'
+    : `${nights}박 ${nights + 1}일`;
 }
 
 function getDayDate(
   startDate: string,
   dayNumber: number,
-): string {
+) {
   if (!startDate) return '';
 
-  const date = new Date(`${startDate}T00:00:00`);
+  const date = new Date(
+    `${startDate.slice(0, 10)}T00:00:00Z`,
+  );
 
-  if (Number.isNaN(date.getTime())) {
-    return '';
-  }
+  if (Number.isNaN(date.getTime())) return '';
 
-  date.setDate(date.getDate() + dayNumber - 1);
+  date.setUTCDate(
+    date.getUTCDate() + dayNumber - 1,
+  );
 
   return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
+    date.getUTCFullYear(),
+    String(date.getUTCMonth() + 1).padStart(2, '0'),
+    String(date.getUTCDate()).padStart(2, '0'),
   ].join('.');
-}
-
-function showError(message: string) {
-  if (Platform.OS === 'web') {
-    window.alert(message);
-  } else {
-    Alert.alert('안내', message);
-  }
 }
 
 export function SharedTripPreviewModal({
@@ -86,116 +92,116 @@ export function SharedTripPreviewModal({
   onClose,
 }: Props) {
   const router = useRouter();
-  const { width, height } = useWindowDimensions();
+  const { height } = useWindowDimensions();
 
-  const [detail, setDetail] = useState<PreviewPlanner | null>(null);
+  const [preview, setPreview] =
+    useState<PlannerSharePreview | null>(null);
+
   const [loading, setLoading] = useState(false);
-  const [loadError, setLoadError] = useState('');
   const [importing, setImporting] = useState(false);
-
-  const isMobile = width < 768;
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!visible || !trip) {
-      setDetail(null);
-      setLoadError('');
+      setPreview(null);
+      setError('');
       return;
     }
 
     let cancelled = false;
 
-    const loadDetail = async () => {
-      setLoading(true);
-      setLoadError('');
-      setDetail(null);
+    setLoading(true);
+    setError('');
+    setPreview(null);
 
-      try {
-        const result = await getPlanner(trip.plannerId);
+    if (!trip.shareToken) {
+      setError(
+        '공유 정보가 없는 여행입니다. 공유 목록 API 응답을 확인해 주세요.',
+      );
+      setLoading(false);
+      return;
+    }
 
+    getPlannerSharePreview(trip.shareToken)
+      .then((result) => {
         if (!cancelled) {
-          setDetail(result as PreviewPlanner);
+          setPreview(result);
         }
-      } catch (error) {
-        console.error('공유 여행 상세 조회 실패:', error);
+      })
+      .catch((err) => {
+        console.error('공유 여행 미리보기 실패:', err);
 
         if (!cancelled) {
-          setLoadError(
-            '여행 일정을 불러오지 못했습니다.',
+          setError(
+            '여행 미리보기를 불러오지 못했습니다.',
           );
         }
-      } finally {
+      })
+      .finally(() => {
         if (!cancelled) {
           setLoading(false);
         }
-      }
-    };
-
-    void loadDetail();
+      });
 
     return () => {
       cancelled = true;
     };
-  }, [visible, trip?.plannerId]);
+  }, [visible, trip?.plannerId, trip?.shareToken]);
 
-  const dayGroups = useMemo(() => {
-    const items =
-      detail?.details ??
-      detail?.travelDetails ??
-      [];
+  const days = useMemo(() => {
+    const grouped = new Map<number, TimelineItem[]>();
 
-    const groups = new Map<number, PreviewDetail[]>();
-
-    for (const item of items) {
+    for (const item of preview?.details ?? []) {
       const day = Math.max(1, item.dayNumber ?? 1);
-      const entries = groups.get(day) ?? [];
 
-      entries.push(item);
-      groups.set(day, entries);
+      grouped.set(day, [
+        ...(grouped.get(day) ?? []),
+        item,
+      ]);
     }
 
-    return [...groups.entries()]
+    return [...grouped.entries()]
       .sort(([a], [b]) => a - b)
-      .map(([day, entries]) => ({
+      .map(([day, items]) => ({
         day,
-        entries: [...entries].sort(
+        items: items.sort(
           (a, b) =>
             (a.travelOrder ?? 0) -
             (b.travelOrder ?? 0),
         ),
       }));
-  }, [detail]);
+  }, [preview]);
 
   const handleImport = async () => {
-    if (!trip || importing) return;
+    if (!trip?.shareToken || importing || !preview) {
+      return;
+    }
 
     setImporting(true);
+    setError('');
 
     try {
-      const copied = await copyPlanner(trip.plannerId);
+      const copied = await importSharedPlanner(
+        trip.shareToken,
+      );
 
-      await setActivePlannerIdImmediate(copied.plannerId);
+      await setActivePlannerIdImmediate(
+        copied.plannerId,
+      );
 
       onClose();
-      router.push('/planner/schedule/timeline');
-    } catch (error) {
-      console.error('공유 여행 불러오기 실패:', error);
 
-      showError(
+      router.push('/planner/schedule/timeline');
+    } catch (err) {
+      console.error('공유 여행 불러오기 실패:', err);
+
+      setError(
         '여행을 내 플래너로 불러오지 못했습니다. 다시 시도해 주세요.',
       );
     } finally {
       setImporting(false);
     }
   };
-
-  const modalWidth = isMobile
-    ? Math.max(0, width - 20)
-    : Math.min(1100, width * 0.85);
-
-  const modalHeight = Math.min(
-    height * (isMobile ? 0.95 : 0.88),
-    900,
-  );
 
   return (
     <Modal
@@ -204,141 +210,181 @@ export function SharedTripPreviewModal({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <View className="flex-1 items-center justify-center bg-[#0A1C348C]">
+      <View className="flex-1 items-center justify-center bg-black/50 p-3 tablet:p-8">
         <Pressable
           onPress={onClose}
           className="absolute inset-0"
         />
 
         <View
-          className="overflow-hidden rounded-modal bg-white"
+          className="w-full max-w-[1100px] overflow-hidden rounded-modal bg-white"
           style={{
-            width: modalWidth,
-            height: modalHeight,
+            height: Math.min(
+              Math.max(height - 32, 320),
+              900,
+            ),
           }}
         >
-          {/* 상단 */}
-          <View className="flex-row items-start justify-between gap-4 border-b border-border px-5 pb-5 pt-6 tablet:px-7">
-            <View className="min-w-0 flex-1 gap-2">
-              <Text className="font-pretendard-medium text-xs text-primary-deep">
+          {/* 모달 헤더 */}
+          <View className="flex-row items-center justify-between gap-4 border-b border-border px-5 py-4 tablet:px-8">
+            <View className="min-w-0 flex-1 gap-1">
+              <Text className="font-pretendard-semibold text-xl text-text">
                 공유 여행 미리보기
               </Text>
 
-              <Text
-                className="font-nanum text-[32px] text-text"
-                numberOfLines={2}
-              >
-                {trip?.title ?? '여행 일정'}
-              </Text>
-
-              <Text className="font-pretendard text-sm text-text-secondary">
-                {trip?.region || '지역 미지정'}
-                {' · '}
-                {formatDate(trip?.startDate)}
-                {' ~ '}
-                {formatDate(trip?.endDate)}
+              <Text className="font-pretendard text-xs text-text-secondary">
+                읽기 전용 · 원본 여행은 변경되지 않습니다.
               </Text>
             </View>
 
             <Pressable
               onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel="미리보기 닫기"
-              className="h-9 w-9 items-center justify-center rounded-full bg-surface-muted active:opacity-70"
+              className="rounded-lg bg-surface-muted px-4 py-2 active:opacity-75"
             >
-              <Text className="text-lg text-text">✕</Text>
+              <Text className="font-pretendard-medium text-sm text-text">
+                닫기 ✕
+              </Text>
             </Pressable>
           </View>
 
-          {/* 읽기 전용 안내 */}
-          <View className="bg-primary-lighter px-5 py-3 tablet:px-7">
+          {/* 안내 */}
+          <View className="bg-primary-lighter px-5 py-3 tablet:px-8">
             <Text className="font-pretendard text-xs leading-5 text-primary-deepdark">
-              이 화면은 읽기 전용입니다. 여행을 수정하려면
-              내 플래너로 불러와 주세요.
+              다른 여행자가 공유한 일정입니다.
+              내 플래너로 불러오면 별도의 여행으로 저장되어
+              자유롭게 수정할 수 있습니다.
             </Text>
           </View>
 
-          {/* 일정 */}
+          {/* 미리보기 본문 */}
           <ScrollView
-            className="flex-1"
-            contentContainerClassName="gap-7 px-5 py-6 pb-10 tablet:px-7"
+            className="min-h-0 flex-1"
+            contentContainerClassName="px-5 py-6 pb-10 tablet:px-8"
           >
             {loading ? (
-              <View className="min-h-[220px] items-center justify-center gap-4">
+              <View className="min-h-[240px] items-center justify-center gap-4">
                 <ActivityIndicator
                   size="large"
-                  color="#397FC2"
+                  color="#6A9DD2"
                 />
 
                 <Text className="font-pretendard text-sm text-text-secondary">
                   여행 일정을 불러오는 중...
                 </Text>
               </View>
-            ) : loadError ? (
-              <View className="min-h-[220px] items-center justify-center">
-                <Text className="font-pretendard text-sm text-error">
-                  {loadError}
-                </Text>
-              </View>
-            ) : dayGroups.length === 0 ? (
-              <View className="min-h-[220px] items-center justify-center">
-                <Text className="font-pretendard text-sm text-text-secondary">
-                  등록된 여행 일정이 없습니다.
-                </Text>
-              </View>
-            ) : (
-              dayGroups.map(({ day, entries }) => (
-                <View key={day} className="gap-4">
-                  <View className="flex-row items-center gap-3 border-b-2 border-primary pb-3">
-                    <Text className="font-pretendard-semibold text-xl text-text">
-                      DAY {day}
-                    </Text>
+            ) : preview ? (
+              <>
+                {preview.coverImageUrl ? (
+                  <Image
+                    source={{
+                      uri: preview.coverImageUrl,
+                    }}
+                    resizeMode="cover"
+                    className="mb-5 h-44 w-full rounded-card tablet:h-56"
+                  />
+                ) : null}
 
+                <Text className="font-pretendard-bold text-2xl text-text">
+                  {preview.title}
+                </Text>
+
+                <Text className="mt-2 font-pretendard text-sm text-text-secondary">
+                  {preview.ownerNickname || '작성자'}님
+                  {' · '}
+                  {preview.region || '지역 미정'}
+                  {' · '}
+                  {getDuration(
+                    preview.startDate,
+                    preview.endDate,
+                  )}
+                </Text>
+
+                <Text className="mt-1 font-pretendard text-sm text-text-secondary">
+                  {preview.startDate}
+                  {' ~ '}
+                  {preview.endDate}
+                </Text>
+
+                {!!preview.themes?.length && (
+                  <View className="mt-4 flex-row flex-wrap gap-2">
+                    {preview.themes.map((theme) => (
+                      <View
+                        key={theme}
+                        className="rounded-full bg-primary-lighter px-3 py-1"
+                      >
+                        <Text className="font-pretendard-medium text-xs text-primary-dark">
+                          #{theme}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
+
+                <View className="my-6 h-px bg-border" />
+
+                <Text className="mb-5 font-pretendard-semibold text-lg text-text">
+                  여행 일정
+                </Text>
+
+                {days.length === 0 ? (
+                  <View className="items-center justify-center py-12">
                     <Text className="font-pretendard text-sm text-text-secondary">
-                      {getDayDate(
-                        trip?.startDate ?? '',
-                        day,
-                      )}
+                      등록된 일정이 없습니다.
                     </Text>
                   </View>
+                ) : (
+                  days.map(({ day, items }) => (
+                    <View
+                      key={day}
+                      className="mb-7 gap-3"
+                    >
+                      <View className="flex-row items-center gap-3 border-b border-border pb-3">
+                        <View className="rounded-lg bg-primary-lighter px-4 py-2">
+                          <Text className="font-pretendard-semibold text-sm text-primary-dark">
+                            DAY {day}
+                          </Text>
+                        </View>
 
-                  <View className="gap-3">
-                    {entries.map((item, index) => {
-                      const placeName =
-                        item.placeName ||
-                        item.customTitle ||
-                        '이름 없는 장소';
+                        <Text className="font-pretendard text-sm text-text-secondary">
+                          {getDayDate(
+                            preview.startDate,
+                            day,
+                          )}
+                        </Text>
+                      </View>
 
-                      const address =
-                        item.placeAddress ||
-                        item.customLocation ||
-                        '';
-
-                      return (
+                      {items.map((item, index) => (
                         <View
                           key={item.detailId ?? index}
-                          className="flex-row items-start gap-3 rounded-xl border border-border bg-white p-4"
+                          className="flex-row items-start gap-3 rounded-card border border-border bg-surface p-4"
                         >
-                          <View className="h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-lighter">
-                            <Text className="font-pretendard-medium text-xs text-primary-deep">
+                          <View className="h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-lighter">
+                            <Text className="font-pretendard-semibold text-xs text-primary-deep">
                               {index + 1}
                             </Text>
                           </View>
 
                           <View className="min-w-0 flex-1 gap-2">
                             <Text className="font-pretendard-semibold text-base text-text">
-                              {placeName}
+                              {item.placeName ||
+                                '이름 없는 일정'}
                             </Text>
 
-                            {!!address && (
+                            {!!item.placeAddress && (
                               <Text className="font-pretendard text-sm text-text-secondary">
-                                {address}
+                                {item.placeAddress}
                               </Text>
                             )}
 
                             {!!item.time && (
-                              <Text className="font-pretendard text-xs text-text-muted">
+                              <Text className="font-pretendard-medium text-xs text-primary-dark">
                                 시간: {item.time}
+                              </Text>
+                            )}
+
+                            {!!item.duration && (
+                              <Text className="font-pretendard text-xs text-text-muted">
+                                소요 시간: {item.duration}
                               </Text>
                             )}
 
@@ -355,32 +401,36 @@ export function SharedTripPreviewModal({
                                 uri: item.imageUrl,
                               }}
                               resizeMode="cover"
-                              className="h-[85px] w-[95px] rounded-lg"
+                              className="h-20 w-20 rounded-lg"
                             />
                           )}
                         </View>
-                      );
-                    })}
-                  </View>
-                </View>
-              ))
+                      ))}
+                    </View>
+                  ))
+                )}
+              </>
+            ) : null}
+
+            {!!error && (
+              <View className="mt-4 rounded-lg bg-[#FFF0F1] p-4">
+                <Text className="font-pretendard text-sm text-error">
+                  {error}
+                </Text>
+              </View>
             )}
           </ScrollView>
 
-          {/* 하단 */}
-          <View className="gap-3 border-t border-border bg-white px-5 py-4 tablet:px-7">
-            <Text className="font-pretendard text-xs text-text-secondary">
-              불러온 여행은 내 플래너에 별도로 저장됩니다.
-            </Text>
-
-            <View className="flex-row items-center justify-end gap-2">
+          {/* 하단 버튼 */}
+          <View className="border-t border-border bg-white px-5 py-4 tablet:px-8">
+            <View className="flex-row items-center justify-end gap-3">
               <Pressable
                 onPress={onClose}
                 disabled={importing}
-                className="items-center justify-center rounded-button border border-border px-5 py-3 active:bg-surface-muted"
+                className="rounded-button border border-border px-5 py-3 active:bg-surface-muted"
               >
                 <Text className="font-pretendard-medium text-sm text-text">
-                  닫기
+                  취소
                 </Text>
               </Pressable>
 
@@ -388,17 +438,20 @@ export function SharedTripPreviewModal({
                 onPress={() => {
                   void handleImport();
                 }}
-                disabled={importing || loading || !!loadError}
-                className={`min-w-[175px] items-center justify-center rounded-button bg-primary-deep px-5 py-3 ${
-                  importing || loading || !!loadError
-                    ? 'opacity-50'
-                    : 'active:opacity-75'
+                disabled={!preview || importing}
+                className={`items-center justify-center rounded-button px-5 py-3 ${
+                  !preview || importing
+                    ? 'bg-primary-light'
+                    : 'bg-primary active:opacity-75'
                 }`}
               >
                 {importing ? (
-                  <ActivityIndicator color="#FFFFFF" />
+                  <ActivityIndicator
+                    size="small"
+                    color="#FFFFFF"
+                  />
                 ) : (
-                  <Text className="font-pretendard-medium text-sm text-white">
+                  <Text className="font-pretendard-semibold text-sm text-white">
                     내 플래너로 불러오기
                   </Text>
                 )}
@@ -410,3 +463,5 @@ export function SharedTripPreviewModal({
     </Modal>
   );
 }
+
+export default SharedTripPreviewModal;

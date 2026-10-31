@@ -1,9 +1,7 @@
-
 package org.example.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +14,6 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 public class Planner {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "planner_id")
@@ -41,8 +38,6 @@ public class Planner {
     @Column(name = "invite_code", unique = true, length = 50)
     private String inviteCode;
 
-    // 읽기 전용 여행 공유 링크용 토큰
-    // 기존 일행 초대 코드와는 별도로 사용
     @Column(name = "share_token", unique = true, length = 36)
     private String shareToken;
 
@@ -56,10 +51,7 @@ public class Planner {
     private String coverImageUrl;
 
     @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(
-            name = "planner_themes",
-            joinColumns = @JoinColumn(name = "planner_id")
-    )
+    @CollectionTable(name = "planner_themes", joinColumns = @JoinColumn(name = "planner_id"))
     @Column(name = "theme", nullable = false, length = 30)
     @Builder.Default
     private List<String> themes = new ArrayList<>();
@@ -70,55 +62,32 @@ public class Planner {
     @Column(name = "note_content", columnDefinition = "LONGTEXT")
     private String noteContent;
 
-    @OneToMany(
-            mappedBy = "planner",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
-    )
+    @OneToMany(mappedBy = "planner", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PlannerMember> plannerMembers;
 
-    @OneToMany(
-            mappedBy = "planner",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
-    )
+    @OneToMany(mappedBy = "planner", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TravelDetail> travelDetails;
 
-    @OneToMany(
-            mappedBy = "planner",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
-    )
+    @OneToMany(mappedBy = "planner", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PlannerExpense> plannerExpenses;
 
-    @OneToMany(
-            mappedBy = "planner",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
-    )
+    @OneToMany(mappedBy = "planner", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Checklist> checklists;
 
-    public void update(
-            String title,
-            LocalDate startDate,
-            LocalDate endDate,
-            boolean shared,
-            Long totalBudget
-    ) {
+    public void update(String title, LocalDate startDate, LocalDate endDate,
+                       boolean shared, Long totalBudget) {
         this.title = title;
         this.startDate = startDate;
         this.endDate = endDate;
-        this.shared = shared;
         this.totalBudget = totalBudget;
+        if (shared) publishShare();
+        else unpublishShare();
     }
 
     public void updateThemes(List<String> themes) {
-        if (this.themes == null) {
-            this.themes = new ArrayList<>();
-        }
-
+        if (this.themes == null) this.themes = new ArrayList<>();
         this.themes.clear();
-        this.themes.addAll(themes);
+        if (themes != null) this.themes.addAll(themes);
     }
 
     public void updateCompanionType(String companionType) {
@@ -130,12 +99,8 @@ public class Planner {
     }
 
     public void updateCoverImageUrl(String coverImageUrl) {
-        if (coverImageUrl == null) {
-            return;
-        }
-
-        this.coverImageUrl =
-                coverImageUrl.isBlank() ? null : coverImageUrl;
+        if (coverImageUrl == null) return;
+        this.coverImageUrl = coverImageUrl.isBlank() ? null : coverImageUrl;
     }
 
     public void updateNoteContent(String noteContent) {
@@ -143,25 +108,27 @@ public class Planner {
     }
 
     public static String generateInviteCode() {
-        return UUID.randomUUID()
-                .toString()
-                .substring(0, 8)
-                .toUpperCase();
+        return UUID.randomUUID().toString().substring(0, 8).toUpperCase();
     }
 
-    // 공유 링크가 없으면 생성하고,
-    // 이미 있으면 기존 토큰을 재사용
     public String createShareToken() {
-        if (this.shareToken == null ||
-                this.shareToken.isBlank()) {
-            this.shareToken = UUID.randomUUID().toString();
+        if (shareToken == null || shareToken.isBlank()) {
+            shareToken = UUID.randomUUID().toString();
         }
-
-        return this.shareToken;
+        return shareToken;
     }
 
-    // 공유 링크 비활성화
     public void revokeShareToken() {
-        this.shareToken = null;
+        shareToken = null;
+    }
+
+    public void publishShare() {
+        createShareToken();
+        shared = true;
+    }
+
+    public void unpublishShare() {
+        shared = false;
+        revokeShareToken();
     }
 }

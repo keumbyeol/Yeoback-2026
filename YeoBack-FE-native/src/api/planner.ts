@@ -5,6 +5,7 @@ import { apiClient } from '@/api/client';
  * Planner
  * ======================================================= */
 
+
 export type Planner = {
   plannerId: number;
   title: string;
@@ -17,12 +18,16 @@ export type Planner = {
   coverImageUrl: string | null;
   region: string | null;
 
-  // 여행 테마 (복수 선택)
+  // 여행 테마
   themes: string[];
 
-  // 동행 유형 (단일 선택)
+  // 동행 유형
   companionType: string | null;
+
+  // 공유 여행 미리보기 및 불러오기용 토큰
+  shareToken?: string | null;
 };
+
 
 export type PlannerMember = {
   memberId: number;

@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -93,19 +94,10 @@ export default function NotificationItem({
   };
 
   return (
-    <Pressable
-      onPress={handlePress}
-      accessibilityRole="button"
+    <View
       className={`w-full flex-row border-b border-[#E3EAF4] px-[18px] py-4 ${
         notification.read ? 'bg-white' : 'bg-[#FBFCFF]'
       }`}
-      style={({ pressed }) => ({
-        backgroundColor: pressed
-          ? '#F6F9FD'
-          : notification.read
-            ? '#FFFFFF'
-            : '#FBFCFF',
-      })}
     >
       <View className="w-[18px] items-start pt-[6px]">
         <View
@@ -118,32 +110,47 @@ export default function NotificationItem({
       </View>
 
       <View className="min-w-0 flex-1">
-        <View
-          className={
-            isMobile
-              ? 'flex-col gap-1'
-              : 'flex-row items-start justify-between gap-[14px]'
-          }
+        {/* 알림 내용: 클릭하면 읽음 처리 */}
+        <Pressable
+          onPress={handlePress}
+          accessibilityRole="button"
+          className="w-full"
+          style={({ pressed }) => ({
+            backgroundColor: pressed
+              ? '#F6F9FD'
+              : notification.read
+                ? '#FFFFFF'
+                : '#FBFCFF',
+          })}
         >
-          <Text
-            className={`min-w-0 flex-1 text-[12px] leading-[19px] ${
-              notification.read
-                ? 'font-pretendard-regular text-[#536985]'
-                : 'font-pretendard-semibold text-[#263F63]'
-            }`}
+          <View
+            className={
+              isMobile
+                ? 'flex-col gap-1'
+                : 'flex-row items-start justify-between gap-[14px]'
+            }
           >
-            {notification.message}
-          </Text>
+            <Text
+              className={`min-w-0 flex-1 text-[12px] leading-[19px] ${
+                notification.read
+                  ? 'font-pretendard-regular text-[#536985]'
+                  : 'font-pretendard-semibold text-[#263F63]'
+              }`}
+            >
+              {notification.message}
+            </Text>
 
-          <Text
-            className={`shrink-0 text-[9px] text-[#9AA9BD] ${
-              isMobile ? 'self-start' : 'mt-[2px]'
-            }`}
-          >
-            {formatDate(notification.createdAt)}
-          </Text>
-        </View>
+            <Text
+              className={`shrink-0 text-[9px] text-[#9AA9BD] ${
+                isMobile ? 'self-start' : 'mt-[2px]'
+              }`}
+            >
+              {formatDate(notification.createdAt)}
+            </Text>
+          </View>
+        </Pressable>
 
+        {/* 요청 대기 상태: 수락 / 거절 */}
         {isPending && (
           <View className="mt-3 flex-row flex-wrap items-center justify-end gap-[7px]">
             <Pressable
@@ -199,6 +206,7 @@ export default function NotificationItem({
           </View>
         )}
 
+        {/* 수락 완료 */}
         {isAccepted && (
           <View className="mt-3 flex-row items-center justify-end">
             <View className="mr-[6px] h-[17px] w-[17px] items-center justify-center rounded-full border border-[#AFC8EC] bg-[#EAF1FB]">
@@ -215,6 +223,7 @@ export default function NotificationItem({
           </View>
         )}
 
+        {/* 거절 완료 */}
         {isRejected && (
           <View className="mt-3 flex-row items-center justify-end">
             <View className="mr-[6px] h-[17px] w-[17px] items-center justify-center rounded-full border border-[#CCD5E1] bg-[#F4F6F9]">
@@ -229,6 +238,6 @@ export default function NotificationItem({
           </View>
         )}
       </View>
-    </Pressable>
+    </View>
   );
 }

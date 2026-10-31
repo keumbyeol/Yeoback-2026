@@ -3,7 +3,6 @@ package org.example.dto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
 import java.time.LocalDate;
 import java.util.List;
 
@@ -28,26 +27,55 @@ public class PlannerDto {
         private boolean shared;
         private Long totalBudget;
         private String coverImageUrl;
-        // null: 기존 유지, []: 모두 제거
         private List<String> themes;
-        // null: 기존 유지, 빈 문자열: 제거
         private String companionType;
     }
 
-    @Getter @AllArgsConstructor
+    @Getter
     public static class PlannerResponse {
-        private Long plannerId;
-        private String title;
-        private LocalDate startDate;
-        private LocalDate endDate;
-        private boolean shared;
-        private String inviteCode;
-        private String ownerNickname;
-        private Long totalBudget;
-        private String coverImageUrl;
-        private String region;
-        private List<String> themes;
-        private String companionType;
+        private final Long plannerId;
+        private final String title;
+        private final LocalDate startDate;
+        private final LocalDate endDate;
+        private final boolean shared;
+        private final String inviteCode;
+        private final String ownerNickname;
+        private final Long totalBudget;
+        private final String coverImageUrl;
+        private final String region;
+        private final List<String> themes;
+        private final String companionType;
+        private final String shareToken;
+
+        public PlannerResponse(Long plannerId, String title, LocalDate startDate,
+                               LocalDate endDate, boolean shared, String inviteCode,
+                               String ownerNickname, Long totalBudget,
+                               String coverImageUrl, String region,
+                               List<String> themes, String companionType) {
+            this(plannerId, title, startDate, endDate, shared, inviteCode,
+                    ownerNickname, totalBudget, coverImageUrl, region,
+                    themes, companionType, null);
+        }
+
+        public PlannerResponse(Long plannerId, String title, LocalDate startDate,
+                               LocalDate endDate, boolean shared, String inviteCode,
+                               String ownerNickname, Long totalBudget,
+                               String coverImageUrl, String region,
+                               List<String> themes, String companionType, String shareToken) {
+            this.plannerId = plannerId;
+            this.title = title;
+            this.startDate = startDate;
+            this.endDate = endDate;
+            this.shared = shared;
+            this.inviteCode = inviteCode;
+            this.ownerNickname = ownerNickname;
+            this.totalBudget = totalBudget;
+            this.coverImageUrl = coverImageUrl;
+            this.region = region;
+            this.themes = themes;
+            this.companionType = companionType;
+            this.shareToken = shareToken;
+        }
     }
 
     @Getter @NoArgsConstructor

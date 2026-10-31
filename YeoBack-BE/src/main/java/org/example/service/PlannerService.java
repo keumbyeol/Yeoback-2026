@@ -1,4 +1,3 @@
-
 package org.example.service;
 
 import lombok.RequiredArgsConstructor;
@@ -130,6 +129,10 @@ public class PlannerService {
                         .build();
 
 
+        if (planner.isShared()) {
+            planner.publishShare();
+        }
+
         plannerRepository.save(
                 planner
         );
@@ -192,7 +195,7 @@ public class PlannerService {
                 .findBySharedTrue()
                 .stream()
                 .map(
-                        this::toPlannerResponse
+                        this::toSharedPlannerResponse
                 )
                 .collect(
                         Collectors.toList()
@@ -1122,6 +1125,18 @@ public class PlannerService {
         }
     }
 
+
+    // 공개 목록 전용 응답: 협업 초대 코드는 공개하지 않고 공유 토큰만 전달
+    private PlannerDto.PlannerResponse toSharedPlannerResponse(Planner planner) {
+        return new PlannerDto.PlannerResponse(
+                planner.getPlannerId(), planner.getTitle(), planner.getStartDate(),
+                planner.getEndDate(), planner.isShared(), null,
+                planner.getOwner().getNickname(), planner.getTotalBudget(),
+                planner.getCoverImageUrl(), planner.getRegion(),
+                List.copyOf(planner.getThemes()), planner.getCompanionType(),
+                planner.getShareToken()
+        );
+    }
 
     private PlannerDto.PlannerResponse toPlannerResponse(
             Planner planner
