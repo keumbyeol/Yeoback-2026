@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { ModalCard } from '@/common/components/modal/ModalCard';
-import AddFriendsModal from '@/features/planner/member/modals/AddFriendsModal';
+
 import {
   AddPersonIcon,
   HeartOutlineIcon,
@@ -80,10 +80,7 @@ export default function PlannerSettingScreen() {
         ))}
       </ModalCard>
 
-      <AddFriendsModal
-        visible={addFriendsVisible}
-        onClose={() => setAddFriendsVisible(false)}
-      />
+      
     </>
   );
 }

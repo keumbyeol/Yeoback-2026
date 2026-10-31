@@ -170,6 +170,39 @@ public class PlannerService {
     }
 
 
+    // 초대 코드로 기존 플래너에 참여 (새 플래너를 생성하지 않음)
+    @Transactional
+    public PlannerDto.PlannerResponse joinPlannerByCode(String email, String inviteCode) {
+        if (inviteCode == null || inviteCode.isBlank()) {
+            throw new IllegalArgumentException("초대 코드를 입력해주세요.");
+        }
+
+        String normalizedCode = inviteCode.trim().toUpperCase(java.util.Locale.ROOT);
+        Planner planner = plannerRepository.findByInviteCode(normalizedCode)
+                .orElseThrow(() -> new IllegalArgumentException("유효하지 않은 초대 코드입니다."));
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
+
+        if (planner.getOwner().getUserId().equals(user.getUserId())) {
+            throw new IllegalArgumentException("본인이 만든 플래너에는 다시 참여할 수 없습니다.");
+        }
+
+        if (plannerMemberRepository.existsByPlanner_PlannerIdAndUser_Email(
+                planner.getPlannerId(), user.getEmail())) {
+            throw new IllegalArgumentException("이미 참여 중인 플래너입니다.");
+        }
+
+        PlannerMember member = PlannerMember.builder()
+                .planner(planner)
+                .user(user)
+                .role(PlannerMemberRole.MEMBER)
+                .build();
+        plannerMemberRepository.saveAndFlush(member);
+
+        return toPlannerResponse(planner);
+    }
+
     @Transactional(readOnly = true)
     public List<PlannerDto.PlannerResponse> getMyPlanners(
             String email
@@ -596,41 +629,26 @@ public class PlannerService {
             Long plannerId,
             String email
     ) {
-        Planner planner =
-                plannerRepository
-                        .findById(
-                                plannerId
-                        )
-                        .orElseThrow(
-                                () ->
-                                        new RuntimeException(
-                                                "플래너를 찾을 수 없습니다."
-                                        )
-                        );
+        Planner planner = plannerRepository.findById(plannerId)
+                .orElseThrow(() -> new RuntimeException("플래너를 찾을 수 없습니다."));
 
+        // 본인이 참여 중인 플래너만 삭제하거나 나갈 수 있습니다.
+        PlannerMember myMembership = plannerMemberRepository.findByUser_Email(email)
+                .stream()
+                .filter(member -> plannerId.equals(member.getPlanner().getPlannerId()))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("플래너에 참여 중인 사용자가 아닙니다."));
 
-        if (
-                !planner
-                        .getOwner()
-                        .getEmail()
-                        .equals(
-                                email
-                        )
-        ) {
-            throw new RuntimeException(
-                    "삭제 권한이 없습니다."
-            );
+        if (planner.getOwner().getEmail().equals(email)) {
+            // OWNER: 기존 전체 삭제 흐름을 그대로 유지합니다.
+            plannerActivityLogService.deleteAllByPlanner(plannerId);
+            chatRoomService.deletePlannerRoom(plannerId);
+            plannerRepository.delete(planner);
+            return;
         }
 
-
-        plannerActivityLogService.deleteAllByPlanner(plannerId);
-
-        // 채팅방의 외래 키가 플래너 삭제를 막지 않도록 먼저 정리합니다.
-        chatRoomService.deletePlannerRoom(plannerId);
-
-        plannerRepository.delete(
-                planner
-        );
+        // MEMBER: 플래너와 다른 멤버의 일정은 유지하고 본인의 멤버십만 삭제합니다.
+        plannerMemberRepository.delete(myMembership);
     }
 
 

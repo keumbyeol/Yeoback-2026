@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { ScheduleSwitcher } from '@/features/planner/schedule/components/ScheduleSwitcher';
 import { useEffect, useMemo, useRef, useState, } from 'react';
 import { Image, Platform, Pressable, ScrollView, Text, TextInput, View, type NativeTouchEvent, useWindowDimensions, } from 'react-native';
@@ -104,7 +105,20 @@ export default function TimelineScreen() {
     const { width: screenWidth, height: screenHeight } = useWindowDimensions();
     const isMobile = screenWidth < 768;
     const isCompact = screenWidth < 1100;
-    const [plannerId, , plannerIdReady,] = useActivePlannerId();
+    const [activePlannerId, setActivePlannerId, plannerIdReady] = useActivePlannerId();
+    const { plannerId: routePlannerId } = useLocalSearchParams<{ plannerId?: string | string[] }>();
+    const requestedPlannerId = Array.isArray(routePlannerId) ? routePlannerId[0] : routePlannerId;
+    const parsedPlannerId = requestedPlannerId ? Number(requestedPlannerId) : null;
+    const routeId = parsedPlannerId && Number.isSafeInteger(parsedPlannerId) && parsedPlannerId > 0
+        ? parsedPlannerId
+        : null;
+    const plannerId = routeId ?? activePlannerId;
+
+    useEffect(() => {
+        if (plannerIdReady && routeId !== null && routeId !== activePlannerId) {
+            setActivePlannerId(routeId);
+        }
+    }, [plannerIdReady, routeId, activePlannerId, setActivePlannerId]);
     const [planner, setPlanner,] = useState<PlannerWithDetails | null>(null);
     const [loading, setLoading,] = useState(true);
     const [loadError, setLoadError,] = useState('');

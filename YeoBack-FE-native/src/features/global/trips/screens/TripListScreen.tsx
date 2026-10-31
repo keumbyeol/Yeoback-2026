@@ -2,8 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
-  Platform,
+  Modal,
   Pressable,
   ScrollView,
   Text,
@@ -25,6 +24,8 @@ import EditTripModal from '@/features/global/trips/modals/EditTripModal';
 import NewPlanModal from '@/features/planner/creation/modals/NewPlanModal';
 
 import { Colors } from '@/constants/theme';
+import { getPlannerMembers, type PlannerMemberRole } from '@/api/companion';
+import { getMyPage } from '@/api/auth';
 
 import {
   getActivePlannerIdImmediate,
@@ -76,6 +77,11 @@ export default function TripListScreen() {
 
   const [deletingId, setDeletingId] =
     useState<number | null>(null);
+  const [confirmPlanner, setConfirmPlanner] = useState<Planner | null>(null);
+  const [confirmRole, setConfirmRole] = useState<PlannerMemberRole | null>(null);
+  const [checkingRole, setCheckingRole] = useState(false);
+  const [roleByPlannerId, setRoleByPlannerId] = useState<Record<number, PlannerMemberRole>>({});
+  const [messageModal, setMessageModal] = useState('');
 
   const [newPlanModalVisible, setNewPlanModalVisible] =
     useState(false);
@@ -183,23 +189,69 @@ export default function TripListScreen() {
       }
     } catch (error) {
       console.error('여행 삭제 실패:', error);
-
-      if (Platform.OS === 'web') {
-        window.alert(
-          '여행을 삭제하지 못했습니다.',
-        );
-      } else {
-        Alert.alert(
-          '삭제 실패',
-          '여행을 삭제하지 못했습니다.',
-        );
-      }
+      setMessageModal('여행을 삭제하거나 나가지 못했습니다. 잠시 후 다시 시도해주세요.');
     } finally {
       setDeletingId(null);
     }
   };
 
-  const removePlanner = async (plannerId: number) => {
+  // 현재 로그인 계정은 실제 인증 API(/api/auth/me)에서 조회합니다.
+  const resolvePlannerRole = async (plannerId: number): Promise<PlannerMemberRole> => {
+    const [members, me] = await Promise.all([
+      getPlannerMembers(plannerId),
+      getMyPage(),
+    ]);
+    const email = me.email?.trim().toLowerCase();
+    const membership = members.find(
+      (member) => member.email?.trim().toLowerCase() === email,
+    );
+    if (!email || !membership) {
+      throw new Error('현재 사용자의 플래너 참여 정보를 확인할 수 없습니다.');
+    }
+    setRoleByPlannerId((current) => ({ ...current, [plannerId]: membership.role }));
+    return membership.role;
+  };
+
+  const openPlannerMenu = async (plannerId: number) => {
+    setSortMenuOpen(false);
+    if (menuOpenId === plannerId) {
+      setMenuOpenId(null);
+      return;
+    }
+    setMenuOpenId(plannerId);
+    if (roleByPlannerId[plannerId]) return;
+    setCheckingRole(true);
+    try {
+      await resolvePlannerRole(plannerId);
+    } catch (error) {
+      console.error('플래너 참여 정보 조회 실패:', error);
+      setMenuOpenId(null);
+      setMessageModal('플래너 참여 정보를 확인하지 못했습니다.');
+    } finally {
+      setCheckingRole(false);
+    }
+  };
+
+  const removePlanner = async (planner: Planner) => {
+    setMenuOpenId(null);
+    setCheckingRole(true);
+    try {
+      const role = roleByPlannerId[planner.plannerId] ?? await resolvePlannerRole(planner.plannerId);
+      setConfirmRole(role);
+      setConfirmPlanner(planner);
+    } catch (error) {
+      console.error('플래너 삭제 권한 확인 실패:', error);
+      setMessageModal('플래너 참여 정보를 확인하지 못했습니다.');
+    } finally {
+      setCheckingRole(false);
+    }
+  };
+
+  const confirmRemovePlanner = async () => {
+    if (!confirmPlanner || !confirmRole || deletingId !== null) return;
+    const plannerId = confirmPlanner.plannerId;
+    setConfirmPlanner(null);
+    setConfirmRole(null);
     await executeRemovePlanner(plannerId);
   };
 
@@ -497,13 +549,7 @@ export default function TripListScreen() {
                           );
                         }}
                         onMenuPress={() => {
-                          setSortMenuOpen(false);
-
-                          setMenuOpenId((current) =>
-                            current === planner.plannerId
-                              ? null
-                              : planner.plannerId,
-                          );
+                          void openPlannerMenu(planner.plannerId);
                         }}
                         menuContent={
                           menuOpenId === planner.plannerId ? (
@@ -527,21 +573,13 @@ export default function TripListScreen() {
                                 onPress={(event) => {
                                   event.stopPropagation?.();
 
-                                  void removePlanner(
-                                    planner.plannerId,
-                                  );
+                                  void removePlanner(planner);
                                 }}
-                                disabled={
-                                  deletingId ===
-                                  planner.plannerId
-                                }
+                                disabled={checkingRole || deletingId === planner.plannerId}
                                 className="min-h-[42px] justify-center px-4"
                               >
                                 <Text className="font-pretendard-medium text-[14px] text-[#C0392B]">
-                                  {deletingId ===
-                                  planner.plannerId
-                                    ? '삭제 중...'
-                                    : '삭제'}
+                                  {deletingId === planner.plannerId ? '처리 중...' : checkingRole && !roleByPlannerId[planner.plannerId] ? '확인 중...' : roleByPlannerId[planner.plannerId] === 'OWNER' ? '플래너 삭제' : '플래너 나가기'}
                                 </Text>
                               </Pressable>
                             </View>
@@ -563,6 +601,51 @@ export default function TripListScreen() {
           </View>
         </View>
       </ScrollView>
+
+      {/* 삭제/나가기 확인: 확인 버튼을 눌러야만 API 호출 */}
+      <Modal visible={confirmPlanner !== null} transparent animationType="fade"
+        onRequestClose={() => { if (deletingId === null) { setConfirmPlanner(null); setConfirmRole(null); } }}>
+        <View className="flex-1 items-center justify-center bg-black/40 px-5">
+          <View className="w-full max-w-[390px] rounded-2xl bg-white px-7 py-7">
+            <Text className="text-center font-pretendard-semibold text-[19px] text-[#173C76]">
+              {confirmRole === 'OWNER' ? '정말 삭제하시겠습니까?' : '정말 나가시겠습니까?'}
+            </Text>
+            <Text className="mt-3 text-center font-pretendard text-[14px] leading-[22px] text-[#4B5563]">
+              {confirmRole === 'OWNER'
+                ? '플래너와 모든 멤버의 여행 기록이 삭제됩니다. 이 작업은 되돌릴 수 없습니다.'
+                : '본인만 이 플래너에서 나가며, 다른 멤버의 여행 기록은 유지됩니다.'}
+            </Text>
+            <View className="mt-7 flex-row gap-3">
+              <Pressable onPress={() => { setConfirmPlanner(null); setConfirmRole(null); }}
+                className="h-[44px] flex-1 items-center justify-center rounded-lg border border-[#A8BAD1] bg-white">
+                <Text className="font-pretendard-medium text-[14px] text-[#173C76]">취소</Text>
+              </Pressable>
+              <Pressable onPress={() => { void confirmRemovePlanner(); }}
+                className="h-[44px] flex-1 items-center justify-center rounded-lg bg-[#C0392B]">
+                <Text className="font-pretendard-semibold text-[14px] text-white">
+                  {confirmRole === 'OWNER' ? '삭제' : '나가기'}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* 오류 메시지: 시스템 Alert 대신 자체 모달 사용 */}
+      <Modal visible={messageModal !== ''} transparent animationType="fade"
+        onRequestClose={() => setMessageModal('')}>
+        <View className="flex-1 items-center justify-center bg-black/40 px-5">
+          <View className="w-full max-w-[390px] rounded-2xl bg-white px-7 py-7">
+            <Text className="text-center font-pretendard text-[15px] leading-[24px] text-[#173C76]">
+              {messageModal}
+            </Text>
+            <Pressable onPress={() => setMessageModal('')}
+              className="mt-6 h-[44px] items-center justify-center rounded-lg bg-[#173C76]">
+              <Text className="font-pretendard-semibold text-[14px] text-white">확인</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
 
       {/* 여행 정보 수정 모달 */}
       <EditTripModal

@@ -1,3 +1,5 @@
+import * as Clipboard from 'expo-clipboard';
+import { getPlanner } from '@/api/planner';
 
 import React, {
   useCallback,
@@ -43,6 +45,8 @@ export default function CompanionModal({
   plannerId,
 }: CompanionModalProps) {
   const [email, setEmail] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
+  const [codeLoading, setCodeLoading] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [friends, setFriends] = useState<Friend[]>([]);
   const [companions, setCompanions] = useState<PlannerMember[]>([]);
@@ -113,6 +117,19 @@ export default function CompanionModal({
 
   const loadData = useCallback(async () => {
     setLoading(true);
+    setInviteCode('');
+    if (plannerId) {
+      setCodeLoading(true);
+      try {
+        const planner = await getPlanner(plannerId);
+        setInviteCode(planner.inviteCode ?? '');
+      } catch (error) {
+        console.error('초대 코드 조회 실패:', error);
+        showToast('초대 코드를 불러오지 못했습니다.');
+      } finally {
+        setCodeLoading(false);
+      }
+    }
 
     try {
       const friendData = await getFriends();
@@ -220,6 +237,20 @@ export default function CompanionModal({
       showToast('친구 초대 중 오류가 발생했습니다.');
     } finally {
       setInvitingEmail(null);
+    }
+  };
+
+  const handleCopyInviteCode = async () => {
+    if (!inviteCode) {
+      showToast('복사할 초대 코드가 없습니다.');
+      return;
+    }
+    try {
+      await Clipboard.setStringAsync(inviteCode);
+      showToast('초대 코드가 복사되었습니다.');
+    } catch (error) {
+      console.error('초대 코드 복사 실패:', error);
+      showToast('초대 코드를 복사하지 못했습니다.');
     }
   };
 
@@ -341,37 +372,22 @@ export default function CompanionModal({
           }}
         >
           {toastMessage !== '' && (
-            <Animated.View
+            <View
               pointerEvents="none"
-              className="absolute left-[90px] right-[90px] top-[18px] z-[100] min-h-[42px] flex-row items-center justify-center rounded-[10px] border border-[#B5C9EA] bg-[#F5F8FE] px-[14px] py-[9px]"
-              style={{
-                opacity: toastOpacity,
-                transform: [
-                  { translateY: toastTranslateY },
-                ],
-                shadowColor: '#6E8FBD',
-                shadowOffset: {
-                  width: 0,
-                  height: 3,
-                },
-                shadowOpacity: 0.13,
-                shadowRadius: 7,
-                elevation: 20,
-              }}
+              className="absolute left-0 right-0 top-[78px] z-[100] items-center px-6"
             >
-              <View className="mr-2 h-5 w-5 items-center justify-center rounded-full bg-[#B5C9EA]">
-                <Text className="text-[11px] font-bold text-white">
-                  ✓
-                </Text>
-              </View>
-
-              <Text
-                numberOfLines={2}
-                className="shrink text-center text-[11px] font-semibold text-[#45648F]"
+              <Animated.View
+                className="max-w-full items-center justify-center rounded-lg border border-[#E1E8F2] bg-white px-6 py-3"
+                style={{
+                  opacity: toastOpacity,
+                  transform: [{ translateY: toastTranslateY }],
+                }}
               >
-                {toastMessage}
-              </Text>
-            </Animated.View>
+                <Text className="text-center font-pretendard-medium text-[13px] leading-[20px] text-[#294B77]">
+                  {toastMessage}
+                </Text>
+              </Animated.View>
+            </View>
           )}
 
           <View className="h-[66px] flex-row items-center justify-between px-[30px]">
@@ -400,6 +416,29 @@ export default function CompanionModal({
             }}
             showsVerticalScrollIndicator={false}
           >
+            <View className="mb-7 rounded-[13px] border border-[#C7D7ED] bg-[#F7FAFE] px-4 py-4">
+              <Text className="text-[15px] font-bold text-[#173C76]">초대 코드</Text>
+              <Text className="mb-3 mt-1 text-[11px] text-[#7185A1]">일행에게 코드를 전달하면 같은 플래너에 참여할 수 있습니다.</Text>
+              <View className="flex-row items-center gap-3">
+                <View className="h-[48px] flex-1 items-center justify-center rounded-[9px] border border-[#D5E0F0] bg-white">
+                  {codeLoading ? (
+                    <ActivityIndicator size="small" color="#7EA4DF" />
+                  ) : (
+                    <Text selectable className="text-[17px] font-bold tracking-[3px] text-[#173C76]">
+                      {inviteCode || '코드 없음'}
+                    </Text>
+                  )}
+                </View>
+                <Pressable
+                  disabled={!inviteCode || codeLoading}
+                  onPress={handleCopyInviteCode}
+                  className={`h-[48px] min-w-[76px] items-center justify-center rounded-[9px] px-3 ${!inviteCode || codeLoading ? 'bg-[#D1DBEA]' : 'bg-[#AFC8EC]'}`}
+                >
+                  <Text className="text-[13px] font-bold text-white">복사</Text>
+                </Pressable>
+              </View>
+            </View>
+
             <View className="flex-row items-center gap-3">
               <TextInput
                 value={email}
