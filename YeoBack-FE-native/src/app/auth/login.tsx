@@ -1,5 +1,5 @@
 
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
   Pressable,
@@ -11,13 +11,27 @@ import {
 import axios from 'axios';
 
 import { AuthButton } from '@/features/auth/components/AuthButton';
-import { Toast, useToast } from '@/common/components/feedback/Toast';
+import {
+  Toast,
+  useToast,
+} from '@/common/components/feedback/Toast';
 import { LabeledInput } from '@/features/global/account/components/LabeledInput';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { getMyPage } from '@/api/auth';
 
 export default function LoginScreen() {
   const router = useRouter();
+
+  const { token: tokenParam } =
+    useLocalSearchParams<{ token?: string | string[] }>();
+
+  const token =
+    typeof tokenParam === 'string'
+      ? tokenParam.trim()
+      : Array.isArray(tokenParam)
+        ? tokenParam[0]?.trim() ?? ''
+        : '';
+
   const { login } = useAuth();
   const { toast, showToast } = useToast();
 
@@ -29,9 +43,13 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
-    if (loggingInRef.current) return;
+    if (loggingInRef.current) {
+      return;
+    }
 
-    if (!email || !password) {
+    const trimmedEmail = email.trim();
+
+    if (!trimmedEmail || !password) {
       showToast('이메일과 비밀번호를 입력해주세요.');
       return;
     }
@@ -40,18 +58,38 @@ export default function LoginScreen() {
       loggingInRef.current = true;
       setLoading(true);
 
-      await login({ email, password });
+      await login({
+        email: trimmedEmail,
+        password,
+      });
 
-      const user = await getMyPage();
+      // 로그인 성공 후 사용자 권한 확인
+      const currentUser = await getMyPage();
 
-      if (user.role === 'ADMIN') {
+      if (currentUser.role === 'ADMIN') {
         router.replace('/admin');
-      } else {
-        router.replace('/global/trips');
+        return;
       }
-    } catch (e) {
-      const message = axios.isAxiosError(e)
-        ? e.response?.data?.message ?? '로그인에 실패했습니다.'
+
+      // 이메일 초대 링크를 통해 로그인한 경우
+      // 초대 토큰을 유지한 채 초대 페이지로 복귀
+      if (token) {
+        router.replace({
+          pathname: '/invite/accept',
+          params: { token },
+        });
+        return;
+      }
+
+      // 일반 로그인
+      router.replace('/global/trips');
+    } catch (error) {
+      const message = axios.isAxiosError(error)
+        ? (
+            error.response?.data as
+              | { message?: string }
+              | undefined
+          )?.message ?? '로그인에 실패했습니다.'
         : '로그인에 실패했습니다.';
 
       showToast(message);
@@ -93,6 +131,13 @@ export default function LoginScreen() {
             </Pressable>
           </View>
 
+          {token ? (
+            <Text className="mt-5 font-pretendard text-[13px] text-text-muted">
+              여행 초대를 수락하려면 초대받은 이메일로
+              로그인해주세요.
+            </Text>
+          ) : null}
+
           <View className="mt-9 w-full gap-5">
             <LabeledInput
               label="이메일"
@@ -102,9 +147,9 @@ export default function LoginScreen() {
               autoCapitalize="none"
               keyboardType="email-address"
               returnKeyType="next"
-              onSubmitEditing={() => {
-                passwordInputRef.current?.focus();
-              }}
+              onSubmitEditing={() =>
+                passwordInputRef.current?.focus()
+              }
             />
 
             <LabeledInput
@@ -123,7 +168,11 @@ export default function LoginScreen() {
 
           <View className="mt-8 w-full">
             <AuthButton
-              label={loading ? '로그인 중...' : '로그인'}
+              label={
+                loading
+                  ? '로그인 중...'
+                  : '로그인'
+              }
               variant="filled"
               style={{
                 width: '100%',
@@ -141,7 +190,12 @@ export default function LoginScreen() {
             </Text>
 
             <Pressable
-              onPress={() => router.replace('/auth/signup')}
+              onPress={() =>
+                router.replace({
+                  pathname: '/auth/signup',
+                  params: token ? { token } : {},
+                })
+              }
             >
               <Text className="font-pretendard text-[13px] text-text underline">
                 회원가입

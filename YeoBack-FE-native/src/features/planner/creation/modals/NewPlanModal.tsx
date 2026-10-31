@@ -17,7 +17,6 @@ import { joinPlanner } from '@/api/planner';
 import {
   EditPlanIcon,
   SparkleIcon,
-  UploadTrayIcon,
 } from '@/features/planner/creation/components/modalIcons';
 
 import AiRecommendPlanModal from '@/features/planner/creation/modals/AiRecommendPlan';
@@ -100,14 +99,6 @@ export default function NewPlanModal({
     setInviteCode('');
     setJoinError('');
     onClose();
-  };
-
-  const openPage = (
-    route: '/planner/creation/load',
-  ) => {
-    setStage('menu');
-    onClose();
-    router.push(route);
   };
 
   const handleCompleted = () => {
@@ -250,18 +241,6 @@ export default function NewPlanModal({
                 icon={<EditPlanIcon size={20} />}
                 onPress={() =>
                   setStage('self-plan')
-                }
-              />
-
-              <View className="mx-3 h-px bg-[#EDF1F6]" />
-
-              <MenuItem
-                label="일정 불러오기"
-                icon={<UploadTrayIcon size={20} />}
-                onPress={() =>
-                  openPage(
-                    '/planner/creation/load',
-                  )
                 }
               />
 

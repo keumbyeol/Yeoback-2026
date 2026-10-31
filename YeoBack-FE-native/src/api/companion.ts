@@ -1,11 +1,7 @@
-import { apiClient } from './client';
 
-/**
- * 플래너 일행
- */
-export type PlannerMemberRole =
-  | 'OWNER'
-  | 'MEMBER';
+import { apiClient } from '@/api/client';
+
+export type PlannerMemberRole = 'OWNER' | 'MEMBER';
 
 export type PlannerMember = {
   memberId: number;
@@ -16,12 +12,7 @@ export type PlannerMember = {
   role: PlannerMemberRole;
 };
 
-/**
- * 플래너 초대
- */
-export type InvitationType =
-  | 'FRIEND'
-  | 'EMAIL';
+export type InvitationType = 'FRIEND' | 'EMAIL';
 
 export type InvitationStatus =
   | 'PENDING'
@@ -31,130 +22,151 @@ export type InvitationStatus =
 
 export type PlannerInvitation = {
   invitationId: number;
-
   plannerId: number;
   plannerTitle: string;
-
   inviterEmail: string;
   inviterNickname: string;
-
   inviteeEmail: string;
-
   type: InvitationType;
   status: InvitationStatus;
-
   createdAt: string;
   expiresAt: string | null;
 };
 
-/**
- * 친구를 플래너에 초대
- *
- * POST /api/planners/{plannerId}/invitations/friends
- */
+export type EmailInvitationPreview = {
+  plannerTitle: string;
+  inviterNickname: string;
+  status: InvitationStatus;
+  expiresAt: string | null;
+};
+
+// 기존 친구 초대
 export async function inviteFriendToPlanner(
   plannerId: number,
   email: string,
-): Promise<PlannerInvitation> {
-  const response =
-    await apiClient.post<PlannerInvitation>(
-      `/api/planners/${plannerId}/invitations/friends`,
-      {
-        email,
-      },
-    );
+) {
+  const { data } = await apiClient.post<PlannerInvitation>(
+    `/api/planners/${plannerId}/invitations/friends`,
+    { email },
+  );
 
-  return response.data;
+  return data;
 }
 
-/**
- * 현재 플래너에 참여하고 있는 일행 조회
- *
- * GET /api/planners/{plannerId}/members
- */
-export async function getPlannerMembers(
+// 신규 이메일 초대
+export async function inviteEmailToPlanner(
   plannerId: number,
-): Promise<PlannerMember[]> {
-  const response =
-    await apiClient.get<PlannerMember[]>(
-      `/api/planners/${plannerId}/members`,
-    );
+  email: string,
+) {
+  const { data } = await apiClient.post<PlannerInvitation>(
+    `/api/planners/${plannerId}/invitations/email`,
+    { email },
+  );
 
-  return response.data;
+  return data;
 }
 
-/**
- * OWNER가 특정 일행을 플래너에서 내보내기
- *
- * DELETE /api/planners/{plannerId}/members/{memberId}
- */
+// 기존 플래너 멤버 조회
+export async function getPlannerMembers(plannerId: number) {
+  const { data } = await apiClient.get<PlannerMember[]>(
+    `/api/planners/${plannerId}/members`,
+  );
+
+  return data;
+}
+
+// 기존 멤버 삭제
 export async function removePlannerMember(
   plannerId: number,
   memberId: number,
-): Promise<void> {
-  await apiClient.delete(
+) {
+  const { data } = await apiClient.delete(
     `/api/planners/${plannerId}/members/${memberId}`,
   );
+
+  return data;
 }
 
-/**
- * 현재 로그인한 사용자가 플래너 나가기
- *
- * OWNER는 나갈 수 없음.
- *
- * DELETE /api/planners/{plannerId}/members/me
- */
-export async function leavePlanner(
-  plannerId: number,
-): Promise<void> {
-  await apiClient.delete(
+// 기존 플래너 나가기
+export async function leavePlanner(plannerId: number) {
+  const { data } = await apiClient.delete(
     `/api/planners/${plannerId}/members/me`,
   );
+
+  return data;
 }
 
-/**
- * 내가 받은 PENDING 플래너 초대 조회
- *
- * GET /api/planner-invitations/received
- */
-export async function getReceivedPlannerInvitations():
-Promise<PlannerInvitation[]> {
-  const response =
-    await apiClient.get<PlannerInvitation[]>(
-      '/api/planner-invitations/received',
-    );
+// 기존 받은 초대 조회
+export async function getReceivedPlannerInvitations() {
+  const { data } = await apiClient.get<PlannerInvitation[]>(
+    '/api/planner-invitations/received',
+  );
 
-  return response.data;
+  return data;
 }
 
-/**
- * 플래너 초대 수락
- *
- * PATCH /api/planner-invitations/{invitationId}/accept
- */
+// 기존 친구 초대 수락
 export async function acceptPlannerInvitation(
   invitationId: number,
-): Promise<PlannerInvitation> {
-  const response =
-    await apiClient.patch<PlannerInvitation>(
-      `/api/planner-invitations/${invitationId}/accept`,
-    );
+) {
+  const { data } = await apiClient.patch<PlannerInvitation>(
+    `/api/planner-invitations/${invitationId}/accept`,
+  );
 
-  return response.data;
+  return data;
 }
 
-/**
- * 플래너 초대 거절
- *
- * PATCH /api/planner-invitations/{invitationId}/reject
- */
+// 기존 친구 초대 거절
 export async function rejectPlannerInvitation(
   invitationId: number,
-): Promise<PlannerInvitation> {
-  const response =
-    await apiClient.patch<PlannerInvitation>(
-      `/api/planner-invitations/${invitationId}/reject`,
-    );
+) {
+  const { data } = await apiClient.patch<PlannerInvitation>(
+    `/api/planner-invitations/${invitationId}/reject`,
+  );
 
-  return response.data;
+  return data;
+}
+
+// 신규 이메일 초대 정보 조회
+export async function getEmailInvitationPreview(
+  token: string,
+) {
+  const { data } = await apiClient.get<EmailInvitationPreview>(
+    '/api/planner-invitations/email/preview',
+    {
+      params: { token },
+    },
+  );
+
+  return data;
+}
+
+// 신규 이메일 초대 수락
+export async function acceptEmailInvitation(
+  token: string,
+) {
+  const { data } = await apiClient.patch<PlannerInvitation>(
+    '/api/planner-invitations/email/accept',
+    null,
+    {
+      params: { token },
+    },
+  );
+
+  return data;
+}
+
+// 신규 이메일 초대 거절
+export async function rejectEmailInvitation(
+  token: string,
+) {
+  const { data } = await apiClient.patch<PlannerInvitation>(
+    '/api/planner-invitations/email/reject',
+    null,
+    {
+      params: { token },
+    },
+  );
+
+  return data;
 }

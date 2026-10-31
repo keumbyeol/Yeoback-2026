@@ -1,4 +1,4 @@
- package org.example.config;
+package org.example.config;
 
 import lombok.RequiredArgsConstructor;
 import jakarta.annotation.PostConstruct;
@@ -133,6 +133,7 @@ public class SecurityConfig {
                                 // 로그인 / OAuth 관련 API
                                 // ---------------------------------
                                 .requestMatchers(
+                                        "/api/planner-invitations/email/preview",
                                         "/api/auth/signup",
                                         "/api/auth/login",
                                         "/api/auth/reissue",

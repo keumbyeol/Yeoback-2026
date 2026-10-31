@@ -1,5 +1,6 @@
+
+import axios from 'axios';
 import * as Clipboard from 'expo-clipboard';
-import { getPlanner } from '@/api/planner';
 
 import React, {
   useCallback,
@@ -21,6 +22,8 @@ import {
   View,
 } from 'react-native';
 
+import { getPlanner } from '@/api/planner';
+
 import {
   type Friend,
   getFriends,
@@ -29,6 +32,7 @@ import {
 import {
   getPlannerMembers,
   inviteFriendToPlanner,
+  inviteEmailToPlanner,
   type PlannerMember,
   removePlannerMember,
 } from '@/api/companion';
@@ -44,25 +48,56 @@ export default function CompanionModal({
   onClose,
   plannerId,
 }: CompanionModalProps) {
-  const [email, setEmail] = useState('');
+  // =========================================================
+  // State
+  // =========================================================
+
+  // 이메일 초대 전용 입력값
+  const [inviteEmailInput, setInviteEmailInput] =
+    useState('');
+
+  // 친구 검색 전용 입력값
+  const [friendSearchInput, setFriendSearchInput] =
+    useState('');
+
   const [inviteCode, setInviteCode] = useState('');
   const [codeLoading, setCodeLoading] = useState(false);
-  const [searchText, setSearchText] = useState('');
+
   const [friends, setFriends] = useState<Friend[]>([]);
-  const [companions, setCompanions] = useState<PlannerMember[]>([]);
+  const [companions, setCompanions] =
+    useState<PlannerMember[]>([]);
+
   const [loading, setLoading] = useState(false);
-  const [invitingEmail, setInvitingEmail] = useState<string | null>(null);
-  const [removingMemberId, setRemovingMemberId] = useState<number | null>(null);
-  const [hoveredFriendId, setHoveredFriendId] = useState<number | null>(null);
+
+  const [invitingEmail, setInvitingEmail] =
+    useState<string | null>(null);
+
+  const [sendingEmailInvite, setSendingEmailInvite] =
+    useState(false);
+
+  const [removingMemberId, setRemovingMemberId] =
+    useState<number | null>(null);
+
+  const [hoveredFriendId, setHoveredFriendId] =
+    useState<number | null>(null);
+
+  // =========================================================
+  // Toast
+  // =========================================================
 
   const [toastMessage, setToastMessage] = useState('');
 
-  const toastOpacity = useRef(new Animated.Value(0)).current;
-  const toastTranslateY = useRef(new Animated.Value(-8)).current;
+  const toastOpacity = useRef(
+    new Animated.Value(0),
+  ).current;
 
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
+  const toastTranslateY = useRef(
+    new Animated.Value(-8),
+  ).current;
+
+  const toastTimerRef = useRef<
+    ReturnType<typeof setTimeout> | null
+  >(null);
 
   const showToast = useCallback(
     (message: string) => {
@@ -71,6 +106,7 @@ export default function CompanionModal({
       }
 
       setToastMessage(message);
+
       toastOpacity.setValue(0);
       toastTranslateY.setValue(-8);
 
@@ -102,7 +138,7 @@ export default function CompanionModal({
         ]).start(() => {
           setToastMessage('');
         });
-      }, 2500);
+      }, 3000);
     },
     [toastOpacity, toastTranslateY],
   );
@@ -115,16 +151,22 @@ export default function CompanionModal({
     };
   }, []);
 
+  // =========================================================
+  // Data Loading
+  // =========================================================
+
   const loadData = useCallback(async () => {
     setLoading(true);
     setInviteCode('');
+
     if (plannerId) {
       setCodeLoading(true);
+
       try {
         const planner = await getPlanner(plannerId);
+
         setInviteCode(planner.inviteCode ?? '');
       } catch (error) {
-        console.error('초대 코드 조회 실패:', error);
         showToast('초대 코드를 불러오지 못했습니다.');
       } finally {
         setCodeLoading(false);
@@ -133,10 +175,11 @@ export default function CompanionModal({
 
     try {
       const friendData = await getFriends();
+
       setFriends(friendData);
     } catch (error) {
-      console.error('친구 목록 조회 실패:', error);
       setFriends([]);
+
       showToast('친구 목록을 불러오지 못했습니다.');
     }
 
@@ -147,11 +190,13 @@ export default function CompanionModal({
     }
 
     try {
-      const memberData = await getPlannerMembers(plannerId);
+      const memberData =
+        await getPlannerMembers(plannerId);
+
       setCompanions(memberData);
     } catch (error) {
-      console.error('플래너 멤버 조회 실패:', error);
       setCompanions([]);
+
       showToast('플래너 멤버를 불러오지 못했습니다.');
     } finally {
       setLoading(false);
@@ -163,14 +208,21 @@ export default function CompanionModal({
       return;
     }
 
-    setSearchText('');
-    setEmail('');
+    // 모달을 열 때 두 입력창을 각각 초기화
+    setInviteEmailInput('');
+    setFriendSearchInput('');
+
     setHoveredFriendId(null);
     setToastMessage('');
+
     toastOpacity.setValue(0);
 
-    loadData();
+    void loadData();
   }, [visible, loadData, toastOpacity]);
+
+  // =========================================================
+  // Friend Filtering
+  // =========================================================
 
   const availableFriends = useMemo(() => {
     return friends.filter((friend) => {
@@ -185,22 +237,32 @@ export default function CompanionModal({
   }, [friends, companions]);
 
   const filteredFriends = useMemo(() => {
-    const keyword = searchText.trim().toLowerCase();
+    // 이메일 초대 입력값은 이 필터에 사용하지 않음
+    const keyword = friendSearchInput
+      .trim()
+      .toLowerCase();
 
     if (!keyword) {
       return availableFriends;
     }
 
     return availableFriends.filter((friend) => {
-      const nickname = friend.nickname?.toLowerCase() ?? '';
-      const emailValue = friend.email?.toLowerCase() ?? '';
+      const nickname =
+        friend.nickname?.toLowerCase() ?? '';
+
+      const friendEmail =
+        friend.email?.toLowerCase() ?? '';
 
       return (
         nickname.includes(keyword) ||
-        emailValue.includes(keyword)
+        friendEmail.includes(keyword)
       );
     });
-  }, [availableFriends, searchText]);
+  }, [availableFriends, friendSearchInput]);
+
+  // =========================================================
+  // Friend Invitation
+  // =========================================================
 
   const handleInviteFriend = async (friend: Friend) => {
     if (!plannerId) {
@@ -216,11 +278,13 @@ export default function CompanionModal({
         friend.email,
       );
 
-      showToast(`${friend.nickname}님에게 초대를 보냈습니다.`);
-    } catch (error: any) {
-      console.error('플래너 친구 초대 실패:', error);
-
-      const message = error?.response?.data?.message;
+      showToast(
+        `${friend.nickname}님에게 초대를 보냈습니다.`,
+      );
+    } catch (error) {
+      const message = axios.isAxiosError(error)
+        ? error.response?.data?.message
+        : undefined;
 
       if (
         message === '이미 초대 요청을 보낸 사용자입니다.'
@@ -229,34 +293,115 @@ export default function CompanionModal({
         return;
       }
 
-      if (message) {
-        showToast(message);
-        return;
-      }
-
-      showToast('친구 초대 중 오류가 발생했습니다.');
+      showToast(
+        typeof message === 'string'
+          ? message
+          : '친구 초대 중 오류가 발생했습니다.',
+      );
     } finally {
       setInvitingEmail(null);
     }
   };
+
+  // =========================================================
+  // Copy Invite Code
+  // =========================================================
 
   const handleCopyInviteCode = async () => {
     if (!inviteCode) {
       showToast('복사할 초대 코드가 없습니다.');
       return;
     }
+
     try {
       await Clipboard.setStringAsync(inviteCode);
+
       showToast('초대 코드가 복사되었습니다.');
     } catch (error) {
-      console.error('초대 코드 복사 실패:', error);
       showToast('초대 코드를 복사하지 못했습니다.');
     }
   };
 
-  const handleEmailInvite = () => {
-    // 이메일 초대 백엔드 미연결: 기존 동작 유지
+  // =========================================================
+  // Email Invitation
+  // =========================================================
+
+  const handleEmailInvite = async () => {
+    if (sendingEmailInvite) {
+      return;
+    }
+
+    const recipient = inviteEmailInput
+      .trim()
+      .toLowerCase();
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(recipient)) {
+      showToast('올바른 이메일 주소를 입력해주세요.');
+      return;
+    }
+
+    if (!plannerId) {
+      showToast('플래너 정보를 찾을 수 없습니다.');
+      return;
+    }
+
+    try {
+      setSendingEmailInvite(true);
+
+      await inviteEmailToPlanner(
+        plannerId,
+        recipient,
+      );
+
+      // 이메일 초대 입력창만 초기화
+      setInviteEmailInput('');
+
+      showToast('초대 메일을 발송했습니다.');
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        const responseData = error.response?.data;
+
+        let message = '이메일 초대에 실패했습니다.';
+
+        if (
+          responseData &&
+          typeof responseData === 'object' &&
+          typeof responseData.message === 'string'
+        ) {
+          message = responseData.message;
+        } else if (
+          typeof responseData === 'string' &&
+          responseData.trim()
+        ) {
+          message = responseData;
+        } else if (error.response?.status === 400) {
+          message =
+            '초대 요청이 거부되었습니다. 서버 로그를 확인해주세요.';
+        } else if (error.response?.status === 403) {
+          message =
+            '이메일 초대 권한이 없습니다.';
+        } else if (error.response?.status === 404) {
+          message =
+            '이메일 초대 API를 찾을 수 없습니다.';
+        } else if (!error.response) {
+          message =
+            '서버에 연결할 수 없습니다.';
+        }
+
+        showToast(message);
+      } else {
+        showToast('이메일 초대 중 오류가 발생했습니다.');
+      }
+    } finally {
+      setSendingEmailInvite(false);
+    }
   };
+
+  // =========================================================
+  // Remove Planner Member
+  // =========================================================
 
   const handleRemoveMember = async (
     member: PlannerMember,
@@ -281,26 +426,32 @@ export default function CompanionModal({
 
       setCompanions((prev) =>
         prev.filter(
-          (item) => item.memberId !== member.memberId,
+          (item) =>
+            item.memberId !== member.memberId,
         ),
       );
 
       showToast(
         `${member.nickname}님을 플래너에서 제외했습니다.`,
       );
-    } catch (error: any) {
-      console.error('플래너 멤버 삭제 실패:', error);
-
-      const message = error?.response?.data?.message;
+    } catch (error) {
+      const message = axios.isAxiosError(error)
+        ? error.response?.data?.message
+        : undefined;
 
       showToast(
-        message ??
-          '일행을 삭제하는 중 오류가 발생했습니다.',
+        typeof message === 'string'
+          ? message
+          : '일행을 삭제하는 중 오류가 발생했습니다.',
       );
     } finally {
       setRemovingMemberId(null);
     }
   };
+
+  // =========================================================
+  // Profile Avatar
+  // =========================================================
 
   const ProfileAvatar = ({
     image,
@@ -340,6 +491,10 @@ export default function CompanionModal({
     );
   };
 
+  // =========================================================
+  // Render
+  // =========================================================
+
   return (
     <Modal
       visible={visible}
@@ -371,24 +526,44 @@ export default function CompanionModal({
             elevation: 15,
           }}
         >
+          {/* =====================================================
+              Toast - 체크 표시 없음
+          ===================================================== */}
+
           {toastMessage !== '' && (
             <View
               pointerEvents="none"
               className="absolute left-0 right-0 top-[78px] z-[100] items-center px-6"
             >
               <Animated.View
-                className="max-w-full items-center justify-center rounded-lg border border-[#E1E8F2] bg-white px-6 py-3"
+                className="max-w-full items-center justify-center rounded-xl border border-[#D8E5F5] bg-white px-5 py-3"
                 style={{
                   opacity: toastOpacity,
-                  transform: [{ translateY: toastTranslateY }],
+                  transform: [
+                    {
+                      translateY: toastTranslateY,
+                    },
+                  ],
+                  shadowColor: '#243750',
+                  shadowOffset: {
+                    width: 0,
+                    height: 4,
+                  },
+                  shadowOpacity: 0.12,
+                  shadowRadius: 10,
+                  elevation: 20,
                 }}
               >
-                <Text className="text-center font-pretendard-medium text-[13px] leading-[20px] text-[#294B77]">
+                <Text className="font-pretendard-medium text-[13px] leading-[20px] text-[#294B77] text-center">
                   {toastMessage}
                 </Text>
               </Animated.View>
             </View>
           )}
+
+          {/* =====================================================
+              Header
+          ===================================================== */}
 
           <View className="h-[66px] flex-row items-center justify-between px-[30px]">
             <Text className="text-[20px] font-bold text-[#173C76]">
@@ -408,44 +583,83 @@ export default function CompanionModal({
           <View className="mx-[30px] h-px bg-[#D5E0F0]" />
 
           <ScrollView
-            style={{ flexGrow: 0 }}
+            style={{
+              flexGrow: 0,
+            }}
             contentContainerStyle={{
               paddingHorizontal: 30,
               paddingTop: 30,
               paddingBottom: 32,
             }}
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
           >
+            {/* =====================================================
+                Invite Code
+            ===================================================== */}
+
             <View className="mb-7 rounded-[13px] border border-[#C7D7ED] bg-[#F7FAFE] px-4 py-4">
-              <Text className="text-[15px] font-bold text-[#173C76]">초대 코드</Text>
-              <Text className="mb-3 mt-1 text-[11px] text-[#7185A1]">일행에게 코드를 전달하면 같은 플래너에 참여할 수 있습니다.</Text>
+              <Text className="text-[15px] font-bold text-[#173C76]">
+                초대 코드
+              </Text>
+
+              <Text className="mb-3 mt-1 text-[11px] text-[#7185A1]">
+                일행에게 코드를 전달하면 같은 플래너에 참여할 수 있습니다.
+              </Text>
+
               <View className="flex-row items-center gap-3">
                 <View className="h-[48px] flex-1 items-center justify-center rounded-[9px] border border-[#D5E0F0] bg-white">
                   {codeLoading ? (
-                    <ActivityIndicator size="small" color="#7EA4DF" />
+                    <ActivityIndicator
+                      size="small"
+                      color="#7EA4DF"
+                    />
                   ) : (
-                    <Text selectable className="text-[17px] font-bold tracking-[3px] text-[#173C76]">
+                    <Text
+                      selectable
+                      className="text-[17px] font-bold tracking-[3px] text-[#173C76]"
+                    >
                       {inviteCode || '코드 없음'}
                     </Text>
                   )}
                 </View>
+
                 <Pressable
                   disabled={!inviteCode || codeLoading}
                   onPress={handleCopyInviteCode}
-                  className={`h-[48px] min-w-[76px] items-center justify-center rounded-[9px] px-3 ${!inviteCode || codeLoading ? 'bg-[#D1DBEA]' : 'bg-[#AFC8EC]'}`}
+                  className={`h-[48px] min-w-[76px] items-center justify-center rounded-[9px] px-3 ${
+                    !inviteCode || codeLoading
+                      ? 'bg-[#D1DBEA]'
+                      : 'bg-[#AFC8EC]'
+                  }`}
                 >
-                  <Text className="text-[13px] font-bold text-white">복사</Text>
+                  <Text className="text-[13px] font-bold text-white">
+                    복사
+                  </Text>
                 </Pressable>
               </View>
             </View>
 
+            {/* =====================================================
+                Email Invitation
+            ===================================================== */}
+
             <View className="flex-row items-center gap-3">
               <TextInput
-                value={email}
-                onChangeText={setEmail}
+                key="email-invitation-field"
+                nativeID="email-invitation-field"
+                value={inviteEmailInput}
+                onChangeText={(value) => {
+                  // 이메일 입력값만 변경
+                  setInviteEmailInput(value);
+                }}
                 placeholder="이메일로 일행을 추가해 보세요"
                 placeholderTextColor="#9AA8BC"
                 autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="off"
+                textContentType="none"
+                keyboardType="email-address"
                 style={{
                   flex: 1,
                   height: 60,
@@ -460,13 +674,27 @@ export default function CompanionModal({
 
               <Pressable
                 className="h-[60px] w-[90px] items-center justify-center rounded-[13px] bg-[#AFC8EC]"
-                onPress={handleEmailInvite}
+                onPress={() => {
+                  void handleEmailInvite();
+                }}
+                disabled={sendingEmailInvite}
+                style={{
+                  opacity: sendingEmailInvite
+                    ? 0.6
+                    : 1,
+                }}
               >
                 <Text className="text-[16px] font-bold text-white">
-                  추가
+                  {sendingEmailInvite
+                    ? '발송 중'
+                    : '추가'}
                 </Text>
               </Pressable>
             </View>
+
+            {/* =====================================================
+                Friends
+            ===================================================== */}
 
             <View className="mb-[14px] mt-[34px] flex-row items-center justify-between">
               <Text className="text-[16px] font-bold text-[#173C76]">
@@ -478,12 +706,22 @@ export default function CompanionModal({
               </Text>
             </View>
 
+            {/* 친구 검색창: 이메일 입력창과 독립 */}
+
             <TextInput
-              value={searchText}
-              onChangeText={setSearchText}
+              key="friend-search-field"
+              nativeID="friend-search-field"
+              value={friendSearchInput}
+              onChangeText={(value) => {
+                // 친구 검색 입력값만 변경
+                setFriendSearchInput(value);
+              }}
               placeholder="닉네임 또는 이메일로 친구 검색"
               placeholderTextColor="#9AA8BC"
               autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="off"
+              textContentType="none"
               style={{
                 height: 48,
                 paddingHorizontal: 15,
@@ -557,12 +795,14 @@ export default function CompanionModal({
 
                       <Pressable
                         disabled={invitingEmail !== null}
-                        onHoverIn={() =>
-                          setHoveredFriendId(friend.friendId)
-                        }
-                        onHoverOut={() =>
-                          setHoveredFriendId(null)
-                        }
+                        onHoverIn={() => {
+                          setHoveredFriendId(
+                            friend.friendId,
+                          );
+                        }}
+                        onHoverOut={() => {
+                          setHoveredFriendId(null);
+                        }}
                         className={`ml-[42px] mt-[6px] h-5 min-w-[40px] self-start items-center justify-center rounded-[3px] border px-[10px] ${
                           isHovered
                             ? 'border-[#9FB8DF] bg-[#9FB8DF]'
@@ -575,15 +815,21 @@ export default function CompanionModal({
                         style={({ pressed }) =>
                           pressed
                             ? {
-                                backgroundColor: '#8DAAD5',
-                                borderColor: '#8DAAD5',
-                                transform: [{ scale: 0.98 }],
+                                backgroundColor:
+                                  '#8DAAD5',
+                                borderColor:
+                                  '#8DAAD5',
+                                transform: [
+                                  {
+                                    scale: 0.98,
+                                  },
+                                ],
                               }
                             : undefined
                         }
-                        onPress={() =>
-                          handleInviteFriend(friend)
-                        }
+                        onPress={() => {
+                          void handleInviteFriend(friend);
+                        }}
                       >
                         {isInviting ? (
                           <ActivityIndicator
@@ -612,6 +858,10 @@ export default function CompanionModal({
               </ScrollView>
             )}
 
+            {/* =====================================================
+                Planner Members
+            ===================================================== */}
+
             <View className="mb-[14px] mt-8 flex-row items-center justify-between">
               <Text className="text-[16px] font-bold text-[#173C76]">
                 플래너 멤버
@@ -632,7 +882,8 @@ export default function CompanionModal({
               ) : (
                 companions.map((member) => {
                   const isRemoving =
-                    removingMemberId === member.memberId;
+                    removingMemberId ===
+                    member.memberId;
 
                   return (
                     <View
@@ -673,15 +924,19 @@ export default function CompanionModal({
                         </View>
                       ) : (
                         <Pressable
-                          disabled={removingMemberId !== null}
+                          disabled={
+                            removingMemberId !== null
+                          }
                           className={`h-6 min-w-[44px] items-center justify-center rounded-[5px] border border-[#C5D6EF] bg-white px-[9px] ${
                             removingMemberId !== null
                               ? 'opacity-50'
                               : ''
                           }`}
-                          onPress={() =>
-                            handleRemoveMember(member)
-                          }
+                          onPress={() => {
+                            void handleRemoveMember(
+                              member,
+                            );
+                          }}
                         >
                           {isRemoving ? (
                             <ActivityIndicator

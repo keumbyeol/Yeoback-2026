@@ -14,6 +14,7 @@ import { tokenStorage } from '@/lib/auth/tokenStorage';
 
 // 웹: EXPO_PUBLIC_API_BASE_URL (localhost)
 // 모바일: EXPO_PUBLIC_API_BASE_URL_NATIVE (PC IP), 없으면 기본값 사용
+
 const ENV_API_BASE_URL =
   Platform.OS === 'web'
     ? process.env.EXPO_PUBLIC_API_BASE_URL
@@ -24,14 +25,16 @@ function isPrivateNetworkHost(hostname: string): boolean {
   return (
     /^192\.168\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
     /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
-    /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(hostname)
+    /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(
+      hostname,
+    )
   );
 }
 
 function resolveApiBaseUrl(): string {
   if (!ENV_API_BASE_URL) {
     throw new Error(
-      'EXPO_PUBLIC_API_BASE_URL이 설정되지 않았습니다.'
+      'EXPO_PUBLIC_API_BASE_URL이 설정되지 않았습니다.',
     );
   }
 
@@ -104,29 +107,24 @@ type RetryableRequestConfig =
   };
 
 // =============================================================================
-// API 오류 로그
+// API Error Logging
 // =============================================================================
 
-// 정상 요청 및 응답 로그는 출력하지 않음.
-// 실제 API 오류가 발생했을 때만 개발 환경에서 출력.
-function logApiError(error: AxiosError) {
-  if (!__DEV__) {
-    return;
-  }
+// API 요청 실패는 각 화면의 catch에서 처리합니다.
+//
+// 400, 401, 403, 404, 500 및 네트워크 오류 등은
+// Axios가 정상적으로 전달하는 오류이므로,
+// 여기에서 console.error를 호출하지 않습니다.
+//
+// 이 변경은 Expo 개발 오류 오버레이의 불필요한 표시를
+// 줄이기 위한 것이며 실제 API 오류를 숨기거나
+// 성공으로 처리하지는 않습니다.
+//
+// 필요한 경우 브라우저 개발자 도구의 Network 탭에서
+// 요청 상태와 서버 응답을 확인할 수 있습니다.
 
-  const config = error.config as
-    | RetryableRequestConfig
-    | undefined;
-
-  console.error('[API ERROR]', {
-    method: config?.method?.toUpperCase(),
-    url: config?.url,
-    baseURL: config?.baseURL,
-    status: error.response?.status ?? null,
-    code: error.code ?? null,
-    message: error.message,
-    responseData: error.response?.data ?? null,
-  });
+function logApiError(_error: AxiosError): void {
+  // 의도적으로 콘솔에 출력하지 않습니다.
 }
 
 // =============================================================================
@@ -156,12 +154,12 @@ async function refreshAccessToken(): Promise<string> {
           headers: {
             'Refresh-Token': `Bearer ${refreshToken}`,
           },
-        }
+        },
       );
 
     if (!data.accessToken) {
       throw new Error(
-        '새 Access Token을 받지 못했습니다.'
+        '새 Access Token을 받지 못했습니다.',
       );
     }
 
@@ -191,7 +189,7 @@ apiClient.interceptors.request.use(
     }
 
     return config;
-  }
+  },
 );
 
 // =============================================================================
@@ -204,6 +202,7 @@ apiClient.interceptors.response.use(
   },
 
   async (error: AxiosError) => {
+    // 예상 가능한 API 실패를 console.error로 출력하지 않음
     logApiError(error);
 
     const status = error.response?.status;
@@ -213,7 +212,7 @@ apiClient.interceptors.response.use(
         | RetryableRequestConfig
         | undefined;
 
-    // 401이 아니면 원래 오류 전달
+    // 401이 아니면 기존대로 호출한 화면에 오류 전달
     if (
       status !== 401 ||
       !originalRequest
@@ -221,7 +220,7 @@ apiClient.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // 재시도한 요청이 다시 401이면 종료
+    // 이미 재시도한 요청이 다시 401이면 종료
     if (originalRequest._retry) {
       await tokenStorage.clear();
 
@@ -255,5 +254,5 @@ apiClient.interceptors.response.use(
 
       return Promise.reject(refreshError);
     }
-  }
+  },
 );

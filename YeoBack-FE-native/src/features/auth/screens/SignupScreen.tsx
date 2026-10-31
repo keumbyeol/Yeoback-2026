@@ -1,13 +1,6 @@
-
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-  type TextInput,
-} from 'react-native';
+import { Pressable, ScrollView, Text, View, type TextInput } from 'react-native';
 import axios from 'axios';
 
 import { AuthButton } from '@/features/auth/components/AuthButton';
@@ -17,13 +10,12 @@ import { signup } from '@/api/auth';
 
 export default function SignupScreen() {
   const router = useRouter();
+  const { token } = useLocalSearchParams<{ token?: string }>();
   const { toast, showToast } = useToast();
-
   const emailInputRef = useRef<TextInput>(null);
   const passwordInputRef = useRef<TextInput>(null);
   const confirmPasswordInputRef = useRef<TextInput>(null);
   const signingUpRef = useRef(false);
-
   const [email, setEmail] = useState('');
   const [nickname, setNickname] = useState('');
   const [password, setPassword] = useState('');
@@ -32,33 +24,26 @@ export default function SignupScreen() {
 
   const handleSignup = async () => {
     if (signingUpRef.current) return;
-
-    if (!email || !password || !nickname) {
+    if (!email.trim() || !password || !nickname.trim()) {
       showToast('모든 항목을 입력해주세요.');
       return;
     }
-
     if (password !== confirmPassword) {
       showToast('비밀번호가 일치하지 않습니다.');
       return;
     }
-
     try {
       signingUpRef.current = true;
       setLoading(true);
-
-      await signup({
-        email,
-        password,
-        nickname,
+      await signup({ email: email.trim(), password, nickname: nickname.trim() });
+      router.replace({
+        pathname: '/auth/login',
+        params: token ? { token } : {},
       });
-
-      router.replace('/auth/login');
-    } catch (e) {
-      const message = axios.isAxiosError(e)
-        ? e.response?.data?.message ?? '회원가입에 실패했습니다.'
+    } catch (error) {
+      const message = axios.isAxiosError(error)
+        ? error.response?.data?.message ?? '회원가입에 실패했습니다.'
         : '회원가입에 실패했습니다.';
-
       showToast(message);
     } finally {
       signingUpRef.current = false;
@@ -82,22 +67,21 @@ export default function SignupScreen() {
       >
         <View className="w-full max-w-[440px] rounded-[16px] border border-border bg-white px-8 pb-12 pt-10">
           <View className="flex-row items-start justify-between">
-            <Text className="font-nanum text-[30px] text-text">
-              회원가입
-            </Text>
-
+            <Text className="font-nanum text-[30px] text-text">회원가입</Text>
             <Pressable
               onPress={() => router.back()}
               className="h-6 w-6 items-center justify-center"
               accessibilityRole="button"
               accessibilityLabel="닫기"
             >
-              <Text className="font-pretendard text-[20px] text-text-muted">
-                ×
-              </Text>
+              <Text className="font-pretendard text-[20px] text-text-muted">×</Text>
             </Pressable>
           </View>
-
+          {token ? (
+            <Text className="mt-5 font-pretendard text-[13px] text-text-muted">
+              초대 메일을 받은 이메일 주소로 가입해주세요.
+            </Text>
+          ) : null}
           <View className="mt-9 w-full gap-5">
             <LabeledInput
               label="이름"
@@ -105,11 +89,8 @@ export default function SignupScreen() {
               value={nickname}
               onChangeText={setNickname}
               returnKeyType="next"
-              onSubmitEditing={() => {
-                emailInputRef.current?.focus();
-              }}
+              onSubmitEditing={() => emailInputRef.current?.focus()}
             />
-
             <LabeledInput
               label="이메일"
               inputRef={emailInputRef}
@@ -119,11 +100,8 @@ export default function SignupScreen() {
               autoCapitalize="none"
               keyboardType="email-address"
               returnKeyType="next"
-              onSubmitEditing={() => {
-                passwordInputRef.current?.focus();
-              }}
+              onSubmitEditing={() => passwordInputRef.current?.focus()}
             />
-
             <LabeledInput
               label="비밀번호"
               inputRef={passwordInputRef}
@@ -132,11 +110,8 @@ export default function SignupScreen() {
               value={password}
               onChangeText={setPassword}
               returnKeyType="next"
-              onSubmitEditing={() => {
-                confirmPasswordInputRef.current?.focus();
-              }}
+              onSubmitEditing={() => confirmPasswordInputRef.current?.focus()}
             />
-
             <LabeledInput
               label="비밀번호 확인"
               inputRef={confirmPasswordInputRef}
@@ -145,34 +120,26 @@ export default function SignupScreen() {
               value={confirmPassword}
               onChangeText={setConfirmPassword}
               returnKeyType="go"
-              onSubmitEditing={() => {
-                void handleSignup();
-              }}
+              onSubmitEditing={() => { void handleSignup(); }}
             />
           </View>
-
           <View className="mt-8 w-full">
             <AuthButton
               label={loading ? '가입 중...' : '회원가입'}
               variant="filled"
-              style={{
-                width: '100%',
-                height: 44,
-                borderRadius: 8,
-              }}
+              style={{ width: '100%', height: 44, borderRadius: 8 }}
               onPress={handleSignup}
               disabled={loading}
             />
           </View>
-
           <View className="mt-7 flex-row flex-wrap items-center justify-center gap-1.5">
             <Text className="font-pretendard-extralight text-[13px] text-text">
               이미 계정이 있으신가요?
             </Text>
-
-            <Pressable
-              onPress={() => router.replace('/auth/login')}
-            >
+            <Pressable onPress={() => router.replace({
+              pathname: '/auth/login',
+              params: token ? { token } : {},
+            })}>
               <Text className="font-pretendard text-[13px] text-text underline">
                 로그인
               </Text>
@@ -180,13 +147,7 @@ export default function SignupScreen() {
           </View>
         </View>
       </ScrollView>
-
-      {toast ? (
-        <Toast
-          key={toast.key}
-          message={toast.message}
-        />
-      ) : null}
+      {toast ? <Toast key={toast.key} message={toast.message} /> : null}
     </View>
   );
 }
