@@ -102,7 +102,11 @@ app:
   upload:
     image-dir: ${IMAGE_UPLOAD_DIR:uploads/planner-images}
     profile-image-dir: ${PROFILE_IMAGE_UPLOAD_DIR:uploads/profile-images}
-
+  spring:
+    servlet:
+     multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
 
 
 # =====================================================

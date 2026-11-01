@@ -316,12 +316,13 @@ export function ScratchMap({
   );
 
   const sortedRegions = useMemo(
-    () =>
-      [...(mapTemplate?.regions ?? [])].sort(
-        (a, b) => a.displayOrder - b.displayOrder
-      ),
-    [mapTemplate?.regions]
-  );
+  () =>
+    [...(mapTemplate?.regions ?? [])].sort(
+      (a, b) =>
+        (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
+    ),
+  [mapTemplate?.regions]
+);
 
   const regionNames = useMemo(() => {
     const names = new Map<string, string>();

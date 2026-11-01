@@ -13,20 +13,18 @@ public class WebConfig implements WebMvcConfigurer {
 
     private final Path plannerImageUploadDirectory;
     private final Path profileImageUploadDirectory;
-
+    private final Path challengeImageUploadDirectory;
 
     public WebConfig(
-            @Value(
-                    "${app.upload.image-dir:uploads/planner-images}"
-            )
+            @Value("${app.upload.image-dir:uploads/planner-images}")
             String plannerImageUploadDirectory,
 
-            @Value(
-                    "${app.upload.profile-image-dir:uploads/profile-images}"
-            )
-            String profileImageUploadDirectory
-    ) {
+            @Value("${app.upload.profile-image-dir:uploads/profile-images}")
+            String profileImageUploadDirectory,
 
+            @Value("${app.upload.challenge-image-dir:uploads/challenge-images}")
+            String challengeImageUploadDirectory
+    ) {
         this.plannerImageUploadDirectory =
                 Paths.get(plannerImageUploadDirectory)
                         .toAbsolutePath()
@@ -36,8 +34,12 @@ public class WebConfig implements WebMvcConfigurer {
                 Paths.get(profileImageUploadDirectory)
                         .toAbsolutePath()
                         .normalize();
-    }
 
+        this.challengeImageUploadDirectory =
+                Paths.get(challengeImageUploadDirectory)
+                        .toAbsolutePath()
+                        .normalize();
+    }
 
     @Override
     public void addResourceHandlers(
@@ -46,6 +48,7 @@ public class WebConfig implements WebMvcConfigurer {
 
         /*
          * 플래너 이미지
+         * GET /uploads/planner-images/{fileName}
          */
         registry
                 .addResourceHandler(
@@ -57,9 +60,9 @@ public class WebConfig implements WebMvcConfigurer {
                                 .toString()
                 );
 
-
         /*
          * 프로필 이미지
+         * GET /uploads/profile-images/{fileName}
          */
         registry
                 .addResourceHandler(
@@ -67,6 +70,20 @@ public class WebConfig implements WebMvcConfigurer {
                 )
                 .addResourceLocations(
                         profileImageUploadDirectory
+                                .toUri()
+                                .toString()
+                );
+
+        /*
+         * 챌린지 인증 이미지
+         * GET /uploads/challenge-images/{fileName}
+         */
+        registry
+                .addResourceHandler(
+                        "/uploads/challenge-images/**"
+                )
+                .addResourceLocations(
+                        challengeImageUploadDirectory
                                 .toUri()
                                 .toString()
                 );

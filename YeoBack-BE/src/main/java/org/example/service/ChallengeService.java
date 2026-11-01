@@ -29,6 +29,8 @@ public class ChallengeService {
     private final PlannerRepository plannerRepository;
     private final UserRepository userRepository;
     private final EntityManager entityManager;
+    private final ChallengeItemRepository challengeItemRepository;
+    private final ChallengeSubmissionRepository challengeSubmissionRepository;
 
     private static final Map<String, String> PROVINCE_CODES = createProvinceCodes();
     private static final Set<String> SEOUL_DISTRICTS = Set.of(
@@ -67,6 +69,7 @@ public class ChallengeService {
                 .completed(progress.completed)
                 .completedAt(progress.completedAt)
                 .regions(progress.regions)
+                .items(isPhoto(challenge) ? getItemResponses(user, challenge) : List.of())
                 .mapTemplate(toMapTemplate(challenge.getMapTemplate()))
                 .build();
     }
@@ -75,6 +78,7 @@ public class ChallengeService {
     public ChallengeDto.RevealResponse revealRegion(String email, Long challengeId, Long regionId) {
         User user = getUser(email);
         Challenge challenge = getActiveChallenge(challengeId);
+        if (isPhoto(challenge)) throw new ResponseStatusException(BAD_REQUEST, "사진 인증형 챌린지는 지역 공개를 지원하지 않습니다.");
         ChallengeRegion region = challengeRegionRepository.findById(regionId)
                 .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "챌린지 지역을 찾을 수 없습니다."));
 
@@ -139,7 +143,85 @@ public class ChallengeService {
                 .build();
     }
 
+    private boolean isPhoto(Challenge challenge) { return "PHOTO_CHECKLIST".equalsIgnoreCase(challenge.getChallengeType()); }
+
+    private List<ChallengeDto.ItemResponse> getItemResponses(User user, Challenge challenge) {
+        List<ChallengeSubmission> submissions = challengeSubmissionRepository
+                .findByUser_UserIdAndChallenge_ChallengeIdOrderBySubmittedAtDesc(user.getUserId(), challenge.getChallengeId());
+        Map<Long, ChallengeSubmission> latest = new HashMap<>();
+        for (ChallengeSubmission sub : submissions) {
+            ChallengeSubmission previous = latest.get(sub.getItem().getItemId());
+            if (previous == null || (!"APPROVED".equals(previous.getStatus()) && "APPROVED".equals(sub.getStatus()))) {
+                latest.put(sub.getItem().getItemId(), sub);
+            }
+        }
+        return challengeItemRepository.findByChallenge_ChallengeIdOrderByDisplayOrderAscItemIdAsc(challenge.getChallengeId())
+                .stream().map(item -> {
+                    ChallengeSubmission sub = latest.get(item.getItemId());
+                    return ChallengeDto.ItemResponse.builder()
+                            .itemId(item.getItemId()).itemCode(item.getItemCode()).itemName(item.getItemName())
+                            .description(item.getDescription()).imageUrl(item.getImageUrl())
+                            .verificationGuide(item.getVerificationGuide()).displayOrder(item.getDisplayOrder())
+                            .status(sub == null ? "NOT_SUBMITTED" : sub.getStatus())
+                            .submissionId(sub == null ? null : sub.getSubmissionId())
+                            .submittedImageUrl(sub == null ? null : sub.getImageUrl())
+                            .rejectionReason(sub == null ? null : sub.getRejectionReason())
+                            .submittedAt(sub == null ? null : sub.getSubmittedAt())
+                            .reviewedAt(sub == null ? null : sub.getReviewedAt()).build();
+                }).toList();
+    }
+
+    private Progress calculatePhotoProgress(User user, Challenge challenge) {
+        List<ChallengeSubmission> subs = challengeSubmissionRepository
+                .findByUser_UserIdAndChallenge_ChallengeIdOrderBySubmittedAtDesc(user.getUserId(), challenge.getChallengeId());
+        Set<Long> approved = new HashSet<>();
+        for (ChallengeSubmission sub : subs) if ("APPROVED".equals(sub.getStatus())) approved.add(sub.getItem().getItemId());
+        long count = approved.size();
+        LocalDateTime completedAt = userChallengeRepository
+                .findByUser_UserIdAndChallenge_ChallengeId(user.getUserId(), challenge.getChallengeId())
+                .map(UserChallenge::getCompletedAt).orElse(null);
+        return new Progress(count, 0, percent(count, challenge.getTargetCount()),
+                completedAt != null, completedAt, List.of());
+    }
+
+    @Transactional
+    public ChallengeDto.SubmissionResponse submitPhoto(String email, Long challengeId, Long itemId, String imageUrl) {
+        User user = getUser(email);
+        Challenge challenge = getActiveChallenge(challengeId);
+        if (!isPhoto(challenge)) throw new ResponseStatusException(BAD_REQUEST, "사진 인증형 챌린지가 아닙니다.");
+        if (imageUrl == null || imageUrl.isBlank() || imageUrl.length() > 1000)
+            throw new ResponseStatusException(BAD_REQUEST, "사진 URL이 올바르지 않습니다.");
+        ChallengeItem item = challengeItemRepository.findById(itemId)
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "챌린지 항목이 없습니다."));
+        if (!item.getChallenge().getChallengeId().equals(challengeId))
+            throw new ResponseStatusException(BAD_REQUEST, "해당 챌린지의 항목이 아닙니다.");
+        List<ChallengeSubmission> previous = challengeSubmissionRepository
+                .findByUser_UserIdAndChallenge_ChallengeIdOrderBySubmittedAtDesc(user.getUserId(), challengeId);
+        for (ChallengeSubmission sub : previous) if (sub.getItem().getItemId().equals(itemId)
+                && ("APPROVED".equals(sub.getStatus()) || "PENDING".equals(sub.getStatus())))
+            throw new ResponseStatusException(CONFLICT, "이미 승인되었거나 심사 중인 항목입니다.");
+        ChallengeSubmission saved = challengeSubmissionRepository.save(ChallengeSubmission.builder()
+                .user(user).challenge(challenge).item(item).imageUrl(imageUrl.trim()).status("PENDING").build());
+        return toSubmission(saved);
+    }
+
+    public List<ChallengeDto.SubmissionResponse> getMySubmissions(String email, Long challengeId) {
+        User user = getUser(email);
+        getActiveChallenge(challengeId);
+        return challengeSubmissionRepository.findByUser_UserIdAndChallenge_ChallengeIdOrderBySubmittedAtDesc(user.getUserId(),challengeId)
+                .stream().map(this::toSubmission).toList();
+    }
+
+    private ChallengeDto.SubmissionResponse toSubmission(ChallengeSubmission s) {
+        return ChallengeDto.SubmissionResponse.builder().submissionId(s.getSubmissionId())
+                .challengeId(s.getChallenge().getChallengeId()).itemId(s.getItem().getItemId())
+                .userId(s.getUser().getUserId()).itemName(s.getItem().getItemName())
+                .imageUrl(s.getImageUrl()).status(s.getStatus()).rejectionReason(s.getRejectionReason())
+                .submittedAt(s.getSubmittedAt()).reviewedAt(s.getReviewedAt()).build();
+    }
+
     private Progress calculateProgress(User user, Challenge challenge, List<Planner> planners) {
+        if (isPhoto(challenge)) return calculatePhotoProgress(user, challenge);
         Long challengeId = challenge.getChallengeId();
         List<ChallengeRegion> regions = challengeRegionRepository
                 .findByChallenge_ChallengeIdOrderByDisplayOrderAsc(challengeId);
@@ -494,3 +576,4 @@ public class ChallengeService {
         }
     }
 }
+
