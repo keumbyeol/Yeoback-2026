@@ -1,3 +1,4 @@
+import { AddScheduleButton } from '@/features/planner/schedule/components/AddScheduleButton';
 import { useLocalSearchParams } from 'expo-router';
 import { ScheduleSwitcher } from '@/features/planner/schedule/components/ScheduleSwitcher';
 import { useEffect, useMemo, useRef, useState, } from 'react';
@@ -1069,25 +1070,10 @@ export default function TimelineScreen() {
 
               <View className="flex-row flex-wrap items-end gap-2.5">
 
-                <Pressable className="h-[33px] items-center justify-center rounded-2xl border border-[#8A9AAB] px-[18px] active:bg-[#EAF2FF]" onPress={openNewItemForm}>
-
-                  <Text className="font-pretendard-light text-[13px] text-text">
-
-                    + 일정 추가
-
-                  </Text>
-
-                </Pressable>
-
-                <Pressable className="h-[33px] items-center justify-center rounded-2xl border border-[#8A9AAB] px-[18px] active:bg-[#EAF2FF]" onPress={() => setPickerOpen(true)}>
-
-                  <Text className="font-pretendard-light text-[13px] text-text">
-
-                    + 장소 검색해서 추가
-
-                  </Text>
-
-                </Pressable>
+                <AddScheduleButton
+                  onAddSchedule={openNewItemForm}
+                  onSearchPlace={() => setPickerOpen(true)}
+                />
 
                 <View className="flex-1"/>
 
