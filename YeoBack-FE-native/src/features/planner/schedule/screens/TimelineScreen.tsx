@@ -2,7 +2,7 @@ import { AddScheduleButton } from '@/features/planner/schedule/components/AddSch
 import { useLocalSearchParams } from 'expo-router';
 import { ScheduleSwitcher } from '@/features/planner/schedule/components/ScheduleSwitcher';
 import { useEffect, useMemo, useRef, useState, } from 'react';
-import { Image, Platform, Pressable, ScrollView, Text, TextInput, View, type NativeTouchEvent, useWindowDimensions, } from 'react-native';
+import { ActivityIndicator, Image, Platform, Pressable, ScrollView, Text, TextInput, View, type NativeTouchEvent, useWindowDimensions, } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import DraggableFlatList, { type RenderItemParams, } from 'react-native-draggable-flatlist';
 import { AppShell } from '@/common/components/layout/AppShell';
@@ -99,6 +99,47 @@ function parseAmount(price?: string | null) {
         ? num
         : 0;
 }
+// PDF 문서용 HTML. 화면을 캡처하지 않고 여행 데이터로 생성합니다.
+function escapePdfHtml(value: unknown): string {
+    return String(value ?? '').replace(/[&<>"']/g, (character) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[character] ?? character));
+}
+
+function createTimelinePdfHtml(planner: PlannerWithDetails): string {
+    const days = buildDays(planner.startDate, planner.endDate);
+    const details = [...(planner.details ?? [])];
+    const sections = days.map((day, index) => {
+        const items = details
+            .filter((detail) => detail.dayNumber === index + 1)
+            .sort((a, b) => a.travelOrder - b.travelOrder);
+        const rows = items.length ? items.map((detail) => {
+            const meta = [detail.customTag, detail.placeAddress, detail.duration ? `소요 ${detail.duration}` : null, detail.memo]
+                .filter(Boolean).map(escapePdfHtml).join(' · ');
+            return `<div class="item"><div class="time">${escapePdfHtml(detail.time || '—')}</div><div class="item-body"><div class="place">${escapePdfHtml(detail.placeName || '이름 없는 일정')}</div>${meta ? `<div class="meta">${meta}</div>` : ''}</div></div>`;
+        }).join('') : '<div class="empty">등록된 일정이 없습니다.</div>';
+        return `<section class="day"><h2>DAY ${index + 1} <span>· ${escapePdfHtml(day.date || day.label)}</span></h2>${rows}</section>`;
+    }).join('');
+    return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>${escapePdfHtml(planner.title)} - 여백 여행 일정</title><style>
+    @page { size: A4; margin: 17mm 17mm 19mm; }
+    * { box-sizing: border-box; } body { margin: 0; background: white; color: #222; font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .document { max-width: 800px; margin: 0 auto; } .eyebrow { color: #777; font-size: 9px; letter-spacing: .08em; }
+    h1 { font-size: 23px; line-height: 1.4; margin: 8px 0 4px; } .subtitle { color: #777; font-size: 11px; }
+    .header { padding-bottom: 23px; border-bottom: 1px solid #ddd; margin-bottom: 26px; }
+    .day { margin-bottom: 27px; break-inside: auto; page-break-inside: auto; }
+    h2 { font-size: 15px; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid #eee; break-after: avoid; page-break-after: avoid; }
+    h2 span { font-size: 12px; font-weight: 400; color: #555; }
+    .item { display: flex; align-items: flex-start; padding: 8px 0 12px; break-inside: avoid; page-break-inside: avoid; }
+    .time { width: 57px; flex-shrink: 0; font-size: 11px; color: #777; padding-top: 3px; }
+    .item-body { flex: 1; min-width: 0; } .place { font-size: 13px; font-weight: 700; line-height: 1.5; }
+    .meta { margin-top: 3px; color: #777; font-size: 10px; line-height: 1.7; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .empty { padding: 10px 0; color: #999; font-size: 11px; }
+    .footer { border-top: 1px solid #ddd; padding-top: 12px; color: #999; font-size: 9px; }
+    @media screen { body { background: #f3f4f6; padding: 24px; } .document { background: white; padding: 45px; box-shadow: 0 2px 12px #0001; } }
+    @media print { .document { padding: 0; } }
+    </style></head><body><main class="document"><header class="header"><div class="eyebrow">YEOBAEK · TRAVEL PLAN</div><h1>${escapePdfHtml(planner.title)}</h1><div class="subtitle">${escapePdfHtml(planner.startDate)} ~ ${escapePdfHtml(planner.endDate)}${planner.region ? ` · ${escapePdfHtml(planner.region)}` : ''}</div></header>${sections}<footer class="footer">여백에서 생성한 여행 일정</footer></main></body></html>`;
+}
+
 // =============================================================================
 // Screen
 // =============================================================================
@@ -123,6 +164,101 @@ export default function TimelineScreen() {
     const [planner, setPlanner,] = useState<PlannerWithDetails | null>(null);
     const [loading, setLoading,] = useState(true);
     const [loadError, setLoadError,] = useState('');
+    const [pdfExporting, setPdfExporting] = useState(false);
+    const [pdfToast, setPdfToast] = useState<{ message: string; error: boolean } | null>(null);
+    const pdfToastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    useEffect(() => () => {
+        if (pdfToastTimer.current) clearTimeout(pdfToastTimer.current);
+    }, []);
+    const showPdfToast = (message: string, error = false) => {
+        if (pdfToastTimer.current) clearTimeout(pdfToastTimer.current);
+        setPdfToast({ message, error });
+        pdfToastTimer.current = setTimeout(() => setPdfToast(null), 3500);
+    };
+    const handlePdfExport = async () => {
+        if (!planner || pdfExporting) return;
+        setPdfExporting(true);
+
+        try {
+            // 다운로드 시점의 최신 일정을 반영합니다.
+            const latestPlanner = await getPlanner(planner.plannerId);
+            const html = createTimelinePdfHtml(latestPlanner);
+            const safeTitle = (latestPlanner.title || '여행일정')
+                .replace(/[\\/:*?"<>|\x00-\x1f]/g, '_')
+                .trim()
+                .slice(0, 80) || '여행일정';
+            const fileName = `여백_${safeTitle}.pdf`;
+
+            if (Platform.OS === 'web') {
+                // 인쇄창이나 새 탭 없이 브라우저에서 실제 PDF 파일을 생성해 다운로드합니다.
+                // html2pdf.js는 html2canvas와 jsPDF를 내부적으로 사용합니다.
+                // @ts-ignore -- html2pdf.js는 패키지 버전에 따라 타입 선언이 제공되지 않을 수 있습니다.
+                const html2pdfModule = await import('html2pdf.js');
+                const html2pdf = html2pdfModule.default ?? html2pdfModule;
+
+                const parsed = new DOMParser().parseFromString(html, 'text/html');
+                const source = parsed.querySelector('.document');
+                if (!source) throw new Error('PDF 문서 내용을 생성하지 못했습니다.');
+
+                // HTML에 포함된 PDF 스타일만 임시로 적용합니다. 다른 화면은 변경하지 않습니다.
+                const host = document.createElement('div');
+                host.style.cssText = 'position:fixed;left:-100000px;top:0;width:180mm;background:#fff;z-index:-1;';
+                const stylesheet = document.createElement('style');
+                stylesheet.textContent = (parsed.querySelector('style')?.textContent ?? '') + `
+                    .yeobaek-pdf-document { width:180mm !important; max-width:none !important; margin:0 !important;
+                        padding:0 !important; box-shadow:none !important; background:#fff !important; }
+                    .yeobaek-pdf-document .day { break-inside:auto; }
+                    .yeobaek-pdf-document .item { break-inside:avoid; page-break-inside:avoid; }
+                `;
+                const content = document.importNode(source, true) as HTMLElement;
+                content.classList.add('yeobaek-pdf-document');
+                document.head.appendChild(stylesheet);
+                host.appendChild(content);
+                document.body.appendChild(host);
+
+                try {
+                    // 한글 웹폰트가 있다면 로딩이 끝난 뒤 캡처합니다.
+                    if (document.fonts?.ready) await document.fonts.ready;
+                    await html2pdf()
+                        .set({
+                            margin: [17, 17, 19, 17],
+                            filename: fileName,
+                            image: { type: 'jpeg', quality: 0.98 },
+                            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0 },
+                            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                            // @ts-expect-error html2pdf.js 타입 정의에 pagebreak 옵션이 누락됨
+pagebreak: { mode: ['css', 'legacy'], avoid: ['.item'] },
+                        })
+                        .from(content)
+                        .save();
+                } finally {
+                    host.remove();
+                    stylesheet.remove();
+                }
+                showPdfToast('PDF 파일 다운로드를 시작했습니다.');
+            } else {
+                // Expo 모바일: PDF 파일 생성 후 기기의 저장/공유 시트 제공
+                const Print = await import('expo-print');
+                const Sharing = await import('expo-sharing');
+                const result = await Print.printToFileAsync({ html });
+                if (!(await Sharing.isAvailableAsync())) {
+                    throw new Error('이 기기에서 파일 공유를 사용할 수 없습니다.');
+                }
+                await Sharing.shareAsync(result.uri, {
+                    mimeType: 'application/pdf',
+                    UTI: 'com.adobe.pdf',
+                    dialogTitle: '여행 일정 PDF 저장',
+                });
+                showPdfToast('PDF가 생성되었습니다. 저장할 위치를 선택해 주세요.');
+            }
+        } catch (error) {
+            console.error('PDF 생성 실패:', error);
+            showPdfToast(error instanceof Error ? error.message : 'PDF 생성에 실패했습니다.', true);
+        } finally {
+            setPdfExporting(false);
+        }
+    };
+
     // ===========================================================================
     // Side panel
     // ===========================================================================
@@ -904,7 +1040,30 @@ export default function TimelineScreen() {
 
           </View>
 
-          <ScheduleSwitcher />
+          <View className="flex-row flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            <ScheduleSwitcher />
+
+            <Pressable
+              onPress={() => void handlePdfExport()}
+              disabled={pdfExporting}
+              className={`self-center rounded-md border border-border-strong bg-transparent px-3.5 py-2 ${pdfExporting ? 'opacity-50' : ''}`}
+            >
+              <View className="flex-row items-center gap-2">
+                {pdfExporting && <ActivityIndicator size="small" color="#397FC2" />}
+                <Text className="font-pretendard-medium text-[12px] text-primary-deep">
+                  {pdfExporting ? 'PDF 준비 중...' : 'PDF 다운로드'}
+                </Text>
+              </View>
+            </Pressable>
+          </View>
+
+          {pdfToast && (
+            <View className={`self-start rounded-lg border px-3 py-2 ${pdfToast.error ? 'border-error bg-white' : 'border-border bg-white'}`}>
+              <Text className={`font-pretendard text-[12px] ${pdfToast.error ? 'text-error' : 'text-text-secondary'}`}>
+                {pdfToast.message}
+              </Text>
+            </View>
+          )}
 
           <View className={isCompact ? "flex-col items-stretch gap-5" : "flex-row items-start gap-5"} onTouchMove={(event) => {
             if (Platform.OS ===
