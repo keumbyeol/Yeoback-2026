@@ -1,7 +1,20 @@
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState, type ComponentType } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import {
+  useEffect,
+  useState,
+  type ComponentType,
+} from 'react';
+
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
+
+import { getSearchRegions } from '@/api/search';
 
 import { AuthButton } from '@/features/auth/components/AuthButton';
 import { ModalCard } from '@/common/components/modal/ModalCard';
@@ -10,7 +23,12 @@ import { FlameIcon } from '@/features/global/wishlist/components/icons';
 import { FilterOptionTile } from '@/features/global/wishlist/components/FilterOptionTile';
 import { Colors } from '@/constants/theme';
 
-type LikeCategory = 'ALL' | 'PLACE' | 'RESTAURANT' | 'ACCOMMODATION';
+type LikeCategory =
+  | 'ALL'
+  | 'PLACE'
+  | 'RESTAURANT'
+  | 'ACCOMMODATION';
+
 type LikeSort = 'default' | 'name' | 'popular';
 
 type IconComponent = ComponentType<{
@@ -41,7 +59,42 @@ const CATEGORIES: {
   { label: '숙소', value: 'ACCOMMODATION' },
 ];
 
-const REGIONS = ['전체', '서울', '부산', '인천', '강원'];
+// 지역 목록 캐시
+let cachedRegions: string[] | null = null;
+let pendingRegions: Promise<string[]> | null = null;
+
+// Spring Boot 검색 전용 지역 API 조회
+function loadRegions(): Promise<string[]> {
+  if (cachedRegions !== null) {
+    return Promise.resolve(cachedRegions);
+  }
+
+  if (pendingRegions) {
+    return pendingRegions;
+  }
+
+  pendingRegions = getSearchRegions()
+    .then((items) => {
+      const unique = Array.from(
+        new Set(
+          items
+            .map((item) => item.trim())
+            .filter(
+              (item) => item !== '' && item !== '전체',
+            ),
+        ),
+      );
+
+      cachedRegions = unique;
+
+      return unique;
+    })
+    .finally(() => {
+      pendingRegions = null;
+    });
+
+  return pendingRegions;
+}
 
 function NameSortIcon({
   size = 14,
@@ -113,24 +166,25 @@ function RegionChip({
   label,
   active,
   onPress,
-  style,
 }: {
   label: string;
   active: boolean;
   onPress: () => void;
-  style: ReturnType<typeof abs>;
 }) {
   return (
     <Pressable
       onPress={onPress}
-      className="h-10 w-[68px] items-center justify-center rounded-[10px] border"
-      style={[
-        {
-          borderColor: active ? Colors.primary : '#D8E0EC',
-          backgroundColor: active ? '#EAF2FF' : Colors.white,
-        },
-        style,
-      ]}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      className="h-10 min-w-[68px] items-center justify-center rounded-[10px] border px-3"
+      style={{
+        borderColor: active
+          ? Colors.primary
+          : '#D8E0EC',
+        backgroundColor: active
+          ? '#EAF2FF'
+          : Colors.white,
+      }}
     >
       <Text
         className="font-pretendard-medium text-[13px]"
@@ -163,8 +217,12 @@ function SortOptionTile({
       className="h-[66px] w-[88px] items-center justify-center gap-1 rounded-[10px] border"
       style={[
         {
-          borderColor: active ? Colors.primary : '#D8E0EC',
-          backgroundColor: active ? '#EAF2FF' : Colors.white,
+          borderColor: active
+            ? Colors.primary
+            : '#D8E0EC',
+          backgroundColor: active
+            ? '#EAF2FF'
+            : Colors.white,
         },
         style,
       ]}
@@ -172,12 +230,18 @@ function SortOptionTile({
       <View
         className="h-[22px] w-[22px] items-center justify-center rounded-full"
         style={{
-          backgroundColor: active ? Colors.primary : 'transparent',
+          backgroundColor: active
+            ? Colors.primary
+            : 'transparent',
         }}
       >
         <Icon
           size={14}
-          color={active ? Colors.white : Colors.primary}
+          color={
+            active
+              ? Colors.white
+              : Colors.primary
+          }
         />
       </View>
 
@@ -212,31 +276,110 @@ export default function LikeFilterScreen() {
       : 'ALL';
 
   const initialRegion =
-    typeof params.region === 'string' && params.region.trim() !== ''
+    typeof params.region === 'string' &&
+    params.region.trim() !== ''
       ? params.region
       : '전체';
 
   const initialSort: LikeSort =
-    params.sort === 'name' || params.sort === 'popular'
+    params.sort === 'name' ||
+    params.sort === 'popular'
       ? params.sort
       : 'default';
 
-  const [category, setCategory] = useState<LikeCategory>(initialCategory);
-  const [region, setRegion] = useState(initialRegion);
-  const [sort, setSort] = useState<LikeSort>(initialSort);
+  const [category, setCategory] =
+    useState<LikeCategory>(initialCategory);
 
+  const [region, setRegion] =
+    useState(initialRegion);
+
+  const [sort, setSort] =
+    useState<LikeSort>(initialSort);
+
+  const [regions, setRegions] =
+    useState<string[]>(cachedRegions ?? []);
+
+  const [regionLoading, setRegionLoading] =
+    useState(false);
+
+  const [regionError, setRegionError] =
+    useState(false);
+
+  const [retryCount, setRetryCount] =
+    useState(0);
+
+  // 지역 목록 조회
+  useEffect(() => {
+    if (cachedRegions !== null) {
+      setRegions(cachedRegions);
+      setRegionError(false);
+      setRegionLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    setRegionLoading(true);
+    setRegionError(false);
+
+    void loadRegions()
+      .then((result) => {
+        if (cancelled) return;
+
+        setRegions(result);
+        setRegionError(false);
+      })
+      .catch((error) => {
+        console.error(
+          '[찜 필터] 지역 목록 조회 실패:',
+          error,
+        );
+
+        if (!cancelled) {
+          setRegionError(true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setRegionLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [retryCount]);
+
+  // 지역 목록 구성
+  const displayedRegions = [
+    '전체',
+    ...regions,
+  ];
+
+  // 이전에 선택한 지역이 목록에 없어도 유지
+  if (
+    region !== '전체' &&
+    !displayedRegions.includes(region)
+  ) {
+    displayedRegions.push(region);
+  }
+
+  // 필터 초기화
   const handleReset = () => {
     setCategory('ALL');
     setRegion('전체');
     setSort('default');
   };
 
+  // 필터 적용
   const handleApply = () => {
     router.replace({
       pathname: '/global/wishlist',
       params: {
-        category: category === 'ALL' ? '' : category,
-        region: region === '전체' ? '' : region,
+        category:
+          category === 'ALL' ? '' : category,
+        region:
+          region === '전체' ? '' : region,
         sort,
       },
     });
@@ -248,6 +391,7 @@ export default function LikeFilterScreen() {
       height={489}
       onRequestClose={() => router.back()}
     >
+      {/* 모달 제목 */}
       <Text
         className="font-pretendard-semibold text-[19px]"
         style={[
@@ -268,6 +412,7 @@ export default function LikeFilterScreen() {
         카테고리와 지역을 선택하고 정렬해 보세요.
       </Text>
 
+      {/* 01 카테고리 */}
       <Text
         className="font-pretendard-semibold text-[11px] text-[#7FA6E0]"
         style={abs(40, 112, 40, 16)}
@@ -302,7 +447,9 @@ export default function LikeFilterScreen() {
           selected={category === item.value}
           width={70}
           height={38}
-          onPress={() => setCategory(item.value)}
+          onPress={() =>
+            setCategory(item.value)
+          }
           style={abs(175 + index * 78, 126)}
         />
       ))}
@@ -312,6 +459,7 @@ export default function LikeFilterScreen() {
         style={abs(40, 204, 478, 1)}
       />
 
+      {/* 02 지역 */}
       <Text
         className="font-pretendard-semibold text-[11px] text-[#7FA6E0]"
         style={abs(40, 222, 40, 16)}
@@ -339,24 +487,78 @@ export default function LikeFilterScreen() {
         원하는 지역의 장소만{'\n'}확인하세요.
       </Text>
 
-      {REGIONS.map((item, index) => (
-        <RegionChip
-          key={item}
-          label={item}
-          active={region === item}
-          onPress={() => setRegion(item)}
-          style={abs(
-            175 + (index % 4) * 78,
-            226 + Math.floor(index / 4) * 48,
+      {/* 지역 선택 영역 */}
+      <View
+        style={{
+          ...abs(175, 226, 343, 84),
+        }}
+      >
+        <ScrollView
+          nestedScrollEnabled
+          showsVerticalScrollIndicator
+          contentContainerStyle={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            gap: 8,
+            paddingBottom: 4,
+          }}
+        >
+          {displayedRegions.map((item) => (
+            <RegionChip
+              key={item}
+              label={item}
+              active={region === item}
+              onPress={() =>
+                setRegion(item)
+              }
+            />
+          ))}
+
+          {regionLoading && (
+            <View className="flex-row items-center gap-2 py-2">
+              <ActivityIndicator
+                size="small"
+                color={Colors.primary}
+              />
+
+              <Text className="font-pretendard-regular text-[11px] text-[#8A8A8A]">
+                지역 불러오는 중...
+              </Text>
+            </View>
           )}
-        />
-      ))}
+
+          {regionError && (
+            <View className="gap-1 py-1">
+              <Text className="font-pretendard-regular text-[11px] text-[#8A8A8A]">
+                지역을 불러오지 못했습니다.
+              </Text>
+
+              <Pressable
+                onPress={() =>
+                  setRetryCount(
+                    (current) => current + 1,
+                  )
+                }
+                className="self-start py-1"
+              >
+                <Text
+                  className="font-pretendard-medium text-[11px]"
+                  style={{ color: Colors.primary }}
+                >
+                  다시 시도
+                </Text>
+              </Pressable>
+            </View>
+          )}
+        </ScrollView>
+      </View>
 
       <View
         className="h-px bg-[#E4E4E4]"
         style={abs(40, 316, 478, 1)}
       />
 
+      {/* 03 정렬 기준 */}
       <Text
         className="font-pretendard-semibold text-[11px] text-[#7FA6E0]"
         style={abs(40, 334, 40, 16)}
@@ -391,11 +593,14 @@ export default function LikeFilterScreen() {
           label={option.label}
           caption={option.caption}
           active={sort === option.value}
-          onPress={() => setSort(option.value)}
+          onPress={() =>
+            setSort(option.value)
+          }
           style={abs(192 + index * 98, 336)}
         />
       ))}
 
+      {/* 초기화 */}
       <Pressable
         className="flex-row items-center gap-1"
         style={abs(40, 448, 100, 20)}
@@ -414,6 +619,7 @@ export default function LikeFilterScreen() {
         </Text>
       </Pressable>
 
+      {/* 적용하기 */}
       <AuthButton
         label="적용하기"
         variant="filled"

@@ -12,6 +12,7 @@ import {
 import { LikePlaceCard } from '@/features/global/wishlist/components/LikePlaceCard';
 import { AppShell } from '@/common/components/layout/AppShell';
 import { SlidersIcon } from '@/common/components/icon/SharedIcons';
+import { FilterChip } from '@/features/search/common/components/FilterChip';
 import { Colors, FontFamily } from '@/constants/theme';
 
 import { addDetail, getPlanner } from '@/api/planner';
@@ -66,6 +67,7 @@ export default function LikeScreen() {
   const [wishes, setWishes] = useState<WishItem[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // 찜 목록 조회
   useEffect(() => {
     let cancelled = false;
 
@@ -96,6 +98,7 @@ export default function LikeScreen() {
     };
   }, []);
 
+  // 찜 검색 / 필터 / 정렬
   const visible = useMemo(() => {
     const q = keyword.trim().toLowerCase();
 
@@ -114,12 +117,19 @@ export default function LikeScreen() {
         name.includes(q) ||
         address.includes(q);
 
-      return matchesCategory && matchesRegion && matchesKeyword;
+      return (
+        matchesCategory &&
+        matchesRegion &&
+        matchesKeyword
+      );
     });
 
     if (sort === 'name') {
       return [...filtered].sort((a, b) =>
-        (a.placeName ?? '').localeCompare(b.placeName ?? '', 'ko'),
+        (a.placeName ?? '').localeCompare(
+          b.placeName ?? '',
+          'ko',
+        ),
       );
     }
 
@@ -133,9 +143,12 @@ export default function LikeScreen() {
       });
     }
 
-    return [...filtered].sort((a, b) => b.wishId - a.wishId);
+    return [...filtered].sort(
+      (a, b) => b.wishId - a.wishId,
+    );
   }, [wishes, keyword, category, region, sort]);
 
+  // 필터 화면 열기
   const handleFilterPress = () => {
     router.push({
       pathname: '/global/wishlist/filter',
@@ -147,6 +160,46 @@ export default function LikeScreen() {
     });
   };
 
+  // 특정 필터만 제거하고 나머지는 유지
+  const updateFilters = (
+    next: Partial<{
+      category: string;
+      region: string;
+      sort: LikeSort;
+    }>,
+  ) => {
+    router.replace({
+      pathname: '/global/wishlist',
+      params: {
+        category:
+          next.category !== undefined
+            ? next.category
+            : category ?? '',
+        region:
+          next.region !== undefined
+            ? next.region
+            : region ?? '',
+        sort:
+          next.sort !== undefined
+            ? next.sort
+            : sort,
+      },
+    });
+  };
+
+  const removeCategory = () => {
+    updateFilters({ category: '' });
+  };
+
+  const removeRegion = () => {
+    updateFilters({ region: '' });
+  };
+
+  const removeSort = () => {
+    updateFilters({ sort: 'default' });
+  };
+
+  // 찜 해제
   const unlike = async (wishId: number) => {
     const previous = wishes;
 
@@ -162,6 +215,7 @@ export default function LikeScreen() {
     }
   };
 
+  // 플래너에 장소 추가
   const addToPlanner = async (wish: WishItem) => {
     if (!plannerId) {
       router.push('/global/trips');
@@ -188,7 +242,10 @@ export default function LikeScreen() {
         travelOrder: maxTravelOrder + 1,
       });
     } catch (error) {
-      console.error('찜 장소 플래너 추가 실패:', error);
+      console.error(
+        '찜 장소 플래너 추가 실패:',
+        error,
+      );
     }
   };
 
@@ -207,6 +264,7 @@ export default function LikeScreen() {
         }}
         keyboardShouldPersistTaps="handled"
       >
+        {/* 상단 제목 / 검색 */}
         <View className="flex-row items-start justify-between gap-5">
           <View>
             <Text
@@ -235,11 +293,11 @@ export default function LikeScreen() {
                 placeholder="찜한 장소를 검색해 보세요"
                 placeholderTextColor={Colors.primaryMuted}
                 style={{
-  flex: 1,
-  fontFamily: FontFamily.regular,
-  fontSize: 16,
-  color: Colors.primary,
-}}
+                  flex: 1,
+                  fontFamily: FontFamily.regular,
+                  fontSize: 16,
+                  color: Colors.primary,
+                }}
               />
 
               <Pressable
@@ -256,76 +314,54 @@ export default function LikeScreen() {
           </View>
         </View>
 
+        {/* 적용된 필터 태그 */}
         {(category || region || sort !== 'default') && (
           <View className="flex-row flex-wrap gap-2">
             {category === 'PLACE' && (
-              <View className="min-h-[28px] items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
-                <Text
-                  className="font-pretendard-medium text-[12px]"
-                  style={{ color: Colors.primary }}
-                >
-                  관광지
-                </Text>
-              </View>
+              <FilterChip
+                label="관광지"
+                onRemove={removeCategory}
+              />
             )}
 
             {category === 'RESTAURANT' && (
-              <View className="min-h-[28px] items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
-                <Text
-                  className="font-pretendard-medium text-[12px]"
-                  style={{ color: Colors.primary }}
-                >
-                  식당
-                </Text>
-              </View>
+              <FilterChip
+                label="식당"
+                onRemove={removeCategory}
+              />
             )}
 
             {category === 'ACCOMMODATION' && (
-              <View className="min-h-[28px] items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
-                <Text
-                  className="font-pretendard-medium text-[12px]"
-                  style={{ color: Colors.primary }}
-                >
-                  숙소
-                </Text>
-              </View>
+              <FilterChip
+                label="숙소"
+                onRemove={removeCategory}
+              />
             )}
 
             {region && (
-              <View className="min-h-[28px] items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
-                <Text
-                  className="font-pretendard-medium text-[12px]"
-                  style={{ color: Colors.primary }}
-                >
-                  {region}
-                </Text>
-              </View>
+              <FilterChip
+                label={region}
+                onRemove={removeRegion}
+              />
             )}
 
             {sort === 'name' && (
-              <View className="min-h-[28px] items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
-                <Text
-                  className="font-pretendard-medium text-[12px]"
-                  style={{ color: Colors.primary }}
-                >
-                  이름순
-                </Text>
-              </View>
+              <FilterChip
+                label="이름순"
+                onRemove={removeSort}
+              />
             )}
 
             {sort === 'popular' && (
-              <View className="min-h-[28px] items-center justify-center rounded-full bg-[#EAF2FF] px-[11px]">
-                <Text
-                  className="font-pretendard-medium text-[12px]"
-                  style={{ color: Colors.primary }}
-                >
-                  인기순
-                </Text>
-              </View>
+              <FilterChip
+                label="인기순"
+                onRemove={removeSort}
+              />
             )}
           </View>
         )}
 
+        {/* 찜 목록 */}
         {loading ? (
           <Text
             className="font-pretendard-regular text-[17px]"

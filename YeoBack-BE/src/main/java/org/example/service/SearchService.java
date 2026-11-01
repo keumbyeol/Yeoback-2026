@@ -1,3 +1,4 @@
+
 package org.example.service;
 
 import lombok.RequiredArgsConstructor;
@@ -50,6 +51,56 @@ public class SearchService {
      * sort:
      * default / name / popular
      */
+    /**
+     * 검색 전용 지역 목록: Python 서버에 의존하지 않습니다.
+     * 검색 대상 세 테이블의 주소에서 시/도 이름을 추출합니다.
+     */
+    @Transactional(readOnly = true)
+    public List<String> getRegions() {
+        java.util.Set<String> found = new java.util.HashSet<>();
+
+        for (Place place : placeRepository.search(null, null, null)) {
+            addRegion(found, place.getAddress());
+        }
+        for (Restaurant restaurant : restaurantRepository.search(null, null)) {
+            addRegion(found, restaurant.getAddress());
+        }
+        for (Accommodation accommodation : accommodationRepository.search(null, null)) {
+            addRegion(found, accommodation.getAddress());
+        }
+
+        // 화면에서 순서가 일정하도록 정렬합니다.
+        List<String> regions = new ArrayList<>(found);
+        regions.sort(String::compareTo);
+        return regions;
+    }
+
+    private void addRegion(java.util.Set<String> regions, String address) {
+        if (address == null || address.isBlank()) return;
+        String value = address.strip();
+
+        // 정식 명칭과 약칭을 프론트 필터의 시/도 명칭으로 통일합니다.
+        String[][] names = {
+                {"서울", "서울특별시"}, {"부산", "부산광역시"},
+                {"대구", "대구광역시"}, {"인천", "인천광역시"},
+                {"광주", "광주광역시"}, {"대전", "대전광역시"},
+                {"울산", "울산광역시"}, {"세종", "세종특별자치시"},
+                {"경기", "경기도"}, {"강원", "강원특별자치도", "강원도"},
+                {"충북", "충청북도"}, {"충남", "충청남도"},
+                {"전북", "전북특별자치도", "전라북도"},
+                {"전남", "전라남도"}, {"경북", "경상북도"},
+                {"경남", "경상남도"}, {"제주", "제주특별자치도", "제주도"}
+        };
+        for (String[] group : names) {
+            for (String alias : group) {
+                if (value.equals(alias) || value.startsWith(alias + " ")) {
+                    regions.add(group[0]);
+                    return;
+                }
+            }
+        }
+    }
+
     @Transactional(readOnly = true)
     public List<SearchDto.Response> search(
             String keyword,
