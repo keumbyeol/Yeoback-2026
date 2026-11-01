@@ -16,6 +16,11 @@ import {
 
 import { PlusIcon, StarIcon } from './icons';
 
+import {
+  getPlaceImageSource,
+  type PlaceImageType,
+} from '@/features/global/trips/utils/placeDefaultImages';
+
 type Props = {
   width: number;
   height: number;
@@ -25,7 +30,8 @@ type Props = {
   rating?: number;
   rank?: number;
   placeholderColor?: string;
-  imageUrl?: string;
+  imageUrl?: string | null;
+  placeType?: PlaceImageType;
   addLabel?: string;
   style?: ViewStyle;
   onPress?: () => void;
@@ -45,6 +51,7 @@ export function PlaceCard({
   rank,
   placeholderColor = '#9FB2CC',
   imageUrl,
+  placeType = 'place',
   addLabel = '플래너에 추가',
   style,
   onPress,
@@ -53,6 +60,15 @@ export function PlaceCard({
   onAddPress,
   onNaverMapPress,
 }: Props) {
+  const imageSource = getPlaceImageSource(
+    imageUrl,
+    placeType,
+    title,
+    location,
+  );
+
+  const isDefaultImage = !imageUrl?.trim();
+
   // 네이버 지도에서 해당 장소 검색
   const handleOpenNaverMap = async () => {
     if (onNaverMapPress) {
@@ -64,10 +80,7 @@ export function PlaceCard({
       .replace(/\([^)]*\)/g, '')
       .trim();
 
-    const searchQuery = [
-      cleanPlaceName,
-      location,
-    ]
+    const searchQuery = [cleanPlaceName, location]
       .filter(Boolean)
       .join(' ')
       .trim();
@@ -124,22 +137,24 @@ export function PlaceCard({
       ]}
     >
       {/* 장소 이미지 */}
-      {imageUrl ? (
+      <View
+        className="w-full items-center justify-center overflow-hidden"
+        style={{
+          height: imageHeight,
+          backgroundColor: isDefaultImage
+            ? '#FFFFFF'
+            : placeholderColor,
+        }}
+      >
         <Image
-          source={{ uri: imageUrl }}
-          className="w-full"
-          style={{ height: imageHeight }}
-          resizeMode="cover"
-        />
-      ) : (
-        <View
-          className="w-full"
+          source={imageSource}
+          resizeMode={isDefaultImage ? 'contain' : 'cover'}
           style={{
-            height: imageHeight,
-            backgroundColor: placeholderColor,
+            width: '100%',
+            height: '100%',
           }}
         />
-      )}
+      </View>
 
       {/* 인기 순위 */}
       {rank !== undefined && (

@@ -553,3 +553,29 @@ export async function deleteAdminMapRegion(
     `/api/admin/map-templates/${templateId}/regions/${regionId}`
   );
 }
+
+
+
+ // ============================================================
+ // 관리자 식당 카테고리 자동 재분류
+ // ============================================================
+
+ export interface AdminRestaurantReclassifyResponse {
+   message: string;
+   totalCount: number;
+   updatedCount: number;
+   unchangedCount: number;
+   categoryCounts: Record<string, number>;
+ }
+
+ /**
+  * DB에 등록된 모든 식당의 카테고리를 자동 재분류합니다.
+  *
+  * POST /api/admin/travel-contents/restaurants/reclassify
+  */
+ export async function reclassifyAdminRestaurants() {
+   return apiClient.post<AdminRestaurantReclassifyResponse>(
+     '/api/admin/travel-contents/restaurants/reclassify',
+     {}
+   );
+ }

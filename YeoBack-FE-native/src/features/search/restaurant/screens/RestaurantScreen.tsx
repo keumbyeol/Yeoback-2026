@@ -18,6 +18,7 @@ import { Toast, useToast } from '@/common/components/feedback/Toast';
 import { PlaceCard } from '@/features/search/common/components/PlaceCard';
 import { SearchBar } from '@/features/search/common/components/SearchBar';
 import { SearchSwitcher } from '@/features/search/common/components/SearchSwitcher';
+import { CategoryTabs } from '@/features/search/common/components/CategoryTabs';
 import { FilterChip } from '@/features/search/common/components/FilterChip';
 import { useInfiniteScroll } from '@/common/hooks/useInfiniteScroll';
 import { useAddToPlanner } from '@/features/planner/hooks/useAddToPlanner';
@@ -34,10 +35,27 @@ const PALETTE = [
   '#5A6B4A',
 ];
 
+const CATEGORY_TABS = [
+  '전체',
+  '한식',
+  '일식',
+  '중식',
+  '양식',
+  '아시안',
+  '카페',
+  '베이커리',
+  '디저트',
+  '기타',
+];
+
 const CARD_W = 200;
 const CARD_H = 250;
 const PAGE_SIZE = 8;
 const DEBOUNCE_MS = 400;
+
+type RestaurantSearchResult = SearchResult & {
+  category?: string | null;
+};
 
 export default function RestaurantScreen() {
   const { width } = useWindowDimensions();
@@ -63,10 +81,19 @@ export default function RestaurantScreen() {
     sort: 'default',
   });
 
+  const [categoryIndex, setCategoryIndex] = useState(0);
+
+  const selectedCategory = CATEGORY_TABS[categoryIndex];
+
+  const restaurantCategory =
+    selectedCategory === '전체'
+      ? undefined
+      : selectedCategory;
+
   const [popular, setPopular] = useState<SearchResult[]>([]);
   const [popularLoading, setPopularLoading] = useState(true);
 
-  const [results, setResults] = useState<SearchResult[]>([]);
+  const [results, setResults] = useState<RestaurantSearchResult[]>([]);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [loading, setLoading] = useState(true);
 
@@ -80,7 +107,6 @@ export default function RestaurantScreen() {
 
   const handleFilterPress = () => setFilterOpen(true);
 
-  // 태그의 X 버튼으로 해당 필터만 해제
   const removeRegion = () => {
     setFilters(current => ({
       ...current,
@@ -102,7 +128,7 @@ export default function RestaurantScreen() {
     }));
   };
 
-  // 인기 맛집
+  // 인기 맛집 조회
   useEffect(() => {
     let cancelled = false;
 
@@ -140,7 +166,7 @@ export default function RestaurantScreen() {
     };
   }, [region, imageOnly]);
 
-  // 식당 검색 결과
+  // 식당 검색 결과 조회
   useEffect(() => {
     let cancelled = false;
 
@@ -159,7 +185,7 @@ export default function RestaurantScreen() {
 
           if (cancelled) return;
 
-          setResults(data);
+          setResults(data as RestaurantSearchResult[]);
           setVisibleCount(PAGE_SIZE);
         } catch (error) {
           console.error('식당 목록 조회 실패:', error);
@@ -183,12 +209,23 @@ export default function RestaurantScreen() {
     };
   }, [keyword, region, imageOnly, sort]);
 
+  // 카테고리별 검색 결과 필터링
+  const filteredResults = useMemo(() => {
+    if (!restaurantCategory) {
+      return results;
+    }
+
+    return results.filter(
+      item => item.category === restaurantCategory,
+    );
+  }, [results, restaurantCategory]);
+
   const visibleRest = useMemo(
-    () => results.slice(0, visibleCount),
-    [results, visibleCount],
+    () => filteredResults.slice(0, visibleCount),
+    [filteredResults, visibleCount],
   );
 
-  const hasMore = visibleCount < results.length;
+  const hasMore = visibleCount < filteredResults.length;
 
   const sentinelRef = useInfiniteScroll(
     hasMore,
@@ -244,6 +281,7 @@ export default function RestaurantScreen() {
                 height={230}
               >
                 <PlaceCard
+                  placeType="restaurant"
                   width={322}
                   height={230}
                   imageHeight={130}
@@ -274,6 +312,22 @@ export default function RestaurantScreen() {
           onChangeText={setKeyword}
           onFilterPress={handleFilterPress}
         />
+
+        {/* 식당 카테고리 탭 */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          className="grow-0"
+        >
+          <CategoryTabs
+            items={CATEGORY_TABS}
+            activeIndex={categoryIndex}
+            onSelect={index => {
+              setCategoryIndex(index);
+              setVisibleCount(PAGE_SIZE);
+            }}
+          />
+        </ScrollView>
 
         {(region || imageOnly || sort !== 'default') && (
           <View className="flex-row flex-wrap gap-2">
@@ -324,6 +378,7 @@ export default function RestaurantScreen() {
                 height={CARD_H}
               >
                 <PlaceCard
+                  placeType="restaurant"
                   width={CARD_W}
                   height={CARD_H}
                   imageHeight={168}

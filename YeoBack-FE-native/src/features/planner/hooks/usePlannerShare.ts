@@ -6,6 +6,8 @@ import {
   useState,
 } from 'react';
 
+import axios from 'axios';
+
 import {
   createPlannerShare,
   type PlannerShareResponse,
@@ -19,6 +21,7 @@ export type PlannerShareToast = {
 
 export function usePlannerShare() {
   const [sharing, setSharing] = useState(false);
+
   const [toast, setToast] =
     useState<PlannerShareToast>(null);
 
@@ -92,16 +95,36 @@ export function usePlannerShare() {
         );
 
         return result;
-      } catch (error) {
-        console.error(
-          '[PlannerShare] 여행 공유 실패:',
-          error,
-        );
+      } catch (error: unknown) {
+        let errorMessage =
+          '여행을 공유하지 못했습니다. 다시 시도해 주세요.';
 
-        showToast(
-          'error',
-          '여행을 공유하지 못했습니다. 다시 시도해 주세요.',
-        );
+        if (axios.isAxiosError(error)) {
+          const responseData = error.response?.data;
+
+          const serverMessage =
+            typeof responseData === 'string'
+              ? responseData
+              : typeof responseData?.message === 'string'
+                ? responseData.message
+                : '';
+
+          const isOwnerPermissionError =
+            serverMessage.includes('공유 권한이 없습니다') ||
+            serverMessage.includes('공유 권한이 없습니다.');
+
+          if (isOwnerPermissionError) {
+            errorMessage =
+              '플래너 소유자만 공유할 수 있습니다.';
+          } else if (error.response?.status === 403) {
+            errorMessage =
+              '해당 플래너를 공유할 권한이 없습니다.';
+          }
+        }
+
+        // console.error를 사용하지 않아
+        // Expo 개발 환경의 오류 오버레이를 방지합니다.
+        showToast('error', errorMessage);
 
         return null;
       } finally {

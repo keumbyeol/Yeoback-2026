@@ -32,6 +32,8 @@ import {
   deleteAdminTravelContent,
   getAdminTravelContentDetail,
   getAdminTravelContents,
+  reclassifyAdminRestaurants,
+  type AdminRestaurantReclassifyResponse,
   updateAdminTravelContent,
   type AdminTravelContentDetail,
   type AdminTravelContentFilter,
@@ -706,6 +708,10 @@ export default function AdminPlacesScreen() {
   const [form, setForm] = useState<EditForm>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [reclassifying, setReclassifying] = useState(false);
+  const [reclassifyConfirmVisible, setReclassifyConfirmVisible] = useState(false);
+  const [reclassifyResult, setReclassifyResult] =
+    useState<AdminRestaurantReclassifyResponse | null>(null);
 
   const [deleteConfirmVisible, setDeleteConfirmVisible] =
     useState(false);
@@ -931,6 +937,29 @@ export default function AdminPlacesScreen() {
     }
   };
 
+  const confirmReclassify = async () => {
+    if (reclassifying) return;
+
+    try {
+      setReclassifying(true);
+      const { data } = await reclassifyAdminRestaurants();
+      setReclassifyConfirmVisible(false);
+      setReclassifyResult(data);
+      await loadPlaces(true);
+      if (detail?.type === 'restaurant') {
+        await loadDetail(detail.type, detail.id);
+        setEditing(false);
+      }
+    } catch (error) {
+      showMessage(
+        '재분류 실패',
+        getErrorMessage(error, '식당 카테고리를 재분류하지 못했습니다.')
+      );
+    } finally {
+      setReclassifying(false);
+    }
+  };
+
   const requestDelete = () => {
     if (!detail || deleting) return;
 
@@ -1049,6 +1078,20 @@ export default function AdminPlacesScreen() {
             </Text>
           </View>
 
+          <View className="flex-row flex-wrap items-center gap-3">
+            {type === 'restaurant' && (
+              <Pressable
+                onPress={() => setReclassifyConfirmVisible(true)}
+                disabled={reclassifying || loading || saving || deleting}
+                className="flex-row items-center justify-center rounded-lg bg-admin-primary px-4 py-3 active:bg-admin-primaryHover"
+                style={{ opacity: reclassifying || loading ? 0.6 : 1 }}
+              >
+                <RefreshCw size={16} color="#0B1424" />
+                <Text className="ml-2 font-pretendard-semibold text-[12px] text-admin-background">
+                  식당 카테고리 재분류
+                </Text>
+              </Pressable>
+            )}
           <Pressable
             onPress={() => void loadPlaces(true)}
             disabled={loading || refreshing}
@@ -1073,6 +1116,7 @@ export default function AdminPlacesScreen() {
               새로고침
             </Text>
           </Pressable>
+          </View>
         </View>
 
         <View className="mb-6 flex-row flex-wrap gap-4">
@@ -1512,6 +1556,85 @@ export default function AdminPlacesScreen() {
           </View>
         )}
       </View>
+
+      <Modal
+        visible={reclassifyConfirmVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          if (!reclassifying) setReclassifyConfirmVisible(false);
+        }}
+      >
+        <View className="flex-1 items-center justify-center bg-black/70 px-5">
+          <View
+            className="w-full rounded-xl border border-admin-border bg-admin-surface p-6"
+            style={{ maxWidth: 440 }}
+          >
+            <Text className="font-pretendard-semibold text-[19px] text-admin-text">
+              식당 카테고리를 재분류하시겠습니까?
+            </Text>
+            <Text className="mt-3 font-pretendard text-[13px] leading-6 text-admin-secondary">
+              DB에 저장된 모든 식당의 이름과 대표 메뉴를 분석하여 카테고리를 다시 저장합니다.
+              {'\n'}기존에 직접 수정한 카테고리도 덮어쓸 수 있습니다.
+            </Text>
+            <View className="mt-6 flex-row gap-3">
+              <Pressable
+                onPress={() => setReclassifyConfirmVisible(false)}
+                disabled={reclassifying}
+                className="h-11 flex-1 items-center justify-center rounded-lg border border-admin-border bg-admin-elevated"
+              >
+                <Text className="font-pretendard-medium text-[13px] text-admin-secondary">취소</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => void confirmReclassify()}
+                disabled={reclassifying}
+                className="h-11 flex-1 flex-row items-center justify-center rounded-lg bg-admin-primary"
+                style={{ opacity: reclassifying ? 0.6 : 1 }}
+              >
+                {reclassifying && <ActivityIndicator size="small" color="#0B1424" />}
+                <Text className="ml-2 font-pretendard-semibold text-[13px] text-admin-background">
+                  {reclassifying ? '재분류 중' : '재분류 실행'}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        visible={reclassifyResult !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setReclassifyResult(null)}
+      >
+        <View className="flex-1 items-center justify-center bg-black/70 px-5">
+          <View
+            className="w-full rounded-xl border border-admin-border bg-admin-surface p-6"
+            style={{ maxWidth: 440, maxHeight: '80%' }}
+          >
+            <Text className="font-pretendard-semibold text-[19px] text-admin-text">
+              카테고리 재분류 완료
+            </Text>
+            <Text className="mt-3 font-pretendard text-[13px] leading-6 text-admin-secondary">
+              전체 {reclassifyResult?.totalCount ?? 0}개 / 변경 {reclassifyResult?.updatedCount ?? 0}개 / 유지 {reclassifyResult?.unchangedCount ?? 0}개
+            </Text>
+            <ScrollView className="mt-4" style={{ maxHeight: 320 }}>
+              {Object.entries(reclassifyResult?.categoryCounts ?? {}).map(([category, count]) => (
+                <View key={category} className="flex-row justify-between border-b border-admin-border py-3">
+                  <Text className="font-pretendard text-[13px] text-admin-secondary">{category}</Text>
+                  <Text className="font-pretendard-semibold text-[13px] text-admin-text">{count}개</Text>
+                </View>
+              ))}
+            </ScrollView>
+            <Pressable
+              onPress={() => setReclassifyResult(null)}
+              className="mt-5 h-11 items-center justify-center rounded-lg bg-admin-primary"
+            >
+              <Text className="font-pretendard-semibold text-[13px] text-admin-background">확인</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
 
       <Modal
         visible={deleteConfirmVisible}

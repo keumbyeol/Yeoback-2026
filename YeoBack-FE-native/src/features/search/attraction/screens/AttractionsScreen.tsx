@@ -262,6 +262,7 @@ export default function AttractionsScreen() {
                 height={CARD_H}
               >
                 <PlaceCard
+                  placeType="place"
                   width={CARD_W}
                   height={CARD_H}
                   imageHeight={168}

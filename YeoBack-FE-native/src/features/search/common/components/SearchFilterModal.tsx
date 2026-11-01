@@ -528,7 +528,9 @@ export default function SearchFilterModal({
                   </Text>
 
                   <Text className="mt-0.5 font-pretendard-regular text-[10px] text-text-secondary">
-                    이미지가 등록된 결과만 표시
+                    {type === 'accommodation'
+                      ? '실제 사진이 등록된 숙소만 표시합니다.'
+                      : '기본 이미지는 제외하고 실제 사진이 등록된 장소만 표시합니다.'}
                   </Text>
                 </View>
               </Pressable>

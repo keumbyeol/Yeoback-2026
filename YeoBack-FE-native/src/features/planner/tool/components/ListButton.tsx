@@ -52,22 +52,15 @@ type ShareToastViewProps = {
   toast: PlannerShareToast;
 };
 
-function ShareToastView({
-  toast,
-}: ShareToastViewProps) {
-  const opacity = useRef(
-    new Animated.Value(0),
-  ).current;
-
-  const translateY = useRef(
-    new Animated.Value(-15),
-  ).current;
+function ShareToastView({ toast }: ShareToastViewProps) {
+  const opacity = useRef(new Animated.Value(0)).current;
+  const translateY = useRef(new Animated.Value(-8)).current;
 
   useEffect(() => {
     if (!toast) return;
 
     opacity.setValue(0);
-    translateY.setValue(-15);
+    translateY.setValue(-8);
 
     Animated.parallel([
       Animated.timing(opacity, {
@@ -75,10 +68,9 @@ function ShareToastView({
         duration: 200,
         useNativeDriver: true,
       }),
-      Animated.spring(translateY, {
+      Animated.timing(translateY, {
         toValue: 0,
-        friction: 9,
-        tension: 75,
+        duration: 200,
         useNativeDriver: true,
       }),
     ]).start();
@@ -91,50 +83,22 @@ function ShareToastView({
 
   if (!toast) return null;
 
-  const success = toast.type === 'success';
-
   return (
     <View
       pointerEvents="none"
       className="absolute left-0 right-0 top-5 z-[9999] items-center px-4"
     >
-      <Animated.View
-        className="w-full max-w-[420px] flex-row items-center rounded-xl border border-border bg-white px-4 py-3"
+      <Animated.Text
+        className="font-pretendard-semibold text-[14px] text-primary-dark"
         style={{
           opacity,
           transform: [{ translateY }],
-          shadowColor: '#253449',
-          shadowOffset: {
-            width: 0,
-            height: 4,
-          },
-          shadowOpacity: 0.12,
-          shadowRadius: 12,
-          elevation: 8,
+          textAlign: 'center',
+          color: toast.type === 'success' ? '#173C76' : '#D95B65',
         }}
       >
-        <View
-          className={`mr-3 h-8 w-8 items-center justify-center rounded-full ${
-            success
-              ? 'bg-primary-lighter'
-              : 'bg-[#FFF0F1]'
-          }`}
-        >
-          <Text
-            className={`font-pretendard-bold text-base ${
-              success
-                ? 'text-primary-dark'
-                : 'text-[#D95B65]'
-            }`}
-          >
-            {success ? '✓' : '!'}
-          </Text>
-        </View>
-
-        <Text className="flex-1 font-pretendard text-sm text-text">
-          {toast.message}
-        </Text>
-      </Animated.View>
+        {toast.message}
+      </Animated.Text>
     </View>
   );
 }

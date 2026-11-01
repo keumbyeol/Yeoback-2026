@@ -15,11 +15,13 @@ import { useRouter } from 'expo-router';
 import {
   deletePlanner,
   getMyPlanners,
+  updatePlanner,
   type Planner,
 } from '@/api/planner';
 
 import { AppShell } from '@/common/components/layout/AppShell';
 import { TripCard } from '@/features/global/trips/components/TripCard';
+import { createRandomPlannerImageId, getTemporaryPlannerImage, isPlannerImageEmpty } from '@/features/global/trips/utils/plannerDefaultImages';
 import EditTripModal from '@/features/global/trips/modals/EditTripModal';
 import NewPlanModal from '@/features/planner/creation/modals/NewPlanModal';
 
@@ -115,6 +117,48 @@ export default function TripListScreen() {
 
         if (Array.isArray(data)) {
           setPlanners(data);
+
+          // 이미지가 없는 기존 여행도 한 번만 랜덤 배정하여 DB에 저장합니다.
+          // 저장에 실패하더라도 임시 기본 이미지는 카드에 표시됩니다.
+          for (const planner of data) {
+            if (cancelled) return;
+            if (!isPlannerImageEmpty(planner.coverImageUrl)) continue;
+
+            const defaultImageId = createRandomPlannerImageId();
+
+            try {
+              // PUT 요청은 전체 수정이므로 기존 플래너 정보를 함께 전달합니다.
+              const payload: Parameters<typeof updatePlanner>[1] = {
+                title: planner.title,
+                startDate: planner.startDate,
+                endDate: planner.endDate,
+                shared: planner.shared,
+                totalBudget: planner.totalBudget,
+                themes: planner.themes ?? [],
+                companionType: planner.companionType ?? null,
+                coverImageUrl: defaultImageId,
+              };
+
+              await updatePlanner(planner.plannerId, payload);
+              if (cancelled) return;
+
+              setPlanners(current => current.map(item =>
+                item.plannerId === planner.plannerId && isPlannerImageEmpty(item.coverImageUrl)
+                  ? { ...item, coverImageUrl: defaultImageId }
+                  : item,
+              ));
+            } catch (error: unknown) {
+              // 400 응답의 원인을 확인하되, Expo 오류 화면을 띄우지 않습니다.
+              const response = (error as {
+                response?: { status?: number; data?: unknown };
+              })?.response;
+              console.warn(`플래너 ${planner.plannerId} 기본 이미지 저장 실패`, {
+                status: response?.status,
+                response: response?.data,
+              });
+              // 저장 실패 시에도 카드에는 ID 기반 임시 이미지가 표시됩니다.
+            }
+          }
           return;
         }
 
@@ -146,6 +190,27 @@ export default function TripListScreen() {
       cancelled = true;
     };
   }, []);
+
+  // 웹: 수정/삭제 메뉴 바깥을 클릭하면 메뉴 닫기
+  useEffect(() => {
+    if (menuOpenId === null) return;
+    if (typeof document === 'undefined') return;
+
+    const handleOutsidePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      // 메뉴 버튼과 메뉴 내부는 클릭해도 바깥 클릭으로 취급하지 않습니다.
+      if (target.closest('[id^="trip-card-menu-"]')) return;
+      // 카드의 점 세 개 버튼은 기존 토글 로직에서 처리합니다.
+      if (target.textContent?.trim() === '⋮') return;
+      setMenuOpenId(null);
+    };
+
+    document.addEventListener('pointerdown', handleOutsidePointerDown);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsidePointerDown);
+    };
+  }, [menuOpenId]);
 
   // 여행 열기
   const openPlanner = async (plannerId: number) => {
@@ -416,6 +481,7 @@ export default function TripListScreen() {
     <TripCard
       key={planner.plannerId}
       {...toCard(planner)}
+      fallbackImage={getTemporaryPlannerImage(planner.plannerId)}
       onPress={() => {
         void openPlanner(planner.plannerId);
       }}
@@ -424,7 +490,7 @@ export default function TripListScreen() {
       }}
       menuContent={
         menuOpenId === planner.plannerId ? (
-          <View className="min-w-[130px]">
+          <View nativeID="trip-card-menu-content" className="min-w-[130px]">
             <Pressable
               onPress={(event) => {
                 event.stopPropagation?.();
@@ -786,6 +852,16 @@ export default function TripListScreen() {
         }}
       >
         <View className="flex-1 items-center justify-center bg-black/40 px-5">
+          <Pressable
+            accessibilityLabel="확인 창 닫기"
+            style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+            onPress={() => {
+              if (deletingId === null) {
+                setConfirmPlanner(null);
+                setConfirmRole(null);
+              }
+            }}
+          />
           <View className="w-full max-w-[390px] rounded-2xl bg-white px-7 py-7">
             <Text className="text-center font-pretendard-semibold text-[19px] text-[#173C76]">
               {confirmRole === 'OWNER'
@@ -839,6 +915,11 @@ export default function TripListScreen() {
         }
       >
         <View className="flex-1 items-center justify-center bg-black/40 px-5">
+          <Pressable
+            accessibilityLabel="알림 창 닫기"
+            style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+            onPress={() => setMessageModal('')}
+          />
           <View className="w-full max-w-[390px] rounded-2xl bg-white px-7 py-7">
             <Text className="text-center font-pretendard text-[15px] leading-[24px] text-[#173C76]">
               {messageModal}
