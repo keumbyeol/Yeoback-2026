@@ -1,10 +1,12 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
 
 import {
   ActivityIndicator,
+  AppState,
   Modal,
   Pressable,
+  Platform,
   ScrollView,
   Text,
   TextInput,
@@ -903,6 +905,76 @@ useFocusEffect(
   >(null);
   const [paymentNoticeBusy, setPaymentNoticeBusy] = useState(false);
 
+  // 토스 앱/화면에서 여백으로 실제 복귀한 경우에만 송금 확인 모달을 표시합니다.
+  type PaymentNoticeTarget = NonNullable<typeof paymentNoticeTarget>;
+  const pendingTossNoticeRef = useRef<PaymentNoticeTarget | null>(null);
+  const tossLeftAppRef = useRef(false);
+  const tossLaunchTimeRef = useRef(0);
+  const appStateRef = useRef(AppState.currentState);
+
+  const showNoticeAfterTossReturn = useCallback(() => {
+    if (!pendingTossNoticeRef.current || !tossLeftAppRef.current) return;
+    const target = pendingTossNoticeRef.current;
+    pendingTossNoticeRef.current = null;
+    tossLeftAppRef.current = false;
+    setPaymentNoticeTarget(target);
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') {
+      const subscription = AppState.addEventListener('change', (nextState) => {
+        const previous = appStateRef.current;
+        appStateRef.current = nextState;
+        if (!pendingTossNoticeRef.current) return;
+        if (nextState === 'inactive' || nextState === 'background') {
+          tossLeftAppRef.current = true;
+        } else if (nextState === 'active' && previous !== 'active') {
+          showNoticeAfterTossReturn();
+        }
+      });
+      return () => subscription.remove();
+    }
+
+    // 웹에서는 앱 전환 시 페이지가 hidden/visible 상태로 바뀌는지 확인합니다.
+    // 일부 모바일 브라우저는 visibilitychange 대신 blur/focus만 발생합니다.
+    const onVisibilityChange = () => {
+      if (!pendingTossNoticeRef.current) return;
+      if (document.visibilityState === 'hidden') {
+        tossLeftAppRef.current = true;
+      } else if (document.visibilityState === 'visible') {
+        showNoticeAfterTossReturn();
+      }
+    };
+    const onBlur = () => {
+      if (pendingTossNoticeRef.current) tossLeftAppRef.current = true;
+    };
+    const onFocus = () => {
+      // 딥링크 호출 직후 브라우저가 잠깐 포커스를 잃는 경우는 제외합니다.
+      if (Date.now() - tossLaunchTimeRef.current >= 800) {
+        showNoticeAfterTossReturn();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [showNoticeAfterTossReturn]);
+
+  const prepareTossNotice = (target: PaymentNoticeTarget) => {
+    pendingTossNoticeRef.current = target;
+    tossLeftAppRef.current = false;
+    tossLaunchTimeRef.current = Date.now();
+  };
+  const cancelPendingTossNotice = () => {
+    pendingTossNoticeRef.current = null;
+    tossLeftAppRef.current = false;
+  };
+
+
   const handleSendPaymentNotice = async () => {
     if (!paymentNoticeTarget || paymentNoticeBusy) return;
     setPaymentNoticeBusy(true);
@@ -1224,22 +1296,24 @@ useFocusEffect(
       amount: recipientAccount.amount,
     });
 
-    const result = await openTossTransfer(deepLink);
-
-    if (result.status === 'desktop') {
-      throw new Error('토스 송금은 모바일에서 진행해 주세요.');
-    }
-
-    if (result.status === 'failed') {
-      throw new Error(result.message);
-    }
-
-    // 실제 송금 여부를 사용자가 명시적으로 확인한 후에만 알림 생성
-    setPaymentNoticeTarget({
+    prepareTossNotice({
       kind: 'transfer',
       plannerId: selectedPlannerId,
       transferId: transfer.transferId,
     });
+    try {
+      const result = await openTossTransfer(deepLink);
+      if (result.status === 'desktop') {
+        throw new Error('토스 송금은 모바일에서 진행해 주세요.');
+      }
+      if (result.status === 'failed') {
+        throw new Error(result.message);
+      }
+      // 모달은 AppState 또는 웹 복귀 이벤트에서만 열립니다.
+    } catch (error) {
+      cancelPendingTossNotice();
+      throw error;
+    }
   };
 
   // ---------------------------------------------------------------------------
@@ -1289,6 +1363,11 @@ useFocusEffect(
         throw new Error('공동경비 송금 링크를 불러오지 못했습니다.');
       }
 
+      prepareTossNotice({
+        kind: 'contribution',
+        plannerId: selectedPlannerId,
+        contributionId: myContribution.contributionId,
+      });
       const result = await openTossTransfer(deepLinkUrl);
       if (result.status === 'desktop') {
         throw new Error('토스 송금은 모바일에서 진행해 주세요.');
@@ -1296,13 +1375,9 @@ useFocusEffect(
       if (result.status === 'failed') {
         throw new Error(result.message);
       }
-      // 실제 송금 여부를 사용자가 명시적으로 확인한 후에만 알림 생성
-      setPaymentNoticeTarget({
-        kind: 'contribution',
-        plannerId: selectedPlannerId,
-        contributionId: myContribution!.contributionId,
-      });
+      // 모달은 AppState 또는 웹 복귀 이벤트에서만 열립니다.
     } catch (error) {
+      cancelPendingTossNotice();
       setSettlementError(
         getErrorMessage(error, '공동경비 송금을 실행하지 못했습니다.'),
       );
@@ -1324,6 +1399,7 @@ useFocusEffect(
     setTripPickerOpen(false);
     setAccountPickerOpen(false);
     setPaymentNoticeTarget(null);
+    cancelPendingTossNotice();
 
     setSettlementTab('group');
     setAdvanceTab('outgoing');

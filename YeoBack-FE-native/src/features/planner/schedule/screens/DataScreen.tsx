@@ -1,7 +1,13 @@
+import DataTableRow from '@/features/planner/schedule/components/DataTableRow';
 import { ScheduleSwitcher } from '@/features/planner/schedule/components/ScheduleSwitcher';
+import { AddScheduleButton } from '@/features/planner/schedule/components/AddScheduleButton';
+import { PlaceSearchModal } from '@/features/planner/schedule/modals/PlaceSearchModal';
+import type { SearchResult } from '@/api/search';
+import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect, } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState, } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View, } from 'react-native';
+import DraggableFlatList, { type RenderItemParams } from 'react-native-draggable-flatlist';
+import { useCallback, useEffect, useMemo, useRef, useState, } from 'react';
+import { Image, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, } from 'react-native';
 import { AppShell } from '@/common/components/layout/AppShell';
 import { AnimatedSidePanel } from '@/common/components/AnimatedSidePanel';
 import { ListButton } from '@/features/planner/tool/components/ListButton';
@@ -9,7 +15,7 @@ import { MapPlacePanel } from '@/features/planner/map/components/MapPlacePanel';
 import { WishlistPanel } from '@/features/planner/schedule/components/WishlistPanel';
 import { CardWalletIcon } from '@/features/planner/tool/components/icons';
 import { Colors, FontFamily, } from '@/constants/theme';
-import { addDetail, deleteDetail, getPlanner, updateDetail, type PlannerDetail, type PlannerWithDetails, } from '@/api/planner';
+import { addDetail, deleteDetail, getPlanner, updateDetail, uploadPlannerImage, uploadPlannerImageFile, type PlannerDetail, type PlannerWithDetails, } from '@/api/planner';
 import { useActivePlannerId } from '@/features/planner/hooks/useActivePlanner';
 import { addPlannerChangeListener, } from '@/services/websocket';
 import { subscribePlannerAiApplied } from '@/api/plannerAiChat';
@@ -22,7 +28,7 @@ const TAG_BY_PLACE_TYPE: Record<string, PlannerCategory | undefined> = {
 const dot = (iso?: string | null) => iso
     ? iso.replaceAll('-', '.')
     : '';
-type PlannerCategory = '숙소' | '식당' | '교통' | '관광' | '기타';
+export type PlannerCategory = '숙소' | '식당' | '교통' | '관광' | '기타';
 const CATEGORIES: PlannerCategory[] = [
     '숙소',
     '식당',
@@ -93,7 +99,7 @@ const COLS = [
         flex: 1.1,
     },
 ] as const;
-type DataRow = {
+export type DataRow = {
     detailId: number;
     dayNumber: number;
     travelOrder: number;
@@ -261,6 +267,15 @@ function parseAmount(value?: string | null) {
         : 0;
 }
 export default function DataScreen() {
+    const { width: windowWidth } = useWindowDimensions();
+    const [pickerOpen, setPickerOpen] = useState(false);
+    const [newScheduleOpen, setNewScheduleOpen] = useState(false);
+    const [scheduleForm, setScheduleForm] = useState({ title: '', location: '', duration: '', time: '', price: '', tag: '' });
+    const [scheduleImageUrl, setScheduleImageUrl] = useState<string | null>(null);
+    const [imageUploading, setImageUploading] = useState(false);
+    const [imageUploadError, setImageUploadError] = useState('');
+    const [scheduleSaving, setScheduleSaving] = useState(false);
+    const [scheduleError, setScheduleError] = useState('');
     const [plannerId, , plannerIdReady,] = useActivePlannerId();
     const [planner, setPlanner,] = useState<PlannerWithDetails | null>(null);
     const [loading, setLoading,] = useState(true);
@@ -273,6 +288,121 @@ export default function DataScreen() {
     useEffect(() => { if (sidePanel)
         setRenderedSidePanel(sidePanel); }, [sidePanel]);
     const [rows, setRows,] = useState<DataRow[]>([]);
+    const [draggedDetailId, setDraggedDetailId] = useState<number | null>(null);
+    const [hoveredDetailId, setHoveredDetailId] = useState<number | null>(null);
+    const webDragRef = useRef<{ sourceId: number; targetId: number; startY: number; moved: boolean } | null>(null);
+    const moveRowRef = useRef<(sourceId: number, targetId: number) => Promise<void>>(async () => {});
+
+    // 웹: 셀의 빈 영역/번호에서 시작한 마우스 드래그를 추적합니다.
+    // TextInput, 버튼은 기존 편집 및 클릭 기능을 그대로 유지합니다.
+    const beginWebRowDrag = (sourceId: number, event: any) => {
+        if (Platform.OS !== 'web' || reorderSavingRef.current || event.button !== 0) return;
+        const element = event.target as HTMLElement;
+        if (element?.closest?.('input, textarea, button, [contenteditable="true"]')) return;
+        webDragRef.current = { sourceId, targetId: sourceId, startY: event.clientY, moved: false };
+        const findTarget = (y: number) => {
+            const source = rowsRef.current.find(row => row.detailId === sourceId);
+            if (!source) return sourceId;
+            let bestId = sourceId;
+            let bestDistance = Infinity;
+            for (const row of rowsRef.current) {
+                if (row.dayNumber !== source.dayNumber) continue;
+                const node = document.getElementById(`data-schedule-row-${row.detailId}`);
+                if (!node) continue;
+                const rect = node.getBoundingClientRect();
+                const distance = y < rect.top ? rect.top - y : y > rect.bottom ? y - rect.bottom : 0;
+                if (distance < bestDistance) { bestDistance = distance; bestId = row.detailId; }
+            }
+            return bestId;
+        };
+        const onMove = (e: MouseEvent) => {
+            const state = webDragRef.current;
+            if (!state) return;
+            if (!state.moved && Math.abs(e.clientY - state.startY) < 4) return;
+            state.moved = true;
+            state.targetId = findTarget(e.clientY);
+            setDraggedDetailId(state.sourceId);
+            setHoveredDetailId(state.targetId);
+            e.preventDefault();
+        };
+        const onUp = () => {
+            document.removeEventListener('mousemove', onMove, true);
+            document.removeEventListener('mouseup', onUp, true);
+            const state = webDragRef.current;
+            webDragRef.current = null;
+            setDraggedDetailId(null);
+            setHoveredDetailId(null);
+            if (state?.moved && state.sourceId !== state.targetId) {
+                void moveRowRef.current(state.sourceId, state.targetId);
+            }
+        };
+        document.addEventListener('mousemove', onMove, true);
+        document.addEventListener('mouseup', onUp, true);
+    };
+
+    const [reorderSaving, setReorderSaving] = useState(false);
+    const reorderSavingRef = useRef(false);
+    const rowsRef = useRef<DataRow[]>([]);
+    useEffect(() => { rowsRef.current = rows; }, [rows]);
+    // Web에서는 DraggableFlatList의 PanGesture가 TextInput과 충돌할 수 있으므로
+    // 실제 DOM 포인터 이벤트로 행 이동을 처리합니다. 클릭만 하면 셀 편집 유지.
+    useEffect(() => {
+        if (Platform.OS !== 'web') return;
+        let active: { sourceId: number; targetId: number; startY: number; moved: boolean } | null = null;
+        const down = (event: PointerEvent) => {
+            if (event.button !== 0 || reorderSavingRef.current) return;
+            const target = event.target as HTMLElement | null;
+            if (target?.closest('button, [role="button"]:not([id^="data-schedule-row-"])')) return;
+            const node = target?.closest('[id^="data-schedule-row-"]') as HTMLElement | null;
+            if (!node) return;
+            const sourceId = Number(node.id.replace('data-schedule-row-', ''));
+            if (!Number.isFinite(sourceId)) return;
+            active = { sourceId, targetId: sourceId, startY: event.clientY, moved: false };
+        };
+        const move = (event: PointerEvent) => {
+            if (!active) return;
+            if (!active.moved && Math.abs(event.clientY - active.startY) < 6) return;
+            active.moved = true;
+            const source = rowsRef.current.find(row => row.detailId === active!.sourceId);
+            if (!source) return;
+            let bestId = active.sourceId;
+            let bestDistance = Infinity;
+            for (const row of rowsRef.current) {
+                if (row.dayNumber !== source.dayNumber) continue;
+                const element = document.getElementById(`data-schedule-row-${row.detailId}`);
+                if (!element) continue;
+                const rect = element.getBoundingClientRect();
+                const distance = event.clientY < rect.top ? rect.top - event.clientY
+                    : event.clientY > rect.bottom ? event.clientY - rect.bottom : 0;
+                if (distance < bestDistance) { bestDistance = distance; bestId = row.detailId; }
+            }
+            active.targetId = bestId;
+            setDraggedDetailId(active.sourceId);
+            setHoveredDetailId(bestId);
+            if (event.cancelable) event.preventDefault();
+        };
+        const up = () => {
+            if (!active) return;
+            const finished = active;
+            active = null;
+            setDraggedDetailId(null);
+            setHoveredDetailId(null);
+            if (finished.moved && finished.sourceId !== finished.targetId) {
+                void moveRowRef.current(finished.sourceId, finished.targetId);
+            }
+        };
+        document.addEventListener('pointerdown', down, true);
+        document.addEventListener('pointermove', move, true);
+        document.addEventListener('pointerup', up, true);
+        document.addEventListener('pointercancel', up, true);
+        return () => {
+            document.removeEventListener('pointerdown', down, true);
+            document.removeEventListener('pointermove', move, true);
+            document.removeEventListener('pointerup', up, true);
+            document.removeEventListener('pointercancel', up, true);
+        };
+    }, []);
+
     // null = 전체 보기
     // number = 해당 날짜
     const [selectedDayNumber, setSelectedDayNumber,] = useState<number | null>(null);
@@ -332,6 +462,7 @@ export default function DataScreen() {
                 'DETAIL_CHANGED') {
                 return;
             }
+            if (reorderSavingRef.current) return;
             console.log('[Data] DETAIL_CHANGED 수신', event);
             void loadPlanner();
         });
@@ -459,6 +590,98 @@ export default function DataScreen() {
         selectedDayNumber,
     ]);
     // ===========================================================================
+    // 일정 행 드래그 정렬: 같은 날짜 안에서만 이동하며 날짜는 변경하지 않음
+    // ===========================================================================
+    const moveRow = async (sourceId: number, targetId: number) => {
+        if (sourceId === targetId || reorderSavingRef.current) return;
+        const currentRows = rowsRef.current;
+        const source = currentRows.find(row => row.detailId === sourceId);
+        const target = currentRows.find(row => row.detailId === targetId);
+        if (!source || !target || source.dayNumber !== target.dayNumber) return;
+
+        const sameDay = currentRows.filter(row => row.dayNumber === source.dayNumber);
+        const from = sameDay.findIndex(row => row.detailId === sourceId);
+        const to = sameDay.findIndex(row => row.detailId === targetId);
+        if (from < 0 || to < 0 || from === to) return;
+
+        const reordered = [...sameDay];
+        const [moved] = reordered.splice(from, 1);
+        reordered.splice(to, 0, moved);
+        const updatedDay = reordered.map((row, index) => ({ ...row, travelOrder: index + 1 }));
+        const updatedById = new Map(updatedDay.map(row => [row.detailId, row]));
+        const optimistic = currentRows.map(row => updatedById.get(row.detailId) ?? row)
+            .sort((a, b) => a.dayNumber - b.dayNumber || a.travelOrder - b.travelOrder);
+        rowsRef.current = optimistic;
+        setRows(optimistic);
+        reorderSavingRef.current = true;
+        setReorderSaving(true);
+        try {
+            // 서버의 TravelDetail 순서를 업데이트하고 다른 템플릿에서 다시 읽도록 함.
+            for (const row of updatedDay) {
+                const previous = sameDay.find(item => item.detailId === row.detailId);
+                if (previous?.travelOrder === row.travelOrder) continue;
+                await updateDetail(row.detailId, {
+                    dayNumber: row.dayNumber,
+                    travelOrder: row.travelOrder,
+                });
+            }
+        } catch (error) {
+            console.error('Data 일정 순서 변경 실패:', error);
+        } finally {
+            try { await loadPlanner(); } finally {
+                reorderSavingRef.current = false;
+                setReorderSaving(false);
+            }
+        }
+    };
+
+    moveRowRef.current = moveRow;
+
+    // Timeline과 같은 DraggableFlatList의 드래그 종료 처리.
+    // 전체 보기에서도 날짜 경계를 넘는 이동은 허용하지 않습니다.
+    const handleRowDragEnd = async (reordered: DataRow[]) => {
+        setDraggedDetailId(null);
+        const previous = visibleRows;
+        const previousDaySequence = previous.map(row => row.dayNumber);
+        const nextDaySequence = reordered.map(row => row.dayNumber);
+        if (previousDaySequence.some((day, index) => day !== nextDaySequence[index])) {
+            return;
+        }
+        const changedDays = [...new Set(reordered.map(row => row.dayNumber))];
+        const nextOrders = new Map<number, number>();
+        for (const day of changedDays) {
+            reordered.filter(row => row.dayNumber === day)
+                .forEach((row, index) => nextOrders.set(row.detailId, index + 1));
+        }
+        const changed = reordered.filter(row => nextOrders.get(row.detailId) !== row.travelOrder);
+        if (changed.length === 0 || reorderSavingRef.current) return;
+        const updated = rowsRef.current.map(row => {
+            const order = nextOrders.get(row.detailId);
+            return order == null ? row : { ...row, travelOrder: order };
+        }).sort((a, b) => a.dayNumber - b.dayNumber || a.travelOrder - b.travelOrder);
+        rowsRef.current = updated;
+        setRows(updated);
+        reorderSavingRef.current = true;
+        setReorderSaving(true);
+        try {
+            // Timeline과 동일한 API. 날짜는 변경하지 않고 순서만 저장합니다.
+            for (const row of changed) {
+                await updateDetail(row.detailId, {
+                    dayNumber: row.dayNumber,
+                    travelOrder: nextOrders.get(row.detailId)!,
+                });
+            }
+        } catch (error) {
+            console.error('Data 드래그 순서 저장 실패:', error);
+        } finally {
+            try { await loadPlanner(); } finally {
+                reorderSavingRef.current = false;
+                setReorderSaving(false);
+            }
+        }
+    };
+
+    // ===========================================================================
     // 셀 수정
     // ===========================================================================
     const updateCell = (detailId: number, field: 'date' | 'time' | 'place' | 'duration' | 'amount', value: string) => {
@@ -578,6 +801,108 @@ export default function DataScreen() {
             console.error('Data 일정 추가 실패:', error);
         }
     };
+  const openNewSchedule = () => {
+    setScheduleForm({ title: '', location: '', duration: '', time: '', price: '', tag: '' });
+    setScheduleImageUrl(null);
+    setImageUploadError('');
+    setScheduleError('');
+    setNewScheduleOpen(true);
+  };
+
+  const refreshAfterAdding = async () => {
+    if (!plannerId) return;
+    const refreshed = await getPlanner(plannerId);
+    await loadPlanner();
+  };
+
+  const pickSearchPlace = async (item: SearchResult) => {
+    if (!plannerId || !planner) return;
+    const targetDayNumber = selectedDayNumber ?? 1;
+    const maxOrder = planner.details
+      .filter((detail) => detail.dayNumber === targetDayNumber)
+      .reduce((max, detail) => Math.max(max, detail.travelOrder ?? 0), 0);
+    try {
+      await addDetail(plannerId, {
+        placeType: item.type,
+        placeId: item.id,
+        customTag: TAG_BY_PLACE_TYPE[item.type] ?? '기타',
+        dayNumber: targetDayNumber,
+        travelOrder: maxOrder + 1,
+      });
+      await refreshAfterAdding();
+      setPickerOpen(false);
+    } catch (error) {
+      console.error('데이터 장소 검색 추가 실패:', error);
+      throw error;
+    }
+  };
+
+  const pickScheduleImage = async () => {
+    try {
+      setImageUploadError('');
+      if (Platform.OS !== 'web') {
+        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!permission.granted) {
+          setImageUploadError('사진 접근 권한이 필요해요.');
+          return;
+        }
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: false,
+        quality: 0.85,
+      });
+      if (result.canceled || !result.assets?.length) return;
+      const asset = result.assets[0];
+      setImageUploading(true);
+      const uploaded = Platform.OS === 'web' && asset.file
+        ? await uploadPlannerImageFile(asset.file)
+        : await uploadPlannerImage({
+            uri: asset.uri,
+            name: asset.fileName ?? `planner-image-${Date.now()}.jpg`,
+            type: asset.mimeType ?? 'image/jpeg',
+          });
+      if (!uploaded?.imageUrl) throw new Error('업로드된 이미지 URL이 없습니다.');
+      setScheduleImageUrl(uploaded.imageUrl);
+    } catch (error) {
+      console.error('데이터 일정 이미지 업로드 실패:', error);
+      setImageUploadError('사진 업로드에 실패했어요.');
+    } finally {
+      setImageUploading(false);
+    }
+  };
+
+  const saveNewSchedule = async () => {
+    if (!plannerId || !planner || !scheduleForm.title.trim() || imageUploading || scheduleSaving) return;
+    setScheduleSaving(true);
+    setScheduleError('');
+    try {
+      const targetDayNumber = selectedDayNumber ?? 1;
+      const maxOrder = planner.details
+        .filter((detail) => detail.dayNumber === targetDayNumber)
+        .reduce((max, detail) => Math.max(max, detail.travelOrder ?? 0), 0);
+      await addDetail(plannerId, {
+        customTitle: scheduleForm.title.trim(),
+        customLocation: scheduleForm.location.trim() || undefined,
+        customTag: (scheduleForm.tag || undefined) as '교통' | '식당' | '숙소' | '관광' | '기타' | undefined,
+        duration: scheduleForm.duration.trim() || undefined,
+        time: scheduleForm.time.trim() || undefined,
+        price: scheduleForm.price.trim() || undefined,
+        customImageUrl: scheduleImageUrl ?? undefined,
+        dayNumber: targetDayNumber,
+        travelOrder: maxOrder + 1,
+      });
+      await refreshAfterAdding();
+      setNewScheduleOpen(false);
+    } catch (error) {
+      console.error('데이터 일정 추가 실패:', error);
+      setScheduleError('일정 추가에 실패했어요. 다시 시도해 주세요.');
+    } finally {
+      setScheduleSaving(false);
+    }
+  };
+
+
     // ===========================================================================
     // 행 삭제
     // ===========================================================================
@@ -780,6 +1105,10 @@ export default function DataScreen() {
 
           </View>
 
+          <View className="flex-row flex-wrap items-center gap-2.5">
+            <AddScheduleButton onAddSchedule={openNewSchedule} onSearchPlace={() => setPickerOpen(true)} />
+          </View>
+
           {/* ============================================================ */}
 
           {/* Table */}
@@ -819,114 +1148,32 @@ export default function DataScreen() {
 
                 </Text>
 
-              </View>) : (visibleRows.map((row) => {
-            const categoryStyle = CATEGORY_STYLE[row.category];
-            const globalIndex = rows.findIndex((item) => item.detailId ===
-                row.detailId) + 1;
-            return (<View key={row.detailId} style={styles.dataRow}>
-
-                      <Text style={styles.cellIndex}>
-
-                        {globalIndex}
-
-                      </Text>
-
-                      <TextInput value={row.date} onChangeText={(value) => updateCell(row.detailId, 'date', value)} onBlur={() => persistRow(row.detailId)} placeholder="날짜" placeholderTextColor={Colors.primaryMuted} autoComplete="off" style={[
-                    styles.cellInput,
-                    {
-                        flex: 1.6,
-                    },
-                ]}/>
-
-                      <TextInput value={row.time} onChangeText={(value) => updateCell(row.detailId, 'time', value)} onBlur={() => persistRow(row.detailId)} placeholder="시간" placeholderTextColor={Colors.primaryMuted} autoComplete="off" style={[
-                    styles.cellInput,
-                    {
-                        flex: 1.2,
-                    },
-                ]}/>
-
-                      <TextInput value={row.place} onChangeText={(value) => updateCell(row.detailId, 'place', value)} onBlur={() => persistRow(row.detailId)} placeholder="장소" placeholderTextColor={Colors.primaryMuted} autoComplete="off" style={[
-                    styles.cellInput,
-                    {
-                        flex: 1.8,
-                    },
-                ]}/>
-
-                      <TextInput value={row.duration} onChangeText={(value) => updateCell(row.detailId, 'duration', value)} onBlur={() => persistRow(row.detailId)} placeholder="소요시간" placeholderTextColor={Colors.primaryMuted} autoComplete="off" style={[
-                    styles.cellInput,
-                    {
-                        flex: 1.3,
-                    },
-                ]}/>
-
-                      <View style={[
-                    styles.amountCell,
-                    {
-                        flex: 1.5,
-                    },
-                ]}>
-
-                        <Text style={styles.currencyText}>
-
-                          {row.currency ||
-                    '₩'}
-
-                        </Text>
-
-                        <TextInput value={row.amount} onChangeText={(value) => updateCell(row.detailId, 'amount', value)} onBlur={() => persistRow(row.detailId)} placeholder="금액" placeholderTextColor={Colors.primaryMuted} autoComplete="off" style={styles.amountInput}/>
-
-                      </View>
-
-                      <View style={[
-                    styles.categoryCell,
-                    {
-                        flex: 1.1,
-                    },
-                ]}>
-
-                        <Pressable style={[
-                    styles.categoryChip,
-                    {
-                        backgroundColor: categoryStyle.backgroundColor,
-                        borderColor: categoryStyle.borderColor,
-                    },
-                ]} onPress={() => cycleCategory(row)}>
-
-                          <Text style={[
-                    styles.categoryChipText,
-                    {
-                        color: categoryStyle.textColor,
-                    },
-                ]}>
-
-                            {row.category}
-
-                          </Text>
-
-                        </Pressable>
-
-                      </View>
-
-                      <View style={styles.addColSpacer}>
-
-                        <Pressable onPress={() => removeRow(row.detailId)} hitSlop={8} style={({ pressed, }) => [
-                    styles.deleteButton,
-                    pressed &&
-                        styles.deleteButtonPressed,
-                ]}>
-
-                          <Text style={styles.deleteButtonText}>
-
-                            ×
-
-                          </Text>
-
-                        </Pressable>
-
-                      </View>
-
-                    </View>);
-        }))}
+              </View>) : (
+              <DraggableFlatList
+                data={visibleRows}
+                keyExtractor={(item) => String(item.detailId)}
+                scrollEnabled={false}
+                activationDistance={1}
+                onDragBegin={(index) => { if (Platform.OS !== 'web') setDraggedDetailId(visibleRows[index]?.detailId ?? null); }}
+                onDragEnd={({ data }) => { if (Platform.OS !== 'web') void handleRowDragEnd(data); }}
+                renderItem={({ item: row, drag, isActive }: RenderItemParams<DataRow>) => (
+                  <DataTableRow
+                    row={row}
+                    globalIndex={rows.findIndex((item) => item.detailId === row.detailId) + 1}
+                    drag={drag}
+                    isActive={isActive}
+                    dragging={draggedDetailId === row.detailId}
+                    dropTarget={hoveredDetailId === row.detailId}
+                    disabled={reorderSaving}
+                    onWebMouseDown={() => {}}
+                    onUpdateCell={updateCell}
+                    onPersistRow={persistRow}
+                    onCycleCategory={cycleCategory}
+                    onRemoveRow={removeRow}
+                  />
+                )}
+              />
+            )}
 
             <Pressable style={styles.addRow} onPress={addRow}>
 
@@ -1017,6 +1264,75 @@ export default function DataScreen() {
     </AnimatedSidePanel>
       </View>
 
+      {pickerOpen && (
+        <PlaceSearchModal onClose={() => setPickerOpen(false)} onPick={pickSearchPlace} />
+      )}
+
+      {newScheduleOpen && (
+        <>
+          <Pressable className="absolute inset-0 z-[2000] bg-[#001F614D]" onPress={() => { if (!scheduleSaving) setNewScheduleOpen(false); }} />
+          <View className="absolute z-[2001] self-center rounded-2xl bg-white p-5 shadow-panel"
+            style={{ width: Math.min(400, Math.max(0, windowWidth - 32)), maxHeight: '88%', top: '6%' }}>
+            <ScrollView className="grow-0" contentContainerStyle={{ paddingBottom: 2 }}
+              showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+              <Text className="mb-3.5 font-pretendard-semibold text-[17px] text-text">일정 추가</Text>
+              <Text className="mb-1 mt-2.5 font-pretendard text-[13px] text-text-muted">사진</Text>
+              {scheduleImageUrl ? (
+                <Image source={{ uri: scheduleImageUrl }} className="h-[140px] w-full rounded-[10px] bg-[#EEF2F7]" resizeMode="cover" />
+              ) : (
+                <View className="h-[100px] w-full items-center justify-center rounded-[10px] bg-[#EEF2F7]">
+                  <Text className="font-pretendard text-[13px] text-text-muted">등록된 사진이 없어요</Text>
+                </View>
+              )}
+              <Pressable className={`mt-2 h-8 self-start items-center justify-center rounded-2xl border border-[#8A9AAB] bg-white px-3.5 active:bg-[#EAF2FF] ${imageUploading ? 'opacity-50' : ''}`}
+                onPress={pickScheduleImage} disabled={imageUploading}>
+                <Text className="font-pretendard-medium text-[12px] text-text">
+                  {imageUploading ? '사진 업로드 중...' : scheduleImageUrl ? '사진 변경' : '+ 사진 추가'}
+                </Text>
+              </Pressable>
+              {!!imageUploadError && <Text className="mt-1.5 font-pretendard text-[12px] text-[#C0392B]">{imageUploadError}</Text>}
+              {([
+                ['title', '제목', '예: 해운대 라멘 맛집'],
+                ['location', '장소', '예: 부산 해운대구'],
+                ['time', '시작 시간', '예: 09:00'],
+                ['duration', '소요 시간', '예: 1시간'],
+                ['price', '가격', '예: 10,000'],
+              ] as const).map(([key, label, placeholder]) => (
+                <View key={key}>
+                  <Text className="mb-1 mt-2.5 font-pretendard text-[13px] text-text-muted">{label}</Text>
+                  <TextInput value={scheduleForm[key]}
+                    onChangeText={(value) => setScheduleForm((current) => ({ ...current, [key]: value }))}
+                    placeholder={placeholder} placeholderTextColor={Colors.primaryMuted}
+                    className="h-9 rounded-lg border border-[#8A9AAB] px-2.5 font-pretendard text-[14px] text-text" />
+                </View>
+              ))}
+              <Text className="mb-1 mt-2.5 font-pretendard text-[13px] text-text-muted">태그</Text>
+              <View className="flex-row flex-wrap gap-2">
+                {(['교통', '식당', '숙소', '관광', '기타'] as const).map((tag) => (
+                  <Pressable key={tag}
+                    onPress={() => setScheduleForm((current) => ({ ...current, tag: current.tag === tag ? '' : tag }))}
+                    className={`h-7 items-center justify-center rounded-[14px] border px-3 ${scheduleForm.tag === tag ? 'border-primary bg-[#EAF2FF]' : 'border-[#8A9AAB]'}`}>
+                    <Text className={scheduleForm.tag === tag ? 'font-pretendard-semibold text-[13px] text-text' : 'font-pretendard text-[13px] text-text-muted'}>{tag}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              {!!scheduleError && <Text className="mt-2 font-pretendard text-[12px] text-[#C0392B]">{scheduleError}</Text>}
+              <View className="mt-4 flex-row gap-2">
+                <Pressable className="h-[38px] flex-1 items-center justify-center rounded-lg bg-[#F0F2F6]"
+                  onPress={() => setNewScheduleOpen(false)} disabled={scheduleSaving}>
+                  <Text className="font-pretendard-medium text-[14px] text-text">취소</Text>
+                </Pressable>
+                <Pressable className={`h-[38px] flex-1 items-center justify-center rounded-lg bg-primary ${scheduleSaving || imageUploading ? 'opacity-50' : ''}`}
+                  onPress={saveNewSchedule} disabled={scheduleSaving || imageUploading || !scheduleForm.title.trim()}>
+                  <Text className="font-pretendard-semibold text-[14px] text-white">
+                    {scheduleSaving ? '저장 중...' : imageUploading ? '사진 업로드 중...' : '저장'}
+                  </Text>
+                </Pressable>
+              </View>
+            </ScrollView>
+          </View>
+        </>
+      )}
     </AppShell>);
 }
 const styles = {
@@ -1133,6 +1449,12 @@ const styles = {
         gap: 12,
         backgroundColor: '#EAF2FF',
     },
+    dragOverRow: {
+        backgroundColor: '#EAF2FF',
+        borderTopWidth: 2,
+        borderTopColor: Colors.primary,
+    },
+    draggingRow: { opacity: 0.45 },
     headerLabelIdx: {
         width: 30,
     },
@@ -1146,6 +1468,18 @@ const styles = {
         width: 40,
         alignItems: 'center' as const,
         justifyContent: 'center' as const,
+    },
+    draggingRowTarget: { backgroundColor: '#DCEBFF', borderTopWidth: 2, borderTopColor: Colors.primary },
+    draggingRowActive: {
+        backgroundColor: '#EAF2FF',
+        opacity: 0.96,
+        zIndex: 100,
+        elevation: 100,
+        transform: [{ scale: 1.01 }],
+        cursor: 'grabbing' as any,
+    },
+    draggingRowPressed: {
+        cursor: 'grab' as any,
     },
     dataRow: {
         flexDirection: 'row' as const,

@@ -1,6 +1,5 @@
 
-import { useEffect, useState } from 'react';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ScrollView,
   Text,
@@ -8,23 +7,28 @@ import {
   useWindowDimensions,
 } from 'react-native';
 
-import {
-  searchPlaces,
-  type SearchResult,
-  type SearchSort,
-} from '@/api/search';
+import { searchPlaces, type SearchResult } from '@/api/search';
 import { useWishlist } from '@/api/wishlist';
 import { AppShell } from '@/common/components/layout/AppShell';
 import { LazyMount } from '@/common/components/LazyMount';
 import { Toast, useToast } from '@/common/components/feedback/Toast';
-import { CategoryTabs } from '@/features/search/common/components/CategoryTabs';
-import { PlaceCard } from '@/features/search/common/components/PlaceCard';
 import { SearchBar } from '@/features/search/common/components/SearchBar';
 import { SearchSwitcher } from '@/features/search/common/components/SearchSwitcher';
+import SearchFilterModal, {
+  type SearchFilterValues,
+} from '@/features/search/common/components/SearchFilterModal';
+import { FilterChip } from '@/features/search/common/components/FilterChip';
 import { useInfiniteScroll } from '@/common/hooks/useInfiniteScroll';
 import { useAddToPlanner } from '@/features/planner/hooks/useAddToPlanner';
+import { CategoryTabs } from '@/features/search/common/components/CategoryTabs';
+import { PlaceCard } from '@/features/search/common/components/PlaceCard';
 
-const PALETTE = ['#2B3A55', '#5B2A22', '#2C4C6B', '#4472A8'];
+const PALETTE = [
+  '#2B3A55',
+  '#5B2A22',
+  '#2C4C6B',
+  '#4472A8',
+];
 
 const CATEGORY_TABS = [
   '전체',
@@ -40,50 +44,69 @@ const PAGE_SIZE = 8;
 const DEBOUNCE_MS = 400;
 
 export default function AttractionsScreen() {
-  const router = useRouter();
   const { width } = useWindowDimensions();
 
   const isMobile = width < 768;
   const horizontalPadding = isMobile ? 20 : 32;
-  const contentWidth = Math.max(0, width - horizontalPadding * 2);
+  const contentWidth = Math.max(
+    0,
+    width - horizontalPadding * 2,
+  );
   const searchWidth = Math.min(841, contentWidth);
-
-  const params = useLocalSearchParams<{
-    region?: string;
-    imageOnly?: string;
-    sort?: string;
-  }>();
 
   const { isLiked, toggle } = useWishlist();
   const addToPlanner = useAddToPlanner();
   const { toast, showToast } = useToast();
 
+  const [filterOpen, setFilterOpen] = useState(false);
+
+  const [filters, setFilters] = useState<SearchFilterValues>({
+    region: '',
+    imageOnly: false,
+    sort: 'default',
+  });
+
+  const { region: selectedRegion, imageOnly, sort } = filters;
+  const region = selectedRegion || undefined;
+
   const [keyword, setKeyword] = useState('');
-  const [categoryIndex, setCategoryIndex] = useState(0);
   const [all, setAll] = useState<SearchResult[]>([]);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [loading, setLoading] = useState(true);
 
-  const region =
-    typeof params.region === 'string' && params.region.trim() !== ''
-      ? params.region
-      : undefined;
-
-  const imageOnly = params.imageOnly === 'true';
-
-  const sort: SearchSort =
-    params.sort === 'name' || params.sort === 'popular'
-      ? params.sort
-      : 'default';
+  const [categoryIndex, setCategoryIndex] = useState(0);
 
   const selectedCategory = CATEGORY_TABS[categoryIndex];
-
   const placeCategory =
-    selectedCategory === '전체' ? undefined : selectedCategory;
+    selectedCategory === '전체'
+      ? undefined
+      : selectedCategory;
 
   const handleAddToPlanner = async (item: SearchResult) => {
     const result = await addToPlanner(item);
     showToast(result.message);
+  };
+
+  // 개별 필터 해제
+  const removeRegion = () => {
+    setFilters(current => ({
+      ...current,
+      region: '',
+    }));
+  };
+
+  const removeImageOnly = () => {
+    setFilters(current => ({
+      ...current,
+      imageOnly: false,
+    }));
+  };
+
+  const removeSort = () => {
+    setFilters(current => ({
+      ...current,
+      sort: 'default',
+    }));
   };
 
   useEffect(() => {
@@ -129,24 +152,17 @@ export default function AttractionsScreen() {
     };
   }, [keyword, region, placeCategory, imageOnly, sort]);
 
-  const visible = all.slice(0, visibleCount);
+  const visible = useMemo(
+    () => all.slice(0, visibleCount),
+    [all, visibleCount],
+  );
+
   const hasMore = visibleCount < all.length;
 
   const sentinelRef = useInfiniteScroll(
     hasMore,
-    () => setVisibleCount((count) => count + PAGE_SIZE),
+    () => setVisibleCount(count => count + PAGE_SIZE),
   );
-
-  const handleFilterPress = () => {
-    router.push({
-      pathname: '/search/attraction/attractions-filter',
-      params: {
-        region: region ?? '',
-        imageOnly: String(imageOnly),
-        sort,
-      },
-    });
-  };
 
   return (
     <AppShell activeRoute="/search/attractions" flexContent>
@@ -179,7 +195,7 @@ export default function AttractionsScreen() {
           width={searchWidth}
           value={keyword}
           onChangeText={setKeyword}
-          onFilterPress={handleFilterPress}
+          onFilterPress={() => setFilterOpen(true)}
         />
 
         <ScrollView
@@ -190,12 +206,44 @@ export default function AttractionsScreen() {
           <CategoryTabs
             items={CATEGORY_TABS}
             activeIndex={categoryIndex}
-            onSelect={(index) => {
+            onSelect={index => {
               setCategoryIndex(index);
               setVisibleCount(PAGE_SIZE);
             }}
           />
         </ScrollView>
+
+        {(region || imageOnly || sort !== 'default') && (
+          <View className="flex-row flex-wrap gap-2">
+            {region && (
+              <FilterChip
+                label={region}
+                onRemove={removeRegion}
+              />
+            )}
+
+            {imageOnly && (
+              <FilterChip
+                label="사진 있음"
+                onRemove={removeImageOnly}
+              />
+            )}
+
+            {sort === 'name' && (
+              <FilterChip
+                label="이름순"
+                onRemove={removeSort}
+              />
+            )}
+
+            {sort === 'popular' && (
+              <FilterChip
+                label="인기순"
+                onRemove={removeSort}
+              />
+            )}
+          </View>
+        )}
 
         {loading ? (
           <Text className="font-pretendard-regular text-[18px] text-text">
@@ -214,16 +262,23 @@ export default function AttractionsScreen() {
                 height={CARD_H}
               >
                 <PlaceCard
+                  placeType="place"
                   width={CARD_W}
                   height={CARD_H}
                   imageHeight={168}
-                  placeholderColor={PALETTE[index % PALETTE.length]}
+                  placeholderColor={
+                    PALETTE[index % PALETTE.length]
+                  }
                   imageUrl={item.imageUrl ?? undefined}
                   title={item.name}
                   location={item.address}
                   liked={isLiked(item.type, item.id)}
-                  onToggleLike={() => toggle(item.type, item.id)}
-                  onAddPress={() => handleAddToPlanner(item)}
+                  onToggleLike={() =>
+                    toggle(item.type, item.id)
+                  }
+                  onAddPress={() =>
+                    handleAddToPlanner(item)
+                  }
                 />
               </LazyMount>
             ))}
@@ -238,6 +293,19 @@ export default function AttractionsScreen() {
           </View>
         )}
       </ScrollView>
+
+      <SearchFilterModal
+        visible={filterOpen}
+        type="attraction"
+        region={region}
+        imageOnly={imageOnly}
+        sort={sort}
+        onClose={() => setFilterOpen(false)}
+        onApply={next => {
+          setFilters(next);
+          setFilterOpen(false);
+        }}
+      />
 
       {toast ? (
         <Toast key={toast.key} message={toast.message} />

@@ -1,3 +1,4 @@
+
 package org.example.entity;
 
 import jakarta.persistence.*;
@@ -39,10 +40,19 @@ public class Restaurant {
     private String signatureMenu;
 
     // TourAPI contentId, 중복 저장 방지용
-    @Column(name = "external_place_id", unique = true, length = 255)
+    @Column(
+            name = "external_place_id",
+            unique = true,
+            length = 255
+    )
     private String externalPlaceId;
 
     // TourAPI contentTypeId (음식점=39)
     @Column(name = "content_type_id", length = 10)
     private String contentTypeId;
+
+    // 기존 식당 카테고리 수정
+    public void updateCategory(String category) {
+        this.category = category;
+    }
 }

@@ -1,3 +1,4 @@
+
 import { apiClient } from '@/api/client';
 
 export type PlaceType =
@@ -62,13 +63,31 @@ export type SearchParams = {
   sort?: SearchSort;
 };
 
+/**
+ * 검색 전용 지역 목록 조회
+ *
+ * GET /api/search/regions
+ *
+ * Spring Boot에서 직접 DB 지역 목록을 조회합니다.
+ * Python AI 서버를 사용하지 않습니다.
+ *
+ * 응답 예시:
+ * ["서울", "부산", "경기", "제주"]
+ */
+export async function getSearchRegions(): Promise<string[]> {
+  const { data } = await apiClient.get<string[]>(
+    '/api/search/regions',
+  );
+
+  return data;
+}
 
 /**
  * 통합 검색
  */
 export async function searchPlaces(
   params: SearchParams = {},
-) {
+): Promise<SearchResult[]> {
   const { data } =
     await apiClient.get<SearchResult[]>(
       '/api/search',
@@ -80,7 +99,6 @@ export async function searchPlaces(
   return data;
 }
 
-
 /**
  * 관광지 목록
  */
@@ -91,7 +109,7 @@ export async function getAllPlaces(
     imageOnly?: boolean;
     sort?: SearchSort;
   } = {},
-) {
+): Promise<SearchResult[]> {
   const { data } =
     await apiClient.get<SearchResult[]>(
       '/api/search/places',
@@ -103,7 +121,6 @@ export async function getAllPlaces(
   return data;
 }
 
-
 /**
  * 음식점 목록
  */
@@ -113,7 +130,7 @@ export async function getAllRestaurants(
     imageOnly?: boolean;
     sort?: SearchSort;
   } = {},
-) {
+): Promise<SearchResult[]> {
   const { data } =
     await apiClient.get<SearchResult[]>(
       '/api/search/restaurants',
@@ -125,7 +142,6 @@ export async function getAllRestaurants(
   return data;
 }
 
-
 /**
  * 숙소 목록
  */
@@ -135,7 +151,7 @@ export async function getAllAccommodations(
     imageOnly?: boolean;
     sort?: SearchSort;
   } = {},
-) {
+): Promise<SearchResult[]> {
   const { data } =
     await apiClient.get<SearchResult[]>(
       '/api/search/accommodations',

@@ -592,4 +592,4 @@ export function NoteCardCollapseIcon({
       />
     </Svg>
   );
-}
+} 

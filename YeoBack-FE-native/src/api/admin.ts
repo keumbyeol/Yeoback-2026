@@ -1,4 +1,3 @@
-
 import { apiClient } from '@/api/client';
 
 // ============================================================
@@ -14,12 +13,25 @@ export type AdminTravelContentFilter =
   | 'all'
   | AdminTravelContentType;
 
-export type ChallengeType = 'NATIONWIDE' | 'SEOUL' | string;
+export type ChallengeType =
+  | 'NATIONWIDE'
+  | 'SEOUL'
+  | 'PHOTO_CHECKLIST'
+  | (string & {});
 
 export type ChallengeRegionStatus =
   | 'LOCKED'
   | 'REVEALABLE'
   | 'REVEALED';
+
+export type ChallengeSubmissionStatus =
+  | 'PENDING'
+  | 'APPROVED'
+  | 'REJECTED';
+
+export type ChallengeItemStatus =
+  | 'NOT_SUBMITTED'
+  | ChallengeSubmissionStatus;
 
 // ============================================================
 // 관리자 대시보드
@@ -148,6 +160,39 @@ export async function deleteAdminTravelContent(
 }
 
 // ============================================================
+// 사진 인증형 챌린지 공통 타입
+// ============================================================
+
+export interface ChallengeSubmission {
+  submissionId: number;
+  challengeId: number;
+  itemId: number;
+  userId: number;
+  itemName: string;
+  imageUrl: string;
+  status: ChallengeSubmissionStatus;
+  rejectionReason: string | null;
+  submittedAt: string;
+  reviewedAt: string | null;
+}
+
+export interface ChallengeItem {
+  itemId: number;
+  itemCode: string;
+  itemName: string;
+  description: string | null;
+  imageUrl: string | null;
+  verificationGuide: string | null;
+  displayOrder: number | null;
+  status: ChallengeItemStatus;
+  submissionId: number | null;
+  submittedImageUrl: string | null;
+  rejectionReason: string | null;
+  submittedAt: string | null;
+  reviewedAt: string | null;
+}
+
+// ============================================================
 // 관리자 챌린지 타입
 // ============================================================
 
@@ -156,6 +201,25 @@ export interface AdminChallengeRegion {
   regionCode: string;
   regionName: string;
   displayOrder: number | null;
+}
+
+export interface AdminChallengeItem {
+  itemId: number;
+  itemCode: string;
+  itemName: string;
+  description: string | null;
+  imageUrl: string | null;
+  verificationGuide: string | null;
+  displayOrder: number | null;
+}
+
+export interface AdminChallengeItemRequest {
+  itemCode: string;
+  itemName: string;
+  description?: string | null;
+  imageUrl?: string | null;
+  verificationGuide?: string | null;
+  displayOrder?: number | null;
 }
 
 export interface AdminChallenge {
@@ -170,6 +234,8 @@ export interface AdminChallenge {
   active: boolean;
   regionCount: number;
   regions: AdminChallengeRegion[];
+  itemCount: number;
+  items: AdminChallengeItem[];
 }
 
 export interface AdminChallengeRegionRequest {
@@ -187,6 +253,7 @@ export interface AdminChallengeCreateRequest {
   coverImageUrl?: string | null;
   mapTemplateId?: number | null;
   regions?: AdminChallengeRegionRequest[];
+  items?: AdminChallengeItemRequest[];
 }
 
 export interface AdminChallengeUpdateRequest {
@@ -250,6 +317,10 @@ export async function updateAdminChallengeActive(
   );
 }
 
+// ============================================================
+// 관리자 챌린지 지역 API
+// ============================================================
+
 export async function addAdminChallengeRegion(
   challengeId: number,
   data: AdminChallengeRegionRequest
@@ -277,6 +348,73 @@ export async function deleteAdminChallengeRegion(
 ) {
   return apiClient.delete<void>(
     `/api/admin/challenges/${challengeId}/regions/${regionId}`
+  );
+}
+
+// ============================================================
+// 관리자 목록형 챌린지 아이템 API
+// ============================================================
+
+export async function addAdminChallengeItem(
+  challengeId: number,
+  data: AdminChallengeItemRequest
+) {
+  return apiClient.post<AdminChallenge>(
+    `/api/admin/challenges/${challengeId}/items`,
+    data
+  );
+}
+
+export async function updateAdminChallengeItem(
+  challengeId: number,
+  itemId: number,
+  data: AdminChallengeItemRequest
+) {
+  return apiClient.put<AdminChallenge>(
+    `/api/admin/challenges/${challengeId}/items/${itemId}`,
+    data
+  );
+}
+
+export async function deleteAdminChallengeItem(
+  challengeId: number,
+  itemId: number
+) {
+  return apiClient.delete<void>(
+    `/api/admin/challenges/${challengeId}/items/${itemId}`
+  );
+}
+
+// ============================================================
+// 관리자 사진 인증 심사 API
+// ============================================================
+
+export async function getAdminChallengeSubmissions(
+  status?: ChallengeSubmissionStatus
+) {
+  return apiClient.get<ChallengeSubmission[]>(
+    '/api/admin/challenges/submissions',
+    {
+      params: status ? { status } : undefined,
+    }
+  );
+}
+
+export async function approveAdminChallengeSubmission(
+  submissionId: number
+) {
+  return apiClient.patch<ChallengeSubmission>(
+    `/api/admin/challenges/submissions/${submissionId}/approve`
+  );
+}
+
+export async function rejectAdminChallengeSubmission(
+  submissionId: number,
+  reason: string
+) {
+  return apiClient.patch<ChallengeSubmission>(
+    `/api/admin/challenges/submissions/${submissionId}/reject`,
+    { reason }
   );
 }
 
@@ -327,6 +465,7 @@ export interface ChallengeMapTemplate {
 }
 
 export interface ChallengeDetail extends ChallengeSummary {
+  items: ChallengeItem[];
   regions: ChallengeRegion[];
   mapTemplate: ChallengeMapTemplate | null;
 }
@@ -371,6 +510,25 @@ export async function revealChallengeRegion(
   );
 }
 
+export async function submitChallengePhoto(
+  challengeId: number,
+  itemId: number,
+  imageUrl: string
+) {
+  return apiClient.post<ChallengeSubmission>(
+    `/api/challenges/${challengeId}/items/${itemId}/submissions`,
+    { imageUrl }
+  );
+}
+
+export async function getMyChallengeSubmissions(
+  challengeId: number
+) {
+  return apiClient.get<ChallengeSubmission[]>(
+    `/api/challenges/${challengeId}/submissions/me`
+  );
+}
+
 // ============================================================
 // 관리자 회원 관리 타입
 // ============================================================
@@ -410,10 +568,6 @@ export interface AdminUserSearchParams {
   page?: number;
   size?: number;
 }
-
-// ============================================================
-// 관리자 회원 관리 API
-// ============================================================
 
 export async function getAdminUsers(
   params: AdminUserSearchParams = {}
@@ -551,5 +705,29 @@ export async function deleteAdminMapRegion(
 ) {
   return apiClient.delete<void>(
     `/api/admin/map-templates/${templateId}/regions/${regionId}`
+  );
+}
+
+// ============================================================
+// 관리자 식당 카테고리 자동 재분류
+// ============================================================
+
+export interface AdminRestaurantReclassifyResponse {
+  message: string;
+  totalCount: number;
+  updatedCount: number;
+  unchangedCount: number;
+  categoryCounts: Record<string, number>;
+}
+
+/**
+ * DB에 등록된 모든 식당의 카테고리를 자동 재분류합니다.
+ *
+ * POST /api/admin/travel-contents/restaurants/reclassify
+ */
+export async function reclassifyAdminRestaurants() {
+  return apiClient.post<AdminRestaurantReclassifyResponse>(
+    '/api/admin/travel-contents/restaurants/reclassify',
+    {}
   );
 }
